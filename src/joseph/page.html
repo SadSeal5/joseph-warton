@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Joseph Warton</title>
+<meta name="claude:search" content="Space Station 13 sprite'larıyla yapılmış 88 saniyelik 2.5D kısa film. Korkak bilim adamı Joseph Warton kendini klonlar, korkuyu silen bir çip takar ve dört korkusuz klonunun sonunu gösterir. Tarayıcıda oynar.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Joseph Warton">
+<meta property="og:description" content="Korkak bir bilim adamı, çalıntı bir klonlama makinesi ve dört atkı. Bir Space Station 13 hikayesi.">
+<meta property="og:url" content="https://sadseal5.github.io/joseph-warton/">
+<meta property="og:image" content="https://sadseal5.github.io/joseph-warton/onizleme.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#07070d;color:#e9e6e4;font:15px/1.4 Verdana,Geneva,sans-serif;overflow-x:clip}
+#wrap{width:min(100vw,177.78vh);background:#07070d;display:grid;align-content:center}
+#stage{position:relative;aspect-ratio:16/9;overflow:hidden;container-type:size}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#ui{position:absolute;inset:auto 0 0;display:flex;gap:10px;align-items:center;padding:6px 12px;background:#0b0b12d9;transition:opacity .25s}
+.idle:not(.paused) #ui:not(:focus-within){opacity:0}.idle:not(.paused){cursor:none}
+button{min-height:36px;padding:0 14px;border:1px solid #57525f;background:#1d1b25;color:#f2efed;font:inherit;font-size:13px;cursor:pointer}
+button:hover{background:#34303f}button:focus-visible,input:focus-visible{outline:2px solid #ff8f86;outline-offset:2px}
+#bar{flex:1;accent-color:#d91414;height:36px}#time{font-size:13px;white-space:nowrap}
+#intro{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:16px;background:#07070d73}
+h1{margin:0;font-size:clamp(28px,8cqh,72px);line-height:1.05;text-shadow:0 3px 0 #a50f14}
+#intro p{margin:0;max-width:46ch;text-shadow:0 1px 3px #000}
+#start,#again{min-height:48px;padding:0 26px;font-size:17px;font-weight:700;background:#c01218;border-color:#ff6a5e}#start:hover,#again:hover{background:#dd1b22}
+#again{position:absolute;left:50%;top:76%;transform:translate(-50%,-50%)}
+footer{padding:10px 14px;font-size:13px;color:#a9a3a8}footer a{color:#ff9d95}
+:fullscreen footer{display:none}
+@media(max-width:700px){#ui{position:static;flex-wrap:wrap;margin-top:56.25vw}#stage{aspect-ratio:auto;overflow:visible;container-type:inline-size}#gl,#ov{aspect-ratio:16/9;height:auto}#intro{inset:0 0 auto;height:56.25vw}#intro p{display:none}#again{top:44vw}.idle:not(.paused) #ui{opacity:1}}
+</style>
+</head>
+<body>
+<div id="wrap">
+<div id="stage" class="paused">
+  <canvas id="gl"></canvas>
+  <canvas id="ov" aria-label="Animasyon"></canvas>
+  <div id="ui"><button id="play">Oynat</button><input id="bar" type="range" min="0" step="0.05" value="0" aria-label="Zaman"><span id="time"></span><button id="mute">Sesi kapat</button><button id="full">Tam ekran</button></div>
+  <div id="intro"><h1>Joseph Warton</h1><p id="msg">Korkak bir bilim adamı, çalıntı bir klonlama makinesi ve dört atkı. Kan ve yanıp sönen ışık içerir.</p><button id="start" disabled>Sesli izle</button></div>
+  <button id="again" hidden>Baştan izle</button>
+</div>
+<footer>Sprite, uzay arka planı ve sesler: <a href="https://github.com/psychonaut-station/PsychonautStation">PsychonautStation</a> ve tgstation katkıcıları, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>. Birleştirildi, renklendirildi ve canlandırıldı. Müzik bu film için kodla üretildi. Siren sesi: IFartInUrGeneralDirection, <a href="https://freesound.org/s/46092/">CC BY 4.0</a>.</footer>
+</div>
+/*SCRIPTS*/
+</body>
+</html>
