@@ -109,7 +109,7 @@ function drawSet(K, set, o = {}) {
       if (c === 'N') { K.face('winFrame', x, x + 1, 0, h, z + 1); K.face('glass', x, x + 1, 0, h, z + .98, {}, 1); }
       else if (c === 'D') {
         K.flat('dark', x, z, x + 1, z + 1, 0); K.face('white', x, x + 1, 0, h, z + .06, { tint: o.doorCol || [.03, .03, .05], e: 1 });
-        K.face('wall', x, x + 1, h - .28, h, z + 1, { crop: [0, 0, 32, 8] }); K.face('door' + Math.round(door * 7), x, x + 1, 0, 1.12, z + .9);
+        K.face('wall', x, x + 1, h - .28, h, z + 1, { crop: [0, 0, 32, 8] }); K.face((o.doorSpr || 'door') + Math.round(door * 7), x, x + 1, 0, 1.12, z + .9);
       } else K.face(tex, x, x + 1, 0, h, z + 1, { crop });
     }
     if (open(1, 0)) K.q(0, tex, [[x + 1, h, z + 1], [x + 1, h, z], [x + 1, 0, z], [x + 1, 0, z + 1]], { n: [1, 0, 0], crop });
@@ -156,7 +156,7 @@ function garden(K) {
   K.prop('hydrobe', 4.6, 1.4, { s: 1.12 }); K.light(4.6, .7, 2, 2.8, [.3, 1, .4], .6); K.prop('bud', 12.6, 5.4, { s: 1.1 }); K.prop('bud', 9.4, 2.2, {}); K.prop('bud', 5.4, 6.4, { s: .8 });
 }
 function bridge(K, t, alarm) {
-  drawSet(K, SETS.bridge, { door: K.door || 0, lamps: [[3.6, .5], [13.6, .5]] }); K.rug('carpet_royalblue', 5, 2, 12, 6);
+  drawSet(K, SETS.bridge, { door: K.door || 0, doorSpr: 'doorCmd', lamps: [[3.6, .5], [13.6, .5]] }); K.rug('carpet_royalblue', 5, 2, 12, 6);
   for (const [n, x] of [['command', 5.2], ['commRed', 6.6], ['comm', 8.5], ['commRed', 10.4], ['command', 11.8]]) { K.prop(n, x, 1.55); K.light(x, .8, 2.1, 2.6, n === 'commRed' ? [1, .3, .2] : [.35, .6, 1], .55); }
   K.prop('bridgeChair', 8.5, 2.5, { s: 1.15 }); K.prop('plant5', 1.6, 5.2); K.prop('plant5', 13.4, 5.2);
   const p = K.calm ? .5 : .5 + .5 * Math.sin(K.rt * TAU); for (const x of [1.5, 13.3]) { K.bb('fireOn', x, 1.02, { y: .55 }); K.light(x, .9, 1.8, 6.5, [1, .1, .06], alarm * (.35 + .75 * p)); }
@@ -245,8 +245,8 @@ const FILM = [
     K.tell('Bir daha.', 12.1, 2.9, 2.35, 2.95, t); K.tell('...', ox, 2.85, 3.3, 3.95, t, COL.op, 1.5); K.tell('Kaskın sertmiş. Güzel.', 11.3, 2.9, 4.2, 5.35, t); K.tell('...', ox, 2.85, 6.7, 7.6, t, COL.op, 1.5);
     return { amb: [.34, .28, .33], set: 'corr', shake: k * (n === 4 ? 1 : .5), punch: k * (n === 4 ? 1.8 : 1), flash: n === 4 ? hit(t, 6, 8) * .6 : k * .12 }; } },
 
-  { t: [58, 68], freeze: [7.55, 1.45], end: ['ÖLDÜ', 'Geri adım atmadı'], cam: [[0, 8.8, .8, 3, 9.6, 34, 10], [1.9, 6.4, .7, 3.4, 8.6, 33, 0], [3.6, 6.7, .7, 3.6, 7.4, 31, -3], [5.8, 5.6, .7, 3.7, 5.2, 29, 0], [7.2, 5.1, .75, 3.8, 4, 26, 2], [7.6, 5.1, .75, 3.8, 3.8, 26, 2], [8.6, 5.7, .5, 3.9, 5.6, 32, 0]], draw(K, t) {   // kaptan
-    K.door = ss(.7, .95, t); bridge(K, t, 1); const P = [[0, 9.4, 3.9, 'w'], [3.9, 9.4, 3.9, 'w'], [6.2, 5.9, 3.9, 'w'], [12, 5.9, 3.9, 'w']], p = at(P, t), O = [[.9, 2.5, 1.2, 's'], [1.9, 3, 3.1, 'e'], [2.3, 4, 3.85, 'e'], [7.95, 4, 3.85, 'e'], [8.5, 5, 4.2, 'e'], [12, 5, 4.2, 'e']], o = at(O, t), b = t - 7.5;
+  { t: [58, 68], freeze: [7.55, 1.45], end: ['ÖLDÜ', 'Geri adım atmadı'], cam: [[0, 8.8, .8, 3, 9.6, 34, 10], [1.7, 6.1, .75, 3.2, 9.9, 33, 0], [3.4, 6.2, .72, 3.4, 9.2, 32, 0], [5.8, 5.6, .7, 3.7, 5.2, 29, 0], [7.2, 5.1, .75, 3.8, 4, 26, 2], [7.6, 5.1, .75, 3.8, 3.8, 26, 2], [8.6, 5.7, .5, 3.9, 5.6, 32, 0]], draw(K, t) {   // kaptan
+    K.door = ss(.7, .95, t) - ss(2, 2.3, t); bridge(K, t, 1); K.light(2.6, 1, 2.3, 3.2, [.8, .88, 1], .9); const P = [[0, 9.4, 3.9, 'w'], [3.9, 9.4, 3.9, 'w'], [6.2, 5.9, 3.9, 'w'], [12, 5.9, 3.9, 'w']], p = at(P, t), O = [[.9, 2.5, 1.2, 's'], [1.9, 3, 3.1, 'e'], [2.3, 4, 3.85, 'e'], [7.95, 4, 3.85, 'e'], [8.5, 5, 4.2, 'e'], [12, 5, 4.2, 'e']], o = at(O, t), b = t - 7.5;
     const F = [4, 4.25, 4.5, 4.75, 5, 5.25, 5.5, 5.75, 6, 7.5], n = F.filter((f) => t >= f).length, last = F[n - 1] ?? -9, k = hit(t, last, 12), sc = lerp(.35, 1, ss(.3, 6.3, t)), gx = o.x + .55, gy = .52;
     K.drips(P, .4, Math.min(t, 7.5), .22, 12);
     if (t > .8) K.actor('op', o.x - k * .05, o.z, o.dir, { e: .3, hold: ['l6_l', 'l6_r'], rot: k * .05, foot: 1 }); K.light(o.x + .3, .9, o.z + .8, 2.4, [1, .5, .45], .5);

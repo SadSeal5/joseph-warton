@@ -6,6 +6,7 @@ from extract import *
 KEEP = r'(iw|rw)\d+|floor|dark|engine|plating|scorch|broken|hazardN?|wall|wallR|wallBurn|winFrame|glass|door\d|vend|cola|locker|crate|canister|plant\d|exting|intercom|fireO\w+|apc|lamp\w+|paper|toolbox|sm\d|rod|boom\d|spark\d|console(Red)?|chunk'
 for k in list(OUT):
     if not re.fullmatch(KEEP, k) or re.fullmatch(r'(iw|rw)(\d\d\d|[2-9]\d|1[6-9])', k): del OUT[k]
+airlock('door', 'public'); airlock('doorCmd', 'command')      # oyunun varsayılan kapısı ve köprünün mavi kapısı
 
 # ---------------------------------------------------------------- insanlar (atkı ayrı katman: siyahtan kırmızıya boyanıyor)
 FEET = C + 'feet.dmi'; HAT = C + 'head/hats.dmi'; ARM = C + 'suits/armor.dmi'; EYE = C + 'eyes.dmi'; JUMP = C + 'under/color.dmi'

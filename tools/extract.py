@@ -100,10 +100,12 @@ for y in range(10, 24):
     for x in range(2, 30): s = (x + y) % 27; gp[x, y] = (205, 235, 250, 84) if s < 4 or s == 6 else (90, 165, 200, 40)
 put('glass', gl)
 put('girder', G(O + 'structures.dmi', 'girder')); put('lattice', G(O + 'smooth_structures/lattice.dmi', 'lattice-0'))
-A = O + 'doors/airlocks/station/engineering.dmi'
-put('door0', stack(G(A, 'closed'), G(A, 'fill_closed')))
-for i in range(6): put(f'door{i+1}', stack(G(A, 'opening', 's', i), G(A, 'fill_opening', 's', i)))
-put('door7', stack(G(A, 'open'), G(A, 'fill_open')))
+def airlock(name, kind):                                    # name0 kapalı … name7 açık
+    A = O + f'doors/airlocks/station/{kind}.dmi'
+    put(name + '0', stack(G(A, 'closed'), G(A, 'fill_closed')))
+    for i in range(6): put(f'{name}{i+1}', stack(G(A, 'opening', 's', i), G(A, 'fill_opening', 's', i)))
+    put(name + '7', stack(G(A, 'open'), G(A, 'fill_open')))
+airlock('door', 'engineering')
 
 # ---------------------------------------------------------------- eşyalar
 im = G(O + 'machines/vending.dmi', 'snack'); put('vend', im, ImageChops.multiply(mask(G(O + 'machines/vending.dmi', 'snack-light-mask'), 150), mask(im))); trim('vend')
@@ -119,7 +121,9 @@ put('crate', G(O + 'storage/crates.dmi', 'engi_crate')); cn = G(O + 'pipes_n_cab
 for i in (1, 5): put(f'plant{i}', G(O + 'fluff/flora/plants.dmi', f'plant-0{i}')); trim(f'plant{i}')
 put('exting', G(O + 'wallmounts.dmi', 'extinguisher')); put('intercom', G(O + 'machines/wallmounts.dmi', 'intercom'))
 WM = O + 'machines/wallmounts.dmi'
-put('fireOff', G(WM, 'fire0')); a = G(WM, 'fire0'); put('fireOn', tint(stack(a), '#ff8a80'), mask(a, 200))
+a = G(WM, 'fire0', 'n')                                     # arka duvardaki alarm oyunda kuzeye bakan sprite'tır
+put('fireOff', stack(a, G(WM, 'fire_0', 'n')), mask(G(WM, 'fire_level_e', 'n')))
+put('fireOn', tint(stack(a, G(WM, 'fire_alerting', 'n')), '#ff8a80'), mask(a, 200))
 ap = G(WM, 'apc0' if 'apc0' in dmi(os.path.join(R, WM)).states else 'apc'); put('apc', ap)
 po = O + 'poster.dmi'; ps = list(dmi(os.path.join(R, po)).states); put('poster', G(po, ps[5])); put('poster2', G(po, 'aspev_delam'))
 for n in ('exting', 'intercom', 'fireOff', 'fireOn', 'apc', 'poster', 'poster2', 'locker', 'crate', 'canister', 'ssu1', 'ssu0', 'console', 'consoleRed'): trim(n)

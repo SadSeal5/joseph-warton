@@ -11,7 +11,7 @@ const FX = (() => {                                                          // 
   steps(32, 34, .33, .25); add(35.6, 'trap', .5); add(37, 'bite', 1); add(37, 'blood', .9); add(37, 'trap', .6, .7); add(38.75, 'bite', .6, .8); add(39.5, 'cloth', .5); add(39.75, 'fall', .3);
   add(40.1, 'eng', .4); steps(40, 41.6, .33, .25); add(42.95, 'weld', .6); add(43.6, 'ratchet', .7); add(44.3, 'weld', .5); add(44.8, 'ratchet', .7, 1.2); add(47, 'dust', 1); add(47, 'boom', .5, 1.3); add(48.9, 'fall', .3);
   steps(49, 50.5, .16, .35); [51, 52, 53, 55].forEach((t, i) => { add(t, 'bonk', .8 + i * .05, 1 - i * .06); add(t, 'clang', .35 + i * .12, 1 + i * .04); add(t, 'punch', .7); }); add(55, 'boom', .45, 1.4); steps(54.3, 55, .1, .35); add(56.95, 'fall', .8); steps(57.3, 58, .3, .5);
-  add(58.7, 'doorO', .5); steps(59, 60.2, .35, .5); add(61.6, 'rack', .7); for (const t of [62, 62.25, 62.5, 62.75, 63, 63.25, 63.5, 63.75, 64]) add(t, 'shot', .55); add(65.4, 'rack', .5); add(65.5, 'shot', .95, .85); add(65.5, 'blood', .8); add(67.4, 'fall', .8); add(67.9, 'beep', .4);
+  add(58.7, 'doorO', .5); steps(59, 60.2, .35, .5); add(60, 'doorC', .45); add(61.6, 'rack', .7); for (const t of [62, 62.25, 62.5, 62.75, 63, 63.25, 63.5, 63.75, 64]) add(t, 'shot', .55); add(65.4, 'rack', .5); add(65.5, 'shot', .95, .85); add(65.5, 'blood', .8); add(67.4, 'fall', .8); add(67.9, 'beep', .4);
   for (const t of [68, 68.5, 69, 69.5]) { add(t, 'blood', .5, .8); add(t, 'cloth', .35, .8); }
   for (let t = 71.3; t < 85; t += 2.23) add(t, 'blood', .07, 1.6); add(80, 'knock', .8); add(80.35, 'knock', .8); add(80.1, 'flicker', .4); add(80.45, 'urk', .35, 1.2);
   return L;
