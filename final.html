@@ -953,7 +953,7 @@ const KH = [0, 1, 2].map((k) => hat(k, [[11.5 - k * .1, 0, .07], [11.5 - k * .1,
     for (let b = 0; b < 12; b++) { const t = 225 + b; if (b === 11) break; kick(t, 1); kick(t + .5, 1); if (b % 2) kick(t + .375, .7); clap(t + .5, .45); for (const d of [0, .25, .625]) sub(t + d, R[b], .2, .7); for (let s = 0; s < 8; s++) { hat(t + s * .125, s % 2 ? .07 : .14, .04); bell(t + s * .125, R[b] + 36 + A[s], (s % 4 ? .09 : .17) * Math.min(1, .5 + b * .1)); } }
     nabiz(236, 237.2, .3, .8); drop(237.25, .8, 2.6);
   };
-  PERDE.push({ dur: 240, film, caps, cards, pulse: [225, 236], title: [237.9, '1. PERDENİN SONU', 'Son Kopya'], fx, loops, score });
+  PERDE.push({ kazanc: 0.717, dur: 240, film, caps, cards, pulse: [225, 236], title: [237.9, '1. PERDENİN SONU', 'Son Kopya'], fx, loops, score });
 }
 </script>
 <script>
@@ -1170,7 +1170,7 @@ const KH = [0, 1, 2].map((k) => hat(k, [[11.5 - k * .1, 0, .07], [11.5 - k * .1,
     kutu(214, 3, .16, -12, .75, .03); pad(222.6, [38, 45, 53], 2, .026); kutu(224, 3, .18, 0, .7, .028); box(232.5, 57, .18, 3); pad(232.4, [33, 45, 52], 4.4, .036); box(237.8, 64, .13, 2); drop(239.6, .5, 1.6); pad(236.4, [40, 47, 52], 3.4, .026); pad(239.6, [29, 41, 48], 3, .04);
     pad(242.3, [28, 40, 46], 3.4, .044); pad(245, [25, 37, 43], 3, .05); nabiz(242.5, 247, .75, .6, .9); riser(243, 1.4); drop(244.4, .7, 1.8); drop(247.2, .8, .75);
   };
-  PERDE.push({ dur: 248, film, caps, cards, pulse: [0, 0], title: [246, '2. PERDENİN SONU', 'Son Kopya'], fx, loops, score });
+  PERDE.push({ kazanc: 0.8402, dur: 248, film, caps, cards, pulse: [0, 0], title: [246, '2. PERDENİN SONU', 'Son Kopya'], fx, loops, score });
 }
 </script>
 <script>
@@ -1382,7 +1382,7 @@ const KH = [0, 1, 2].map((k) => hat(k, [[11.5 - k * .1, 0, .07], [11.5 - k * .1,
     for (let b = 0; b < 4; b++) { const t = 225 + b * 1.75; pad(t, [[45, 52, 57, 60], [41, 48, 57, 60], [38, 50, 57, 62], [40, 47, 56, 59]][b], 2.1, .034); [[69, 76, 72], [65, 72, 69], [62, 69, 65], [64, 71, 68]][b].forEach((m, i) => box(t + i * .5, m, .16, 1.6)); } nabiz(228, 232, .5, .5, 1); riser(230.4, 1.6);
     drop(232.2, .9, 1.6); for (let t = 232.5; t < 238.5; t += .5) { const i = Math.round((t - 232.5) * 2); kick(t, .65); if (i % 2) clap(t, .3); for (const d of [0, .25]) { sub(t + d, [33, 33, 29, 29, 26, 26, 28, 28][i % 8], .18, .42); hat(t + d, .1, .05); } box(t, [69, 76, 72, 76, 65, 72, 69, 72, 64, 71, 68, 71][i % 12], .15, 1); } pad(232.5, [33, 45, 52, 57], 3, .036); pad(235.5, [28, 40, 47, 56], 3, .04); drop(237.6, .8, 2); pad(237.6, [33, 45, 52], 2.4, .04);
   };
-  PERDE.push({ dur: 240, film, caps, cards, pulse: [0, 0], title: [237.6, '3. PERDENİN SONU', 'Son Kopya'], fx, loops, score });
+  PERDE.push({ kazanc: 0.9598, dur: 240, film, caps, cards, pulse: [0, 0], title: [237.6, '3. PERDENİN SONU', 'Son Kopya'], fx, loops, score });
 }
 </script>
 <script>
@@ -1662,7 +1662,7 @@ const KH = [0, 1, 2].map((k) => hat(k, [[11.5 - k * .1, 0, .07], [11.5 - k * .1,
     for (let t = 0, i = 0; t < 17.4; t += .5, i++) { kick(t, .65); if (i % 2) clap(t, .3); for (const d of [0, .25]) { sub(t + d, B[(i >> 1) % 8], .18, .42); hat(t + d, .1, .05); } if (t >= 8) box(t, E[i % 8], .24, 1); if (t >= 8 && i % 4 === 0) pad(t, [[45, 52, 57, 60], [41, 48, 57, 60], [38, 50, 57, 62], [40, 47, 56, 59]][(i >> 2) % 4], 2.2, .045); }
     riser(16.4, 1.5); for (let t = 18, i = 0; t < 26; t += .5, i++) { I_pluck(t, [33, 40, 36, 40, 32, 39, 36, 39][i % 8]); if (i % 2) hat(t, .08, .04); } function I_pluck(t, m) { sub(t, m, .3, .34); }
   };
-  PERDE.push({ dur: 300 + KAY, film: [...acilis, ...film.map((s) => ({ ...s, t: s.t.map(k1) }))], caps: caps.map(([a, b, ...r]) => [k1(a), k1(b), ...r]), cards: [[1.2, '4. PERDE', 'KORKMAYANLAR'], ...cards.map(([a, ...r]) => [k1(a), ...r])], pulse: [0, 0], title: [297.6 + KAY, '4. PERDENİN SONU', 'Son Kopya'],
+  PERDE.push({ kazanc: 0.7977, dur: 300 + KAY, film: [...acilis, ...film.map((s) => ({ ...s, t: s.t.map(k1) }))], caps: caps.map(([a, b, ...r]) => [k1(a), k1(b), ...r]), cards: [[1.2, '4. PERDE', 'KORKMAYANLAR'], ...cards.map(([a, ...r]) => [k1(a), ...r])], pulse: [0, 0], title: [297.6 + KAY, '4. PERDENİN SONU', 'Son Kopya'],
     fx: (add, steps) => { acilisFx(add, steps); fx((t, ...a) => add(t + KAY, ...a), (a, b, ...r) => steps(a + KAY, b + KAY, ...r)); }, loops: loops.map(([n, v, ...r]) => [n, v, ...r.map(k1)]), score: (I) => { acilisNota(I); score(kayan(I)); } });
 }
 </script>
@@ -1695,7 +1695,8 @@ const KH = [0, 1, 2].map((k) => hat(k, [[11.5 - k * .1, 0, .07], [11.5 - k * .1,
   const it = (t, L, k = 5) => sum(L, (v) => hit(t, v, k));                       // makinenin itişi
 
   /* ---- ışığın içi ---- */
-  const YUZ = [['bot', 'Isırmaz bu.'], ['sci', 'Ben hesapladım.'], ['sec', 'Bir daha.'], ['cap', 'Gel de al.'], ['hain', 'Korkmuyorum.'], ['rd', 'Güzel.'], ['muh', 'Yarın.'], ['mad', 'Hepsi benim.'], ['rah', 'Herkes affedilir.'], ['kap', 'Demek korkmak buymuş.'], ['tem', 'Kural kuraldır.'], ['asg', 'Artık çalışanım.'], ['bar', 'Kime?'], ['mah', 'Fark etmez.'], ['dr', 'Biz yaşadık.']], ARA = 1.9;
+  /* her klon kendi hikâyesinden bir nasihat verir; sonuncusunu yerine yatırdığı ilk kopya söyler */
+  const YUZ = [['bot', 'Isırsa da sev.'], ['sci', 'Her şeyi hesaplayamazsın.'], ['sec', 'Düşersen bir daha kalk.'], ['cap', 'Geri adım da bir ölümdür.'], ['hain', 'Korkusuzluk cesaret değil.'], ['rd', 'Yansan da merak et.'], ['muh', 'Yarına bırakma.'], ['mad', 'Yanında bir şey götüremezsin.'], ['rah', 'Önce kendini affet.'], ['kap', 'Korkmak ayıp değil.'], ['tem', 'Arkanda bir iz bırak.'], ['asg', 'Bir gün de bir ömürdür.'], ['bar', 'Bardağını sonuna kadar iç.'], ['mah', 'Kapıdan çık. Nereye olursa.'], ['dr', 'Sonu var diye değerli.']], ARA = 2.6, UZA = 10;   // UZA: yüzler sahnesinin uzaması, sonrası bu kadar kayar
   function isik(K, x, c, g = 1) {                                               // zemini ve ufku olmayan aydınlık
     K.door = 0; K.face('white', x - 30, x + 30, -6, 12, -5, { tint: c, e: 1 }); K.flat('white', x - 30, -5, x + 30, 12, 0, { tint: c.map((v) => v * .94), e: 1 }); K.light(x, 2, 5, 8, [1, 1, 1], .55 * g);
     for (let i = 0; i < 46; i++) { const X = x + ((hash(i, 81) * 16 - K.rt * (.4 + hash(i, 82) * .8)) % 16 + 16) % 16 - 8, y = hash(i, 83) * 2.6; K.bit(X, y, hash(i, 84) * 5 - 1.5, .014 + hash(i, 85) * .016, mix3([1, .5, .4], [1, 1, 1], g), .75); }
@@ -1725,13 +1726,13 @@ const KH = [0, 1, 2].map((k) => hat(k, [[11.5 - k * .1, 0, .07], [11.5 - k * .1,
     /* ---- 78-137: ışığın içi ---- */
     { t: [78, 86], cam: [[0, 2, .7, 2.8, 3.6, 18, 0], [8, 3, .72, 2.8, 3, 17, 0]], draw(K, t) {   // ilk adım
       const k = ss(0, 8, t), c = mix3([.62, .16, .13], [.78, .3, .22], k), dur = t < 2.6; isik(K, 2.4, c, .3); joe(K, 2 + Math.max(0, t - 2.6) * .22, 2.6, dur ? 'e' : inR(t, 3.4, 6.6) ? 's' : 'e', { shake: dur ? .11 : 0 }); K.tell('Geçti.', 2.5, 2.6, 4.2, 6.2, t, COL.joe, 1.4); beyaz(K, 1 - ss(0, 1.2, t), 5); return { amb: [.75, .6, .58], set: 'isik' }; } },
-    { t: [86, 116], cam: Array.from({ length: 17 }, (_, i) => [i * 2, 3.9 + i * 2 / ARA * 1.55, .72, 2.4, 4.3, 18, 0]), draw(K, t) {   // yüzler
-      const X = 3 + t / ARA * 1.55, k = t / 30; isik(K, X, mix3([.78, .3, .22], [.8, .77, .7], k ** .8), .3 + k * .5);
-      YUZ.forEach(([n, s], i) => { const x = 3.9 + i * 1.55, a = i * ARA + .1, u = t - a, g = ss(-1.2, -.4, u); if (u < -1.3 || x < X - 4.5) return; cekirdek(K, n, u > -.2 && u < 1.6 ? 's' : u >= 1.6 ? 'e' : 's', x, 1.55, { a: .86 * g, sc: 1 - ss(.6, 1.7, u), e: .3 }); K.tell(s, x, 1.55, a, a + 1.7, t, '#ffc9a0', 1.42); }); joe(K, X, 2.7, 'e', { shake: 0 });
+    { t: [86, 116 + UZA], cam: Array.from({ length: 22 }, (_, i) => [i * 2, 3.9 + i * 2 / ARA * 1.55, .72, 2.4, 4.3, 18, 0]), draw(K, t) {   // yüzler
+      const X = 3 + t / ARA * 1.55, k = t / (30 + UZA); isik(K, X, mix3([.78, .3, .22], [.8, .77, .7], k ** .8), .3 + k * .5);
+      YUZ.forEach(([n, s], i) => { const x = 4.75 + i * 1.55, a = i * ARA + .1, u = t - a, g = ss(-1.2, -.4, u); if (u < -1.3 || x < X - 4.5) return; cekirdek(K, n, u > -.2 && u < 1.6 ? 's' : u >= 1.6 ? 'e' : 's', x, 1.55, { a: .86 * g, sc: 1 - ss(.6, 1.7, u), e: .3 }); K.tell(s, x, 1.55, a, a + ARA - .15, t, '#ffc9a0', 1.42); }); joe(K, X, 2.7, 'e', { shake: 0 });
       return { amb: mix3([.75, .6, .58], [.95, .93, .9], k), set: 'isik' }; } },
     { t: [116, 130], cam: [[0, 30.2, .72, 2.5, 3.8, 18, 0], [14, 30.4, .78, 2.6, 2.7, 17, 0]], draw(K, t) {   // sabah oldu mu
       const x = lerp(28.4, 29.9, ss(0, 2, t)), g = ss(10.6, 14, t); isik(K, 30.2, mix3([.8, .77, .7], [1, .97, .92], ss(8, 13, t)), 1); joe(K, x + g * 3.4, 2.7, 'e'); cekirdek(K, 'joe', 'w', 30.9, 2.6, { a: .9 * (1 - ss(10.4, 12.4, t)), sc: 0, e: .3 });
-      K.tell('S-sabah oldu mu?', 30.9, 2.6, 2.4, 4, t, '#ffc9a0', 1.42); K.tell('Oldu.', 29.9, 2.7, 4.3, 5.4, t, COL.joe, 1.42); K.tell('K-kim Joseph Warton olacak?', 30.7, 2.6, 5.8, 7.8, t, '#ffc9a0', 1.42); K.tell('Bugün ben.', 29.9, 2.7, 8.2, 10, t, COL.joe, 1.42); beyaz(K, ss(11.6, 13.8, t), 4.4); return { amb: [.95, .93, .9], set: 'isik' }; } },
+      K.tell('S-sabah oldu mu?', 30.9, 2.6, 2.4, 4, t, '#ffc9a0', 1.42); K.tell('Oldu.', 29.9, 2.7, 4.3, 5.4, t, COL.joe, 1.42); K.tell('Yaşamak için ölüme hazır olmalısın.', 30.6, 2.6, 5.7, 8.6, t, '#ffc9a0', 1.42); K.tell('Hazırım.', 29.9, 2.7, 8.9, 10.5, t, COL.joe, 1.42); beyaz(K, ss(11.6, 13.8, t), 4.4); return { amb: [.95, .93, .9], set: 'isik' }; } },
     { t: [130, 138], cam: [[0, 30, .72, 2.5, 3.6, 18, 0]], draw(K, t) { K.door = 0; beyaz(K, 1, 2); K.tell('Joseph Warton korkuyordu.', 30, 2.6, 2, 4.6, t, '#ff3b30', .72); K.tell('Yine de yürüdü.', 30, 2.6, 5, 7.6, t, '#ff3b30', .72); return { amb: [1, 1, 1], set: 'isik' }; } },   // sessizlik
 
     /* ---- 138-180: kopyalar dağılır ---- */
@@ -1781,7 +1782,8 @@ const KH = [0, 1, 2].map((k) => hat(k, [[11.5 - k * .1, 0, .07], [11.5 - k * .1,
   };
   const loops = [['islem', .1, 0, 68, 68.3], ['islem', .05, 68.3, 77, 78]];
 
-  const score = (I) => {
+  const kay = (t) => (t >= 116 ? t + UZA : t), score = (H) => {
+    const I = Object.fromEntries(Object.entries(H).map(([k, g]) => [k, (t, ...a) => g(kay(t), ...a)]));
     const { kick, clap, hat, sub, heart, drop, riser, bell } = I, box = (t, m, v = .16, l) => I.box(t, m, v * 1.8, l), pad = (t, n, l, v = .035) => I.pad(t, n, l, v * 1.8), pluck = (t, m, v = .22, l) => I.pluck(t, m, v * 1.8, l);
     const EZ = [69, 76, 72, 76, 65, 72, 69, 72], EZM = [72, 79, 76, 79, 69, 76, 72, 76], nabiz = (a, b, d, v, w = v) => { for (let t = a; t < b - .01; t += d) heart(t, lerp(v, w, (t - a) / (b - a))); }, cinla = (a, ns, d = .5, v = .13, l = 2) => ns.forEach((n, i) => n && box(a + i * d, n, v, l));   // EZM: Joseph'in ezgisi ilk kez majör
     /* 0-64: makinenin önü */
@@ -1793,7 +1795,7 @@ const KH = [0, 1, 2].map((k) => hat(k, [[11.5 - k * .1, 0, .07], [11.5 - k * .1,
     /* 78-130: ışığın içi; her yüzle bir ses daha katılır */
     pad(78, [48, 55, 60], 5, .03); pad(82, [45, 52, 60], 5, .032); cinla(82.2, [72, 0, 79, 0, 76, 0, 79], .5, .11, 3);
     const AK = [[48, 55, 60, 64], [43, 50, 59, 62], [45, 52, 60, 64], [41, 48, 57, 60]];
-    for (let i = 0; i < 60; i++) { const t = 86 + i * .5, u = i / 60; box(t, EZM[i % 8], .1 + u * .06, 2); if (u > .13) pluck(t, AK[(i >> 2) % 4][i % 4], .08 + u * .1, .5); if (i % 4 === 0) { pad(t, AK[(i >> 2) % 4], 2.5, .02 + u * .024); sub(t, AK[(i >> 2) % 4][0] - 12, 1.4, .2 + u * .25); } if (u > .4 && i % 2 === 0) kick(t, .2 + u * .35); if (u > .53) { hat(t + .25, .05 + u * .05, .05); if (i % 4 === 2) clap(t, .1 + u * .14); } if (u > .67) bell(t + .25, EZM[(i + 2) % 8] + 12, .035, .5); }
+    for (let i = 0; i < 60 + UZA * 2; i++) { const t = 86 + i * .5, u = i / (60 + UZA * 2); H.box(t, EZM[i % 8], (.1 + u * .06) * 1.8, 2); if (u > .13) H.pluck(t, AK[(i >> 2) % 4][i % 4], (.08 + u * .1) * 1.8, .5); if (i % 4 === 0) { H.pad(t, AK[(i >> 2) % 4], 2.5, (.02 + u * .024) * 1.8); H.sub(t, AK[(i >> 2) % 4][0] - 12, 1.4, .2 + u * .25); } if (u > .4 && i % 2 === 0) H.kick(t, .2 + u * .35); if (u > .53) { H.hat(t + .25, .05 + u * .05, .05); if (i % 4 === 2) H.clap(t, .1 + u * .14); } if (u > .67) H.bell(t + .25, EZM[(i + 2) % 8] + 12, .035, .5); }
     pad(116, [41, 48, 57, 60], 5, .04); pad(120.4, [43, 50, 59, 62], 5, .04); pad(124.6, [48, 55, 60, 64, 67], 6, .05); cinla(116.4, [72, 0, 0, 76], .5, .13, 3); cinla(124.4, [72, 79, 76, 79, 84], .5, .16, 3.4); riser(127.4, 2.4);
     /* 130-138: sessizlik, tek nota */
     box(132, 72, .16, 4); box(135, 64, .14, 4);
@@ -1804,7 +1806,8 @@ const KH = [0, 1, 2].map((k) => hat(k, [[11.5 - k * .1, 0, .07], [11.5 - k * .1,
     pad(196.4, [45, 52, 60], 5.4, .032); [69, 76, 72, 76, 65, 72, 69, 72].forEach((m, i) => box(196.8 + i * .55, m, .13, 2.8)); drop(201.6, .3, 1); pad(201.6, [41, 48, 57, 60], 5, .04); box(201.7, 81, .16, 4); pad(205.4, [48, 55, 60, 64], 5, .04); cinla(205.6, [72, 79, 76, 79], .6, .14, 3);
     for (let b = 0; b < 3; b++) { pad(210 + b * 4, AK[b], 4.8, .034); EZM.forEach((m, i) => box(210 + b * 4 + i * .5, m, .12 - b * .01, 2.4)); } pad(222, [48, 55, 60, 64], 6, .034); cinla(222.4, [72, 0, 79, 0, 76], .6, .12, 3.6); nabiz(224, 228, 1, .3, .4); drop(228.6, .5, 2.4); pad(228.6, [36, 48, 55, 60], 3.4, .05); box(228.8, 72, .18, 3.2); box(229.8, 76, .12, 2.2);
   };
-  PERDE.push({ dur: 232, film, caps, cards, pulse: [0, 0], title: [228.6, 'SON KOPYA', "Joseph Warton'ın son hikâyesi"], fx, loops, score });
+  PERDE.push({ kazanc: 1.0221, dur: 232 + UZA, film: film.map((s) => (s.t[0] >= 116 ? { ...s, t: s.t.map((v) => v + UZA) } : s)), caps, cards, pulse: [0, 0], title: [228.6 + UZA, 'SON KOPYA', "Joseph Warton'ın son hikâyesi"], loops, score,
+    fx: (add, steps) => fx((t, ...a) => add(kay(t), ...a), (a, b, ...r) => steps(kay(a), kay(b), ...r)) });
 }
 </script>
 <script>
@@ -1816,15 +1819,18 @@ function cues(build) {                                                       // 
   return L;
 }
 
-/* Çalgılar kısa parçalar halinde bir kez işlenip yerlerine eklenir; bütün şarkıyı canlı kurmaktan çok daha hızlıdır. */
-let sesler;                                                                    // çözülmüş efektler; perdeli filmde her perde aynılarını kullanır
-async function makeTrack(P = { dur: DUR, film: FILM, fx: FX, loops: LOOPS, score }) {
-  const SR = 44100, N = SR * P.dur, hz = (m) => 440 * 2 ** ((m - 69) / 12), notes = [], kinds = {};
+/* Çalgılar kısa parçalar halinde bir kez işlenip yerlerine eklenir; bütün şarkıyı canlı kurmaktan çok daha hızlıdır.
+   Kısa bölümlerin sesi tek seferde (makeTrack), uzun filminki çalmadan hemen önce kısa lokmalarla (isle(a, b)) hazırlanır; böylece bellekte dakikalarca ses durmaz. */
+let sesYol = {}, RND, IR;                                              // çözülmüş efektler ve hepsinin kullandığı gürültü
+const sesCoz = (ac, k) => (sesYol[k] ??= ac.decodeAudioData(Uint8Array.from(atob(ASSETS.snd[k]), (c) => c.charCodeAt(0)).buffer).catch(() => null));   // tarayıcı açamazsa o ses atlanır
+const makeTrack = (P) => yapimci(P || { dur: DUR, film: FILM, fx: FX, loops: LOOPS, score }).isle();
+function yapimci(P) {
+  const SR = 44100, hz = (m) => 440 * 2 ** ((m - 69) / 12), notes = [], kinds = {};
   let ac, mus, drive, rev;                                                   // o an işlenen parçanın çıkışları
   const env = (v, len, to, a = .002) => { const g = ac.createGain(); g.gain.setValueAtTime(.0001, 0); g.gain.exponentialRampToValueAtTime(v, a); g.gain.exponentialRampToValueAtTime(.0001, len); g.connect(to); return g; };
   const gain = (v, to) => { const g = ac.createGain(); g.gain.value = v; g.connect(to); return g; };
   const osc = (type, f, len, to, t = 0) => { const o = ac.createOscillator(); o.type = type; o.frequency.value = f; o.connect(to); o.start(t); o.stop(t + len); return o; };
-  const rnd = new Float32Array(SR * 3.1); for (let i = 0; i < rnd.length; i++) rnd[i] = hash(i, 3) * 2 - 1;
+  const rnd = (RND ??= Float32Array.from({ length: SR * 3.1 }, (_, i) => hash(i, 3) * 2 - 1));
   const hiss = (t, len, v, type, f, to) => { const s = ac.createBufferSource(), b = ac.createBiquadFilter(), n = ac.createBuffer(1, rnd.length, SR), g = ac.createGain(); n.copyToChannel(rnd, 0); s.buffer = n; b.type = type; b.frequency.value = f; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + len); s.connect(b); b.connect(g); g.connect(to); s.start(t, .3); s.stop(t + len); return b; };
   const inst = (name, build) => (t, v, len, ...arg) => { const k = [name, len, ...arg].join('|'); kinds[k] ??= { len, run: () => build(len, ...arg) }; notes.push([t, v, k]); };
   const I = {
@@ -1846,34 +1852,42 @@ async function makeTrack(P = { dur: DUR, film: FILM, fx: FX, loops: LOOPS, score
   P.score({ kick, clap, hat, sub, bell, box, pad, pluck, heart, drop, riser });
   for (const s of P.film) if (s.freeze) drop(s.t[0] + s.freeze[0] - .05, s.boom ?? 1.1, 1.5);   // boom: ölüm vuruşunun gücü
 
-  /* parçaları işle, üç hatta (temiz, bozuk, yankı) topla */
-  await Promise.all(Object.values(kinds).map((k) => {
-    ac = new OfflineAudioContext(3, Math.ceil(k.len * SR), SR); const m = ac.createChannelMerger(3); m.connect(ac.destination);
-    [mus, drive, rev] = [0, 1, 2].map((i) => { const g = ac.createGain(); g.channelCount = 1; g.channelCountMode = 'explicit'; g.connect(m, 0, i); return g; });
-    k.run(); return ac.startRendering().then((b) => { k.b = [0, 1, 2].map((i) => b.getChannelData(i)); });
-  }));
-  const bus = [0, 1, 2].map(() => new Float32Array(N));
-  for (const [t, v, k] of notes) kinds[k].b.forEach((src, i) => { const out = bus[i], o = Math.round(t * SR), n = Math.min(src.length, N - o); for (let j = 0; j < n; j++) out[o + j] += src[j] * v; });
+  /* a..b arasını işler; aralık verilmezse bütün parçayı işleyip sesini en yükseğe göre ayarlar */
+  async function isle(a, b) {
+    const parca = a != null, A = parca ? Math.max(0, a - ON) : 0, B = parca ? Math.min(P.dur, b + EK) : P.dur, N = Math.round(SR * (B - A)), cal = notes.filter(([t, , k]) => t < B && t + kinds[k].len > A), lazim = new Set(cal.map((n) => n[2]));   // ON: yankı ve sıkıştırıcı otursun diye önden işlenip atılan süre
+    for (const k in kinds) if (!lazim.has(k)) kinds[k].b = null;
+    /* parçaları işle, üç hatta (temiz, bozuk, yankı) topla */
+    await Promise.all([...lazim].map((n) => {
+      const k = kinds[n]; if (k.b) return; ac = new OfflineAudioContext(3, Math.ceil(k.len * SR), SR); const m = ac.createChannelMerger(3); m.connect(ac.destination);
+      [mus, drive, rev] = [0, 1, 2].map((i) => { const g = ac.createGain(); g.channelCount = 1; g.channelCountMode = 'explicit'; g.connect(m, 0, i); return g; });
+      k.run(); return ac.startRendering().then((b) => { k.b = [0, 1, 2].map((i) => b.getChannelData(i)); });
+    }));
+    const bus = [0, 1, 2].map(() => new Float32Array(N));
+    for (const [t, v, k] of cal) kinds[k].b.forEach((src, i) => { const out = bus[i], o = Math.round(t * SR) - Math.round(A * SR), n = Math.min(src.length, N - o); for (let j = Math.max(0, -o); j < n; j++) out[o + j] += src[j] * v; });
 
-  /* son miks */
-  ac = new OfflineAudioContext(2, N, SR); const buf = sesler || {};
-  if (!sesler) await Promise.all(Object.entries(ASSETS.snd).map(async ([k, b]) => { try { buf[k] = await ac.decodeAudioData(Uint8Array.from(atob(b), (c) => c.charCodeAt(0)).buffer); } catch { /* tarayıcı açamazsa o ses atlanır */ } }));
-  sesler = buf; const comp = ac.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 5; comp.attack.value = .004; comp.release.value = .16; comp.connect(ac.destination);
-  const mix = gain(.9, comp), low = ac.createBiquadFilter(); low.type = 'lowpass'; low.frequency.value = 19000; low.Q.value = .8; low.connect(mix); const out3 = gain(.8, low);
-  const shape = ac.createWaveShaper(), curve = new Float32Array(1024); for (let i = 0; i < 1024; i++) curve[i] = Math.tanh((i / 512 - 1) * 2.6); shape.curve = curve; shape.connect(gain(.42, out3));
-  const ir = ac.createBuffer(2, SR * 2.2, SR); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] = (hash(i, c + 7) * 2 - 1) * (1 - i / d.length) ** 3.2; }
-  const hall = ac.createConvolver(); hall.buffer = ir; hall.connect(gain(.5, out3));
-  [out3, shape, hall].forEach((to, i) => { const b = ac.createBuffer(1, N, SR), s = ac.createBufferSource(); b.copyToChannel(bus[i], 0); s.buffer = b; s.connect(to); s.start(); });
-  /* ölümler: müzik suyun altına iner, kesmede geri gelir */
-  for (const s of P.film) if (s.freeze) { const a = s.t[0] + s.freeze[0] - .05, z = a + s.freeze[1] + .05; low.frequency.setValueAtTime(19000, a); low.frequency.exponentialRampToValueAtTime(260, a + .12); low.frequency.setValueAtTime(260, z - .3); low.frequency.exponentialRampToValueAtTime(19000, z); }
-  /* efektler */
-  const play = (k, t, v, r = 1, off = 0, dur) => { if (!buf[k]) return; const s = ac.createBufferSource(); s.buffer = buf[k]; s.playbackRate.value = r; s.connect(gain(v, mix)); dur ? s.start(t, off, dur) : s.start(t); };
-  for (const [t, k, v, r] of P.fx) play(k, t, v, r);
-  for (const [k, v, a, f, z = f + .15] of P.loops) if (buf[k]) { const s = ac.createBufferSource(), g = gain(v, mix); s.buffer = buf[k]; s.loop = true; g.gain.setValueAtTime(v, a); g.gain.setValueAtTime(v, f); g.gain.linearRampToValueAtTime(0, z); s.connect(g); s.start(a); s.stop(z); }
-  const out = await ac.startRendering(); let pk = 0; for (let c = 0; c < 2; c++) for (const v of out.getChannelData(c)) pk = Math.max(pk, Math.abs(v));
-  const n = pk ? .92 / pk : 1; for (let c = 0; c < 2; c++) { const d = out.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] *= n; }
-  out.missing = Object.keys(ASSETS.snd).filter((k) => !buf[k]); return out;
+    /* son miks */
+    ac = new OfflineAudioContext(2, N, SR); const C = ac, fx = P.fx.filter(([t]) => t < B && t > A - 30), lp = P.loops.filter(([, , t0, f, z = f + .15]) => t0 < B && z > A), ad = new Set(parca ? [...fx.map((f) => f[1]), ...lp.map((l) => l[0])] : Object.keys(ASSETS.snd)), buf = {};
+    for (const k of Object.keys(sesYol)) if (!ad.has(k)) delete sesYol[k]; await Promise.all([...ad].map(async (k) => { if (ASSETS.snd[k]) { const q = await sesCoz(C, k); if (q) buf[k] = q; } })); ac = C;
+    const comp = ac.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 5; comp.attack.value = .004; comp.release.value = .16; comp.connect(ac.destination);
+    const mix = gain(.9, comp), low = ac.createBiquadFilter(); low.type = 'lowpass'; low.frequency.value = 19000; low.Q.value = .8; low.connect(mix); const out3 = gain(.8, low);
+    const shape = ac.createWaveShaper(), curve = new Float32Array(1024); for (let i = 0; i < 1024; i++) curve[i] = Math.tanh((i / 512 - 1) * 2.6); shape.curve = curve; shape.connect(gain(.42, out3));
+    IR ??= [0, 1].map((c) => Float32Array.from({ length: SR * 2.2 }, (_, i) => (hash(i, c + 7) * 2 - 1) * (1 - i / (SR * 2.2)) ** 3.2)); const ir = ac.createBuffer(2, SR * 2.2, SR); IR.forEach((d, c) => ir.copyToChannel(d, c));
+    const hall = ac.createConvolver(); hall.buffer = ir; hall.connect(gain(.5, out3));
+    [out3, shape, hall].forEach((to, i) => { const b = ac.createBuffer(1, N, SR), s = ac.createBufferSource(); b.copyToChannel(bus[i], 0); s.buffer = b; s.connect(to); s.start(); });
+    /* ölümler: müzik suyun altına iner, kesmede geri gelir */
+    for (const s of P.film) if (s.freeze) { const f = s.t[0] + s.freeze[0] - .05 - A, z = f + s.freeze[1] + .05; if (z < 0 || f > B - A) continue; if (f >= 0) { low.frequency.setValueAtTime(19000, f); low.frequency.exponentialRampToValueAtTime(260, f + .12); } low.frequency.setValueAtTime(260, Math.max(0, z - .3)); low.frequency.exponentialRampToValueAtTime(19000, Math.max(.01, z)); }
+    /* efektler */
+    for (const [t, k, v, r = 1] of fx) { const q = buf[k]; if (!q || t + q.duration / r < A) continue; const s = ac.createBufferSource(); s.buffer = q; s.playbackRate.value = r; s.connect(gain(v, mix)); s.start(Math.max(0, t - A), Math.max(0, A - t) * r); }
+    for (const [k, v, t0, f, z = f + .15] of lp) if (buf[k]) { const s = ac.createBufferSource(), g = gain(v, mix), F = f - A, Z = z - A; s.buffer = buf[k]; s.loop = true; if (F >= 0) { g.gain.setValueAtTime(v, Math.max(0, t0 - A)); g.gain.setValueAtTime(v, F); } else g.gain.setValueAtTime(v * Z / (Z - F), 0); g.gain.linearRampToValueAtTime(0, Z); s.connect(g); s.start(Math.max(0, t0 - A), Math.max(0, A - t0) % buf[k].duration); s.stop(Z); }
+    const out = await ac.startRendering();
+    if (!parca) { let pk = 0; for (let c = 0; c < 2; c++) for (const v of out.getChannelData(c)) pk = Math.max(pk, Math.abs(v)); const n = pk ? .92 / pk : 1; for (let c = 0; c < 2; c++) { const d = out.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] *= n; } out.kazanc = n; sesYol = {}; RND = IR = null; for (const k in kinds) kinds[k].b = null; out.missing = Object.keys(ASSETS.snd).filter((k) => !buf[k]); return out; }
+    /* önden işlenen kısmı at; ekler komşu lokmayla üst üste binip birbirine karışır */
+    const o = Math.round(a * SR) - Math.round(A * SR), n = N - o, kis = new AudioBuffer({ length: n, numberOfChannels: 2, sampleRate: SR }), E = Math.round(EK * SR);
+    for (let c = 0; c < 2; c++) { const d = out.getChannelData(c), q = kis.getChannelData(c); for (let i = 0; i < n; i++) q[i] = clamp(d[o + i] * (P.kazanc || 1), -1, 1) * (a > 0 && i < E ? i / E : 1) * (b < P.dur - .001 && i >= n - E ? (n - i) / E : 1); } return kis;
+  }
+  return { isle, bosalt: () => { for (const k in kinds) kinds[k].b = null; } };
 }
+const ON = 3.2, EK = .03;
 </script>
 <script>
 'use strict';
@@ -1885,7 +1899,7 @@ for (const p of PERDE) {
   for (const f of cues(p.fx)) FX.push([f[0] + o, ...f.slice(1)]); for (const l of p.loops) LOOPS.push([l[0], l[1], ...l.slice(2).map((v) => v + o)]); NOTA.push([o, p.score]);
 }
 const DUR = bas, SON = PERDE[PERDE.length - 1], PULSE = SON.pulse, TITLE = [SON.title[0] + DUR - SON.dur, ...SON.title.slice(1)];
-const PARTS = PERDE.map((p) => ({ dur: p.dur, film: p.film, fx: cues(p.fx), loops: p.loops, score: p.score }));   // ses perde perde işlenir: 20 dakika tek parça belleğe sığmaz
+const PARTS = PERDE.map((p) => ({ dur: p.dur, film: p.film, fx: cues(p.fx), loops: p.loops, score: p.score, kazanc: p.kazanc }));   // ses lokma lokma işlenir; kazanc: bütün perde işlendiğinde bulunan ses ayarı (.92 / tepe)
 function score(I) { for (const [o, f] of NOTA) f(Object.fromEntries(Object.entries(I).map(([k, g]) => [k, (t, ...a) => g(t + o, ...a)]))); }
 </script>
 <script>
@@ -1896,19 +1910,16 @@ function score(I) { for (const [o, f] of NOTA) f(Object.fromEntries(Object.entri
   let E; try { E = Engine(cv, await loadAssets()); } catch (e) { console.error(e); }
   if (!E) { $('msg').textContent = 'Bu tarayıcı WebGL2 açamadı. Güncel Chrome, Edge veya Firefox ile dene.'; return; }
   const g = ov.getContext('2d'); let t = 3.4, playing = false, started = false, ac = null, vol, src = null, plan = [], base = 0, clock = 0, muted = false, busy = false;
-  /* ses arka planda hazırlanır; perdeli filmde (PARTS) perde perde, sırayla */
-  const parts = (typeof PARTS === 'undefined' ? [undefined] : PARTS), tracks = [], bufs = [], blobs = [], bitti = [], yol = []; let ends = 0; const O = parts.map((p) => { const o = ends; ends += p ? p.dur : DUR; return o; });
-  for (const [i, p] of parts.entries()) tracks.push((tracks[i - 1] || Promise.resolve()).then(() => makeTrack(p)).catch((e) => { console.error(e); return null; }).then((b) => { bitti[i] = true; if (parts.length > 1 && b) blobs[i] = paket(b); if (parts.length < 2 || yakin(i)) bufs[i] = b; }));
-  /* uzun filmde bellek: biten perdenin sesi 16 bit saklanır, yalnız çalan ve sıradaki perde açık durur */
-  const yakin = (i) => { const p = partAt(t); return i === p || i === p + 1; }, eksik = (i) => parts.length > 1 && !bufs[i] && !(bitti[i] && !blobs[i]);
-  function paket(b) { const L = b.getChannelData(0), R = b.getChannelData(1), o = new Int16Array(L.length * 2); for (let k = 0; k < L.length; k++) { o[k * 2] = L[k] * 32767; o[k * 2 + 1] = R[k] * 32767; } return { n: L.length, hz: b.sampleRate, veri: new Blob([o]) }; }
-  const getir = (i) => (bufs[i] || !blobs[i] ? null : (yol[i] ??= (async () => {
-    const { n, hz, veri } = blobs[i], o = new Int16Array(await veri.arrayBuffer()), b = new AudioBuffer({ length: n, numberOfChannels: 2, sampleRate: hz }), L = b.getChannelData(0), R = b.getChannelData(1);
-    for (let k = 0; k < n; k++) { L[k] = o[k * 2] / 32767; R[k] = o[k * 2 + 1] / 32767; if (k % 1e6 === 999999) await new Promise((r) => setTimeout(r)); }
-    if (yakin(i)) bufs[i] = b; yol[i] = null;
-  })()));
-  const ayikla = () => { if (parts.length > 1) for (let i = 0; i < parts.length; i++) yakin(i) ? getir(i) : (bufs[i] = undefined); };
-  const partAt = (s) => Math.max(0, O.findLastIndex((o) => s >= o));
+  /* ses: kısa bölümde tek parça; perdeli uzun filmde (PARTS) 15 saniyelik lokmalar, yalnız çalan ve sıradaki ikisi bellekte */
+  const uzun = typeof PARTS !== 'undefined', parts = [], bufs = [], yol = [], bozuk = [], tracks = []; let sira = Promise.resolve(), sonYap = null;
+  if (uzun) { let o = 0; for (const p of PARTS) { const yap = yapimci(p), n = Math.ceil(p.dur / 15); for (let i = 0; i < n; i++) parts.push({ yap, bas: o + p.dur * i / n, a: p.dur * i / n, b: p.dur * (i + 1) / n }); o += p.dur; } }
+  else { parts.push({ bas: 0 }); tracks.push(makeTrack().catch((e) => { console.error(e); return null; }).then((b) => (bufs[0] = b))); }
+  const O = parts.map((p) => p.bas), partAt = (s) => Math.max(0, O.findLastIndex((o) => s >= o)), yakin = (i) => { const p = partAt(t); return i >= p && i <= p + 2; }, eksik = (i) => uzun && !bufs[i] && !bozuk[i];
+  const getir = (i) => (yol[i] ??= (sira = sira.then(async () => {
+    if (yakin(i) && !bufs[i]) try { const p = parts[i]; if (sonYap && sonYap !== p.yap) sonYap.bosalt(); sonYap = p.yap; const b = await p.yap.isle(p.a, p.b); if (yakin(i)) bufs[i] = b; } catch (e) { console.error(e); bozuk[i] = true; } yol[i] = null;
+  })));
+  const ayikla = () => { if (uzun) for (let i = 0; i < parts.length; i++) if (!yakin(i)) bufs[i] = undefined; else if (eksik(i) && !yol[i]) getir(i); };
+  async function hazirla() { if (!uzun) return tracks[0]; while (eksik(partAt(t))) await getir(partAt(t)); }
   function fit() {
     const r = stage.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2), w = Math.max(320, Math.min(1920, Math.round(r.width * d))), h = Math.round(w * 9 / 16);
     E.resize(w, h); if (ov.width !== w || ov.height !== h) { ov.width = w; ov.height = h; }
@@ -1931,12 +1942,12 @@ function score(I) { for (const [o, f] of NOTA) f(Object.fromEntries(Object.entri
     requestAnimationFrame(frame);
   }
   async function bekle() {                                                    // sıradaki perdenin sesi henüz hazır değil
-    setPlay(false); draw(); busy = true; $('play').textContent = 'Ses hazırlanıyor'; await tracks[partAt(t)]; await getir(partAt(t)); busy = false; requestAnimationFrame(frame); setPlay(true);
+    setPlay(false); draw(); busy = true; $('play').textContent = 'Ses hazırlanıyor'; await hazirla(); busy = false; requestAnimationFrame(frame); setPlay(true);
   }
   async function begin(from = 0) {
     if (busy) return; busy = true;
     $('again').hidden = true; $('start').disabled = true; $('start').textContent = $('play').textContent = 'Ses hazırlanıyor';
-    try { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); vol = ac.createGain(); vol.gain.value = muted ? 0 : 1; vol.connect(ac.destination); } t = from; await tracks[partAt(from)]; await getir(partAt(from)); await ac.resume(); } catch (e) { console.error(e); }
+    try { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); vol = ac.createGain(); vol.gain.value = muted ? 0 : 1; vol.connect(ac.destination); } t = from; await hazirla(); await ac.resume(); } catch (e) { console.error(e); }
     $('intro').hidden = true; started = true; busy = false; t = from; setPlay(true);
   }
   const toggle = () => { if (busy) return; if (!ac) return begin(started && t < DUR ? t : 0); if (t >= DUR) return begin(); setPlay(!playing); };
@@ -1949,7 +1960,7 @@ function score(I) { for (const [o, f] of NOTA) f(Object.fromEntries(Object.entri
   let idle; const wake = () => { stage.classList.remove('idle'); clearTimeout(idle); idle = setTimeout(() => stage.classList.add('idle'), 2200); };
   stage.addEventListener('pointermove', wake); stage.addEventListener('pointerdown', wake); wake();
   new ResizeObserver(() => { fit(); draw(); }).observe(stage);
-  window.seek = (s) => { started = true; $('intro').hidden = true; setPlay(false); t = s; fit(); draw(); }; window.filmTracks = tracks; window.filmTrack = tracks[0];
+  window.seek = (s) => { started = true; $('intro').hidden = true; setPlay(false); t = s; fit(); draw(); }; window.filmTracks = tracks; window.filmTrack = tracks[0]; window.sesDurumu = () => bufs.filter(Boolean).length;
   $('start').disabled = false; fit(); draw(); requestAnimationFrame(frame);
 })();
 </script>

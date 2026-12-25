@@ -274,6 +274,6 @@
     for (let t = 0, i = 0; t < 17.4; t += .5, i++) { kick(t, .65); if (i % 2) clap(t, .3); for (const d of [0, .25]) { sub(t + d, B[(i >> 1) % 8], .18, .42); hat(t + d, .1, .05); } if (t >= 8) box(t, E[i % 8], .24, 1); if (t >= 8 && i % 4 === 0) pad(t, [[45, 52, 57, 60], [41, 48, 57, 60], [38, 50, 57, 62], [40, 47, 56, 59]][(i >> 2) % 4], 2.2, .045); }
     riser(16.4, 1.5); for (let t = 18, i = 0; t < 26; t += .5, i++) { I_pluck(t, [33, 40, 36, 40, 32, 39, 36, 39][i % 8]); if (i % 2) hat(t, .08, .04); } function I_pluck(t, m) { sub(t, m, .3, .34); }
   };
-  PERDE.push({ dur: 300 + KAY, film: [...acilis, ...film.map((s) => ({ ...s, t: s.t.map(k1) }))], caps: caps.map(([a, b, ...r]) => [k1(a), k1(b), ...r]), cards: [[1.2, '4. PERDE', 'KORKMAYANLAR'], ...cards.map(([a, ...r]) => [k1(a), ...r])], pulse: [0, 0], title: [297.6 + KAY, '4. PERDENİN SONU', 'Son Kopya'],
+  PERDE.push({ kazanc: 0.7977, dur: 300 + KAY, film: [...acilis, ...film.map((s) => ({ ...s, t: s.t.map(k1) }))], caps: caps.map(([a, b, ...r]) => [k1(a), k1(b), ...r]), cards: [[1.2, '4. PERDE', 'KORKMAYANLAR'], ...cards.map(([a, ...r]) => [k1(a), ...r])], pulse: [0, 0], title: [297.6 + KAY, '4. PERDENİN SONU', 'Son Kopya'],
     fx: (add, steps) => { acilisFx(add, steps); fx((t, ...a) => add(t + KAY, ...a), (a, b, ...r) => steps(a + KAY, b + KAY, ...r)); }, loops: loops.map(([n, v, ...r]) => [n, v, ...r.map(k1)]), score: (I) => { acilisNota(I); score(kayan(I)); } });
 }

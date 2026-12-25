@@ -206,5 +206,5 @@
     for (let b = 0; b < 4; b++) { const t = 225 + b * 1.75; pad(t, [[45, 52, 57, 60], [41, 48, 57, 60], [38, 50, 57, 62], [40, 47, 56, 59]][b], 2.1, .034); [[69, 76, 72], [65, 72, 69], [62, 69, 65], [64, 71, 68]][b].forEach((m, i) => box(t + i * .5, m, .16, 1.6)); } nabiz(228, 232, .5, .5, 1); riser(230.4, 1.6);
     drop(232.2, .9, 1.6); for (let t = 232.5; t < 238.5; t += .5) { const i = Math.round((t - 232.5) * 2); kick(t, .65); if (i % 2) clap(t, .3); for (const d of [0, .25]) { sub(t + d, [33, 33, 29, 29, 26, 26, 28, 28][i % 8], .18, .42); hat(t + d, .1, .05); } box(t, [69, 76, 72, 76, 65, 72, 69, 72, 64, 71, 68, 71][i % 12], .15, 1); } pad(232.5, [33, 45, 52, 57], 3, .036); pad(235.5, [28, 40, 47, 56], 3, .04); drop(237.6, .8, 2); pad(237.6, [33, 45, 52], 2.4, .04);
   };
-  PERDE.push({ dur: 240, film, caps, cards, pulse: [0, 0], title: [237.6, '3. PERDENİN SONU', 'Son Kopya'], fx, loops, score });
+  PERDE.push({ kazanc: 0.9598, dur: 240, film, caps, cards, pulse: [0, 0], title: [237.6, '3. PERDENİN SONU', 'Son Kopya'], fx, loops, score });
 }

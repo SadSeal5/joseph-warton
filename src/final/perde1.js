@@ -240,5 +240,5 @@
     for (let b = 0; b < 12; b++) { const t = 225 + b; if (b === 11) break; kick(t, 1); kick(t + .5, 1); if (b % 2) kick(t + .375, .7); clap(t + .5, .45); for (const d of [0, .25, .625]) sub(t + d, R[b], .2, .7); for (let s = 0; s < 8; s++) { hat(t + s * .125, s % 2 ? .07 : .14, .04); bell(t + s * .125, R[b] + 36 + A[s], (s % 4 ? .09 : .17) * Math.min(1, .5 + b * .1)); } }
     nabiz(236, 237.2, .3, .8); drop(237.25, .8, 2.6);
   };
-  PERDE.push({ dur: 240, film, caps, cards, pulse: [225, 236], title: [237.9, '1. PERDENİN SONU', 'Son Kopya'], fx, loops, score });
+  PERDE.push({ kazanc: 0.717, dur: 240, film, caps, cards, pulse: [225, 236], title: [237.9, '1. PERDENİN SONU', 'Son Kopya'], fx, loops, score });
 }

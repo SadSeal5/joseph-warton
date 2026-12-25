@@ -26,7 +26,8 @@
   const it = (t, L, k = 5) => sum(L, (v) => hit(t, v, k));                       // makinenin itişi
 
   /* ---- ışığın içi ---- */
-  const YUZ = [['bot', 'Isırmaz bu.'], ['sci', 'Ben hesapladım.'], ['sec', 'Bir daha.'], ['cap', 'Gel de al.'], ['hain', 'Korkmuyorum.'], ['rd', 'Güzel.'], ['muh', 'Yarın.'], ['mad', 'Hepsi benim.'], ['rah', 'Herkes affedilir.'], ['kap', 'Demek korkmak buymuş.'], ['tem', 'Kural kuraldır.'], ['asg', 'Artık çalışanım.'], ['bar', 'Kime?'], ['mah', 'Fark etmez.'], ['dr', 'Biz yaşadık.']], ARA = 1.9;
+  /* her klon kendi hikâyesinden bir nasihat verir; sonuncusunu yerine yatırdığı ilk kopya söyler */
+  const YUZ = [['bot', 'Isırsa da sev.'], ['sci', 'Her şeyi hesaplayamazsın.'], ['sec', 'Düşersen bir daha kalk.'], ['cap', 'Geri adım da bir ölümdür.'], ['hain', 'Korkusuzluk cesaret değil.'], ['rd', 'Yansan da merak et.'], ['muh', 'Yarına bırakma.'], ['mad', 'Yanında bir şey götüremezsin.'], ['rah', 'Önce kendini affet.'], ['kap', 'Korkmak ayıp değil.'], ['tem', 'Arkanda bir iz bırak.'], ['asg', 'Bir gün de bir ömürdür.'], ['bar', 'Bardağını sonuna kadar iç.'], ['mah', 'Kapıdan çık. Nereye olursa.'], ['dr', 'Sonu var diye değerli.']], ARA = 2.6, UZA = 10;   // UZA: yüzler sahnesinin uzaması, sonrası bu kadar kayar
   function isik(K, x, c, g = 1) {                                               // zemini ve ufku olmayan aydınlık
     K.door = 0; K.face('white', x - 30, x + 30, -6, 12, -5, { tint: c, e: 1 }); K.flat('white', x - 30, -5, x + 30, 12, 0, { tint: c.map((v) => v * .94), e: 1 }); K.light(x, 2, 5, 8, [1, 1, 1], .55 * g);
     for (let i = 0; i < 46; i++) { const X = x + ((hash(i, 81) * 16 - K.rt * (.4 + hash(i, 82) * .8)) % 16 + 16) % 16 - 8, y = hash(i, 83) * 2.6; K.bit(X, y, hash(i, 84) * 5 - 1.5, .014 + hash(i, 85) * .016, mix3([1, .5, .4], [1, 1, 1], g), .75); }
@@ -56,13 +57,13 @@
     /* ---- 78-137: ışığın içi ---- */
     { t: [78, 86], cam: [[0, 2, .7, 2.8, 3.6, 18, 0], [8, 3, .72, 2.8, 3, 17, 0]], draw(K, t) {   // ilk adım
       const k = ss(0, 8, t), c = mix3([.62, .16, .13], [.78, .3, .22], k), dur = t < 2.6; isik(K, 2.4, c, .3); joe(K, 2 + Math.max(0, t - 2.6) * .22, 2.6, dur ? 'e' : inR(t, 3.4, 6.6) ? 's' : 'e', { shake: dur ? .11 : 0 }); K.tell('Geçti.', 2.5, 2.6, 4.2, 6.2, t, COL.joe, 1.4); beyaz(K, 1 - ss(0, 1.2, t), 5); return { amb: [.75, .6, .58], set: 'isik' }; } },
-    { t: [86, 116], cam: Array.from({ length: 17 }, (_, i) => [i * 2, 3.9 + i * 2 / ARA * 1.55, .72, 2.4, 4.3, 18, 0]), draw(K, t) {   // yüzler
-      const X = 3 + t / ARA * 1.55, k = t / 30; isik(K, X, mix3([.78, .3, .22], [.8, .77, .7], k ** .8), .3 + k * .5);
-      YUZ.forEach(([n, s], i) => { const x = 3.9 + i * 1.55, a = i * ARA + .1, u = t - a, g = ss(-1.2, -.4, u); if (u < -1.3 || x < X - 4.5) return; cekirdek(K, n, u > -.2 && u < 1.6 ? 's' : u >= 1.6 ? 'e' : 's', x, 1.55, { a: .86 * g, sc: 1 - ss(.6, 1.7, u), e: .3 }); K.tell(s, x, 1.55, a, a + 1.7, t, '#ffc9a0', 1.42); }); joe(K, X, 2.7, 'e', { shake: 0 });
+    { t: [86, 116 + UZA], cam: Array.from({ length: 22 }, (_, i) => [i * 2, 3.9 + i * 2 / ARA * 1.55, .72, 2.4, 4.3, 18, 0]), draw(K, t) {   // yüzler
+      const X = 3 + t / ARA * 1.55, k = t / (30 + UZA); isik(K, X, mix3([.78, .3, .22], [.8, .77, .7], k ** .8), .3 + k * .5);
+      YUZ.forEach(([n, s], i) => { const x = 4.75 + i * 1.55, a = i * ARA + .1, u = t - a, g = ss(-1.2, -.4, u); if (u < -1.3 || x < X - 4.5) return; cekirdek(K, n, u > -.2 && u < 1.6 ? 's' : u >= 1.6 ? 'e' : 's', x, 1.55, { a: .86 * g, sc: 1 - ss(.6, 1.7, u), e: .3 }); K.tell(s, x, 1.55, a, a + ARA - .15, t, '#ffc9a0', 1.42); }); joe(K, X, 2.7, 'e', { shake: 0 });
       return { amb: mix3([.75, .6, .58], [.95, .93, .9], k), set: 'isik' }; } },
     { t: [116, 130], cam: [[0, 30.2, .72, 2.5, 3.8, 18, 0], [14, 30.4, .78, 2.6, 2.7, 17, 0]], draw(K, t) {   // sabah oldu mu
       const x = lerp(28.4, 29.9, ss(0, 2, t)), g = ss(10.6, 14, t); isik(K, 30.2, mix3([.8, .77, .7], [1, .97, .92], ss(8, 13, t)), 1); joe(K, x + g * 3.4, 2.7, 'e'); cekirdek(K, 'joe', 'w', 30.9, 2.6, { a: .9 * (1 - ss(10.4, 12.4, t)), sc: 0, e: .3 });
-      K.tell('S-sabah oldu mu?', 30.9, 2.6, 2.4, 4, t, '#ffc9a0', 1.42); K.tell('Oldu.', 29.9, 2.7, 4.3, 5.4, t, COL.joe, 1.42); K.tell('K-kim Joseph Warton olacak?', 30.7, 2.6, 5.8, 7.8, t, '#ffc9a0', 1.42); K.tell('Bugün ben.', 29.9, 2.7, 8.2, 10, t, COL.joe, 1.42); beyaz(K, ss(11.6, 13.8, t), 4.4); return { amb: [.95, .93, .9], set: 'isik' }; } },
+      K.tell('S-sabah oldu mu?', 30.9, 2.6, 2.4, 4, t, '#ffc9a0', 1.42); K.tell('Oldu.', 29.9, 2.7, 4.3, 5.4, t, COL.joe, 1.42); K.tell('Yaşamak için ölüme hazır olmalısın.', 30.6, 2.6, 5.7, 8.6, t, '#ffc9a0', 1.42); K.tell('Hazırım.', 29.9, 2.7, 8.9, 10.5, t, COL.joe, 1.42); beyaz(K, ss(11.6, 13.8, t), 4.4); return { amb: [.95, .93, .9], set: 'isik' }; } },
     { t: [130, 138], cam: [[0, 30, .72, 2.5, 3.6, 18, 0]], draw(K, t) { K.door = 0; beyaz(K, 1, 2); K.tell('Joseph Warton korkuyordu.', 30, 2.6, 2, 4.6, t, '#ff3b30', .72); K.tell('Yine de yürüdü.', 30, 2.6, 5, 7.6, t, '#ff3b30', .72); return { amb: [1, 1, 1], set: 'isik' }; } },   // sessizlik
 
     /* ---- 138-180: kopyalar dağılır ---- */
@@ -112,7 +113,8 @@
   };
   const loops = [['islem', .1, 0, 68, 68.3], ['islem', .05, 68.3, 77, 78]];
 
-  const score = (I) => {
+  const kay = (t) => (t >= 116 ? t + UZA : t), score = (H) => {
+    const I = Object.fromEntries(Object.entries(H).map(([k, g]) => [k, (t, ...a) => g(kay(t), ...a)]));
     const { kick, clap, hat, sub, heart, drop, riser, bell } = I, box = (t, m, v = .16, l) => I.box(t, m, v * 1.8, l), pad = (t, n, l, v = .035) => I.pad(t, n, l, v * 1.8), pluck = (t, m, v = .22, l) => I.pluck(t, m, v * 1.8, l);
     const EZ = [69, 76, 72, 76, 65, 72, 69, 72], EZM = [72, 79, 76, 79, 69, 76, 72, 76], nabiz = (a, b, d, v, w = v) => { for (let t = a; t < b - .01; t += d) heart(t, lerp(v, w, (t - a) / (b - a))); }, cinla = (a, ns, d = .5, v = .13, l = 2) => ns.forEach((n, i) => n && box(a + i * d, n, v, l));   // EZM: Joseph'in ezgisi ilk kez majör
     /* 0-64: makinenin önü */
@@ -124,7 +126,7 @@
     /* 78-130: ışığın içi; her yüzle bir ses daha katılır */
     pad(78, [48, 55, 60], 5, .03); pad(82, [45, 52, 60], 5, .032); cinla(82.2, [72, 0, 79, 0, 76, 0, 79], .5, .11, 3);
     const AK = [[48, 55, 60, 64], [43, 50, 59, 62], [45, 52, 60, 64], [41, 48, 57, 60]];
-    for (let i = 0; i < 60; i++) { const t = 86 + i * .5, u = i / 60; box(t, EZM[i % 8], .1 + u * .06, 2); if (u > .13) pluck(t, AK[(i >> 2) % 4][i % 4], .08 + u * .1, .5); if (i % 4 === 0) { pad(t, AK[(i >> 2) % 4], 2.5, .02 + u * .024); sub(t, AK[(i >> 2) % 4][0] - 12, 1.4, .2 + u * .25); } if (u > .4 && i % 2 === 0) kick(t, .2 + u * .35); if (u > .53) { hat(t + .25, .05 + u * .05, .05); if (i % 4 === 2) clap(t, .1 + u * .14); } if (u > .67) bell(t + .25, EZM[(i + 2) % 8] + 12, .035, .5); }
+    for (let i = 0; i < 60 + UZA * 2; i++) { const t = 86 + i * .5, u = i / (60 + UZA * 2); H.box(t, EZM[i % 8], (.1 + u * .06) * 1.8, 2); if (u > .13) H.pluck(t, AK[(i >> 2) % 4][i % 4], (.08 + u * .1) * 1.8, .5); if (i % 4 === 0) { H.pad(t, AK[(i >> 2) % 4], 2.5, (.02 + u * .024) * 1.8); H.sub(t, AK[(i >> 2) % 4][0] - 12, 1.4, .2 + u * .25); } if (u > .4 && i % 2 === 0) H.kick(t, .2 + u * .35); if (u > .53) { H.hat(t + .25, .05 + u * .05, .05); if (i % 4 === 2) H.clap(t, .1 + u * .14); } if (u > .67) H.bell(t + .25, EZM[(i + 2) % 8] + 12, .035, .5); }
     pad(116, [41, 48, 57, 60], 5, .04); pad(120.4, [43, 50, 59, 62], 5, .04); pad(124.6, [48, 55, 60, 64, 67], 6, .05); cinla(116.4, [72, 0, 0, 76], .5, .13, 3); cinla(124.4, [72, 79, 76, 79, 84], .5, .16, 3.4); riser(127.4, 2.4);
     /* 130-138: sessizlik, tek nota */
     box(132, 72, .16, 4); box(135, 64, .14, 4);
@@ -135,5 +137,6 @@
     pad(196.4, [45, 52, 60], 5.4, .032); [69, 76, 72, 76, 65, 72, 69, 72].forEach((m, i) => box(196.8 + i * .55, m, .13, 2.8)); drop(201.6, .3, 1); pad(201.6, [41, 48, 57, 60], 5, .04); box(201.7, 81, .16, 4); pad(205.4, [48, 55, 60, 64], 5, .04); cinla(205.6, [72, 79, 76, 79], .6, .14, 3);
     for (let b = 0; b < 3; b++) { pad(210 + b * 4, AK[b], 4.8, .034); EZM.forEach((m, i) => box(210 + b * 4 + i * .5, m, .12 - b * .01, 2.4)); } pad(222, [48, 55, 60, 64], 6, .034); cinla(222.4, [72, 0, 79, 0, 76], .6, .12, 3.6); nabiz(224, 228, 1, .3, .4); drop(228.6, .5, 2.4); pad(228.6, [36, 48, 55, 60], 3.4, .05); box(228.8, 72, .18, 3.2); box(229.8, 76, .12, 2.2);
   };
-  PERDE.push({ dur: 232, film, caps, cards, pulse: [0, 0], title: [228.6, 'SON KOPYA', "Joseph Warton'ın son hikâyesi"], fx, loops, score });
+  PERDE.push({ kazanc: 1.0221, dur: 232 + UZA, film: film.map((s) => (s.t[0] >= 116 ? { ...s, t: s.t.map((v) => v + UZA) } : s)), caps, cards, pulse: [0, 0], title: [228.6 + UZA, 'SON KOPYA', "Joseph Warton'ın son hikâyesi"], loops, score,
+    fx: (add, steps) => fx((t, ...a) => add(kay(t), ...a), (a, b, ...r) => steps(kay(a), kay(b), ...r)) });
 }

@@ -211,5 +211,5 @@
     kutu(214, 3, .16, -12, .75, .03); pad(222.6, [38, 45, 53], 2, .026); kutu(224, 3, .18, 0, .7, .028); box(232.5, 57, .18, 3); pad(232.4, [33, 45, 52], 4.4, .036); box(237.8, 64, .13, 2); drop(239.6, .5, 1.6); pad(236.4, [40, 47, 52], 3.4, .026); pad(239.6, [29, 41, 48], 3, .04);
     pad(242.3, [28, 40, 46], 3.4, .044); pad(245, [25, 37, 43], 3, .05); nabiz(242.5, 247, .75, .6, .9); riser(243, 1.4); drop(244.4, .7, 1.8); drop(247.2, .8, .75);
   };
-  PERDE.push({ dur: 248, film, caps, cards, pulse: [0, 0], title: [246, '2. PERDENİN SONU', 'Son Kopya'], fx, loops, score });
+  PERDE.push({ kazanc: 0.8402, dur: 248, film, caps, cards, pulse: [0, 0], title: [246, '2. PERDENİN SONU', 'Son Kopya'], fx, loops, score });
 }

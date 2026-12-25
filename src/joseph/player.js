@@ -5,19 +5,16 @@
   let E; try { E = Engine(cv, await loadAssets()); } catch (e) { console.error(e); }
   if (!E) { $('msg').textContent = 'Bu tarayıcı WebGL2 açamadı. Güncel Chrome, Edge veya Firefox ile dene.'; return; }
   const g = ov.getContext('2d'); let t = 3.4, playing = false, started = false, ac = null, vol, src = null, plan = [], base = 0, clock = 0, muted = false, busy = false;
-  /* ses arka planda hazırlanır; perdeli filmde (PARTS) perde perde, sırayla */
-  const parts = (typeof PARTS === 'undefined' ? [undefined] : PARTS), tracks = [], bufs = [], blobs = [], bitti = [], yol = []; let ends = 0; const O = parts.map((p) => { const o = ends; ends += p ? p.dur : DUR; return o; });
-  for (const [i, p] of parts.entries()) tracks.push((tracks[i - 1] || Promise.resolve()).then(() => makeTrack(p)).catch((e) => { console.error(e); return null; }).then((b) => { bitti[i] = true; if (parts.length > 1 && b) blobs[i] = paket(b); if (parts.length < 2 || yakin(i)) bufs[i] = b; }));
-  /* uzun filmde bellek: biten perdenin sesi 16 bit saklanır, yalnız çalan ve sıradaki perde açık durur */
-  const yakin = (i) => { const p = partAt(t); return i === p || i === p + 1; }, eksik = (i) => parts.length > 1 && !bufs[i] && !(bitti[i] && !blobs[i]);
-  function paket(b) { const L = b.getChannelData(0), R = b.getChannelData(1), o = new Int16Array(L.length * 2); for (let k = 0; k < L.length; k++) { o[k * 2] = L[k] * 32767; o[k * 2 + 1] = R[k] * 32767; } return { n: L.length, hz: b.sampleRate, veri: new Blob([o]) }; }
-  const getir = (i) => (bufs[i] || !blobs[i] ? null : (yol[i] ??= (async () => {
-    const { n, hz, veri } = blobs[i], o = new Int16Array(await veri.arrayBuffer()), b = new AudioBuffer({ length: n, numberOfChannels: 2, sampleRate: hz }), L = b.getChannelData(0), R = b.getChannelData(1);
-    for (let k = 0; k < n; k++) { L[k] = o[k * 2] / 32767; R[k] = o[k * 2 + 1] / 32767; if (k % 1e6 === 999999) await new Promise((r) => setTimeout(r)); }
-    if (yakin(i)) bufs[i] = b; yol[i] = null;
-  })()));
-  const ayikla = () => { if (parts.length > 1) for (let i = 0; i < parts.length; i++) yakin(i) ? getir(i) : (bufs[i] = undefined); };
-  const partAt = (s) => Math.max(0, O.findLastIndex((o) => s >= o));
+  /* ses: kısa bölümde tek parça; perdeli uzun filmde (PARTS) 15 saniyelik lokmalar, yalnız çalan ve sıradaki ikisi bellekte */
+  const uzun = typeof PARTS !== 'undefined', parts = [], bufs = [], yol = [], bozuk = [], tracks = []; let sira = Promise.resolve(), sonYap = null;
+  if (uzun) { let o = 0; for (const p of PARTS) { const yap = yapimci(p), n = Math.ceil(p.dur / 15); for (let i = 0; i < n; i++) parts.push({ yap, bas: o + p.dur * i / n, a: p.dur * i / n, b: p.dur * (i + 1) / n }); o += p.dur; } }
+  else { parts.push({ bas: 0 }); tracks.push(makeTrack().catch((e) => { console.error(e); return null; }).then((b) => (bufs[0] = b))); }
+  const O = parts.map((p) => p.bas), partAt = (s) => Math.max(0, O.findLastIndex((o) => s >= o)), yakin = (i) => { const p = partAt(t); return i >= p && i <= p + 2; }, eksik = (i) => uzun && !bufs[i] && !bozuk[i];
+  const getir = (i) => (yol[i] ??= (sira = sira.then(async () => {
+    if (yakin(i) && !bufs[i]) try { const p = parts[i]; if (sonYap && sonYap !== p.yap) sonYap.bosalt(); sonYap = p.yap; const b = await p.yap.isle(p.a, p.b); if (yakin(i)) bufs[i] = b; } catch (e) { console.error(e); bozuk[i] = true; } yol[i] = null;
+  })));
+  const ayikla = () => { if (uzun) for (let i = 0; i < parts.length; i++) if (!yakin(i)) bufs[i] = undefined; else if (eksik(i) && !yol[i]) getir(i); };
+  async function hazirla() { if (!uzun) return tracks[0]; while (eksik(partAt(t))) await getir(partAt(t)); }
   function fit() {
     const r = stage.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2), w = Math.max(320, Math.min(1920, Math.round(r.width * d))), h = Math.round(w * 9 / 16);
     E.resize(w, h); if (ov.width !== w || ov.height !== h) { ov.width = w; ov.height = h; }
@@ -40,12 +37,12 @@
     requestAnimationFrame(frame);
   }
   async function bekle() {                                                    // sıradaki perdenin sesi henüz hazır değil
-    setPlay(false); draw(); busy = true; $('play').textContent = 'Ses hazırlanıyor'; await tracks[partAt(t)]; await getir(partAt(t)); busy = false; requestAnimationFrame(frame); setPlay(true);
+    setPlay(false); draw(); busy = true; $('play').textContent = 'Ses hazırlanıyor'; await hazirla(); busy = false; requestAnimationFrame(frame); setPlay(true);
   }
   async function begin(from = 0) {
     if (busy) return; busy = true;
     $('again').hidden = true; $('start').disabled = true; $('start').textContent = $('play').textContent = 'Ses hazırlanıyor';
-    try { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); vol = ac.createGain(); vol.gain.value = muted ? 0 : 1; vol.connect(ac.destination); } t = from; await tracks[partAt(from)]; await getir(partAt(from)); await ac.resume(); } catch (e) { console.error(e); }
+    try { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); vol = ac.createGain(); vol.gain.value = muted ? 0 : 1; vol.connect(ac.destination); } t = from; await hazirla(); await ac.resume(); } catch (e) { console.error(e); }
     $('intro').hidden = true; started = true; busy = false; t = from; setPlay(true);
   }
   const toggle = () => { if (busy) return; if (!ac) return begin(started && t < DUR ? t : 0); if (t >= DUR) return begin(); setPlay(!playing); };
@@ -58,6 +55,6 @@
   let idle; const wake = () => { stage.classList.remove('idle'); clearTimeout(idle); idle = setTimeout(() => stage.classList.add('idle'), 2200); };
   stage.addEventListener('pointermove', wake); stage.addEventListener('pointerdown', wake); wake();
   new ResizeObserver(() => { fit(); draw(); }).observe(stage);
-  window.seek = (s) => { started = true; $('intro').hidden = true; setPlay(false); t = s; fit(); draw(); }; window.filmTracks = tracks; window.filmTrack = tracks[0];
+  window.seek = (s) => { started = true; $('intro').hidden = true; setPlay(false); t = s; fit(); draw(); }; window.filmTracks = tracks; window.filmTrack = tracks[0]; window.sesDurumu = () => bufs.filter(Boolean).length;
   $('start').disabled = false; fit(); draw(); requestAnimationFrame(frame);
 })();

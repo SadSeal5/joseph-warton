@@ -6,15 +6,18 @@ function cues(build) {                                                       // 
   return L;
 }
 
-/* Çalgılar kısa parçalar halinde bir kez işlenip yerlerine eklenir; bütün şarkıyı canlı kurmaktan çok daha hızlıdır. */
-let sesler;                                                                    // çözülmüş efektler; perdeli filmde her perde aynılarını kullanır
-async function makeTrack(P = { dur: DUR, film: FILM, fx: FX, loops: LOOPS, score }) {
-  const SR = 44100, N = SR * P.dur, hz = (m) => 440 * 2 ** ((m - 69) / 12), notes = [], kinds = {};
+/* Çalgılar kısa parçalar halinde bir kez işlenip yerlerine eklenir; bütün şarkıyı canlı kurmaktan çok daha hızlıdır.
+   Kısa bölümlerin sesi tek seferde (makeTrack), uzun filminki çalmadan hemen önce kısa lokmalarla (isle(a, b)) hazırlanır; böylece bellekte dakikalarca ses durmaz. */
+let sesYol = {}, RND, IR;                                              // çözülmüş efektler ve hepsinin kullandığı gürültü
+const sesCoz = (ac, k) => (sesYol[k] ??= ac.decodeAudioData(Uint8Array.from(atob(ASSETS.snd[k]), (c) => c.charCodeAt(0)).buffer).catch(() => null));   // tarayıcı açamazsa o ses atlanır
+const makeTrack = (P) => yapimci(P || { dur: DUR, film: FILM, fx: FX, loops: LOOPS, score }).isle();
+function yapimci(P) {
+  const SR = 44100, hz = (m) => 440 * 2 ** ((m - 69) / 12), notes = [], kinds = {};
   let ac, mus, drive, rev;                                                   // o an işlenen parçanın çıkışları
   const env = (v, len, to, a = .002) => { const g = ac.createGain(); g.gain.setValueAtTime(.0001, 0); g.gain.exponentialRampToValueAtTime(v, a); g.gain.exponentialRampToValueAtTime(.0001, len); g.connect(to); return g; };
   const gain = (v, to) => { const g = ac.createGain(); g.gain.value = v; g.connect(to); return g; };
   const osc = (type, f, len, to, t = 0) => { const o = ac.createOscillator(); o.type = type; o.frequency.value = f; o.connect(to); o.start(t); o.stop(t + len); return o; };
-  const rnd = new Float32Array(SR * 3.1); for (let i = 0; i < rnd.length; i++) rnd[i] = hash(i, 3) * 2 - 1;
+  const rnd = (RND ??= Float32Array.from({ length: SR * 3.1 }, (_, i) => hash(i, 3) * 2 - 1));
   const hiss = (t, len, v, type, f, to) => { const s = ac.createBufferSource(), b = ac.createBiquadFilter(), n = ac.createBuffer(1, rnd.length, SR), g = ac.createGain(); n.copyToChannel(rnd, 0); s.buffer = n; b.type = type; b.frequency.value = f; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + len); s.connect(b); b.connect(g); g.connect(to); s.start(t, .3); s.stop(t + len); return b; };
   const inst = (name, build) => (t, v, len, ...arg) => { const k = [name, len, ...arg].join('|'); kinds[k] ??= { len, run: () => build(len, ...arg) }; notes.push([t, v, k]); };
   const I = {
@@ -36,31 +39,39 @@ async function makeTrack(P = { dur: DUR, film: FILM, fx: FX, loops: LOOPS, score
   P.score({ kick, clap, hat, sub, bell, box, pad, pluck, heart, drop, riser });
   for (const s of P.film) if (s.freeze) drop(s.t[0] + s.freeze[0] - .05, s.boom ?? 1.1, 1.5);   // boom: ölüm vuruşunun gücü
 
-  /* parçaları işle, üç hatta (temiz, bozuk, yankı) topla */
-  await Promise.all(Object.values(kinds).map((k) => {
-    ac = new OfflineAudioContext(3, Math.ceil(k.len * SR), SR); const m = ac.createChannelMerger(3); m.connect(ac.destination);
-    [mus, drive, rev] = [0, 1, 2].map((i) => { const g = ac.createGain(); g.channelCount = 1; g.channelCountMode = 'explicit'; g.connect(m, 0, i); return g; });
-    k.run(); return ac.startRendering().then((b) => { k.b = [0, 1, 2].map((i) => b.getChannelData(i)); });
-  }));
-  const bus = [0, 1, 2].map(() => new Float32Array(N));
-  for (const [t, v, k] of notes) kinds[k].b.forEach((src, i) => { const out = bus[i], o = Math.round(t * SR), n = Math.min(src.length, N - o); for (let j = 0; j < n; j++) out[o + j] += src[j] * v; });
+  /* a..b arasını işler; aralık verilmezse bütün parçayı işleyip sesini en yükseğe göre ayarlar */
+  async function isle(a, b) {
+    const parca = a != null, A = parca ? Math.max(0, a - ON) : 0, B = parca ? Math.min(P.dur, b + EK) : P.dur, N = Math.round(SR * (B - A)), cal = notes.filter(([t, , k]) => t < B && t + kinds[k].len > A), lazim = new Set(cal.map((n) => n[2]));   // ON: yankı ve sıkıştırıcı otursun diye önden işlenip atılan süre
+    for (const k in kinds) if (!lazim.has(k)) kinds[k].b = null;
+    /* parçaları işle, üç hatta (temiz, bozuk, yankı) topla */
+    await Promise.all([...lazim].map((n) => {
+      const k = kinds[n]; if (k.b) return; ac = new OfflineAudioContext(3, Math.ceil(k.len * SR), SR); const m = ac.createChannelMerger(3); m.connect(ac.destination);
+      [mus, drive, rev] = [0, 1, 2].map((i) => { const g = ac.createGain(); g.channelCount = 1; g.channelCountMode = 'explicit'; g.connect(m, 0, i); return g; });
+      k.run(); return ac.startRendering().then((b) => { k.b = [0, 1, 2].map((i) => b.getChannelData(i)); });
+    }));
+    const bus = [0, 1, 2].map(() => new Float32Array(N));
+    for (const [t, v, k] of cal) kinds[k].b.forEach((src, i) => { const out = bus[i], o = Math.round(t * SR) - Math.round(A * SR), n = Math.min(src.length, N - o); for (let j = Math.max(0, -o); j < n; j++) out[o + j] += src[j] * v; });
 
-  /* son miks */
-  ac = new OfflineAudioContext(2, N, SR); const buf = sesler || {};
-  if (!sesler) await Promise.all(Object.entries(ASSETS.snd).map(async ([k, b]) => { try { buf[k] = await ac.decodeAudioData(Uint8Array.from(atob(b), (c) => c.charCodeAt(0)).buffer); } catch { /* tarayıcı açamazsa o ses atlanır */ } }));
-  sesler = buf; const comp = ac.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 5; comp.attack.value = .004; comp.release.value = .16; comp.connect(ac.destination);
-  const mix = gain(.9, comp), low = ac.createBiquadFilter(); low.type = 'lowpass'; low.frequency.value = 19000; low.Q.value = .8; low.connect(mix); const out3 = gain(.8, low);
-  const shape = ac.createWaveShaper(), curve = new Float32Array(1024); for (let i = 0; i < 1024; i++) curve[i] = Math.tanh((i / 512 - 1) * 2.6); shape.curve = curve; shape.connect(gain(.42, out3));
-  const ir = ac.createBuffer(2, SR * 2.2, SR); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] = (hash(i, c + 7) * 2 - 1) * (1 - i / d.length) ** 3.2; }
-  const hall = ac.createConvolver(); hall.buffer = ir; hall.connect(gain(.5, out3));
-  [out3, shape, hall].forEach((to, i) => { const b = ac.createBuffer(1, N, SR), s = ac.createBufferSource(); b.copyToChannel(bus[i], 0); s.buffer = b; s.connect(to); s.start(); });
-  /* ölümler: müzik suyun altına iner, kesmede geri gelir */
-  for (const s of P.film) if (s.freeze) { const a = s.t[0] + s.freeze[0] - .05, z = a + s.freeze[1] + .05; low.frequency.setValueAtTime(19000, a); low.frequency.exponentialRampToValueAtTime(260, a + .12); low.frequency.setValueAtTime(260, z - .3); low.frequency.exponentialRampToValueAtTime(19000, z); }
-  /* efektler */
-  const play = (k, t, v, r = 1, off = 0, dur) => { if (!buf[k]) return; const s = ac.createBufferSource(); s.buffer = buf[k]; s.playbackRate.value = r; s.connect(gain(v, mix)); dur ? s.start(t, off, dur) : s.start(t); };
-  for (const [t, k, v, r] of P.fx) play(k, t, v, r);
-  for (const [k, v, a, f, z = f + .15] of P.loops) if (buf[k]) { const s = ac.createBufferSource(), g = gain(v, mix); s.buffer = buf[k]; s.loop = true; g.gain.setValueAtTime(v, a); g.gain.setValueAtTime(v, f); g.gain.linearRampToValueAtTime(0, z); s.connect(g); s.start(a); s.stop(z); }
-  const out = await ac.startRendering(); let pk = 0; for (let c = 0; c < 2; c++) for (const v of out.getChannelData(c)) pk = Math.max(pk, Math.abs(v));
-  const n = pk ? .92 / pk : 1; for (let c = 0; c < 2; c++) { const d = out.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] *= n; }
-  out.missing = Object.keys(ASSETS.snd).filter((k) => !buf[k]); return out;
+    /* son miks */
+    ac = new OfflineAudioContext(2, N, SR); const C = ac, fx = P.fx.filter(([t]) => t < B && t > A - 30), lp = P.loops.filter(([, , t0, f, z = f + .15]) => t0 < B && z > A), ad = new Set(parca ? [...fx.map((f) => f[1]), ...lp.map((l) => l[0])] : Object.keys(ASSETS.snd)), buf = {};
+    for (const k of Object.keys(sesYol)) if (!ad.has(k)) delete sesYol[k]; await Promise.all([...ad].map(async (k) => { if (ASSETS.snd[k]) { const q = await sesCoz(C, k); if (q) buf[k] = q; } })); ac = C;
+    const comp = ac.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 5; comp.attack.value = .004; comp.release.value = .16; comp.connect(ac.destination);
+    const mix = gain(.9, comp), low = ac.createBiquadFilter(); low.type = 'lowpass'; low.frequency.value = 19000; low.Q.value = .8; low.connect(mix); const out3 = gain(.8, low);
+    const shape = ac.createWaveShaper(), curve = new Float32Array(1024); for (let i = 0; i < 1024; i++) curve[i] = Math.tanh((i / 512 - 1) * 2.6); shape.curve = curve; shape.connect(gain(.42, out3));
+    IR ??= [0, 1].map((c) => Float32Array.from({ length: SR * 2.2 }, (_, i) => (hash(i, c + 7) * 2 - 1) * (1 - i / (SR * 2.2)) ** 3.2)); const ir = ac.createBuffer(2, SR * 2.2, SR); IR.forEach((d, c) => ir.copyToChannel(d, c));
+    const hall = ac.createConvolver(); hall.buffer = ir; hall.connect(gain(.5, out3));
+    [out3, shape, hall].forEach((to, i) => { const b = ac.createBuffer(1, N, SR), s = ac.createBufferSource(); b.copyToChannel(bus[i], 0); s.buffer = b; s.connect(to); s.start(); });
+    /* ölümler: müzik suyun altına iner, kesmede geri gelir */
+    for (const s of P.film) if (s.freeze) { const f = s.t[0] + s.freeze[0] - .05 - A, z = f + s.freeze[1] + .05; if (z < 0 || f > B - A) continue; if (f >= 0) { low.frequency.setValueAtTime(19000, f); low.frequency.exponentialRampToValueAtTime(260, f + .12); } low.frequency.setValueAtTime(260, Math.max(0, z - .3)); low.frequency.exponentialRampToValueAtTime(19000, Math.max(.01, z)); }
+    /* efektler */
+    for (const [t, k, v, r = 1] of fx) { const q = buf[k]; if (!q || t + q.duration / r < A) continue; const s = ac.createBufferSource(); s.buffer = q; s.playbackRate.value = r; s.connect(gain(v, mix)); s.start(Math.max(0, t - A), Math.max(0, A - t) * r); }
+    for (const [k, v, t0, f, z = f + .15] of lp) if (buf[k]) { const s = ac.createBufferSource(), g = gain(v, mix), F = f - A, Z = z - A; s.buffer = buf[k]; s.loop = true; if (F >= 0) { g.gain.setValueAtTime(v, Math.max(0, t0 - A)); g.gain.setValueAtTime(v, F); } else g.gain.setValueAtTime(v * Z / (Z - F), 0); g.gain.linearRampToValueAtTime(0, Z); s.connect(g); s.start(Math.max(0, t0 - A), Math.max(0, A - t0) % buf[k].duration); s.stop(Z); }
+    const out = await ac.startRendering();
+    if (!parca) { let pk = 0; for (let c = 0; c < 2; c++) for (const v of out.getChannelData(c)) pk = Math.max(pk, Math.abs(v)); const n = pk ? .92 / pk : 1; for (let c = 0; c < 2; c++) { const d = out.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] *= n; } out.kazanc = n; sesYol = {}; RND = IR = null; for (const k in kinds) kinds[k].b = null; out.missing = Object.keys(ASSETS.snd).filter((k) => !buf[k]); return out; }
+    /* önden işlenen kısmı at; ekler komşu lokmayla üst üste binip birbirine karışır */
+    const o = Math.round(a * SR) - Math.round(A * SR), n = N - o, kis = new AudioBuffer({ length: n, numberOfChannels: 2, sampleRate: SR }), E = Math.round(EK * SR);
+    for (let c = 0; c < 2; c++) { const d = out.getChannelData(c), q = kis.getChannelData(c); for (let i = 0; i < n; i++) q[i] = clamp(d[o + i] * (P.kazanc || 1), -1, 1) * (a > 0 && i < E ? i / E : 1) * (b < P.dur - .001 && i >= n - E ? (n - i) / E : 1); } return kis;
+  }
+  return { isle, bosalt: () => { for (const k in kinds) kinds[k].b = null; } };
 }
+const ON = 3.2, EK = .03;

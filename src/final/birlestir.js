@@ -7,5 +7,5 @@ for (const p of PERDE) {
   for (const f of cues(p.fx)) FX.push([f[0] + o, ...f.slice(1)]); for (const l of p.loops) LOOPS.push([l[0], l[1], ...l.slice(2).map((v) => v + o)]); NOTA.push([o, p.score]);
 }
 const DUR = bas, SON = PERDE[PERDE.length - 1], PULSE = SON.pulse, TITLE = [SON.title[0] + DUR - SON.dur, ...SON.title.slice(1)];
-const PARTS = PERDE.map((p) => ({ dur: p.dur, film: p.film, fx: cues(p.fx), loops: p.loops, score: p.score }));   // ses perde perde işlenir: 20 dakika tek parça belleğe sığmaz
+const PARTS = PERDE.map((p) => ({ dur: p.dur, film: p.film, fx: cues(p.fx), loops: p.loops, score: p.score, kazanc: p.kazanc }));   // ses lokma lokma işlenir; kazanc: bütün perde işlendiğinde bulunan ses ayarı (.92 / tepe)
 function score(I) { for (const [o, f] of NOTA) f(Object.fromEntries(Object.entries(I).map(([k, g]) => [k, (t, ...a) => g(t + o, ...a)]))); }
