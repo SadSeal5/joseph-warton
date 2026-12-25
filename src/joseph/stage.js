@@ -199,7 +199,31 @@ function drawPeep(g, W, H, k) {
   g.fillStyle = '#07060a'; if (k < .01) return g.fillRect(0, 0, W, H);
   const D = 256 * k * H / 84, B = D * 1.5, x = W / 2 - B / 2, y = H / 2 - D / 2; if (x > 0) { g.fillRect(0, 0, x + 1, H); g.fillRect(x + B - 1, 0, x + 1, H); } if (y > 0) { g.fillRect(0, 0, W, y + 1); g.fillRect(0, y + D - 1, W, y + 1); } g.drawImage(peepMask(), x, y, B, D);
 }
-const textCache = {};
+let LANG = (() => {
+  try {
+    const q = new URLSearchParams(location.search).get('lang');
+    if (q === 'en' || q === 'tr') return q;
+    const s = localStorage.getItem('jw_lang');
+    if (s === 'en' || s === 'tr') return s;
+  } catch {}
+  return 'tr';
+})();
+const TR_PREFIXES = [
+  ['ANOMALİ: ', 'ANOMALY: '], ['MERMİ: ', 'AMMO: '], ['KAN: %', 'BLOOD: '],
+  ['NABIZ: ', 'PULSE: '], ['GÜVENLİK: ', 'SECURITY: '], ['KRİSTAL %', 'CRYSTAL '],
+  ['GANİMET: ', 'LOOT: '], ['MEKİK: ', 'SHUTTLE: '], ['GÜN ', 'DAY '],
+  ['BÜTÜNLÜK: %', 'INTEGRITY: '], ['PATLAMA: ', 'DETONATION: '],
+  ['CEMAAT: ', 'FLOCK: '], ['İHLAL: ', 'VIOLATION: '], ['KOPYA ', 'COPY '], ['ŞAKA: ', 'JOKE: '],
+];
+const TR_PCT = new Set(['KAN: %', 'KRİSTAL %', 'BÜTÜNLÜK: %']);
+function tr(s) {
+  if (LANG !== 'en' || typeof s !== 'string') return s;
+  if (typeof EN !== 'undefined' && Object.prototype.hasOwnProperty.call(EN, s)) return EN[s];
+  for (const [p, ep] of TR_PREFIXES) if (s.startsWith(p)) { const rest = s.slice(p.length); return ep + (typeof EN !== 'undefined' && Object.prototype.hasOwnProperty.call(EN, rest) ? EN[rest] : rest) + (TR_PCT.has(p) ? '%' : ''); }
+  return s;
+}
+let textCache = {};
+function clearTextCache() { textCache = {}; }
 function textCanvas(s, color) {
   const key = color + s; if (textCache[key]) return textCache[key];
   const w = textW(s) + 2, c = document.createElement('canvas'); c.width = w; c.height = 14; const g = c.getContext('2d');
@@ -212,26 +236,27 @@ function drawOverlay(g, W, H, t, S) {
   const u = H / 720, bar = Math.round(H * .075), fit = (s, k) => Math.max(1, Math.min(Math.round(k), Math.floor((W - 16) / (textW(s) + 2))));
   const put = (s, col, x, y, k, a = 1, al = .5) => { const c = textCanvas(s, col); g.globalAlpha = clamp(a); g.drawImage(c, Math.round(clamp(x - c.width * k * al, 4, Math.max(4, W - c.width * k - 4))), Math.round(y), c.width * k, c.height * k); g.globalAlpha = 1; };
   if (S.peep != null) drawPeep(g, W, H, S.peep);
+  const hudT = S.hud.map(([s, col]) => [tr(s), col]);
   if (!S.fr) for (const m of S.say) {                                        // kafa üstü konuşma
-    const P = [m.x, m.y, m.z, 1], q = [0, 1, 3].map((r) => P.reduce((sum, v, i) => sum + v * S.vp[i * 4 + r], 0)), k = fit(m.s, m.s === '!' ? 7 * u : 4 * u), X = (q[0] / q[2] * .5 + .5) * W;
-    const Y = clamp((.5 - q[1] / q[2] * .5) * H - 14 * k - (1 - m.k) * -8 * u, bar + 4, H * .74), sag = Math.min(W - 4, X + textW(m.s) * k / 2), sayac = S.hud.length && Y < bar + 66 * u && sag > W - 34 * u - Math.max(...S.hud.map(([s]) => textW(s) * fit(s, 4 * u)));   // sağ üstteki sayaca binmesin
-    put(m.s, m.col, X, sayac ? bar + 68 * u : Y, k, m.k * m.a);
+    const ms = tr(m.s), P = [m.x, m.y, m.z, 1], q = [0, 1, 3].map((r) => P.reduce((sum, v, i) => sum + v * S.vp[i * 4 + r], 0)), k = fit(ms, ms === '!' ? 7 * u : 4 * u), X = (q[0] / q[2] * .5 + .5) * W;
+    const Y = clamp((.5 - q[1] / q[2] * .5) * H - 14 * k - (1 - m.k) * -8 * u, bar + 4, H * .74), sag = Math.min(W - 4, X + textW(ms) * k / 2), sayac = hudT.length && Y < bar + 66 * u && sag > W - 34 * u - Math.max(...hudT.map(([s]) => textW(s) * fit(s, 4 * u)));   // sağ üstteki sayaca binmesin
+    put(ms, m.col, X, sayac ? bar + 68 * u : Y, k, m.k * m.a);
   }
   g.fillStyle = '#07070d'; g.fillRect(0, 0, W, bar); g.fillRect(0, H - bar, W, bar);
-  if (!S.fr) for (const [s, col] of S.hud) put(s, col, W - 22 * u, bar + 16 * u, fit(s, 4 * u), 1, 1);
+  if (!S.fr) for (const [s, col] of hudT) put(s, col, W - 22 * u, bar + 16 * u, fit(s, 4 * u), 1, 1);
   for (const [a, b, s, big] of CAPS) {
     if (t < a || t > b) continue;
-    const k = fit(s, (big ? 8 : 5) * u), pop = 1 - ss(a, a + .12, t), al = 1 - ss(b - .2, b, t); put(s, '#ffffff', W / 2, H - bar - (big ? 150 : 74) * u + pop * 14 * u, k, (1 - pop) * al);
+    const cs = tr(s), k = fit(cs, (big ? 8 : 5) * u), pop = 1 - ss(a, a + .12, t), al = 1 - ss(b - .2, b, t); put(cs, '#ffffff', W / 2, H - bar - (big ? 150 : 74) * u + pop * 14 * u, k, (1 - pop) * al);
   }
   for (const [a, n, nm] of CARDS) {                                          // klon kartı: soldan girer, soldan çıkar
-    const d = t - a; if (d < 0 || d > 1.95) continue; const x = lerp(-W * .6, 0, ss(0, .22, d) - ss(1.7, 1.95, d)), y = bar + 34 * u, k1 = fit(n, 4 * u), k2 = fit(nm, 8 * u), w = Math.max(textW(n) * k1, textW(nm) * k2) + 70 * u;
+    const d = t - a; if (d < 0 || d > 1.95) continue; const tn = tr(n), tnm = tr(nm), x = lerp(-W * .6, 0, ss(0, .22, d) - ss(1.7, 1.95, d)), y = bar + 34 * u, k1 = fit(tn, 4 * u), k2 = fit(tnm, 8 * u), w = Math.max(textW(tn) * k1, textW(tnm) * k2) + 70 * u;
     g.fillStyle = '#0b0b12e0'; g.beginPath(); g.moveTo(x, y); g.lineTo(x + w + 30 * u, y); g.lineTo(x + w, y + 14 * k1 + 13 * k2); g.lineTo(x, y + 14 * k1 + 13 * k2); g.fill(); g.fillStyle = '#d91414'; g.fillRect(x, y, 12 * u, 14 * k1 + 13 * k2);
-    if (x > -W * .5) { g.save(); g.translate(x, 0); for (const [s, c, yy, k] of [[n, '#ff8f86', y + 4 * u, k1], [nm, '#ffffff', y + 12 * k1, k2]]) { const cv = textCanvas(s, c); g.drawImage(cv, Math.round(30 * u), Math.round(yy), cv.width * k, cv.height * k); } g.restore(); }
+    if (x > -W * .5) { g.save(); g.translate(x, 0); for (const [s, c, yy, k] of [[tn, '#ff8f86', y + 4 * u, k1], [tnm, '#ffffff', y + 12 * k1, k2]]) { const cv = textCanvas(s, c); g.drawImage(cv, Math.round(30 * u), Math.round(yy), cv.width * k, cv.height * k); } g.restore(); }
   }
   if (S.fr > 0) {                                                            // ölüm damgası
-    const [a, b] = S.shot.end, d = t - S.shot.t[0] - S.shot.freeze[0], z = 1 + (1 - ss(.3, .42, d)) * .7, c = textCanvas(a, '#ffffff'), k = fit(a, 11 * u), k2 = fit(b, 5 * u);
+    const [a, b] = S.shot.end, ta = tr(a), tb = tr(b), d = t - S.shot.t[0] - S.shot.freeze[0], z = 1 + (1 - ss(.3, .42, d)) * .7, c = textCanvas(ta, '#ffffff'), k = fit(ta, 11 * u), k2 = fit(tb, 5 * u);
     g.save(); g.translate(W / 2, H * .7); g.rotate(-.045); g.scale(z, z); g.globalAlpha = ss(.3, .36, d); g.fillStyle = '#c01218'; g.fillRect(-W, -7 * k, W * 2, 13.5 * k); g.drawImage(c, Math.round(-c.width * k / 2), Math.round(-6 * k), c.width * k, c.height * k); g.restore();
-    put(b, '#ffffff', W / 2, H - bar - 84 * u, k2, ss(.5, .6, d));
+    put(tb, '#ffffff', W / 2, H - bar - 84 * u, k2, ss(.5, .6, d));
   }
-  const [T0, T, sub] = TITLE, en = ss(T0, T0 + 1, t); if (en) { const k = fit(T, 9 * u); put(T, '#ffffff', W / 2, H * .5 - 7 * k, k, en); put(sub, '#ff8f86', W / 2, H * .5 + 8 * k, fit(sub, 3 * u), en); }
+  const [T0, T, sub] = TITLE, tt = tr(T), tsub = tr(sub), en = ss(T0, T0 + 1, t); if (en) { const k = fit(tt, 9 * u); put(tt, '#ffffff', W / 2, H * .5 - 7 * k, k, en); put(tsub, '#ff8f86', W / 2, H * .5 + 8 * k, fit(tsub, 3 * u), en); }
 }

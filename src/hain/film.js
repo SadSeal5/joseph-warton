@@ -52,7 +52,7 @@ const FILM = [
   { t: [0, 4], cam: [[0, 5.5, .6, 2.9, 7.4, 35, -6], [4, 5.5, .72, 3.1, 3.7, 29, 0]], draw(K, t) {                                    // görev
     tunnel(K, .7); K.drips([[0, 5.5, 3.2]], -3, t, .8, 3); K.actor('hain', 5.5, 3.2, 's', { sc: .08 });
     K.bb('pda', 5.76, 3.24, { y: .34, s: .3, e: .45 }); K.light(5.65, .7, 3.7, 1.8, t > 2 ? [1, .3, .25] : [.55, .8, 1], .9 + hit(t, 2, 5));
-    if (t > 2) K.hud.push(['GÖREV: GÜVENLİĞİ YOK ET'.slice(0, Math.ceil((t - 2) * 26)), '#ff5a4e']); return { amb: [.2, .17, .22], set: 'maint', punch: hit(t, 2) * .5 }; } },
+    if (t > 2) K.hud.push([tr('GÖREV: GÜVENLİĞİ YOK ET').slice(0, Math.ceil((t - 2) * 26)), '#ff5a4e']); return { amb: [.2, .17, .22], set: 'maint', punch: hit(t, 2) * .5 }; } },
 
   { t: [4, 8], cam: [[0, 5.5, .6, 3, 8, 35, 6], [4, 5.5, .65, 3.2, 5.6, 32, 0]], draw(K, t) {                                         // ekip toplanıyor
     tunnel(K); K.prop('syn', 5.5, 4.35); const a = at([[0, 9.8, 3.4, 'w'], [1.1, 7.2, 3.3, 'w'], [9, 7.2, 3.3, 'w']], t), m = at([[.4, 1.2, 3.5, 'e'], [1.6, 3.8, 3.3, 'e'], [9, 3.8, 3.3, 'e']], t);
@@ -125,7 +125,7 @@ const FILM = [
     brig(K, { alarm: .7, box: 0 }); for (const [n, x, z, p] of [['grd1', 8.15, 3.5, 1], ['grd2', 11.2, 4.9, 3], ['grd3', 13.55, 3, 5], ['hos', 15.55, 3.8, 1]]) { K.pool(x + .12, z + .06, 1, p); K.actor(n, x, z, 's', { rot: -1.57, pivot: .3, noShadow: 1 }); }
     const a = lerp(9.4, 11.1, ss(0, 1, t)), m = lerp(15.4, 13.7, ss(.1, 1.3, t)), mz = lerp(5, 3.85, ss(.1, 1.3, t)), off = t > 1.2; K.drips([[0, 12.4, 3.8]], -2, t, .12, 21); K.pool(12.4, 3.95, .6 + t * .1, 5);
     K.actor('asci', a, 3.8, 'e', { hold: ['gun_r'] }); K.actor('mim', m, mz, 'w', { hold: ['c20_r', 'c20_l'] }); K.actor('hain', 12.4, 3.8, inR(t, 1.1, 1.9) ? 'w' : inR(t, 1.9, 2.5) ? 'e' : 's', { sc: 1, hold: off ? null : ['es_r'] }); if (!off) saber(K, 12.2, 3.8, 1 - ss(1, 1.2, t));
-    if (t > .5) K.hud.push(['YENİ GÖREV: TEK SAĞ KALAN OL'.slice(0, Math.ceil((t - .5) * 30)), '#ff5a4e']); K.light(12.4, 1.4, 5, 4.2, [1, .88, .82], .9);
+    if (t > .5) K.hud.push([tr('YENİ GÖREV: TEK SAĞ KALAN OL').slice(0, Math.ceil((t - .5) * 30)), '#ff5a4e']); K.light(12.4, 1.4, 5, 4.2, [1, .88, .82], .9);
     K.tell('Kişisel değil.', a, 3.8, 1.1, 2, t, SAY.asci, 1.45); K.tell('...', m, mz, 1.9, 2.6, t, '#ffffff', 1.45); K.tell('Biliyorum.', 12.4, 3.8, 2.6, 3.45, t, SAY.hain, 1.45);
     return { amb: [.34, .3, .36], set: 'brig', punch: hit(t, .5) * .4, fade: t < 3.5 ? 1 : 0 }; } },
 

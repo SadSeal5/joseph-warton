@@ -12,7 +12,7 @@ Space Station 13 sprite'larıyla yapılmış 2.5D kısa film. Kan ve yanıp sön
 
 | Bölüm | Konu | Süre |
 |---|---|---|
-| [Introduction](https://sadseal5.github.io/joseph-warton/) | Joseph Warton ve ilk dört klon | 88 sn |
+| [Giriş](https://sadseal5.github.io/joseph-warton/) | Joseph Warton ve ilk dört klon | 88 sn |
 | [Hain](https://sadseal5.github.io/joseph-warton/hain.html) | Klon 5: ışın kılıcı, iki ortak, tek görev | 40 sn |
 | [Araştırma Direktörü](https://sadseal5.github.io/joseph-warton/anomali.html) | Klon 6: herkes anomaliden kaçarken not alıyor | 40 sn |
 | [Mühendis](https://sadseal5.github.io/joseph-warton/muhendis.html) | Klon 7: motor eriyor, o uyumak istiyor | 40 sn |
