@@ -45,7 +45,7 @@ footer{padding:10px 14px;font-size:13px;color:#a9a3a8}footer a{color:#ff9d95}
   <canvas id="gl"></canvas>
   <canvas id="ov" aria-label="Animasyon"></canvas>
   <div id="ui"><button id="play">Oynat</button><input id="bar" type="range" min="0" step="0.05" value="0" aria-label="Zaman"><span id="time"></span><button id="mute">Sesi kapat</button><button id="full">Tam ekran</button></div>
-  <nav id="eps" aria-label="Bölümler"><a href="index.html" title="Joseph Warton">Introduction</a><a href="hain.html" title="Klon 5: Hain">Hain</a><a href="anomali.html" title="Klon 6: Araştırma Direktörü">Araştırma Direktörü</a><a href="muhendis.html" title="Klon 7: Mühendis">Mühendis</a><a href="madenci.html" title="Klon 8: Madenci" aria-current="page">Madenci</a><a href="rahip.html" title="Klon 9: Rahip">Rahip</a><a href="kaptan.html" title="Klon 10: Kaptan">Kaptan</a><a href="temizlikci.html" title="Klon 11: Temizlikçi">Temizlikçi</a><a href="dedektif.html" title="Klon 12: Dedektif">Dedektif</a><a href="asistan.html" title="Kaçan Klon: Asistan">Asistan</a><a href="barmen.html" title="Kaçan Klon: Barmen">Barmen</a><a href="mahkum.html" title="Kaçan Klon: Mahkum">Mahkum</a><a href="doktor.html" title="Kaçan Klon: Doktor">Doktor</a></nav>
+  <nav id="eps" aria-label="Bölümler"><a href="index.html" title="Joseph Warton">Introduction</a><a href="hain.html" title="Klon 5: Hain">Hain</a><a href="anomali.html" title="Klon 6: Araştırma Direktörü">Araştırma Direktörü</a><a href="muhendis.html" title="Klon 7: Mühendis">Mühendis</a><a href="madenci.html" title="Klon 8: Madenci" aria-current="page">Madenci</a><a href="rahip.html" title="Klon 9: Rahip">Rahip</a><a href="kaptan.html" title="Klon 10: Kaptan">Kaptan</a><a href="temizlikci.html" title="Klon 11: Temizlikçi">Temizlikçi</a><a href="dedektif.html" title="Klon 12: Dedektif">Dedektif</a><a href="asistan.html" title="Kaçan Klon: Asistan">Asistan</a><a href="barmen.html" title="Kaçan Klon: Barmen">Barmen</a><a href="mahkum.html" title="Kaçan Klon: Mahkum">Mahkum</a><a href="doktor.html" title="Kaçan Klon: Doktor">Doktor</a><a href="final.html" title="Son Kopya">Final</a></nav>
   <div id="intro"><h1>Klon 8: Madenci</h1><p id="msg">Joseph Warton'ın sekizinci klonu madenci. Ejderha ateş püskürtüyor, o altın topluyor. Kan ve yanıp sönen ışık içerir.</p><button id="start" disabled>İzle</button></div>
   <div id="end"><button id="again" hidden>Baştan izle</button><a id="next" href="rahip.html">Sonraki bölüm</a></div>
 </div>
@@ -200,7 +200,7 @@ const Engine = (cv, par) => {
   if (!gl) return null;
 
   /* ---- atlas: tüm sprite'lar tek dokuda, kenarları 2 px taşırılarak ---- */
-  const AW = 1024, AH = 1024, PAD = 2;
+  const AW = 1024, PAD = 2, AH = Object.values(SPR).reduce((a, s) => a + (s.w + 4) * (s.h + 4), 0) > 850000 ? 2048 : 1024;   // çok karakterli bölümde atlas uzar
   const col = new Uint8Array(AW * AH * 4), glow = new Uint8Array(AW * AH);
   let ax = 0, ay = 0, rowH = 0;
   for (const s of Object.values(SPR).sort((a, b) => b.h - a.h)) {
@@ -473,6 +473,10 @@ function drawSet(K, set, o = {}) {
     if (open(0, 1)) {
       if (c === 'N') { K.face(o.win || 'winFrame', x, x + 1, 0, h, z + 1); K.face('glass', x, x + 1, 0, h, z + .98, {}, 1); }
       else if (c === 'D') {
+        if (o.slide) {                                                        // oyundaki sahte duvar: açılırken sola kayıp komşu duvarın içine girer
+          const k = clamp(o.slide[x] || 0) * .9; K.flat('plating', x, z, x + 1, z + 1, 0); K.face('white', x, x + 1, 0, h, z + .06, { tint: o.doorCol || [.03, .03, .05], e: 1 }); K.face(tex, x, x + 1 - k, 0, h, z + 1, { crop: [32 * k, 0, 32, 40] });
+          for (const X of [x, x + 1]) K.q(0, tex, [[X, h, z + .06], [X, h, z + 1], [X, 0, z + 1], [X, 0, z + .06]], { n: [X > x ? -1 : 1, 0, 0], crop: [0, 0, 32, 40] }); return;
+        }
         const door = o.doors?.[x] ?? o.door ?? 0, spr = o.doorSprs?.[x] || o.doorSpr || 'door';
         K.flat('dark', x, z, x + 1, z + 1, 0); K.face('white', x, x + 1, 0, h, z + .06, { tint: o.doorCol || [.03, .03, .05], e: 1 });
         K.face('wall', x, x + 1, h - .28, h, z + 1, { crop: [0, 0, 32, 8] }); K.face(spr + Math.round(door * 7), x, x + 1, 0, 1.12, z + .9);
@@ -489,7 +493,7 @@ function room(K, t, o) {                                                     // 
   const lv = o.lamp ?? .55, on = Math.floor(K.rt * 5) % 4;
   drawSet(K, SETS.room, { door: o.door, doorCol: o.doorCol, lamps: [[6.6, lv * (o.lampK ?? 1)]] });
   K.rug('carpet', 4, 3, 8, 5);
-  K.prop('bed', 1.75, 2.75, { s: 1.15 }); K.prop('table', 7.35, 1.55, {}); K.bb('deskLamp', 7.4, 1.6, { y: .62, s: .8 }); K.light(7.4, 1, 2.1, 3.4, [1, .75, .42], o.desk ?? .8);
+  K.prop(o.bed || 'bed', 1.75, 2.75, { s: 1.15 }); K.prop('table', 7.35, 1.55, {}); K.bb('deskLamp', 7.4, 1.6, { y: .62, s: .8 }); K.light(7.4, 1, 2.1, 3.4, [1, .75, .42], o.desk ?? .8);
   K.prop('locker', 9.4, 1.35, { s: 1.1 }); K.prop('chair', 8.7, 4.3, { flip: 1 }); K.prop('plant1', 1.4, 5.3, {});
   if (!o.scarves) { K.bb('posHelp', 2.4, 1.02, { y: .42 }); K.bb('posSafe', 3.7, 1.02, { y: .45 }); }
   if (o.pod) {
@@ -545,11 +549,25 @@ function buildScene(E, t, calm) {
     t: rt, lights: K.lights, amb: r.amb, vp: E.camera(cam, E.w / E.h), spaceOff: [cam.x * .5 + cam.yaw * 1.1 + rt * (.25 + (r.fly || 0)), -cam.z * .5 + cam.tilt * .5], shot: s, say: K.say, hud: K.hud, fr,
     solid: (x, z) => { const c = set.cell(x, z); return set.wall(c) && c !== 'L' && c !== 'N' && !(c === 'D' && r.set !== 'x' && (K.door || 0) > .5); },
     flash: Math.min(.8, (r.flash || 0) * (1 - fr) * (calm ? .25 : 1) + (calm ? 0 : cut * .16)), ab: (sh * .004 + pun * .05 + cut * .006) * (calm ? 0 : 1) + fr * .003, fade: (r.fade ?? 1) * ss(0, .8, t),
-    sat: 1 - fr * .5, red: Math.max(s.red || 0, fr * .78),
+    peep: r.peep, sat: 1 - fr * .5, red: Math.max(s.red || 0, fr * .78),
   };
 }
 
 /* ---- üst katman ---- */
+/* duvardaki delikten bakış: ortası açık, kenarı pürüzlü maske. peep: deliğin yarıçapı (ekran yüksekliğine oranı) */
+let peepCv;
+function peepMask() {
+  if (peepCv) return peepCv; const N = 256, R = 84, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d'), d = g.createImageData(N, N);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const dx = x - N / 2, dy = y - N / 2, a = Math.atan2(dy, dx) + Math.PI, r = Math.hypot(dx, dy), e = R + (noise1(a * 5, 41) - .5) * 13 * Math.min(1, a, TAU - a) + (noise1(a * 19, 42) - .5) * 6 * Math.min(1, a, TAU - a), i = (y * N + x) * 4, k = r - e; if (k < 0) { d.data[i + 3] = k > -5 ? 60 : 0; continue; }
+    const v = Math.max(0, 1 - k / 15) * (.55 + .45 * hash(x >> 1, y >> 1)); d.data[i] = 7 + 74 * v; d.data[i + 1] = 6 + 66 * v; d.data[i + 2] = 10 + 62 * v; d.data[i + 3] = 255;
+  }
+  g.putImageData(d, 0, 0); return (peepCv = c);
+}
+function drawPeep(g, W, H, k) {
+  g.fillStyle = '#07060a'; if (k < .01) return g.fillRect(0, 0, W, H);
+  const D = 256 * k * H / 84, B = D * 1.5, x = W / 2 - B / 2, y = H / 2 - D / 2; if (x > 0) { g.fillRect(0, 0, x + 1, H); g.fillRect(x + B - 1, 0, x + 1, H); } if (y > 0) { g.fillRect(0, 0, W, y + 1); g.fillRect(0, y + D - 1, W, y + 1); } g.drawImage(peepMask(), x, y, B, D);
+}
 const textCache = {};
 function textCanvas(s, color) {
   const key = color + s; if (textCache[key]) return textCache[key];
@@ -562,6 +580,7 @@ function drawOverlay(g, W, H, t, S) {
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); g.imageSmoothingEnabled = false;
   const u = H / 720, bar = Math.round(H * .075), fit = (s, k) => Math.max(1, Math.min(Math.round(k), Math.floor((W - 16) / (textW(s) + 2))));
   const put = (s, col, x, y, k, a = 1, al = .5) => { const c = textCanvas(s, col); g.globalAlpha = clamp(a); g.drawImage(c, Math.round(clamp(x - c.width * k * al, 4, Math.max(4, W - c.width * k - 4))), Math.round(y), c.width * k, c.height * k); g.globalAlpha = 1; };
+  if (S.peep != null) drawPeep(g, W, H, S.peep);
   if (!S.fr) for (const m of S.say) {                                        // kafa üstü konuşma
     const P = [m.x, m.y, m.z, 1], q = [0, 1, 3].map((r) => P.reduce((sum, v, i) => sum + v * S.vp[i * 4 + r], 0)), k = fit(m.s, m.s === '!' ? 7 * u : 4 * u);
     put(m.s, m.col, (q[0] / q[2] * .5 + .5) * W, clamp((.5 - q[1] / q[2] * .5) * H - 14 * k - (1 - m.k) * -8 * u, bar + 4, H * .74), k, m.k * m.a);
@@ -723,8 +742,9 @@ function cues(build) {                                                       // 
 }
 
 /* Çalgılar kısa parçalar halinde bir kez işlenip yerlerine eklenir; bütün şarkıyı canlı kurmaktan çok daha hızlıdır. */
-async function makeTrack() {
-  const SR = 44100, N = SR * DUR, hz = (m) => 440 * 2 ** ((m - 69) / 12), notes = [], kinds = {};
+let sesler;                                                                    // çözülmüş efektler; perdeli filmde her perde aynılarını kullanır
+async function makeTrack(P = { dur: DUR, film: FILM, fx: FX, loops: LOOPS, score }) {
+  const SR = 44100, N = SR * P.dur, hz = (m) => 440 * 2 ** ((m - 69) / 12), notes = [], kinds = {};
   let ac, mus, drive, rev;                                                   // o an işlenen parçanın çıkışları
   const env = (v, len, to, a = .002) => { const g = ac.createGain(); g.gain.setValueAtTime(.0001, 0); g.gain.exponentialRampToValueAtTime(v, a); g.gain.exponentialRampToValueAtTime(.0001, len); g.connect(to); return g; };
   const gain = (v, to) => { const g = ac.createGain(); g.gain.value = v; g.connect(to); return g; };
@@ -748,8 +768,8 @@ async function makeTrack() {
   const kick = (t, v = 1) => I.kick(t, v, .34), clap = (t, v = .5) => I.clap(t, v, .25), hat = (t, v = .14, l = .045) => I.hat(t, v, l), sub = (t, m, len, v = .8) => I.sub(t, v, len, m), bell = (t, m, v = .2, len = .26) => I.bell(t, v, len, m);
   const box = (t, m, v = .16, len = 1.3) => I.box(t, v, len, m), pad = (t, ns, len, v = .035) => I.pad(t, v, len, ...ns), pluck = (t, m, v = .22, len = .22) => I.pluck(t, v, len, m), heart = (t, v = .7) => I.heart(t, v, .42), drop = (t, v = .9, len = 1.3) => I.drop(t, v, len), riser = (t, len) => I.riser(t, .75, len);
 
-  score({ kick, clap, hat, sub, bell, box, pad, pluck, heart, drop, riser });
-  for (const s of FILM) if (s.freeze) drop(s.t[0] + s.freeze[0] - .05, s.boom ?? 1.1, 1.5);   // boom: ölüm vuruşunun gücü
+  P.score({ kick, clap, hat, sub, bell, box, pad, pluck, heart, drop, riser });
+  for (const s of P.film) if (s.freeze) drop(s.t[0] + s.freeze[0] - .05, s.boom ?? 1.1, 1.5);   // boom: ölüm vuruşunun gücü
 
   /* parçaları işle, üç hatta (temiz, bozuk, yankı) topla */
   await Promise.all(Object.values(kinds).map((k) => {
@@ -761,20 +781,20 @@ async function makeTrack() {
   for (const [t, v, k] of notes) kinds[k].b.forEach((src, i) => { const out = bus[i], o = Math.round(t * SR), n = Math.min(src.length, N - o); for (let j = 0; j < n; j++) out[o + j] += src[j] * v; });
 
   /* son miks */
-  ac = new OfflineAudioContext(2, N, SR); const buf = {};
-  await Promise.all(Object.entries(ASSETS.snd).map(async ([k, b]) => { try { buf[k] = await ac.decodeAudioData(Uint8Array.from(atob(b), (c) => c.charCodeAt(0)).buffer); } catch { /* tarayıcı açamazsa o ses atlanır */ } }));
-  const comp = ac.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 5; comp.attack.value = .004; comp.release.value = .16; comp.connect(ac.destination);
+  ac = new OfflineAudioContext(2, N, SR); const buf = sesler || {};
+  if (!sesler) await Promise.all(Object.entries(ASSETS.snd).map(async ([k, b]) => { try { buf[k] = await ac.decodeAudioData(Uint8Array.from(atob(b), (c) => c.charCodeAt(0)).buffer); } catch { /* tarayıcı açamazsa o ses atlanır */ } }));
+  sesler = buf; const comp = ac.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 5; comp.attack.value = .004; comp.release.value = .16; comp.connect(ac.destination);
   const mix = gain(.9, comp), low = ac.createBiquadFilter(); low.type = 'lowpass'; low.frequency.value = 19000; low.Q.value = .8; low.connect(mix); const out3 = gain(.8, low);
   const shape = ac.createWaveShaper(), curve = new Float32Array(1024); for (let i = 0; i < 1024; i++) curve[i] = Math.tanh((i / 512 - 1) * 2.6); shape.curve = curve; shape.connect(gain(.42, out3));
   const ir = ac.createBuffer(2, SR * 2.2, SR); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] = (hash(i, c + 7) * 2 - 1) * (1 - i / d.length) ** 3.2; }
   const hall = ac.createConvolver(); hall.buffer = ir; hall.connect(gain(.5, out3));
   [out3, shape, hall].forEach((to, i) => { const b = ac.createBuffer(1, N, SR), s = ac.createBufferSource(); b.copyToChannel(bus[i], 0); s.buffer = b; s.connect(to); s.start(); });
   /* ölümler: müzik suyun altına iner, kesmede geri gelir */
-  for (const s of FILM) if (s.freeze) { const a = s.t[0] + s.freeze[0] - .05, z = a + s.freeze[1] + .05; low.frequency.setValueAtTime(19000, a); low.frequency.exponentialRampToValueAtTime(260, a + .12); low.frequency.setValueAtTime(260, z - .3); low.frequency.exponentialRampToValueAtTime(19000, z); }
+  for (const s of P.film) if (s.freeze) { const a = s.t[0] + s.freeze[0] - .05, z = a + s.freeze[1] + .05; low.frequency.setValueAtTime(19000, a); low.frequency.exponentialRampToValueAtTime(260, a + .12); low.frequency.setValueAtTime(260, z - .3); low.frequency.exponentialRampToValueAtTime(19000, z); }
   /* efektler */
   const play = (k, t, v, r = 1, off = 0, dur) => { if (!buf[k]) return; const s = ac.createBufferSource(); s.buffer = buf[k]; s.playbackRate.value = r; s.connect(gain(v, mix)); dur ? s.start(t, off, dur) : s.start(t); };
-  for (const [t, k, v, r] of FX) play(k, t, v, r);
-  for (const [k, v, a, f, z = f + .15] of LOOPS) if (buf[k]) { const s = ac.createBufferSource(), g = gain(v, mix); s.buffer = buf[k]; s.loop = true; g.gain.setValueAtTime(v, a); g.gain.setValueAtTime(v, f); g.gain.linearRampToValueAtTime(0, z); s.connect(g); s.start(a); s.stop(z); }
+  for (const [t, k, v, r] of P.fx) play(k, t, v, r);
+  for (const [k, v, a, f, z = f + .15] of P.loops) if (buf[k]) { const s = ac.createBufferSource(), g = gain(v, mix); s.buffer = buf[k]; s.loop = true; g.gain.setValueAtTime(v, a); g.gain.setValueAtTime(v, f); g.gain.linearRampToValueAtTime(0, z); s.connect(g); s.start(a); s.stop(z); }
   const out = await ac.startRendering(); let pk = 0; for (let c = 0; c < 2; c++) for (const v of out.getChannelData(c)) pk = Math.max(pk, Math.abs(v));
   const n = pk ? .92 / pk : 1; for (let c = 0; c < 2; c++) { const d = out.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] *= n; }
   out.missing = Object.keys(ASSETS.snd).filter((k) => !buf[k]); return out;
@@ -827,8 +847,11 @@ function score({ kick, clap, hat, sub, bell, box, pad, pluck, heart, drop, riser
   const eps = $('eps'), here = eps.querySelector('[aria-current]'); if (here) eps.scrollLeft = here.offsetLeft - (eps.clientWidth - here.offsetWidth) / 2;   // dar ekranda açık bölüm görünsün
   let E; try { E = Engine(cv, await loadAssets()); } catch (e) { console.error(e); }
   if (!E) { $('msg').textContent = 'Bu tarayıcı WebGL2 açamadı. Güncel Chrome, Edge veya Firefox ile dene.'; return; }
-  const g = ov.getContext('2d'); let t = 3.4, playing = false, started = false, ac = null, vol, src = null, base = 0, clock = 0, muted = false, busy = false;
-  const track = makeTrack().catch((e) => { console.error(e); return null; });        // ses arka planda hazırlanır
+  const g = ov.getContext('2d'); let t = 3.4, playing = false, started = false, ac = null, vol, src = null, plan = [], base = 0, clock = 0, muted = false, busy = false;
+  /* ses arka planda hazırlanır; perdeli filmde (PARTS) perde perde, sırayla */
+  const parts = (typeof PARTS === 'undefined' ? [undefined] : PARTS), tracks = [], bufs = []; let ends = 0; const O = parts.map((p) => { const o = ends; ends += p ? p.dur : DUR; return o; });
+  for (const [i, p] of parts.entries()) tracks.push((tracks[i - 1] || Promise.resolve()).then(() => makeTrack(p)).catch((e) => { console.error(e); return null; }).then((b) => (bufs[i] = b)));
+  const partAt = (s) => Math.max(0, O.findLastIndex((o) => s >= o)); let ready = 1; tracks.forEach((p, i) => p.then(() => { ready = Math.max(ready, i + 1); }));
   function fit() {
     const r = stage.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2), w = Math.max(320, Math.min(1920, Math.round(r.width * d))), h = Math.round(w * 9 / 16);
     E.resize(w, h); if (ov.width !== w || ov.height !== h) { ov.width = w; ov.height = h; }
@@ -838,32 +861,38 @@ function score({ kick, clap, hat, sub, bell, box, pad, pluck, heart, drop, riser
     if (document.activeElement !== bar || playing) bar.value = t; $('time').textContent = `${Math.floor(t)} / ${DUR} sn`;
   }
   const now = () => (ac && src ? ac.currentTime - (ac.outputLatency || 0) : performance.now() / 1000);
-  function stopSrc() { if (src) { src.onended = null; try { src.stop(); } catch { /* zaten durmuş */ } src = null; } }
+  function stopSrc() { for (const s of plan) if (s) try { s.stop(); } catch { /* zaten durmuş */ } plan = []; src = null; }
+  function sched() {                                                          // hazır perdelerin sesini filmin saatine diz
+    for (let i = partAt(base); i < parts.length; i++) if (bufs[i] && !plan[i]) { const w = O[i] - base, s = ac.createBufferSource(); s.buffer = bufs[i]; s.connect(vol); if (clock + w >= ac.currentTime) s.start(clock + w); else s.start(0, ac.currentTime - clock - w); plan[i] = s; src ??= s; }
+  }
   function setPlay(p) {
     stopSrc(); playing = p; $('play').textContent = p ? 'Duraklat' : 'Oynat'; stage.classList.toggle('paused', !p);
-    if (p) { if (ac && ac.buf) { src = ac.createBufferSource(); src.buffer = ac.buf; src.connect(vol); src.start(0, t); clock = ac.currentTime; } else clock = now(); base = t; }
+    if (p) { base = t; if (ac && bufs[partAt(t)]) { clock = ac.currentTime; sched(); } else clock = now(); }
   }
   function frame() {
-    if (playing) { t = clamp(base + now() - clock, 0, DUR); draw(); if (t >= DUR - .02) { t = DUR; setPlay(false); $('again').hidden = false; } }
+    if (playing && src) sched(); if (playing) { t = clamp(base + now() - clock, 0, DUR); if (ac && partAt(t) >= ready) { const b = O[partAt(t)]; if (t - b < .25) t = b; return bekle(); } draw(); if (t >= DUR - .02) { t = DUR; setPlay(false); $('again').hidden = false; } }
     requestAnimationFrame(frame);
+  }
+  async function bekle() {                                                    // sıradaki perdenin sesi henüz hazır değil
+    setPlay(false); draw(); busy = true; $('play').textContent = 'Ses hazırlanıyor'; await tracks[partAt(t)]; busy = false; requestAnimationFrame(frame); setPlay(true);
   }
   async function begin(from = 0) {
     if (busy) return; busy = true;
     $('again').hidden = true; $('start').disabled = true; $('start').textContent = $('play').textContent = 'Ses hazırlanıyor';
-    try { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); vol = ac.createGain(); vol.gain.value = muted ? 0 : 1; vol.connect(ac.destination); ac.buf = await track; } await ac.resume(); } catch (e) { console.error(e); }
+    try { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); vol = ac.createGain(); vol.gain.value = muted ? 0 : 1; vol.connect(ac.destination); } await tracks[partAt(from)]; await ac.resume(); } catch (e) { console.error(e); }
     $('intro').hidden = true; started = true; busy = false; t = from; setPlay(true);
   }
-  const toggle = () => { if (!ac) return begin(started && t < DUR ? t : 0); if (t >= DUR) return begin(); setPlay(!playing); };
+  const toggle = () => { if (busy) return; if (!ac) return begin(started && t < DUR ? t : 0); if (t >= DUR) return begin(); setPlay(!playing); };
   $('start').onclick = $('again').onclick = () => begin(); $('play').onclick = toggle; ov.onclick = () => started && toggle();
   $('mute').onclick = () => { muted = !muted; if (vol) vol.gain.value = muted ? 0 : 1; $('mute').textContent = muted ? 'Sesi aç' : 'Sesi kapat'; };
   $('full').onclick = () => { const p = document.fullscreenElement ? document.exitFullscreen() : $('wrap').requestFullscreen?.(); p?.catch?.(() => {}); };
-  bar.max = DUR; bar.oninput = () => { const p = playing; started = true; $('intro').hidden = true; $('again').hidden = true; t = +bar.value; if (p) setPlay(true); draw(); };
+  bar.max = DUR; bar.oninput = () => { if (busy) return; const p = playing; started = true; $('intro').hidden = true; $('again').hidden = true; t = +bar.value; if (p) setPlay(true); draw(); };
   addEventListener('keydown', (e) => { if (e.code === 'Space' && !/BUTTON|INPUT/.test(e.target.tagName)) { e.preventDefault(); toggle(); } });
   document.addEventListener('visibilitychange', () => { if (document.hidden && playing) setPlay(false); });
   let idle; const wake = () => { stage.classList.remove('idle'); clearTimeout(idle); idle = setTimeout(() => stage.classList.add('idle'), 2200); };
   stage.addEventListener('pointermove', wake); stage.addEventListener('pointerdown', wake); wake();
   new ResizeObserver(() => { fit(); draw(); }).observe(stage);
-  window.seek = (s) => { started = true; $('intro').hidden = true; setPlay(false); t = s; fit(); draw(); }; window.filmTrack = track;
+  window.seek = (s) => { started = true; $('intro').hidden = true; setPlay(false); t = s; fit(); draw(); }; window.filmTracks = tracks; window.filmTrack = tracks[0];
   $('start').disabled = false; fit(); draw(); requestAnimationFrame(frame);
 })();
 </script>

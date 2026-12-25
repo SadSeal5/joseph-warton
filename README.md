@@ -25,6 +25,7 @@ Space Station 13 sprite'larıyla yapılmış 2.5D kısa film. Kan ve yanıp sön
 | [Barmen](https://sadseal5.github.io/joseph-warton/barmen.html) | Spin-off: kaçan klonun barına bir gece kendi yüzü oturuyor | 63 sn |
 | [Mahkum](https://sadseal5.github.io/joseph-warton/mahkum.html) | Spin-off: kaçan klon başkasının suçundan hapiste, ömrü bitmeden kaçmalı | 64 sn |
 | [Doktor](https://sadseal5.github.io/joseph-warton/doktor.html) | Spin-off, korku: kaçan klon hastalarından kan çalıyor, morgda kendi yüzünü buluyor | 75 sn |
+| [Final: Son Kopya](https://sadseal5.github.io/joseph-warton/final.html) | Gerçek Joseph bunca zaman duvarın arkasındaymış. İlk üç perde yayında, son ikisi çekiliyor | 12 dk |
 
 Bölümler arasında sayfanın üstündeki seçiciyle geçebilirsin.
 
@@ -50,6 +51,7 @@ Her bölüm tek dosyadır (`index.html`, `hain.html`, ...). İndirip tarayıcıd
 | `src/barmen/` | Spin-off, kaçan klon: Barmen bölümünün sahneleri ve sesi |
 | `src/mahkum/` | Spin-off, kaçan klon: Mahkum bölümünün sahneleri ve sesi |
 | `src/doktor/` | Spin-off, kaçan klon: Doktor bölümünün sahneleri ve sesi |
+| `src/final/` | Final: Son Kopya. Her perde kendi dosyasında (`perde1.js`, `perde2.js`, `perde3.js`), `birlestir.js` hepsini uç uca ekler |
 | `src/joseph/stage.js`, `synth.js` | Bölümlerin ortak sahne takımı ve ses motoru |
 | `src/engine.js` | WebGL2 motoru: ışık, gölge, parlama |
 | `tools/extract_joseph.py` | Karakter kıyafetleri; sprite ve sesleri oyun deposundan okur |

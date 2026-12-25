@@ -7,8 +7,9 @@ function cues(build) {                                                       // 
 }
 
 /* Çalgılar kısa parçalar halinde bir kez işlenip yerlerine eklenir; bütün şarkıyı canlı kurmaktan çok daha hızlıdır. */
-async function makeTrack() {
-  const SR = 44100, N = SR * DUR, hz = (m) => 440 * 2 ** ((m - 69) / 12), notes = [], kinds = {};
+let sesler;                                                                    // çözülmüş efektler; perdeli filmde her perde aynılarını kullanır
+async function makeTrack(P = { dur: DUR, film: FILM, fx: FX, loops: LOOPS, score }) {
+  const SR = 44100, N = SR * P.dur, hz = (m) => 440 * 2 ** ((m - 69) / 12), notes = [], kinds = {};
   let ac, mus, drive, rev;                                                   // o an işlenen parçanın çıkışları
   const env = (v, len, to, a = .002) => { const g = ac.createGain(); g.gain.setValueAtTime(.0001, 0); g.gain.exponentialRampToValueAtTime(v, a); g.gain.exponentialRampToValueAtTime(.0001, len); g.connect(to); return g; };
   const gain = (v, to) => { const g = ac.createGain(); g.gain.value = v; g.connect(to); return g; };
@@ -32,8 +33,8 @@ async function makeTrack() {
   const kick = (t, v = 1) => I.kick(t, v, .34), clap = (t, v = .5) => I.clap(t, v, .25), hat = (t, v = .14, l = .045) => I.hat(t, v, l), sub = (t, m, len, v = .8) => I.sub(t, v, len, m), bell = (t, m, v = .2, len = .26) => I.bell(t, v, len, m);
   const box = (t, m, v = .16, len = 1.3) => I.box(t, v, len, m), pad = (t, ns, len, v = .035) => I.pad(t, v, len, ...ns), pluck = (t, m, v = .22, len = .22) => I.pluck(t, v, len, m), heart = (t, v = .7) => I.heart(t, v, .42), drop = (t, v = .9, len = 1.3) => I.drop(t, v, len), riser = (t, len) => I.riser(t, .75, len);
 
-  score({ kick, clap, hat, sub, bell, box, pad, pluck, heart, drop, riser });
-  for (const s of FILM) if (s.freeze) drop(s.t[0] + s.freeze[0] - .05, s.boom ?? 1.1, 1.5);   // boom: ölüm vuruşunun gücü
+  P.score({ kick, clap, hat, sub, bell, box, pad, pluck, heart, drop, riser });
+  for (const s of P.film) if (s.freeze) drop(s.t[0] + s.freeze[0] - .05, s.boom ?? 1.1, 1.5);   // boom: ölüm vuruşunun gücü
 
   /* parçaları işle, üç hatta (temiz, bozuk, yankı) topla */
   await Promise.all(Object.values(kinds).map((k) => {
@@ -45,20 +46,20 @@ async function makeTrack() {
   for (const [t, v, k] of notes) kinds[k].b.forEach((src, i) => { const out = bus[i], o = Math.round(t * SR), n = Math.min(src.length, N - o); for (let j = 0; j < n; j++) out[o + j] += src[j] * v; });
 
   /* son miks */
-  ac = new OfflineAudioContext(2, N, SR); const buf = {};
-  await Promise.all(Object.entries(ASSETS.snd).map(async ([k, b]) => { try { buf[k] = await ac.decodeAudioData(Uint8Array.from(atob(b), (c) => c.charCodeAt(0)).buffer); } catch { /* tarayıcı açamazsa o ses atlanır */ } }));
-  const comp = ac.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 5; comp.attack.value = .004; comp.release.value = .16; comp.connect(ac.destination);
+  ac = new OfflineAudioContext(2, N, SR); const buf = sesler || {};
+  if (!sesler) await Promise.all(Object.entries(ASSETS.snd).map(async ([k, b]) => { try { buf[k] = await ac.decodeAudioData(Uint8Array.from(atob(b), (c) => c.charCodeAt(0)).buffer); } catch { /* tarayıcı açamazsa o ses atlanır */ } }));
+  sesler = buf; const comp = ac.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 5; comp.attack.value = .004; comp.release.value = .16; comp.connect(ac.destination);
   const mix = gain(.9, comp), low = ac.createBiquadFilter(); low.type = 'lowpass'; low.frequency.value = 19000; low.Q.value = .8; low.connect(mix); const out3 = gain(.8, low);
   const shape = ac.createWaveShaper(), curve = new Float32Array(1024); for (let i = 0; i < 1024; i++) curve[i] = Math.tanh((i / 512 - 1) * 2.6); shape.curve = curve; shape.connect(gain(.42, out3));
   const ir = ac.createBuffer(2, SR * 2.2, SR); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] = (hash(i, c + 7) * 2 - 1) * (1 - i / d.length) ** 3.2; }
   const hall = ac.createConvolver(); hall.buffer = ir; hall.connect(gain(.5, out3));
   [out3, shape, hall].forEach((to, i) => { const b = ac.createBuffer(1, N, SR), s = ac.createBufferSource(); b.copyToChannel(bus[i], 0); s.buffer = b; s.connect(to); s.start(); });
   /* ölümler: müzik suyun altına iner, kesmede geri gelir */
-  for (const s of FILM) if (s.freeze) { const a = s.t[0] + s.freeze[0] - .05, z = a + s.freeze[1] + .05; low.frequency.setValueAtTime(19000, a); low.frequency.exponentialRampToValueAtTime(260, a + .12); low.frequency.setValueAtTime(260, z - .3); low.frequency.exponentialRampToValueAtTime(19000, z); }
+  for (const s of P.film) if (s.freeze) { const a = s.t[0] + s.freeze[0] - .05, z = a + s.freeze[1] + .05; low.frequency.setValueAtTime(19000, a); low.frequency.exponentialRampToValueAtTime(260, a + .12); low.frequency.setValueAtTime(260, z - .3); low.frequency.exponentialRampToValueAtTime(19000, z); }
   /* efektler */
   const play = (k, t, v, r = 1, off = 0, dur) => { if (!buf[k]) return; const s = ac.createBufferSource(); s.buffer = buf[k]; s.playbackRate.value = r; s.connect(gain(v, mix)); dur ? s.start(t, off, dur) : s.start(t); };
-  for (const [t, k, v, r] of FX) play(k, t, v, r);
-  for (const [k, v, a, f, z = f + .15] of LOOPS) if (buf[k]) { const s = ac.createBufferSource(), g = gain(v, mix); s.buffer = buf[k]; s.loop = true; g.gain.setValueAtTime(v, a); g.gain.setValueAtTime(v, f); g.gain.linearRampToValueAtTime(0, z); s.connect(g); s.start(a); s.stop(z); }
+  for (const [t, k, v, r] of P.fx) play(k, t, v, r);
+  for (const [k, v, a, f, z = f + .15] of P.loops) if (buf[k]) { const s = ac.createBufferSource(), g = gain(v, mix); s.buffer = buf[k]; s.loop = true; g.gain.setValueAtTime(v, a); g.gain.setValueAtTime(v, f); g.gain.linearRampToValueAtTime(0, z); s.connect(g); s.start(a); s.stop(z); }
   const out = await ac.startRendering(); let pk = 0; for (let c = 0; c < 2; c++) for (const v of out.getChannelData(c)) pk = Math.max(pk, Math.abs(v));
   const n = pk ? .92 / pk : 1; for (let c = 0; c < 2; c++) { const d = out.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] *= n; }
   out.missing = Object.keys(ASSETS.snd).filter((k) => !buf[k]); return out;

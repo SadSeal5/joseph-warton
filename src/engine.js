@@ -6,7 +6,7 @@ const Engine = (cv, par) => {
   if (!gl) return null;
 
   /* ---- atlas: tüm sprite'lar tek dokuda, kenarları 2 px taşırılarak ---- */
-  const AW = 1024, AH = 1024, PAD = 2;
+  const AW = 1024, PAD = 2, AH = Object.values(SPR).reduce((a, s) => a + (s.w + 4) * (s.h + 4), 0) > 850000 ? 2048 : 1024;   // çok karakterli bölümde atlas uzar
   const col = new Uint8Array(AW * AH * 4), glow = new Uint8Array(AW * AH);
   let ax = 0, ay = 0, rowH = 0;
   for (const s of Object.values(SPR).sort((a, b) => b.h - a.h)) {

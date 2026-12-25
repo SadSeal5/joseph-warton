@@ -4,8 +4,11 @@
   const eps = $('eps'), here = eps.querySelector('[aria-current]'); if (here) eps.scrollLeft = here.offsetLeft - (eps.clientWidth - here.offsetWidth) / 2;   // dar ekranda açık bölüm görünsün
   let E; try { E = Engine(cv, await loadAssets()); } catch (e) { console.error(e); }
   if (!E) { $('msg').textContent = 'Bu tarayıcı WebGL2 açamadı. Güncel Chrome, Edge veya Firefox ile dene.'; return; }
-  const g = ov.getContext('2d'); let t = 3.4, playing = false, started = false, ac = null, vol, src = null, base = 0, clock = 0, muted = false, busy = false;
-  const track = makeTrack().catch((e) => { console.error(e); return null; });        // ses arka planda hazırlanır
+  const g = ov.getContext('2d'); let t = 3.4, playing = false, started = false, ac = null, vol, src = null, plan = [], base = 0, clock = 0, muted = false, busy = false;
+  /* ses arka planda hazırlanır; perdeli filmde (PARTS) perde perde, sırayla */
+  const parts = (typeof PARTS === 'undefined' ? [undefined] : PARTS), tracks = [], bufs = []; let ends = 0; const O = parts.map((p) => { const o = ends; ends += p ? p.dur : DUR; return o; });
+  for (const [i, p] of parts.entries()) tracks.push((tracks[i - 1] || Promise.resolve()).then(() => makeTrack(p)).catch((e) => { console.error(e); return null; }).then((b) => (bufs[i] = b)));
+  const partAt = (s) => Math.max(0, O.findLastIndex((o) => s >= o)); let ready = 1; tracks.forEach((p, i) => p.then(() => { ready = Math.max(ready, i + 1); }));
   function fit() {
     const r = stage.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2), w = Math.max(320, Math.min(1920, Math.round(r.width * d))), h = Math.round(w * 9 / 16);
     E.resize(w, h); if (ov.width !== w || ov.height !== h) { ov.width = w; ov.height = h; }
@@ -15,31 +18,37 @@
     if (document.activeElement !== bar || playing) bar.value = t; $('time').textContent = `${Math.floor(t)} / ${DUR} sn`;
   }
   const now = () => (ac && src ? ac.currentTime - (ac.outputLatency || 0) : performance.now() / 1000);
-  function stopSrc() { if (src) { src.onended = null; try { src.stop(); } catch { /* zaten durmuş */ } src = null; } }
+  function stopSrc() { for (const s of plan) if (s) try { s.stop(); } catch { /* zaten durmuş */ } plan = []; src = null; }
+  function sched() {                                                          // hazır perdelerin sesini filmin saatine diz
+    for (let i = partAt(base); i < parts.length; i++) if (bufs[i] && !plan[i]) { const w = O[i] - base, s = ac.createBufferSource(); s.buffer = bufs[i]; s.connect(vol); if (clock + w >= ac.currentTime) s.start(clock + w); else s.start(0, ac.currentTime - clock - w); plan[i] = s; src ??= s; }
+  }
   function setPlay(p) {
     stopSrc(); playing = p; $('play').textContent = p ? 'Duraklat' : 'Oynat'; stage.classList.toggle('paused', !p);
-    if (p) { if (ac && ac.buf) { src = ac.createBufferSource(); src.buffer = ac.buf; src.connect(vol); src.start(0, t); clock = ac.currentTime; } else clock = now(); base = t; }
+    if (p) { base = t; if (ac && bufs[partAt(t)]) { clock = ac.currentTime; sched(); } else clock = now(); }
   }
   function frame() {
-    if (playing) { t = clamp(base + now() - clock, 0, DUR); draw(); if (t >= DUR - .02) { t = DUR; setPlay(false); $('again').hidden = false; } }
+    if (playing && src) sched(); if (playing) { t = clamp(base + now() - clock, 0, DUR); if (ac && partAt(t) >= ready) { const b = O[partAt(t)]; if (t - b < .25) t = b; return bekle(); } draw(); if (t >= DUR - .02) { t = DUR; setPlay(false); $('again').hidden = false; } }
     requestAnimationFrame(frame);
+  }
+  async function bekle() {                                                    // sıradaki perdenin sesi henüz hazır değil
+    setPlay(false); draw(); busy = true; $('play').textContent = 'Ses hazırlanıyor'; await tracks[partAt(t)]; busy = false; requestAnimationFrame(frame); setPlay(true);
   }
   async function begin(from = 0) {
     if (busy) return; busy = true;
     $('again').hidden = true; $('start').disabled = true; $('start').textContent = $('play').textContent = 'Ses hazırlanıyor';
-    try { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); vol = ac.createGain(); vol.gain.value = muted ? 0 : 1; vol.connect(ac.destination); ac.buf = await track; } await ac.resume(); } catch (e) { console.error(e); }
+    try { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); vol = ac.createGain(); vol.gain.value = muted ? 0 : 1; vol.connect(ac.destination); } await tracks[partAt(from)]; await ac.resume(); } catch (e) { console.error(e); }
     $('intro').hidden = true; started = true; busy = false; t = from; setPlay(true);
   }
-  const toggle = () => { if (!ac) return begin(started && t < DUR ? t : 0); if (t >= DUR) return begin(); setPlay(!playing); };
+  const toggle = () => { if (busy) return; if (!ac) return begin(started && t < DUR ? t : 0); if (t >= DUR) return begin(); setPlay(!playing); };
   $('start').onclick = $('again').onclick = () => begin(); $('play').onclick = toggle; ov.onclick = () => started && toggle();
   $('mute').onclick = () => { muted = !muted; if (vol) vol.gain.value = muted ? 0 : 1; $('mute').textContent = muted ? 'Sesi aç' : 'Sesi kapat'; };
   $('full').onclick = () => { const p = document.fullscreenElement ? document.exitFullscreen() : $('wrap').requestFullscreen?.(); p?.catch?.(() => {}); };
-  bar.max = DUR; bar.oninput = () => { const p = playing; started = true; $('intro').hidden = true; $('again').hidden = true; t = +bar.value; if (p) setPlay(true); draw(); };
+  bar.max = DUR; bar.oninput = () => { if (busy) return; const p = playing; started = true; $('intro').hidden = true; $('again').hidden = true; t = +bar.value; if (p) setPlay(true); draw(); };
   addEventListener('keydown', (e) => { if (e.code === 'Space' && !/BUTTON|INPUT/.test(e.target.tagName)) { e.preventDefault(); toggle(); } });
   document.addEventListener('visibilitychange', () => { if (document.hidden && playing) setPlay(false); });
   let idle; const wake = () => { stage.classList.remove('idle'); clearTimeout(idle); idle = setTimeout(() => stage.classList.add('idle'), 2200); };
   stage.addEventListener('pointermove', wake); stage.addEventListener('pointerdown', wake); wake();
   new ResizeObserver(() => { fit(); draw(); }).observe(stage);
-  window.seek = (s) => { started = true; $('intro').hidden = true; setPlay(false); t = s; fit(); draw(); }; window.filmTrack = track;
+  window.seek = (s) => { started = true; $('intro').hidden = true; setPlay(false); t = s; fit(); draw(); }; window.filmTracks = tracks; window.filmTrack = tracks[0];
   $('start').disabled = false; fit(); draw(); requestAnimationFrame(frame);
 })();

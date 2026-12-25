@@ -96,6 +96,10 @@ function drawSet(K, set, o = {}) {
     if (open(0, 1)) {
       if (c === 'N') { K.face(o.win || 'winFrame', x, x + 1, 0, h, z + 1); K.face('glass', x, x + 1, 0, h, z + .98, {}, 1); }
       else if (c === 'D') {
+        if (o.slide) {                                                        // oyundaki sahte duvar: açılırken sola kayıp komşu duvarın içine girer
+          const k = clamp(o.slide[x] || 0) * .9; K.flat('plating', x, z, x + 1, z + 1, 0); K.face('white', x, x + 1, 0, h, z + .06, { tint: o.doorCol || [.03, .03, .05], e: 1 }); K.face(tex, x, x + 1 - k, 0, h, z + 1, { crop: [32 * k, 0, 32, 40] });
+          for (const X of [x, x + 1]) K.q(0, tex, [[X, h, z + .06], [X, h, z + 1], [X, 0, z + 1], [X, 0, z + .06]], { n: [X > x ? -1 : 1, 0, 0], crop: [0, 0, 32, 40] }); return;
+        }
         const door = o.doors?.[x] ?? o.door ?? 0, spr = o.doorSprs?.[x] || o.doorSpr || 'door';
         K.flat('dark', x, z, x + 1, z + 1, 0); K.face('white', x, x + 1, 0, h, z + .06, { tint: o.doorCol || [.03, .03, .05], e: 1 });
         K.face('wall', x, x + 1, h - .28, h, z + 1, { crop: [0, 0, 32, 8] }); K.face(spr + Math.round(door * 7), x, x + 1, 0, 1.12, z + .9);
@@ -112,7 +116,7 @@ function room(K, t, o) {                                                     // 
   const lv = o.lamp ?? .55, on = Math.floor(K.rt * 5) % 4;
   drawSet(K, SETS.room, { door: o.door, doorCol: o.doorCol, lamps: [[6.6, lv * (o.lampK ?? 1)]] });
   K.rug('carpet', 4, 3, 8, 5);
-  K.prop('bed', 1.75, 2.75, { s: 1.15 }); K.prop('table', 7.35, 1.55, {}); K.bb('deskLamp', 7.4, 1.6, { y: .62, s: .8 }); K.light(7.4, 1, 2.1, 3.4, [1, .75, .42], o.desk ?? .8);
+  K.prop(o.bed || 'bed', 1.75, 2.75, { s: 1.15 }); K.prop('table', 7.35, 1.55, {}); K.bb('deskLamp', 7.4, 1.6, { y: .62, s: .8 }); K.light(7.4, 1, 2.1, 3.4, [1, .75, .42], o.desk ?? .8);
   K.prop('locker', 9.4, 1.35, { s: 1.1 }); K.prop('chair', 8.7, 4.3, { flip: 1 }); K.prop('plant1', 1.4, 5.3, {});
   if (!o.scarves) { K.bb('posHelp', 2.4, 1.02, { y: .42 }); K.bb('posSafe', 3.7, 1.02, { y: .45 }); }
   if (o.pod) {
@@ -168,11 +172,25 @@ function buildScene(E, t, calm) {
     t: rt, lights: K.lights, amb: r.amb, vp: E.camera(cam, E.w / E.h), spaceOff: [cam.x * .5 + cam.yaw * 1.1 + rt * (.25 + (r.fly || 0)), -cam.z * .5 + cam.tilt * .5], shot: s, say: K.say, hud: K.hud, fr,
     solid: (x, z) => { const c = set.cell(x, z); return set.wall(c) && c !== 'L' && c !== 'N' && !(c === 'D' && r.set !== 'x' && (K.door || 0) > .5); },
     flash: Math.min(.8, (r.flash || 0) * (1 - fr) * (calm ? .25 : 1) + (calm ? 0 : cut * .16)), ab: (sh * .004 + pun * .05 + cut * .006) * (calm ? 0 : 1) + fr * .003, fade: (r.fade ?? 1) * ss(0, .8, t),
-    sat: 1 - fr * .5, red: Math.max(s.red || 0, fr * .78),
+    peep: r.peep, sat: 1 - fr * .5, red: Math.max(s.red || 0, fr * .78),
   };
 }
 
 /* ---- üst katman ---- */
+/* duvardaki delikten bakış: ortası açık, kenarı pürüzlü maske. peep: deliğin yarıçapı (ekran yüksekliğine oranı) */
+let peepCv;
+function peepMask() {
+  if (peepCv) return peepCv; const N = 256, R = 84, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d'), d = g.createImageData(N, N);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const dx = x - N / 2, dy = y - N / 2, a = Math.atan2(dy, dx) + Math.PI, r = Math.hypot(dx, dy), e = R + (noise1(a * 5, 41) - .5) * 13 * Math.min(1, a, TAU - a) + (noise1(a * 19, 42) - .5) * 6 * Math.min(1, a, TAU - a), i = (y * N + x) * 4, k = r - e; if (k < 0) { d.data[i + 3] = k > -5 ? 60 : 0; continue; }
+    const v = Math.max(0, 1 - k / 15) * (.55 + .45 * hash(x >> 1, y >> 1)); d.data[i] = 7 + 74 * v; d.data[i + 1] = 6 + 66 * v; d.data[i + 2] = 10 + 62 * v; d.data[i + 3] = 255;
+  }
+  g.putImageData(d, 0, 0); return (peepCv = c);
+}
+function drawPeep(g, W, H, k) {
+  g.fillStyle = '#07060a'; if (k < .01) return g.fillRect(0, 0, W, H);
+  const D = 256 * k * H / 84, B = D * 1.5, x = W / 2 - B / 2, y = H / 2 - D / 2; if (x > 0) { g.fillRect(0, 0, x + 1, H); g.fillRect(x + B - 1, 0, x + 1, H); } if (y > 0) { g.fillRect(0, 0, W, y + 1); g.fillRect(0, y + D - 1, W, y + 1); } g.drawImage(peepMask(), x, y, B, D);
+}
 const textCache = {};
 function textCanvas(s, color) {
   const key = color + s; if (textCache[key]) return textCache[key];
@@ -185,6 +203,7 @@ function drawOverlay(g, W, H, t, S) {
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); g.imageSmoothingEnabled = false;
   const u = H / 720, bar = Math.round(H * .075), fit = (s, k) => Math.max(1, Math.min(Math.round(k), Math.floor((W - 16) / (textW(s) + 2))));
   const put = (s, col, x, y, k, a = 1, al = .5) => { const c = textCanvas(s, col); g.globalAlpha = clamp(a); g.drawImage(c, Math.round(clamp(x - c.width * k * al, 4, Math.max(4, W - c.width * k - 4))), Math.round(y), c.width * k, c.height * k); g.globalAlpha = 1; };
+  if (S.peep != null) drawPeep(g, W, H, S.peep);
   if (!S.fr) for (const m of S.say) {                                        // kafa üstü konuşma
     const P = [m.x, m.y, m.z, 1], q = [0, 1, 3].map((r) => P.reduce((sum, v, i) => sum + v * S.vp[i * 4 + r], 0)), k = fit(m.s, m.s === '!' ? 7 * u : 4 * u);
     put(m.s, m.col, (q[0] / q[2] * .5 + .5) * W, clamp((.5 - q[1] / q[2] * .5) * H - 14 * k - (1 - m.k) * -8 * u, bar + 4, H * .74), k, m.k * m.a);
