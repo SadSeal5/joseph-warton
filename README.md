@@ -22,6 +22,7 @@ Space Station 13 sprite'larıyla yapılmış 2.5D kısa film. Kan ve yanıp sön
 | [Temizlikçi](https://sadseal5.github.io/joseph-warton/temizlikci.html) | Klon 11: kan tarikatının rünlerini paspaslıyor | 50 sn |
 | [Dedektif](https://sadseal5.github.io/joseph-warton/dedektif.html) | Klon 12, son bölüm: on bir ölüm, tek şüpheli | 64 sn |
 | [Asistan](https://sadseal5.github.io/joseph-warton/asistan.html) | Spin-off: Joseph uyurken kaçan klonun tek günü | 60 sn |
+| [Barmen](https://sadseal5.github.io/joseph-warton/barmen.html) | Spin-off: kaçan klonun barına bir gece kendi yüzü oturuyor | 63 sn |
 
 Bölümler arasında sayfanın üstündeki seçiciyle geçebilirsin.
 
@@ -44,6 +45,7 @@ Her bölüm tek dosyadır (`index.html`, `hain.html`, ...). İndirip tarayıcıd
 | `src/temizlikci/` | Klon 11: Temizlikçi bölümünün sahneleri ve sesi |
 | `src/dedektif/` | Klon 12: Dedektif (son bölüm) sahneleri ve sesi |
 | `src/asistan/` | Spin-off, kaçan klon: Asistan bölümünün sahneleri ve sesi |
+| `src/barmen/` | Spin-off, kaçan klon: Barmen bölümünün sahneleri ve sesi |
 | `src/joseph/stage.js`, `synth.js` | Bölümlerin ortak sahne takımı ve ses motoru |
 | `src/engine.js` | WebGL2 motoru: ışık, gölge, parlama |
 | `tools/extract_joseph.py` | Karakter kıyafetleri; sprite ve sesleri oyun deposundan okur |

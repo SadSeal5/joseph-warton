@@ -44,6 +44,10 @@ const FILMS = {
     intro: "Joseph uyurken bir klon kaçtı. İşi yok, yetkisi yok, bir günü var. Kan ve yanıp sönen ışık içerir.",
     credit: ' Hapşırma sesi: InspectorJ, <a href="https://freesound.org/s/352177/">CC BY 4.0</a>.',
     search: "Space Station 13 sprite'larıyla yapılmış 60 saniyelik 2.5D kısa film. Joseph Warton'ın makinesinden kaçan bir klon, istasyonda asistan olarak kısacık bir hayat kurar. Tarayıcıda oynar." } },
+  'barmen.html': { page: 'joseph/page.html', js: ['barmen/assets', ...KIT, 'barmen/film', 'joseph/synth', 'barmen/sound', 'joseph/player'], text: {
+    title: 'Kaçan Klon: Barmen', role: 'Barmen', path: 'barmen.html', image: 'onizleme-barmen.png', desc: "Kaçan bir klon barda herkesi dinliyor. Bu gece karşısına kendi yüzü oturdu.",
+    intro: "Kaçan bir klon barda herkesi dinliyor. Bu gece karşısına kendi yüzü oturdu. Kan, silah ve yanıp sönen ışık içerir.",
+    search: "Space Station 13 sprite'larıyla yapılmış 63 saniyelik 2.5D kısa film. Joseph Warton'ın makinesinden kaçan barmen klon, bir gece kendisiyle aynı yüzü taşıyan dedektifle karşılaşır. Tarayıcıda oynar." } },
 };
 const EPS = Object.entries(FILMS).filter(([, f]) => f.text);                  // bölüm seçici: tanıtım ve klonların meslekleri, yayın sırasıyla
 const nav = (name) => EPS.map(([n, { text: e }]) => `<a href="${n}" title="${e.title}"${n === name ? ' aria-current="page"' : ''}>${e.role}</a>`).join('');
