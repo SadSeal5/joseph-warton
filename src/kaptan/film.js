@@ -79,7 +79,7 @@ function bombay(K, T) {                                                       //
 }
 
 /* ---- sahneler ---- */
-const wallScarves = (K, n) => { for (let i = 0; i < n; i++) K.bb('hang' + i, .92 + i * .42, 1.04, { y: .22, rot: Math.sin(K.rt * 1.1 + i) * .012 }); };
+const wallScarves = (K, n) => { for (let i = 0; i < n; i++) K.bb('hang' + i, 1.23 + i * .385, 1.04, { y: .22, rot: Math.sin(K.rt * 1.1 + i) * .012 }); };
 const FILM = [
   { t: [0, 4], cam: [[0, 3.6, .8, 2.6, 6.2, 31, 4], [1.5, 3.5, .8, 2.4, 5, 29, 0], [4, 4, .8, 2.6, 4.5, 28, -2]], draw(K, t) {           // dokuz atkı
     room(K, t, { pod: 'B', scarves: 1, lamp: .5, desk: .6, podI: .5 }); wallScarves(K, 9); K.light(2.8, 1.3, 2.5, 4, [1, .86, .78], .7); K.light(4, 1.2, 4.2, 3.6, [1, .94, .88], .6);

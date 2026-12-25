@@ -44,7 +44,7 @@ function kizil(K, lv = 1) {                                                    /
 }
 function oda(K, t, o = {}) {                                                   // Joseph'in odası: on atkı, bir boş çivi
   room(K, t, { pod: o.pod ?? 'B', podI: o.podI ?? .5, scarves: 1, lamp: o.lamp ?? .4, desk: o.desk ?? .6, door: o.door || 0, doorCol: [.75, .08, .06] });
-  for (let i = 0; i < 9; i++) K.bb('hang' + i, .85 + i * .38, 1.04, { y: .22, rot: Math.sin(K.rt * 1.1 + i) * .012 }); K.bb('hangB', 4.68, 1.04, { y: .22, rot: Math.sin(K.rt * 1.1 + 9) * .012 });
+  for (let i = 0; i < 9; i++) K.bb('hang' + i, 1.23 + i * .335, 1.04, { y: .22, rot: Math.sin(K.rt * 1.1 + i) * .012 }); K.bb('hangB', 4.68, 1.04, { y: .22, rot: Math.sin(K.rt * 1.1 + 9) * .012 });
   if (o.son == null) K.bb('nail', 4.28, 1.04, { y: .22, e: .35 }); else K.bb('hangJ', 4.28, 1.05, { y: .22, rot: Math.sin(o.son * 6) * .16 * Math.exp(-o.son * .9) }); K.light(3, 1.3, 2.5, 4, [1, .86, .78], o.wall ?? .6);
 }
 function ceset(K, x, z, sc) { K.pool(x - .4, z + .1, 1.05, 3); K.shadow(x, z, .5, .7); K.actor('joe', x, z, 's', { sc, rot: 1.57, pivot: .3, noShadow: 1 }); }

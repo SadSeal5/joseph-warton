@@ -116,7 +116,7 @@ L = G(S, 'industrial_lights_open'); put('ssu0', stack(G(S, 'industrial'), G(S, '
 K = O + 'machines/computer.dmi'
 for nm, sc, k, st in (('console', 'power', 'power_key', 0), ('consoleRed', 'alert:2', 'power_key', 0)):
     e = G(K, sc); q = G(K, k); put(nm, stack(G(K, 'computer'), e, q), ImageChops.lighter(mask(e, 230), mask(q, 90)))
-put('locker', stack(G(O + 'storage/closet.dmi', 'eng'), G(O + 'storage/closet.dmi', 'eng_door') if 'eng_door' in dmi(os.path.join(R, O + 'storage/closet.dmi')).states else new()))
+put('locker', stack(G(O + 'storage/closet.dmi', 'eng'), G(O + 'storage/closet.dmi', 'eng_elec_door')))   # kapak, oyunda gövdenin üstüne binen ayrı katmandır
 put('crate', G(O + 'storage/crates.dmi', 'engi_crate')); cn = G(O + 'pipes_n_cables/canisters.dmi', '#mapme'); cg = cn.convert('L').convert('RGBA'); cg.putalpha(cn.getchannel('A')); put('canister', ImageEnhance.Brightness(tint(cg, '#ff8a3c')).enhance(1.5))
 for i in (1, 5): put(f'plant{i}', G(O + 'fluff/flora/plants.dmi', f'plant-0{i}')); trim(f'plant{i}')
 put('exting', G(O + 'wallmounts.dmi', 'extinguisher')); put('intercom', G(O + 'machines/wallmounts.dmi', 'intercom'))

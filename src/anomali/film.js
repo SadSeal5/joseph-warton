@@ -1,7 +1,7 @@
 'use strict';
-/* Klon 6: Anomali. Tempo 120, bir vuruş .5 sn. Ortak takım: src/joseph/stage.js.
+/* Klon 6: Araştırma Direktörü. Tempo 120, bir vuruş .5 sn. Ortak takım: src/joseph/stage.js.
    FILM: sahneler (başlangıç, bitiş, kamera, çizim). CAPS: alt yazılar ve direktörün notları. */
-const DUR = 40, BEAT = .5, PULSE = [12, 30], TITLE = [38.3, 'ANOMALİ', "Joseph Warton'ın klonları"];
+const DUR = 40, BEAT = .5, PULSE = [12, 30], TITLE = [38.3, 'ARAŞTIRMA DİREKTÖRÜ', "Joseph Warton'ın klonları"];
 const CAPS = [[.5, 2, 'Klon 6, Araştırma Direktörü oldu.'], [14, 15.8, 'Not 1: Çarpıyor.'], [18, 19.8, 'Not 2: Işınlıyor.'], [22, 23.8, 'Not 3: Yakıyor.'], [25.5, 27.3, 'Not 4: Çekiyor.'], [35, 36.4, 'Not 5: Güzel.'], [36.9, 38.2, 'Korksaydı, bakmazdı.']];
 const CARDS = [[12, 'KLON 6', 'DİREKTÖR']];
 

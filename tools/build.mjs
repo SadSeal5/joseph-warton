@@ -12,7 +12,7 @@ const FILMS = {
     intro: "Joseph Warton'ın beşinci klonu bir hain. Işın kılıcı, iki ortak, tek görev. Kan ve yanıp sönen ışık içerir.",
     search: "Space Station 13 sprite'larıyla yapılmış 40 saniyelik 2.5D kısa film. Joseph Warton'ın hain klonu, aşçı ve pandomimciyle birlikte güvenlik ekibine saldırır. Tarayıcıda oynar." } },
   'anomali.html': { page: 'joseph/page.html', js: ['anomali/assets', ...KIT, 'anomali/film', 'joseph/synth', 'anomali/sound', 'joseph/player'], text: {
-    title: 'Klon 6: Anomali', role: 'Araştırma Direktörü', path: 'anomali.html', image: 'onizleme-anomali.png', desc: "Joseph Warton'ın altıncı klonu Araştırma Direktörü. Herkes anomaliden kaçarken o not alıyor.",
+    title: 'Klon 6: Araştırma Direktörü', role: 'Araştırma Direktörü', path: 'anomali.html', image: 'onizleme-anomali.png', desc: "Joseph Warton'ın altıncı klonu Araştırma Direktörü. Herkes anomaliden kaçarken o not alıyor.",
     intro: "Joseph Warton'ın altıncı klonu Araştırma Direktörü. Herkes kaçarken o not alıyor. Kan ve yanıp sönen ışık içerir.",
     search: "Space Station 13 sprite'larıyla yapılmış 40 saniyelik 2.5D kısa film. Joseph Warton'ın korkusuz Araştırma Direktörü klonu, kontrolden çıkan bir anomaliye fazla yaklaşır. Tarayıcıda oynar." } },
   'muhendis.html': { page: 'joseph/page.html', js: ['muhendis/assets', ...KIT, 'muhendis/film', 'joseph/synth', 'muhendis/sound', 'joseph/player'], text: {
@@ -39,6 +39,11 @@ const FILMS = {
     title: 'Klon 12: Dedektif', role: 'Dedektif', path: 'dedektif.html', image: 'onizleme-dedektif.png', desc: "Son bölüm. Joseph Warton'ın on ikinci klonu dedektif: on bir ölüm, hep aynı yüz, tek şüpheli.",
     intro: "Son bölüm. Joseph Warton'ın on ikinci klonu dedektif ve kimseye güvenmiyor. Kan, silah ve yanıp sönen ışık içerir.",
     search: "Space Station 13 sprite'larıyla yapılmış 64 saniyelik 2.5D kısa film. Zombi salgınında paranoyak dedektif klon, on bir klonun ölümünü soruşturur ve Joseph Warton'ın kapısına varır. Tarayıcıda oynar." } },
+  'asistan.html': { page: 'joseph/page.html', js: ['asistan/assets', ...KIT, 'asistan/film', 'joseph/synth', 'asistan/sound', 'joseph/player'], text: {
+    title: 'Kaçan Klon: Asistan', role: 'Asistan', path: 'asistan.html', image: 'onizleme-asistan.png', desc: "Joseph Warton uyurken bir klon kaçtı. İşi yok, yetkisi yok, bir günü var.",
+    intro: "Joseph uyurken bir klon kaçtı. İşi yok, yetkisi yok, bir günü var. Kan ve yanıp sönen ışık içerir.",
+    credit: ' Hapşırma sesi: InspectorJ, <a href="https://freesound.org/s/352177/">CC BY 4.0</a>.',
+    search: "Space Station 13 sprite'larıyla yapılmış 60 saniyelik 2.5D kısa film. Joseph Warton'ın makinesinden kaçan bir klon, istasyonda asistan olarak kısacık bir hayat kurar. Tarayıcıda oynar." } },
 };
 const EPS = Object.entries(FILMS).filter(([, f]) => f.text);                  // bölüm seçici: tanıtım ve klonların meslekleri, yayın sırasıyla
 const nav = (name) => EPS.map(([n, { text: e }]) => `<a href="${n}" title="${e.title}"${n === name ? ' aria-current="page"' : ''}>${e.role}</a>`).join('');
@@ -46,5 +51,5 @@ const next = (name) => { const n = EPS[EPS.findIndex(([k]) => k === name) + 1]; 
 for (const [name, { page, js, text = {} }] of Object.entries(FILMS)) {
   if (![page, ...js.map((n) => n + '.js')].every((f) => existsSync(new URL(f, src)))) continue;
   const code = js.map((n) => `<script>\n${r(new URL(n + '.js', src), 'utf8')}</script>`).join('\n');
-  const out = r(new URL(page, src), 'utf8').replace(/\{\{(\w+)\}\}/g, (_, k) => ({ ...text, nav: nav(name), next: next(name) })[k]).replace('/*SCRIPTS*/', () => code); w(new URL('../' + name, import.meta.url), out); console.log(name, Math.round(out.length / 1024), 'KB');
+  const out = r(new URL(page, src), 'utf8').replace(/\{\{(\w+)\}\}/g, (_, k) => ({ credit: '', ...text, nav: nav(name), next: next(name) })[k]).replace('/*SCRIPTS*/', () => code); w(new URL('../' + name, import.meta.url), out); console.log(name, Math.round(out.length / 1024), 'KB');
 }

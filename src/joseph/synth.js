@@ -33,7 +33,7 @@ async function makeTrack() {
   const box = (t, m, v = .16, len = 1.3) => I.box(t, v, len, m), pad = (t, ns, len, v = .035) => I.pad(t, v, len, ...ns), pluck = (t, m, v = .22, len = .22) => I.pluck(t, v, len, m), heart = (t, v = .7) => I.heart(t, v, .42), drop = (t, v = .9, len = 1.3) => I.drop(t, v, len), riser = (t, len) => I.riser(t, .75, len);
 
   score({ kick, clap, hat, sub, bell, box, pad, pluck, heart, drop, riser });
-  for (const s of FILM) if (s.freeze) drop(s.t[0] + s.freeze[0] - .05, 1.1, 1.5);
+  for (const s of FILM) if (s.freeze) drop(s.t[0] + s.freeze[0] - .05, s.boom ?? 1.1, 1.5);   // boom: ölüm vuruşunun gücü
 
   /* parçaları işle, üç hatta (temiz, bozuk, yankı) topla */
   await Promise.all(Object.values(kinds).map((k) => {

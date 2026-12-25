@@ -119,7 +119,7 @@ const FILM = [
     K.tell('Tık.', 7.6, 1.5, .4, .95, t, '#ffffff', .75); K.tell('S-sallamam.', jx - .1, 2.5, 1.05, 2, t, COL.joe, 1.45); K.tell('!', jx, 2.5, 2.05, 2.7, t, '#ffffff', 1.4); return { amb: [.33, .31, .37], set: 'corr', fade: ss(0, .15, t) }; } },
 
   { t: [45, 50], cam: [[0, 3.4, .85, 2.2, 5.2, 28, 2], [2, 4, .85, 2.3, 5, 28, 0], [5, 4.6, .8, 2.5, 4.6, 28, -2]], draw(K, t) {   // on birinci atkı
-    room(K, t, { pod: 'B', podI: .35, scarves: 1, lamp: .5, desk: .5 }); for (let i = 0; i < 9; i++) K.bb('hang' + i, .85 + i * .38, 1.04, { y: .22, rot: Math.sin(K.rt * 1.1 + i) * .012 }); K.bb('nail', 4.28, 1.04, { y: .22, e: .35 }); K.bb('hangB', 4.68, 1.04, { y: .22, rot: Math.sin(t * 6) * .14 * Math.exp(-t * .9) });
+    room(K, t, { pod: 'B', podI: .35, scarves: 1, lamp: .5, desk: .5 }); for (let i = 0; i < 9; i++) K.bb('hang' + i, 1.23 + i * .335, 1.04, { y: .22, rot: Math.sin(K.rt * 1.1 + i) * .012 }); K.bb('nail', 4.28, 1.04, { y: .22, e: .35 }); K.bb('hangB', 4.68, 1.04, { y: .22, rot: Math.sin(t * 6) * .14 * Math.exp(-t * .9) });
     K.light(3, 1.3, 2.5, 4, [1, .86, .78], .7); K.face('uyari', 6.45, 7.2, .72, 1.27, 1.03, { e: .25 }); const jd = t < 2.6 ? 'n' : 's'; K.actor('joe', 4.1, 2.9, jd, { sc: 0, shake: .05, foot: 1 }); if (jd === 's') K.bb('kutu', 3.86, 2.94, { y: .3, s: .4, e: .3 });
     return { amb: [.3, .27, .34], set: 'room', fade: ss(0, .25, t) * (1 - ss(4.3, 4.7, t)) }; } },
 ];

@@ -21,6 +21,7 @@ Space Station 13 sprite'larıyla yapılmış 2.5D kısa film. Kan ve yanıp sön
 | [Kaptan](https://sadseal5.github.io/joseph-warton/kaptan.html) | Klon 10: kaçıncı klon olduğunu biliyor | 54 sn |
 | [Temizlikçi](https://sadseal5.github.io/joseph-warton/temizlikci.html) | Klon 11: kan tarikatının rünlerini paspaslıyor | 50 sn |
 | [Dedektif](https://sadseal5.github.io/joseph-warton/dedektif.html) | Klon 12, son bölüm: on bir ölüm, tek şüpheli | 64 sn |
+| [Asistan](https://sadseal5.github.io/joseph-warton/asistan.html) | Spin-off: Joseph uyurken kaçan klonun tek günü | 60 sn |
 
 Bölümler arasında sayfanın üstündeki seçiciyle geçebilirsin.
 
@@ -35,13 +36,14 @@ Her bölüm tek dosyadır (`index.html`, `hain.html`, ...). İndirip tarayıcıd
 | `src/joseph/film.js` | Sahneler, kamera, alt yazılar, klon kartları |
 | `src/joseph/sound.js` | Müzik ve efekt zamanları (tempo 120, bir vuruş yarım saniye) |
 | `src/hain/` | Klon 5: Hain bölümünün sahneleri ve sesi |
-| `src/anomali/` | Klon 6: Anomali bölümünün sahneleri ve sesi |
+| `src/anomali/` | Klon 6: Araştırma Direktörü bölümünün sahneleri ve sesi |
 | `src/muhendis/` | Klon 7: Mühendis bölümünün sahneleri ve sesi |
 | `src/madenci/` | Klon 8: Madenci bölümünün sahneleri ve sesi |
 | `src/rahip/` | Klon 9: Rahip bölümünün sahneleri ve sesi |
 | `src/kaptan/` | Klon 10: Kaptan bölümünün sahneleri ve sesi |
 | `src/temizlikci/` | Klon 11: Temizlikçi bölümünün sahneleri ve sesi |
 | `src/dedektif/` | Klon 12: Dedektif (son bölüm) sahneleri ve sesi |
+| `src/asistan/` | Spin-off, kaçan klon: Asistan bölümünün sahneleri ve sesi |
 | `src/joseph/stage.js`, `synth.js` | Bölümlerin ortak sahne takımı ve ses motoru |
 | `src/engine.js` | WebGL2 motoru: ışık, gölge, parlama |
 | `tools/extract_joseph.py` | Karakter kıyafetleri; sprite ve sesleri oyun deposundan okur |
@@ -56,6 +58,7 @@ node tools/build.mjs                                          # bütün bölüml
 
 - Sprite'lar, uzay arka planı ve ses efektleri: [PsychonautStation](https://github.com/psychonaut-station/PsychonautStation) ve [tgstation](https://github.com/tgstation/tgstation) katkıcıları, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Birleştirildi, renklendirildi ve canlandırıldı.
 - Siren sesi: [IFartInUrGeneralDirection](https://freesound.org/s/46092/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- Hapşırma sesi (Asistan bölümü): [InspectorJ](https://freesound.org/s/352177/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - Müzik bu film için kodla üretildi.
 
 Film ve içindeki görseller aynı lisansla, CC BY-SA 3.0 ile paylaşılıyor.
