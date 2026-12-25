@@ -228,7 +228,7 @@ function tr(s) {
 }
 let textCache = {}, measureCtx = null;
 const isBitmap = (s) => { for (const ch of s) if (!FONT[ch]) return false; return true; };
-const U_RES = 4, U_FONT = '700 36px "Noto Sans", "DejaVu Sans", "Segoe UI", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans", "Noto Sans JP", "Malgun Gothic", "Noto Sans KR", "Noto Sans Arabic", system-ui, sans-serif';
+const U_RES = 2, U_FONT = '700 18px "Noto Sans CJK SC", "PingFang SC", "Noto Sans JP", "Hiragino Sans", "Noto Sans KR", "Malgun Gothic", "Noto Sans Arabic", "DejaVu Sans", system-ui, sans-serif';
 function clearTextCache() { textCache = {}; }
 function textCanvas(s, color) {
   const key = (LANG === 'ar' ? 'r' : 'l') + '|' + color + '|' + s;
@@ -241,13 +241,25 @@ function textCanvas(s, color) {
   }
   if (!measureCtx) measureCtx = document.createElement('canvas').getContext('2d');
   measureCtx.font = U_FONT;
-  const tw = Math.ceil(measureCtx.measureText(s).width), w = Math.max(8, tw + 18), h = 14 * U_RES;
+  const tw = Math.ceil(measureCtx.measureText(s).width), w = Math.max(8, tw + 10), h = 14 * U_RES;
   const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
-  if (LANG === 'ar') g.direction = 'rtl';
-  g.font = U_FONT; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 8;
-  g.strokeStyle = '#0b0b12'; g.strokeText(s, w / 2, h / 2 + 1);
-  g.fillStyle = color; g.fillText(s, w / 2, h / 2 + 1);
-  return (textCache[key] = { c, w: w / U_RES, h: 14, uni: true });
+  const fg = document.createElement('canvas'); fg.width = w; fg.height = h; const f = fg.getContext('2d');
+  if (LANG === 'ar') f.direction = 'rtl';
+  f.font = U_FONT; f.textAlign = 'center'; f.textBaseline = 'middle';
+  f.fillStyle = '#ffffff'; f.fillText(s, w / 2, h / 2 + 1);
+  // Crisp alpha threshold so CJK/Arabic match the game's hard-edged pixel aesthetic
+  const im = f.getImageData(0, 0, w, h), d = im.data, r = parseInt(color.slice(1, 3), 16), gr = parseInt(color.slice(3, 5), 16), bl = parseInt(color.slice(5, 7), 16);
+  const mask = new Uint8Array(w * h);
+  for (let i = 0; i < w * h; i++) if (d[i * 4 + 3] >= 96) mask[i] = 1;
+  const out = g.createImageData(w, h), o = out.data;
+  const offs = [[-1, 0], [1, 0], [0, -1], [0, 1], [1, 1], [-1, 1], [2, 0], [-2, 0], [0, 2], [0, -2]];
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = y * w + x, p = i * 4;
+    if (mask[i]) { o[p] = r; o[p + 1] = gr; o[p + 2] = bl; o[p + 3] = 255; continue; }
+    for (const [dx, dy] of offs) { const nx = x - dx, ny = y - dy; if (nx >= 0 && ny >= 0 && nx < w && ny < h && mask[ny * w + nx]) { o[p] = 11; o[p + 1] = 11; o[p + 2] = 18; o[p + 3] = 255; break; } }
+  }
+  g.putImageData(out, 0, 0);
+  return (textCache[key] = { c, w: w / U_RES, h: 14, uni: false });
 }
 const measureW = (s) => (isBitmap(s) ? Math.max(2, textW(s) + 2) : textCanvas(s, '#ffffff').w);
 function drawOverlay(g, W, H, t, S) {

@@ -26,9 +26,11 @@
     ov.setAttribute('aria-label', U.ovLabel); bar.setAttribute('aria-label', U.barLabel); $('eps').setAttribute('aria-label', U.navLabel);
     $('full').textContent = U.full; $('again').textContent = U.again; $('mute').textContent = muted ? U.unmute : U.mute;
     const nxt = $('next'); if (nxt) nxt.textContent = U.next;
+    bar.title = '← / →'; $('full').title = `${U.full} (F)`;
+    $('mute').title = `${muted ? U.unmute : U.mute} (M)`;
     if (langSel) { langSel.value = LANG; langSel.setAttribute('aria-label', U.langLabel); langSel.title = U.langLabel; }
     if (busy) { $('start').textContent = $('play').textContent = U.prep; }
-    else { $('start').textContent = U.watch; $('play').textContent = playing ? U.pause : U.play; }
+    else { $('start').textContent = U.watch; $('play').textContent = playing ? U.pause : U.play; $('play').title = `${playing ? U.pause : U.play} (Space)`; }
     if (D?.meta) {
       const m = D.meta;
       document.title = m.title;
@@ -72,7 +74,7 @@
     for (let i = partAt(base); i < parts.length; i++) if (bufs[i] && !plan[i]) { const w = O[i] - base, s = ac.createBufferSource(); s.buffer = bufs[i]; s.connect(vol); if (clock + w >= ac.currentTime) s.start(clock + w); else s.start(0, ac.currentTime - clock - w); plan[i] = s; s.onended = () => { if (plan[i] === s) plan[i] = 'bitti'; }; src = true; }
   }
   function setPlay(p) {
-    stopSrc(); playing = p; $('play').textContent = p ? uiOf(LANG).pause : uiOf(LANG).play; stage.classList.toggle('paused', !p);
+    stopSrc(); playing = p; $('play').textContent = p ? uiOf(LANG).pause : uiOf(LANG).play; $('play').title = `${p ? uiOf(LANG).pause : uiOf(LANG).play} (Space)`; stage.classList.toggle('paused', !p);
     if (p) { base = t; if (ac && bufs[partAt(t)]) { clock = ac.currentTime; sched(); } else clock = now(); }
   }
   function frame() {
@@ -95,13 +97,26 @@
     try { const u = new URL(location.href); u.searchParams.set('lang', LANG); history.replaceState(null, '', u); } catch {}
     clearTextCache(); applyUI(); draw();
   }
+  const toggleMute = () => { muted = !muted; if (vol) vol.gain.value = muted ? 0 : 1; $('mute').textContent = muted ? uiOf(LANG).unmute : uiOf(LANG).mute; $('mute').title = `${muted ? uiOf(LANG).unmute : uiOf(LANG).mute} (M)`; };
+  const toggleFull = () => { const p = document.fullscreenElement ? document.exitFullscreen() : $('wrap').requestFullscreen?.(); p?.catch?.(() => {}); };
+  const seekTo = (s, syncBar) => { if (busy) return; const p = playing; started = true; $('intro').hidden = true; t = clamp(s, 0, DUR); if (syncBar) bar.value = t; $('again').hidden = t < DUR - .02; if (p && t >= DUR - .02) { t = DUR; setPlay(false); } else if (p) setPlay(true); draw(); };
   const toggle = () => { if (busy) return; if (!ac) return begin(started && t < DUR ? t : 0); if (t >= DUR) return begin(); setPlay(!playing); };
   $('start').onclick = $('again').onclick = () => begin(); $('play').onclick = toggle; ov.onclick = () => started && toggle();
-  $('mute').onclick = () => { muted = !muted; if (vol) vol.gain.value = muted ? 0 : 1; $('mute').textContent = muted ? uiOf(LANG).unmute : uiOf(LANG).mute; };
-  $('full').onclick = () => { const p = document.fullscreenElement ? document.exitFullscreen() : $('wrap').requestFullscreen?.(); p?.catch?.(() => {}); };
+  $('mute').onclick = toggleMute; $('full').onclick = toggleFull;
   if (langSel) langSel.onchange = () => setLanguage(langSel.value);
-  bar.max = DUR; bar.oninput = () => { if (busy) return; const p = playing; started = true; $('intro').hidden = true; $('again').hidden = true; t = +bar.value; if (p) setPlay(true); draw(); };
-  addEventListener('keydown', (e) => { if (e.code === 'Space' && !/BUTTON|INPUT|SELECT/.test(e.target.tagName)) { e.preventDefault(); toggle(); } });
+  bar.max = DUR; bar.oninput = () => seekTo(+bar.value);
+  addEventListener('keydown', (e) => {
+    const tag = e.target.tagName;
+    if (e.ctrlKey || e.metaKey || e.altKey || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (e.code === 'Space') { if (tag === 'BUTTON') return; e.preventDefault(); toggle(); }
+    else if (e.code === 'KeyK') { e.preventDefault(); toggle(); }
+    else if (e.code === 'ArrowLeft' || e.code === 'KeyJ') { e.preventDefault(); seekTo(t - 5, 1); wake(); }
+    else if (e.code === 'ArrowRight' || e.code === 'KeyL') { e.preventDefault(); seekTo(t + 5, 1); wake(); }
+    else if (e.code === 'KeyM') { e.preventDefault(); toggleMute(); wake(); }
+    else if (e.code === 'KeyF') { e.preventDefault(); toggleFull(); wake(); }
+    else if (e.code === 'Home') { e.preventDefault(); seekTo(0, 1); wake(); }
+    else if (e.code === 'End') { e.preventDefault(); seekTo(DUR, 1); wake(); }
+  });
   document.addEventListener('visibilitychange', () => { if (document.hidden && playing) setPlay(false); });
   let idle; const wake = () => { stage.classList.remove('idle'); clearTimeout(idle); idle = setTimeout(() => stage.classList.add('idle'), 2200); };
   stage.addEventListener('pointermove', wake); stage.addEventListener('pointerdown', wake); wake();

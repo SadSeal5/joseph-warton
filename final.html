@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Son Kopya</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' rx='2' fill='%230b0b12'/%3E%3Crect x='2' y='2' width='12' height='3' fill='%23c01218'/%3E%3Crect x='2' y='5' width='12' height='2' fill='%231d1b25'/%3E%3Crect x='2' y='7' width='12' height='2' fill='%23c01218'/%3E%3Crect x='8' y='9' width='4' height='2' fill='%231d1b25'/%3E%3Crect x='8' y='11' width='4' height='2' fill='%23c01218'/%3E%3Crect x='8' y='13' width='1' height='1' fill='%23e0262b'/%3E%3Crect x='11' y='13' width='1' height='1' fill='%23e0262b'/%3E%3C/svg%3E">
 <meta name="claude:search" content="Space Station 13 sprite'larıyla yapılmış 2.5D film, beş perde, 21 dakika. Joseph Warton serisinin finali: gerçek Joseph bunca zaman duvarın arkasındaymış. Tarayıcıda oynar.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta property="og:type" content="website">
@@ -189,6 +190,66 @@ const FONT = (() => {
   mark('Ş', 'S', { 9: 0x04, 10: 0x0C }); mark('Ç', 'C', { 9: 0x04, 10: 0x0C });
   mark('ğ', 'g', { 1: 0x11, 2: 0x0E }); mark('ü', 'u', { 2: 0x0A }); mark('ö', 'o', { 2: 0x0A });
   mark('ş', 's', { 9: 0x04, 10: 0x0C }); mark('ç', 'c', { 9: 0x04, 10: 0x0C }); mark('â', 'a', { 2: 0x04, 3: 0x0A });
+  /* Latin ek (ES, FR, DE, PT, IT) ve noktalama */
+  const raw = (ch, rows) => add(ch, rows);
+  const acute = { 0: 0x04, 1: 0x08 }, grave = { 0: 0x08, 1: 0x04 }, circ = { 0: 0x04, 1: 0x0A }, tilde = { 0: 0x0A, 1: 0x14 };
+  const lac = { 1: 0x02, 2: 0x04 }, lgr = { 1: 0x08, 2: 0x04 }, lci = { 1: 0x04, 2: 0x0A }, lti = { 1: 0x0A, 2: 0x14 };
+  mark('Á', 'A', acute); mark('À', 'A', grave); mark('Â', 'A', circ); mark('Ã', 'A', tilde); mark('Ä', 'A', { 0: 0x0A });
+  mark('É', 'E', acute); mark('È', 'E', grave); mark('Ê', 'E', circ); mark('Ë', 'E', { 0: 0x0A });
+  mark('Í', 'I', { 0: 0x04, 1: 0x08 }); mark('Ì', 'I', { 0: 0x10, 1: 0x08 }); mark('Î', 'I', { 0: 0x08, 1: 0x14 }); mark('Ï', 'I', { 0: 0x14 });
+  mark('Ñ', 'N', tilde);
+  mark('Ó', 'O', acute); mark('Ò', 'O', grave); mark('Ô', 'O', circ); mark('Õ', 'O', tilde);
+  mark('Ú', 'U', acute); mark('Ù', 'U', grave); mark('Û', 'U', circ);
+  mark('á', 'a', lac); mark('à', 'a', lgr); mark('ã', 'a', lti); mark('ä', 'a', { 2: 0x0A });
+  mark('é', 'e', lac); mark('è', 'e', lgr); mark('ê', 'e', lci); mark('ë', 'e', { 2: 0x0A });
+  mark('ñ', 'n', lti);
+  mark('ó', 'o', lac); mark('ò', 'o', lgr); mark('ô', 'o', lci); mark('õ', 'o', lti);
+  mark('ú', 'u', lac); mark('ù', 'u', lgr); mark('û', 'u', lci);
+  raw('í', [0, 0x04, 0x08, 0, 0x08, 0x08, 0x08, 0x08, 0x08, 0, 0, 0]);
+  raw('ì', [0, 0x10, 0x08, 0, 0x08, 0x08, 0x08, 0x08, 0x08, 0, 0, 0]);
+  raw('î', [0, 0x08, 0x14, 0, 0x08, 0x08, 0x08, 0x08, 0x08, 0, 0, 0]);
+  raw('ï', [0, 0, 0x14, 0, 0x08, 0x08, 0x08, 0x08, 0x08, 0, 0, 0]);
+  add('ß', parse('0C12121412121C'));
+  add('¡', parse('08000808080808'));
+  add('¿', parse('0400040810110E'));
+  add('—', parse('0000001F000000'));
+  add(';', parse('00000800080810'));
+  add('(', parse('04081010100804'));
+  add(')', parse('10080404040810'));
+  add('&', parse('0C12140815120D'));
+  /* Kiril (RU) — tam büyük ve küçük alfabe */
+  const markT = (tbl, ch, base, m) => { const r = parse(tbl[base]); for (const y in m) r[y] |= m[y]; add(ch, r); };
+  const cyrU = {
+    'А': '0E11111F111111', 'Б': '1F10101E11111E', 'В': '1E11111E11111E', 'Г': '1F101010101010',
+    'Д': '060A0A0A0A1F11', 'Е': '1F10101E10101F', 'Ж': '1515150E151515', 'З': '0E11010601110E',
+    'И': '11111315191111', 'Й': '11111315191111', 'К': '11121418141211', 'Л': '07090909090911',
+    'М': '111B1515111111', 'Н': '1111111F111111', 'О': '0E11111111110E', 'П': '1F111111111111',
+    'Р': '1E11111E101010', 'С': '0E11101010110E', 'Т': '1F040404040404', 'У': '1111110F01110E',
+    'Ф': '040E1515150E04', 'Х': '11110A040A1111', 'Ц': '12121212121F01', 'Ч': '1111110F010101',
+    'Ш': '1515151515151F', 'Щ': '15151515151F01', 'Ъ': '1808080E09090E', 'Ы': '11111119151519',
+    'Ь': '1010101E11111E', 'Э': '0E11010701110E', 'Ю': '1215151D151512', 'Я': '0F11110F050911',
+  };
+  for (const k in cyrU) add(k, parse(cyrU[k]));
+  markT(cyrU, 'Ё', 'Е', { 0: 0x0A }); markT(cyrU, 'Й', 'И', { 0: 0x0E });
+  raw('Д', [0, 0, 0x06, 0x0A, 0x0A, 0x0A, 0x0A, 0x1F, 0x11, 0x11, 0, 0]);
+  raw('Ц', [0, 0, 0x12, 0x12, 0x12, 0x12, 0x12, 0x12, 0x1F, 0x01, 0, 0]);
+  raw('Щ', [0, 0, 0x15, 0x15, 0x15, 0x15, 0x15, 0x15, 0x1F, 0x01, 0, 0]);
+  const cyrL = {
+    'а': '00000E010F110F', 'б': '06081E1111110E', 'в': '00001E111E111E', 'г': '00001E10101010',
+    'д': '0000060A0A0A1F', 'е': '00000E111F100E', 'ж': '000015150E1515', 'з': '00000E0106010E',
+    'и': '00001113151911', 'й': '00001113151911', 'к': '00001214181412', 'л': '00000709090911',
+    'м': '0000111B151111', 'н': '000011111F1111', 'о': '00000E1111110E', 'п': '00001F11111111',
+    'р': '00001E11111E101010', 'с': '00000E1010100E', 'т': '00001F04040404', 'у': '000011110F010E',
+    'ф': '00000E1515150E0404', 'х': '0000110A040A11', 'ц': '0000121212121F', 'ч': '000011110F0101',
+    'ш': '0000151515151F', 'щ': '0000151515151F', 'ъ': '000018080E090E', 'ы': '00001111191519',
+    'ь': '000010101E111E', 'э': '00000E0107010E', 'ю': '000012151D1512', 'я': '00000F110F0511',
+  };
+  for (const k in cyrL) add(k, parse(cyrL[k]));
+  markT(cyrL, 'ё', 'е', { 2: 0x0A }); markT(cyrL, 'й', 'и', { 1: 0x0E });
+  raw('д', [0, 0, 0, 0, 0x06, 0x0A, 0x0A, 0x0A, 0x1F, 0x11, 0, 0]);
+  raw('ц', [0, 0, 0, 0, 0x12, 0x12, 0x12, 0x12, 0x1F, 0x01, 0, 0]);
+  raw('щ', [0, 0, 0, 0, 0x15, 0x15, 0x15, 0x15, 0x1F, 0x01, 0, 0]);
+  raw('ф', [0, 0, 0x04, 0x04, 0x0E, 0x15, 0x15, 0x0E, 0x04, 0x04, 0, 0]);
   F[' '] = { rows: [], l: 0, w: 3 };
   return F;
 })();
@@ -608,7 +669,7 @@ function tr(s) {
 }
 let textCache = {}, measureCtx = null;
 const isBitmap = (s) => { for (const ch of s) if (!FONT[ch]) return false; return true; };
-const U_RES = 4, U_FONT = '700 36px "Noto Sans", "DejaVu Sans", "Segoe UI", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans", "Noto Sans JP", "Malgun Gothic", "Noto Sans KR", "Noto Sans Arabic", system-ui, sans-serif';
+const U_RES = 2, U_FONT = '700 18px "Noto Sans CJK SC", "PingFang SC", "Noto Sans JP", "Hiragino Sans", "Noto Sans KR", "Malgun Gothic", "Noto Sans Arabic", "DejaVu Sans", system-ui, sans-serif';
 function clearTextCache() { textCache = {}; }
 function textCanvas(s, color) {
   const key = (LANG === 'ar' ? 'r' : 'l') + '|' + color + '|' + s;
@@ -621,13 +682,25 @@ function textCanvas(s, color) {
   }
   if (!measureCtx) measureCtx = document.createElement('canvas').getContext('2d');
   measureCtx.font = U_FONT;
-  const tw = Math.ceil(measureCtx.measureText(s).width), w = Math.max(8, tw + 18), h = 14 * U_RES;
+  const tw = Math.ceil(measureCtx.measureText(s).width), w = Math.max(8, tw + 10), h = 14 * U_RES;
   const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
-  if (LANG === 'ar') g.direction = 'rtl';
-  g.font = U_FONT; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 8;
-  g.strokeStyle = '#0b0b12'; g.strokeText(s, w / 2, h / 2 + 1);
-  g.fillStyle = color; g.fillText(s, w / 2, h / 2 + 1);
-  return (textCache[key] = { c, w: w / U_RES, h: 14, uni: true });
+  const fg = document.createElement('canvas'); fg.width = w; fg.height = h; const f = fg.getContext('2d');
+  if (LANG === 'ar') f.direction = 'rtl';
+  f.font = U_FONT; f.textAlign = 'center'; f.textBaseline = 'middle';
+  f.fillStyle = '#ffffff'; f.fillText(s, w / 2, h / 2 + 1);
+  // Crisp alpha threshold so CJK/Arabic match the game's hard-edged pixel aesthetic
+  const im = f.getImageData(0, 0, w, h), d = im.data, r = parseInt(color.slice(1, 3), 16), gr = parseInt(color.slice(3, 5), 16), bl = parseInt(color.slice(5, 7), 16);
+  const mask = new Uint8Array(w * h);
+  for (let i = 0; i < w * h; i++) if (d[i * 4 + 3] >= 96) mask[i] = 1;
+  const out = g.createImageData(w, h), o = out.data;
+  const offs = [[-1, 0], [1, 0], [0, -1], [0, 1], [1, 1], [-1, 1], [2, 0], [-2, 0], [0, 2], [0, -2]];
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = y * w + x, p = i * 4;
+    if (mask[i]) { o[p] = r; o[p + 1] = gr; o[p + 2] = bl; o[p + 3] = 255; continue; }
+    for (const [dx, dy] of offs) { const nx = x - dx, ny = y - dy; if (nx >= 0 && ny >= 0 && nx < w && ny < h && mask[ny * w + nx]) { o[p] = 11; o[p + 1] = 11; o[p + 2] = 18; o[p + 3] = 255; break; } }
+  }
+  g.putImageData(out, 0, 0);
+  return (textCache[key] = { c, w: w / U_RES, h: 14, uni: false });
 }
 const measureW = (s) => (isBitmap(s) ? Math.max(2, textW(s) + 2) : textCanvas(s, '#ffffff').w);
 function drawOverlay(g, W, H, t, S) {
@@ -1982,9 +2055,11 @@ const HAS_SNEEZE = false, LANG_LIST = [["tr","Türkçe"],["en","English"],["es",
     ov.setAttribute('aria-label', U.ovLabel); bar.setAttribute('aria-label', U.barLabel); $('eps').setAttribute('aria-label', U.navLabel);
     $('full').textContent = U.full; $('again').textContent = U.again; $('mute').textContent = muted ? U.unmute : U.mute;
     const nxt = $('next'); if (nxt) nxt.textContent = U.next;
+    bar.title = '← / →'; $('full').title = `${U.full} (F)`;
+    $('mute').title = `${muted ? U.unmute : U.mute} (M)`;
     if (langSel) { langSel.value = LANG; langSel.setAttribute('aria-label', U.langLabel); langSel.title = U.langLabel; }
     if (busy) { $('start').textContent = $('play').textContent = U.prep; }
-    else { $('start').textContent = U.watch; $('play').textContent = playing ? U.pause : U.play; }
+    else { $('start').textContent = U.watch; $('play').textContent = playing ? U.pause : U.play; $('play').title = `${playing ? U.pause : U.play} (Space)`; }
     if (D?.meta) {
       const m = D.meta;
       document.title = m.title;
@@ -2028,7 +2103,7 @@ const HAS_SNEEZE = false, LANG_LIST = [["tr","Türkçe"],["en","English"],["es",
     for (let i = partAt(base); i < parts.length; i++) if (bufs[i] && !plan[i]) { const w = O[i] - base, s = ac.createBufferSource(); s.buffer = bufs[i]; s.connect(vol); if (clock + w >= ac.currentTime) s.start(clock + w); else s.start(0, ac.currentTime - clock - w); plan[i] = s; s.onended = () => { if (plan[i] === s) plan[i] = 'bitti'; }; src = true; }
   }
   function setPlay(p) {
-    stopSrc(); playing = p; $('play').textContent = p ? uiOf(LANG).pause : uiOf(LANG).play; stage.classList.toggle('paused', !p);
+    stopSrc(); playing = p; $('play').textContent = p ? uiOf(LANG).pause : uiOf(LANG).play; $('play').title = `${p ? uiOf(LANG).pause : uiOf(LANG).play} (Space)`; stage.classList.toggle('paused', !p);
     if (p) { base = t; if (ac && bufs[partAt(t)]) { clock = ac.currentTime; sched(); } else clock = now(); }
   }
   function frame() {
@@ -2051,13 +2126,26 @@ const HAS_SNEEZE = false, LANG_LIST = [["tr","Türkçe"],["en","English"],["es",
     try { const u = new URL(location.href); u.searchParams.set('lang', LANG); history.replaceState(null, '', u); } catch {}
     clearTextCache(); applyUI(); draw();
   }
+  const toggleMute = () => { muted = !muted; if (vol) vol.gain.value = muted ? 0 : 1; $('mute').textContent = muted ? uiOf(LANG).unmute : uiOf(LANG).mute; $('mute').title = `${muted ? uiOf(LANG).unmute : uiOf(LANG).mute} (M)`; };
+  const toggleFull = () => { const p = document.fullscreenElement ? document.exitFullscreen() : $('wrap').requestFullscreen?.(); p?.catch?.(() => {}); };
+  const seekTo = (s, syncBar) => { if (busy) return; const p = playing; started = true; $('intro').hidden = true; t = clamp(s, 0, DUR); if (syncBar) bar.value = t; $('again').hidden = t < DUR - .02; if (p && t >= DUR - .02) { t = DUR; setPlay(false); } else if (p) setPlay(true); draw(); };
   const toggle = () => { if (busy) return; if (!ac) return begin(started && t < DUR ? t : 0); if (t >= DUR) return begin(); setPlay(!playing); };
   $('start').onclick = $('again').onclick = () => begin(); $('play').onclick = toggle; ov.onclick = () => started && toggle();
-  $('mute').onclick = () => { muted = !muted; if (vol) vol.gain.value = muted ? 0 : 1; $('mute').textContent = muted ? uiOf(LANG).unmute : uiOf(LANG).mute; };
-  $('full').onclick = () => { const p = document.fullscreenElement ? document.exitFullscreen() : $('wrap').requestFullscreen?.(); p?.catch?.(() => {}); };
+  $('mute').onclick = toggleMute; $('full').onclick = toggleFull;
   if (langSel) langSel.onchange = () => setLanguage(langSel.value);
-  bar.max = DUR; bar.oninput = () => { if (busy) return; const p = playing; started = true; $('intro').hidden = true; $('again').hidden = true; t = +bar.value; if (p) setPlay(true); draw(); };
-  addEventListener('keydown', (e) => { if (e.code === 'Space' && !/BUTTON|INPUT|SELECT/.test(e.target.tagName)) { e.preventDefault(); toggle(); } });
+  bar.max = DUR; bar.oninput = () => seekTo(+bar.value);
+  addEventListener('keydown', (e) => {
+    const tag = e.target.tagName;
+    if (e.ctrlKey || e.metaKey || e.altKey || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (e.code === 'Space') { if (tag === 'BUTTON') return; e.preventDefault(); toggle(); }
+    else if (e.code === 'KeyK') { e.preventDefault(); toggle(); }
+    else if (e.code === 'ArrowLeft' || e.code === 'KeyJ') { e.preventDefault(); seekTo(t - 5, 1); wake(); }
+    else if (e.code === 'ArrowRight' || e.code === 'KeyL') { e.preventDefault(); seekTo(t + 5, 1); wake(); }
+    else if (e.code === 'KeyM') { e.preventDefault(); toggleMute(); wake(); }
+    else if (e.code === 'KeyF') { e.preventDefault(); toggleFull(); wake(); }
+    else if (e.code === 'Home') { e.preventDefault(); seekTo(0, 1); wake(); }
+    else if (e.code === 'End') { e.preventDefault(); seekTo(DUR, 1); wake(); }
+  });
   document.addEventListener('visibilitychange', () => { if (document.hidden && playing) setPlay(false); });
   let idle; const wake = () => { stage.classList.remove('idle'); clearTimeout(idle); idle = setTimeout(() => stage.classList.add('idle'), 2200); };
   stage.addEventListener('pointermove', wake); stage.addEventListener('pointerdown', wake); wake();
