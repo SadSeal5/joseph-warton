@@ -23,6 +23,8 @@ Space Station 13 sprite'larıyla yapılmış 2.5D kısa film. Kan ve yanıp sön
 | [Dedektif](https://sadseal5.github.io/joseph-warton/dedektif.html) | Klon 12, son bölüm: on bir ölüm, tek şüpheli | 64 sn |
 | [Asistan](https://sadseal5.github.io/joseph-warton/asistan.html) | Spin-off: Joseph uyurken kaçan klonun tek günü | 60 sn |
 | [Barmen](https://sadseal5.github.io/joseph-warton/barmen.html) | Spin-off: kaçan klonun barına bir gece kendi yüzü oturuyor | 63 sn |
+| [Mahkum](https://sadseal5.github.io/joseph-warton/mahkum.html) | Spin-off: kaçan klon başkasının suçundan hapiste, ömrü bitmeden kaçmalı | 64 sn |
+| [Doktor](https://sadseal5.github.io/joseph-warton/doktor.html) | Spin-off, korku: kaçan klon hastalarından kan çalıyor, morgda kendi yüzünü buluyor | 75 sn |
 
 Bölümler arasında sayfanın üstündeki seçiciyle geçebilirsin.
 
@@ -46,6 +48,8 @@ Her bölüm tek dosyadır (`index.html`, `hain.html`, ...). İndirip tarayıcıd
 | `src/dedektif/` | Klon 12: Dedektif (son bölüm) sahneleri ve sesi |
 | `src/asistan/` | Spin-off, kaçan klon: Asistan bölümünün sahneleri ve sesi |
 | `src/barmen/` | Spin-off, kaçan klon: Barmen bölümünün sahneleri ve sesi |
+| `src/mahkum/` | Spin-off, kaçan klon: Mahkum bölümünün sahneleri ve sesi |
+| `src/doktor/` | Spin-off, kaçan klon: Doktor bölümünün sahneleri ve sesi |
 | `src/joseph/stage.js`, `synth.js` | Bölümlerin ortak sahne takımı ve ses motoru |
 | `src/engine.js` | WebGL2 motoru: ışık, gölge, parlama |
 | `tools/extract_joseph.py` | Karakter kıyafetleri; sprite ve sesleri oyun deposundan okur |

@@ -91,10 +91,10 @@ function drawSet(K, set, o = {}) {
   rows.forEach((r, z) => [...r].forEach((c, x) => {
     if (!wall(c)) { let f = FLOORS[c]; if (c === 'g') f = 'f_grass' + Math.floor(hash(x, z + 3) * 3); if (f) K.flat(f, x, z, x + 1, z + 1, 0); return; }
     const h = c === 'L' ? .3 : WH, crop = [0, 0, 32, 40 * h / WH], rein = c === 'R', tex = o.tex || (c === 'B' ? 'wallBurn' : rein ? 'wallR' : 'wall');
-    K.flat(o.top || (rein ? 'rw' : 'iw') + top[x + ',' + z], x, z, x + 1, z + 1, h, { tint: [1.2, 1.22, 1.28] });
+    K.flat(o.top || (o.topSet || (rein ? 'rw' : 'iw')) + top[x + ',' + z], x, z, x + 1, z + 1, h, { tint: [1.2, 1.22, 1.28] });
     const open = (a, b) => { const k = cell(x + a, z + b); return !wall(k) || (k === 'L' && c !== 'L'); };
     if (open(0, 1)) {
-      if (c === 'N') { K.face('winFrame', x, x + 1, 0, h, z + 1); K.face('glass', x, x + 1, 0, h, z + .98, {}, 1); }
+      if (c === 'N') { K.face(o.win || 'winFrame', x, x + 1, 0, h, z + 1); K.face('glass', x, x + 1, 0, h, z + .98, {}, 1); }
       else if (c === 'D') {
         const door = o.doors?.[x] ?? o.door ?? 0, spr = o.doorSprs?.[x] || o.doorSpr || 'door';
         K.flat('dark', x, z, x + 1, z + 1, 0); K.face('white', x, x + 1, 0, h, z + .06, { tint: o.doorCol || [.03, .03, .05], e: 1 });
@@ -165,7 +165,7 @@ function buildScene(E, t, calm) {
   cam.x += (noise1(rt * 22, 1) - .5) * sh * .35 + (noise1(rt * .7, 5) - .5) * .05; cam.y += (noise1(rt * 22, 2) - .5) * sh * .28 + (noise1(rt * .6, 6) - .5) * .04; cam.roll = (noise1(rt * 16, 3) - .5) * sh * .04 + fr * .025;
   const set = SETS[r.set];
   return {
-    t: rt, lights: K.lights, amb: r.amb, vp: E.camera(cam, E.w / E.h), spaceOff: [cam.x * .5 + cam.yaw * 1.1 + rt * .25, -cam.z * .5 + cam.tilt * .5], shot: s, say: K.say, hud: K.hud, fr,
+    t: rt, lights: K.lights, amb: r.amb, vp: E.camera(cam, E.w / E.h), spaceOff: [cam.x * .5 + cam.yaw * 1.1 + rt * (.25 + (r.fly || 0)), -cam.z * .5 + cam.tilt * .5], shot: s, say: K.say, hud: K.hud, fr,
     solid: (x, z) => { const c = set.cell(x, z); return set.wall(c) && c !== 'L' && c !== 'N' && !(c === 'D' && r.set !== 'x' && (K.door || 0) > .5); },
     flash: Math.min(.8, (r.flash || 0) * (1 - fr) * (calm ? .25 : 1) + (calm ? 0 : cut * .16)), ab: (sh * .004 + pun * .05 + cut * .006) * (calm ? 0 : 1) + fr * .003, fade: (r.fade ?? 1) * ss(0, .8, t),
     sat: 1 - fr * .5, red: Math.max(s.red || 0, fr * .78),

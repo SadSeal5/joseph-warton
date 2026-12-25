@@ -48,6 +48,14 @@ const FILMS = {
     title: 'Kaçan Klon: Barmen', role: 'Barmen', path: 'barmen.html', image: 'onizleme-barmen.png', desc: "Kaçan bir klon barda herkesi dinliyor. Bu gece karşısına kendi yüzü oturdu.",
     intro: "Kaçan bir klon barda herkesi dinliyor. Bu gece karşısına kendi yüzü oturdu. Kan, silah ve yanıp sönen ışık içerir.",
     search: "Space Station 13 sprite'larıyla yapılmış 63 saniyelik 2.5D kısa film. Joseph Warton'ın makinesinden kaçan barmen klon, bir gece kendisiyle aynı yüzü taşıyan dedektifle karşılaşır. Tarayıcıda oynar." } },
+  'mahkum.html': { page: 'joseph/page.html', js: ['mahkum/assets', ...KIT, 'mahkum/film', 'joseph/synth', 'mahkum/sound', 'joseph/player'], text: {
+    title: 'Kaçan Klon: Mahkum', role: 'Mahkum', path: 'mahkum.html', image: 'onizleme-mahkum.png', desc: "Kaçan bir klon, başka bir klonun suçundan hapse düştü. Ömrü bitmeden kaçması gerekiyor.",
+    intro: "Kaçan bir klon, başka bir klonun suçundan hapse düştü. Ömrü bitmeden kaçması gerekiyor. Kan ve yanıp sönen ışık içerir.",
+    search: "Space Station 13 sprite'larıyla yapılmış 64 saniyelik 2.5D kısa film. Joseph Warton'ın makinesinden kaçan bir klon, yanlış yüz yüzünden hapse düşer, Beepsky'den kaçar ve ömrünü durdurmanın yolunu arar. Tarayıcıda oynar." } },
+  'doktor.html': { page: 'joseph/page.html', js: ['doktor/assets', ...KIT, 'doktor/film', 'joseph/synth', 'doktor/sound', 'joseph/player'], text: {
+    title: 'Kaçan Klon: Doktor', role: 'Doktor', path: 'doktor.html', image: 'onizleme-doktor.png', desc: "Kaçan bir klon geceleri hastalarından kan çalıyor. Neden kanadığını öğrenmeden ölmek istemiyor.",
+    intro: "Kaçan bir klon geceleri hastalarından kan çalıyor. Neden kanadığını öğrenmeden ölmek istemiyor. Korku ve kan içerir, ışıklar yanıp söner.",
+    search: "Space Station 13 sprite'larıyla yapılmış 75 saniyelik 2.5D korku filmi. Joseph Warton'ın makinesinden kaçan bir klon doktor olur, hastalığının nedenini ararken morgda kendi yüzünü bulur. Tarayıcıda oynar." } },
 };
 const EPS = Object.entries(FILMS).filter(([, f]) => f.text);                  // bölüm seçici: tanıtım ve klonların meslekleri, yayın sırasıyla
 const nav = (name) => EPS.map(([n, { text: e }]) => `<a href="${n}" title="${e.title}"${n === name ? ' aria-current="page"' : ''}>${e.role}</a>`).join('');
