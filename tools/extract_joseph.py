@@ -9,12 +9,21 @@ for k in list(OUT):
 airlock('door', 'public'); airlock('doorCmd', 'command')      # oyunun varsayılan kapısı ve köprünün mavi kapısı
 
 # ---------------------------------------------------------------- insanlar (atkı ayrı katman: siyahtan kırmızıya boyanıyor)
+def cut(style, color):                                      # oyundan başka bir saç, istenen renkte
+    return lambda o, d: o.alpha_composite(tint(G(HU + 'human_face.dmi', 'hair_' + style, d), color))
+def glowing(im):                                     # parlak kırmızı/yeşil pikseller ışır
+    g = Image.new('L', im.size); gp = g.load(); p = im.load()
+    for y in range(im.height):
+        for x in range(im.width):
+            r, gr, b, a = p[x, y]
+            if a > 60 and (max(r, gr, b) - min(r, gr, b) > 150 or min(r, gr, b) > 235): gp[x, y] = 255
+    return g
 FEET = C + 'feet.dmi'; HAT = C + 'head/hats.dmi'; ARM = C + 'suits/armor.dmi'; EYE = C + 'eyes.dmi'; JUMP = C + 'under/color.dmi'
 def dress(layers, top=(), hr=True, eye='#161616', skin=SKIN):
     def f(d):
         o = wear(body(d, skin, eye), d, layers, skin)
         wear(o, d, [l for l in top if l[0] == EYE and d != 'n'])                # oyunda gözlük saçın altında, şapka üstünde
-        if hr: hair(o, d)
+        if hr: (hr if callable(hr) else hair)(o, d)
         return wear(o, d, [l for l in top if l[0] != EYE]), None
     return f
 BASE = [(JUMP, 'jumpsuit', '#33363c'), (FEET, 'laceups')]; BOOTS = 'jackboots_sec' if 'jackboots_sec' in dmi(os.path.join(R, FEET)).states else 'jackboots'
@@ -111,18 +120,19 @@ SOUNDS = {k: v for k, v in dict(doorO='machines/airlock/airlock.ogg', doorC='mac
     delam='machines/sm/loops/delamming.ogg', siren='effects/siren.ogg', flicker='effects/light_flicker.ogg', clang='effects/clang.ogg', bonk='effects/bonk.ogg', squeak='mobs/non-humanoids/mouse/mousesqueek.ogg',
     scream1='mobs/humanoids/human/scream/malescream_1.ogg', scream5='mobs/humanoids/human/scream/malescream_5.ogg', urk='mobs/humanoids/human/scream/malescream_3.ogg', urk2='mobs/humanoids/human/scream/malescream_6.ogg',
     bite='items/weapons/bite.ogg', shot='items/weapons/gun/l6/shot.ogg', rack='items/weapons/gun/l6/l6_rack.ogg', dust='effects/supermatter.ogg', blood='effects/wounds/blood2.ogg', fall='effects/bodyfall/bodyfall2.ogg',
-    insert='machines/terminal/terminal_insert_disc.ogg', error='machines/terminal/terminal_error.ogg', sparks='effects/sparks/sparks2.ogg', ding='machines/ding.ogg', cloth='effects/cloth_rip.ogg', cash='effects/kaching.ogg',
+    insert='machines/terminal/terminal_insert_disc.ogg', error='machines/terminal/terminal_error.ogg', sparks='effects/sparks/sparks2.ogg', ding='machines/ding.ogg', cash='effects/kaching.ogg',
     knock='effects/glass/glassknock.ogg', beep='machines/terminal/terminal_prompt_confirm.ogg', punch='items/weapons/punch1.ogg', trap='mobs/non-humanoids/venus_trap/venus_trap_hurt.ogg', eng='machines/engine_alert/engine_alert1.ogg', laugh='mobs/humanoids/human/laugh/manlaugh1.ogg',
     **{f'step{i}': f'effects/footstep/floor{i}.ogg' for i in range(1, 6)}).items()}
-if len(sys.argv) > 2:                                       # önizleme
-    names = [f'{c}_{d}0' for c in CAST for d in 'snew']; S = 5; im = Image.new('RGBA', (32 * S * 14, 32 * S * 5), (92, 92, 92, 255)); i = 0
-    def show(*l):
-        global i
-        o = new()
-        for a in l: o.alpha_composite(a, (0, 32 - a.height) if a.height < 32 else (0, 0))
-        im.alpha_composite(o.resize((32 * S, 32 * S), 0), (i % 14 * 32 * S, i // 14 * 32 * S)); i += 1
-    for n in names: show(OUT[n][0], *([OUT[f'sc{0 if n[:3] == "joe" else 8}_{n.split("_")[1][0]}'][0]] if n[:2] not in ('op', 'de') else []))
-    for l in range(9): show(OUT['joe_s0'][0], OUT[f'sc{l}_s'][0])
-    for n in ('hang0', 'hang1', 'scarf0', 'scarf8', 'pod0', 'podA0', 'podB1', 'ash1', 'ash2', 'ash3', 'ash5', 'bed', 'chair', 'comm', 'command', 'blood1', 'drip3', 'chip', 'disk', 'mouse_e', 'trap_w', 'tray', 'sunf', 'toma', 'l6_ls', 'f_grass0', 'f_wood', 'muzzle'): show(OUT[n][0])
-    im.save(sys.argv[2])
-save('joseph/assets.js', SOUNDS)
+if __name__ == '__main__':
+  if len(sys.argv) > 2:                                       # önizleme
+      names = [f'{c}_{d}0' for c in CAST for d in 'snew']; S = 5; im = Image.new('RGBA', (32 * S * 14, 32 * S * 5), (92, 92, 92, 255)); i = 0
+      def show(*l):
+          global i
+          o = new()
+          for a in l: o.alpha_composite(a, (0, 32 - a.height) if a.height < 32 else (0, 0))
+          im.alpha_composite(o.resize((32 * S, 32 * S), 0), (i % 14 * 32 * S, i // 14 * 32 * S)); i += 1
+      for n in names: show(OUT[n][0], *([OUT[f'sc{0 if n[:3] == "joe" else 8}_{n.split("_")[1][0]}'][0]] if n[:2] not in ('op', 'de') else []))
+      for l in range(9): show(OUT['joe_s0'][0], OUT[f'sc{l}_s'][0])
+      for n in ('hang0', 'hang1', 'scarf0', 'scarf8', 'pod0', 'podA0', 'podB1', 'ash1', 'ash2', 'ash3', 'ash5', 'bed', 'chair', 'comm', 'command', 'blood1', 'drip3', 'chip', 'disk', 'mouse_e', 'trap_w', 'tray', 'sunf', 'toma', 'l6_ls', 'f_grass0', 'f_wood', 'muzzle'): show(OUT[n][0])
+      im.save(sys.argv[2])
+  save('joseph/assets.js', SOUNDS)

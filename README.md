@@ -18,6 +18,7 @@ Space Station 13 sprite'larıyla yapılmış 2.5D kısa film. Kan ve yanıp sön
 |---|---|
 | `src/joseph/film.js` | Sahneler, kamera, alt yazılar, klon kartları |
 | `src/joseph/sound.js` | Müzik ve efekt zamanları (tempo 120, bir vuruş yarım saniye) |
+| `src/joseph/stage.js`, `synth.js` | Ortak sahne takımı ve ses motoru |
 | `src/engine.js` | WebGL2 motoru: ışık, gölge, parlama |
 | `tools/extract_joseph.py` | Karakter kıyafetleri; sprite ve sesleri oyun deposundan okur |
 
