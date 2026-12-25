@@ -12,13 +12,13 @@ def al(mod, desen, **ad):                                   # bölümden adları
     return m
 al('hain', r'hain_\w+|es_\w+|grd2_\w+', grd2='grd')
 al('anomali', r'rd_\w+'); al('muhendis', r'muh_\w+'); al('madenci', r'mad_\w+|chest\w*|sandik\w*'); al('rahip', r'rah_\w+|shad')
-al('kaptan', r'kap_\w+|pal_\w+|horn_\w+|kabuk|muz'); al('mahkum', r'guv2?_\w+|mahU?_\w+|dok_\w+|bip\w*|ilan|izgara|ilacD|doorSec\d|doorMed\d|f_sec|cop\w*'); al('temizlikci', r'tem_\w+|mop_\w+|kova|tabela'); al('asistan', r'uyu_\w+|kac_\w+|asi_\w+|asg_\w+')
+al('kaptan', r'kap_\w+|pal_\w+|horn_\w+|kabuk|muz'); al('mahkum', r'guv2?_\w+|mahU?_\w+|dok_\w+|bip\w*|ilan|izgara|cikis\w?|ilacD|doorSec\d|doorMed\d|f_sec|cop\w*'); al('temizlikci', r'tem_\w+|mop_\w+|kova|tabela'); al('asistan', r'uyu_\w+|kac_\w+|asi_\w+|asg_\w+')
 al('dedektif', r'det_\w+|z(mad|ztem|tem|hain|kar|dok|grd)_\w+|revolver|nail|hang[4-8BJ]|scarf\d')
-al('barmen', r'bar_\w+|bViski')                                  # dedektiften sonra: o modülü kendisi de yüklüyor
+al('barmen', r'bar_\w+|bViski|bBos|bBira|tz\w+|tabela|icki|muzik|muzikA\d|viski|votka|rom|bez', tabela='barTab')                                  # dedektiften sonra: o modülü kendisi de yüklüyor
 from extract_joseph import *
 
 KEEP = (r'(iw|rw)\d+|floor|dark|plating|broken|wall|wallR|wallBurn|winFrame|glass|white|blob|halo|door\d|vend|cola|locker|crate|canister|plant\d|exting|intercom|fireO\w+|lamp\w+|paper|toolbox|joe_\w+|bot_\w+|sci_\w+|sec_\w+|cap_\w+|sc\d_\w|scarf\d|hang\d|'
-        r'pod0|podA\d|podB\d|bed|table|deskLamp|chair|chip|comm|command|posHelp|posSafe|posWork|posNT|f_(wood|white|darkL)|carpet\d+|blood\d|splat\d|drip\d|muzzle')
+        r'pod0|podA\d|podB\d|bed|table|deskLamp|chair|bridgeChair|chip|disk|comm|commRed|command|console|consoleRed|engine|scorch|hazardN?|sm\d|rod|ash\d|f_grass\d|vine[LMH]\d|bud|trap_\w|tray|sunf|toma|wheat|hydrobe|op_\w+|mouse_\w|doorCmd\d|carpet_royalblue\d+|spark\d|posHelp|posSafe|posWork|posNT|f_(wood|white|darkL)|carpet\d+|blood\d|splat\d|drip\d|muzzle')
 OUT.clear(); OUT.update({k: v for k, v in TEMEL.items() if re.fullmatch(KEEP, k)}); OUT.update(AL)
 
 # ---------------------------------------------------------------- sığınak: kirli yatak, erişte kabı, el feneri, tebeşir çizikleri, duvardaki delik
@@ -64,10 +64,48 @@ put('tepsi', G(ST, 'morguet', 's')); trim('tepsi'); put('dosyaA', G(BU, 'filingc
 KB = O + 'pipes_n_cables/layer_cable.dmi'                   # düz kablo ve ucu; perde3 bunları yol boyunca uzatır
 for v in ((2,), (4, 8)): im = G(KB, 'l2-' + '-'.join(map(str, v))); put(f'kb{sum(v)}', im, mask(im, 150))
 
+# ---------------------------------------------------------------- 4. perde: makinenin geri ürettiği koruyucular (gözleri kırmızı yanar), bar tezgahı, manyetik bot
+def koruyucu(f):
+    def g(d):
+        im = f(d)[0].copy(); q = im.load(); gl = Image.new('L', im.size); gp = gl.load()
+        for y in range(6, 13):
+            for x in range(32):
+                if q[x, y][3] and q[x, y][:3] == (255, 40, 30): gp[x, y] = 235
+        return im, gl
+    return g
+KE = dict(eye='#ff281e', skin='#dfc6b6')
+for n, f in dict(gbot=dress([(C + 'under/civilian.dmi', 'hydroponics'), (FEET, 'laceups'), (C + 'suits/utility.dmi', 'apron')], **KE), gsci=dress(BASE + COAT, **KE), gsec=dress([(C + 'under/security.dmi', 'rsecurity'), (FEET, BOOTS), (ARM, 'armor_sec')], **KE),
+    gcap=dress([(C + 'under/captain.dmi', 'captain'), (FEET, 'laceups'), (ARM, 'capcarapace')], [(HAT, 'captain')], **KE), ghain=dress([(C + 'under/syndicate.dmi', 'syndicate'), (FEET, BOOTS)], **KE), gkac=dress(BASE, **KE)).items(): person(n, koruyucu(f))
+MX = O + 'drinks/mixed_drinks.dmi'; DR = O + 'drinks/drinks.dmi'     # her bardakta başka içki; adlar yerine göre: seraya bitkili, motora ışıyan, koridora "sec", köprüye "admiralty"
+for n, f, s in (('bBar', DR, 'beerglass'), ('bSera', MX, 'gin_garden'), ('bMotor', MX, 'wine_voltaic'), ('bSec', MX, 'quadruple_sec'), ('bKopru', MX, 'admiralty'), ('bKonyak', MX, 'cognacglass'), ('bDok', MX, 'doctorsdelightglass'), ('bDet', MX, 'manhattanglass'), ('bMah', MX, 'screwdriverglass'), ('bAsi', DR, 'greenbeerglass'), ('bSu', DR, 'glass_clear')):
+    f = f if s in dmi(os.path.join(R, f)).states else (DR if f == MX else MX); im = G(f, s); put(n, im, glowing(im) if n == 'bMotor' else None); trim(n)
+put('barTb', G(O + 'chairs.dmi', 'bar')); trim('barTb')
+put('kul', G(O + 'debris.dmi', 'ash')); put('kulB', G(O + 'debris.dmi', 'big_ash'))   # 5. perde: dağılan kopyalardan kalan
+o = AL['hangJ'][0].copy() if 'hangJ' in AL else OUT['hang0'][0].copy(); q = o.load()   # gerçek Joseph'in asılı atkısı hiç kızarmadı: aynı model, siyahı
+for y in range(o.height):
+    for x in range(o.width):
+        r, g, b, a = q[x, y]
+        if a and r > 90 and r > g * 2: q[x, y] = tuple(int(v * r / 206) for v in (56, 54, 62)) + (a,)
+        elif a and r < 90: q[x, y] = tuple(int(v * r / 40) for v in (26, 25, 30)) + (a,)
+put('hangS', o); put('kagitB', G(BU, 'paper')); trim('kagitB')
+for n in ('asg', 'bar', 'mah', 'dr', 'det', 'joe'):          # ayağında manyetik bot olan hâlleri: oyunun giyilen bot katmanı
+    for d in 'snew':
+        im, g = OUT[f'{n}_{d}0']; o = im.copy(); b = G(FEET, 'magboots1', d); o.alpha_composite(b.crop((0, 0, 32, 32)), (0, o.height - 32)); put(f'{n}M_{d}0', o, g)
+put('magbot', G(O + 'clothing/shoes.dmi', 'magboots0')); trim('magbot'); put('magbotA', G(O + 'clothing/shoes.dmi', 'magboots1')); trim('magbotA')
+
+for k in list(OUT):                                      # zombilerin gözü kırmızı kalır ama parlamaz
+    if re.fullmatch(r'z(rah|mad|hain|tem|grd|kar|dok)_[snew]0', k):
+        im = OUT[k][0].copy(); q = im.load()
+        for y in range(6, 13):
+            for x in range(32):
+                if q[x, y][3] and q[x, y][0] > 200 and q[x, y][1] < 90 and q[x, y][2] < 90: q[x, y] = (150, 34, 28, 255)
+        OUT[k] = (im, Image.new('L', im.size))
+
 GR = 'effects/hallucinations/'; RV = 'items/weapons/gun/revolver/'
 SOUNDSF = {**{k: SOUNDS[k] for k in ('doorO', 'doorC', 'flicker', 'clang', 'bonk', 'squeak', 'urk', 'urk2', 'blood', 'fall', 'insert', 'error', 'sparks', 'ding', 'beep', 'siren', *(f'step{i}' for i in range(1, 6)))},
     'growl1': GR + 'growl1.ogg', 'growl2': GR + 'growl2.ogg', 'wail': GR + 'wail.ogg', 'rev': RV + 'shot_alt.ogg', 'spin': RV + 'spin1.ogg', 'dry': RV + 'dry_fire.ogg', 'saber': 'items/weapons/saberon.ogg', 'zippo': 'items/lighter/zippo_on.ogg',
     'duvar': 'effects/stonedoor_openclose.ogg', 'matkap': 'items/tools/drill_use.ogg', 'kalem': 'effects/writing_pen/writing_pen1.ogg', 'horul1': 'mobs/humanoids/human/snore/snore_male1.ogg', 'horul2': 'mobs/humanoids/human/snore/snore_male3.ogg', 'creak': 'effects/creak/creak3.ogg', 'powd': 'machines/terminal/terminal_off.ogg', 'acil': 'machines/terminal/terminal_on.ogg', 'islem': 'machines/terminal/terminal_processing.ogg',
+    'kilicV': 'items/weapons/blade1.ogg', 'blok': 'items/weapons/block_blade.ogg', 'kilicK': 'items/weapons/saberoff.ogg', 'copV': 'items/weapons/egloves.ogg', 'isir': 'items/weapons/bite.ogg', 'kristal': 'effects/supermatter.ogg', 'yumruk': 'items/weapons/punch1.ogg', 'dokS': 'effects/liquid_pour/liquid_pour1.ogg', 'ayin': 'ambience/holy/ambicha1.ogg', 'kumS': 'effects/footstep/asteroid1.ogg', 'sifon': 'machines/disposalflush.ogg', 'tisla': 'machines/hiss.ogg',
     'tepsiS': 'effects/roll.ogg', 'kilit': 'items/deconstruct.ogg', 'page': 'effects/page_turn/pageturn1.ogg', 'dosyaS': 'machines/closet/closet_open.ogg', 'ruh': 'effects/ghost2.ogg',
     'honk': 'items/bikehorn.ogg', 'slip': 'misc/slip.ogg', 'laugh': 'mobs/humanoids/human/laugh/manlaugh1.ogg', 'laugh2': 'mobs/humanoids/human/laugh/manlaugh2.ogg', 'scream1': SOUNDS['scream1'], 'scream5': SOUNDS['scream5'], 'bip': 'machines/beep/twobeep_high.ogg', 'coin': 'machines/coindrop.ogg', 'slosh': 'effects/slosh.ogg', 'ic': 'items/drink.ogg', 'agla': 'mobs/humanoids/human/cry/male_cry2.ogg', 'cam': 'items/handling/materials/glass_drop.ogg'}
 for k in list(SOUNDSF):

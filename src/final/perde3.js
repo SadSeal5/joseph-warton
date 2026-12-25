@@ -18,7 +18,7 @@
   }
   function morg(K, o = {}) {                                                    // u: çekmeceler; atki: hangi çiviler dolu; kapi, kapiRenk; dosya: açık mı
     const lv = o.lv ?? .5, u = o.u || [0, 0, 0, 0], A = o.atki || [1, 1, 1, 1, 0]; K.door = o.kapi || 0; drawSet(K, SETS.morg3, { doors: { 13: o.kapi || 0 }, doorSpr: 'doorMed', doorCol: o.kapiRenk || [.1, .13, .17], lamps: [[3.1, lv, COLD], [9.9, lv * .85, COLD]] });
-    K.bb('etiket', 1.35, 1.03, { y: .5, s: .8 }); for (let i = 0; i < 4; i++) cekmece(K, i, u[i], { bos: o.bos && o.bos[i], yes: o.yes && o.yes[i], vur: o.vur, t0: o.t0 }); K.prop(o.dosya ? 'dosyaA' : 'dosya', 12.1, 1.36, { s: 1.15 });
+    K.bb('etiket', 1.35, 1.03, { y: .5, s: .8 }); for (let i = 0; i < 4; i++) cekmece(K, i, u[i], { bos: o.bos && o.bos[i], yes: o.yes && o.yes[i], vur: o.vur, t0: o.t0 }); K.prop(o.dosya ? 'dosyaA' : 'dosya', 12.1, 1.36, { s: 1.15 }); K.prop(o.sifon ? 'copS' + Math.floor(K.rt * 12) % 3 : 'cop0', 8.72, 1.42, { s: 1.25 });
     for (let i = 0; i < 5; i++) { K.bb('nail', cx(i), 1.035, { y: .1, s: .95, e: .35 }); if (A[i]) K.bb('hang' + i, cx(i), 1.04, { y: .1, s: .95, rot: Math.sin(K.rt * 1.1 + i) * .014, e: .14 }); }
   }
   /* el feneri: huni gibi ışık ve düştüğü yer */
@@ -30,32 +30,9 @@
   }
   const DTF = (K, x, z, dir, k = 1, o = {}) => { dt(K, x, z, dir, { hold: [dir === 'w' ? 'fen_l' : 'fen_r'], ...o }); isin(K, x, z, dir, k); };
 
-  /* ---- makinenin kabloları: oyunun kablo parçası bir yol boyunca kesintisiz uzar; yerden duvara, duvardan prize ----
-     hat(renk, noktalar): [x, y, z]; aynı düzlemdeki köşeler oyundaki gibi pahlanır. g: kaç birim uzadı */
-  const KR = [[1.25, .2, .16], [1.1, .42, .14], [1.2, .12, .3]];
-  function hat(renk, N) {
-    const P = [N[0]]; for (let i = 1; i < N.length - 1; i++) { const [a, b, c] = [N[i - 1], N[i], N[i + 1]], d1 = b.map((v, k) => v - a[k]), d2 = c.map((v, k) => v - b[k]), l1 = Math.hypot(...d1), l2 = Math.hypot(...d2), yer = !d1[1] && !d2[1], q = Math.min(.15, l1 * .45, l2 * .45);
-      if (yer || (!d1[2] && !d2[2])) P.push(b.map((v, k) => v - d1[k] / l1 * q), b.map((v, k) => v + d2[k] / l2 * q)); else P.push(b); }
-    P.push(N[N.length - 1]); const S = []; let L = 0; for (let i = 1; i < P.length; i++) { const l = Math.hypot(...P[i].map((v, k) => v - P[i - 1][k])); if (l > .001) { S.push([P[i - 1], P[i], L, l]); L += l; } }
-    S.forEach((s, i) => { const [a, b] = s, dikey = Math.abs(a[1] - b[1]) > .001, on = S[i - 1]; s.yan = dikey && ((on && Math.abs(on[0][0] - on[1][0]) > .01 && Math.abs(on[0][1] - on[1][1]) < .001 && Math.abs(a[0] - b[0]) < .001 && Math.abs(on[0][2] - on[1][2]) < .001 && on[0][1] < .05)); s.duvar = dikey || (a[1] === b[1] && a[1] > .05 && a[1] < 1.35); }); return { S, L, renk };
-  }
-  function kablo(K, H, g, o = {}) {
-    if (g <= 0) return; const w = .05, C = KR[H.renk]; let uc = null;
-    for (const s of H.S) { const [a, b, l0, l] = s; if (g <= l0) break; const son = Math.min(l, g - l0), u = b.map((v, k) => (v - a[k]) / l), n = s.yan ? [0, 0, w] : s.duvar ? [-u[1] * w, u[0] * w, 0] : [u[2] * w, 0, -u[0] * w], nr = s.yan ? [a[0] < 5 ? 1 : -1, 0, 0] : s.duvar ? [0, 0, 1] : [0, 1, 0], y = s.duvar || a[1] > .05 ? 0 : .017 + H.renk * .002;
-      for (let p = 0; p < son - .001; p += .5) { const e1 = Math.min(son, p + .5), pt = (d, k) => [a[0] + u[0] * d + n[0] * k, a[1] + u[1] * d + n[1] * k + y, a[2] + u[2] * d + n[2] * k], q = (((l0 + p) - K.rt * 5 + H.renk * 1.3) % 5 + 5) % 5, e = .32 + .68 * Math.exp(-(5 - q) * 1.4);
-        K.q(1, 'kb12', [pt(p, 1), pt(e1, 1), pt(e1, -1), pt(p, -1)], { crop: [0, 14, 32 * (e1 - p), 17], n: nr, tint: C.map((v) => v * (.75 + e * .6)), e }); }
-      uc = [a[0] + u[0] * son, a[1] + u[1] * son + y, a[2] + u[2] * son]; }
-    if (g < H.L) { K.spark(uc[0], uc[1] + .02, uc[2] + .02, .035, [1, .7, .5], .9); if (o.isik) K.light(uc[0], uc[1] + .3, uc[2] + .5, 1.8, RED, o.isik * (.7 + .3 * Math.sin(K.rt * 11))); K.spark(uc[0] + (hash(Math.floor(K.rt * 14), H.renk) - .5) * .3, uc[1] + .05 + hash(Math.floor(K.rt * 14), 2) * .2, uc[2] + .02, .012, [1, .6, .4], .9); }
-    else if (o.fis) K.face('kb2', uc[0] - .09, uc[0] + .09, uc[1] - .09, uc[1] + .09, uc[2] + .004, { crop: [12, 12, 19, 19], tint: C, e: .7 }, 1);   // prize giren uç
-  }
   /* morg: kapının altından girer, her çekmecenin iki yanındaki prizlere takılır; uzaktaki çekmecenin kablosu dıştan dolaşır */
   const MH = [3, 2, 1, 0].flatMap((c, j) => [1, -1].map((y, m) => { const k = j * 2 + m, X = MX[c] + y * .5, Z = 3 + k * .085; return hat(k % 3, [[13.2 + k * .08, 0, .07], [13.2 + k * .08, 0, Z], [X, 0, Z], [X, 0, 1.53], [X, .8, 1.53], [MX[c] + y * .39, .8, 1.53]]); }));
   const MHIZ = 2.9, varis = (i) => MH[(3 - i) * 2 + 1].L / MHIZ, morgKablo = (K, g) => MH.forEach((H, k) => kablo(K, H, g, { fis: 1, isik: k > 5 ? .8 : 0 }));
-  /* oda: üçü kapıdan çıkar, kalanı duvarlara tırmanıp üstünden aşar */
-  const OH = [0, 1, 2].map((k) => hat(k, [[5.7 - k * .1, 0, 1.8], [5.7 - k * .1, 0, 3.05 + k * .1], [8.4 + k * .1, 0, 3.05 + k * .1], [8.4 + k * .1, 0, .07]])).concat([0, 1].map((k) => hat(k + 1, [[5.2 - k * .1, 0, 1.8], [5.2 - k * .1, 0, 4.1 - k * .12], [1.03, 0, 4.1 - k * .12], [1.03, 1.41, 4.1 - k * .12], [.1, 1.41, 4.1 - k * .12]])),
-    [0, 1].map((k) => hat(2 - k, [[5.95 + k * .1, 0, 1.8], [5.95 + k * .1, 0, 2.4 - k * .1], [6.3 + k * .12, 0, 2.4 - k * .1], [6.3 + k * .12, 0, 1.03], [6.3 + k * .12, 1.41, 1.03], [6.3 + k * .12, 1.41, .1]])), [hat(0, [[5.1, 0, 1.8], [4.95, 0, 1.8], [4.95, 0, 1.03], [4.95, 1.41, 1.03], [4.95, 1.41, .1]])]);
-  /* koridor: üçü doğuya akar, biri duvardaki telsize, biri lambaya çıkıp ışığı yutar */
-  const KH = [0, 1, 2].map((k) => hat(k, [[11.5 - k * .1, 0, .07], [11.5 - k * .1, 0, 3 + k * .1], [23, 0, 3 + k * .1]])), KL = [[14.1, .72, 14.28], [14.88, 1.2, 15.14]].map(([x, y, s], i) => hat(i + 1, [[11.7 - i * .1, 0, .07], [11.7 - i * .1, 0, 2.15 + i * .25], [x, 0, 2.15 + i * .25], [x, 0, 1.03], [x, y, 1.03], [s, y, 1.03]]));
   /* revir: koridor kapısından morg kapısının altına; biri ekrana girer */
   const RH = [0, 1, 2].map((k) => hat(k, [[1.6 - k * .1, 0, .07], [1.6 - k * .1, 0, 3 + k * .1], [13.4 + k * .1, 0, 3 + k * .1], [13.4 + k * .1, 0, .07]])), RE = hat(1, [[1.7, 0, .07], [1.7, 0, 2.85], [10, 0, 2.85], [10, 0, 1.48], [10, .45, 1.48], [10.2, .45, 1.48]]);
 
@@ -172,11 +149,12 @@
     { t: [232, 240], cam: [[0, 11.6, .75, 2.8, 5.4, 27, 0], [2, 10.6, .75, 2.9, 6.4, 28, 0], [8, 10.3, .8, 3, 5.9, 26, 0]], draw(K, t) {   // arkamıza geç
       morg(K, { u: [1, 1, 1, 1], bos: [1, 1, 1, 1], dosya: 1, lv: 0, atki: [0, 0, 0, 0, 0], kapi: ss(.1, .4, t), kapiRenk: [.1, .13, .22] }); morgKablo(K, 99); ZS3.forEach(([n, i]) => { const u = t - .3 - i * .42; if (u < 0) return; const p = at([[0, 13.5, .9, 's'], [.7, 13.4, 1.9, 's'], [2.6, [12.5, 13, 13.3, 12.8, 13.5, 13.4][i], [3, 2.4, 3.6, 4, 2.6, 4.3][i], 'w'], [99, [12, 12.6, 12.8, 12.4, 13.1, 12.9][i], [3, 2.4, 3.6, 4, 2.6, 4.3][i], 'w']], u); zom(K, n, p.x, p.z, p.dir, i); });
       DIRI.forEach((n, i) => K.actor(n, lerp(8.6 + i * .6, [10.5, 9.7, 10.7, 9.9][i], ss(.6, 1.6, t)), lerp(2.2, 2 + i * .66, ss(.6, 1.6, t)), 'e', { sc: 1 })); joe(K, 8.8, 3.2, 'e', { shake: .1 }); dt(K, 8, 3, 'e'); silah(K, 8, 3, 'e'); K.light(10, 1.3, 4.6, 4.6, [1, .82, .74], .85); K.light(12.6, 1.1, 4, 3.4, [.5, .62, 1], .6);
-      K.tell('Arkamıza geç.', 10, 2.6, 2, 3.6, t, S3.mah, 1.5); K.tell('Z-zaten oradayım.', 8.9, 3.2, 3.9, 5.6, t, COL.joe, 1.4); return { amb: [.16, .11, .14], set: 'morg3', shake: hit(t, .3, 5) * .5, punch: hit(t, .3) * .5, fade: 1 - ss(7.4, 7.9, t) }; } },
+      K.tell('Arkamıza geç.', 10, 2.6, 2, 3.6, t, S3.mah, 1.5); K.tell('Z-zaten oradayım.', 8.9, 3.2, 3.9, 5.6, t, COL.joe, 1.4); return { amb: [.16, .11, .14], set: 'morg3', shake: hit(t, .3, 5) * .5, punch: hit(t, .3) * .5 }; } },
   ];
   /* dördü yarım çember: ortada Joseph */
   function dizi(K) { morg(K, { u: [1, 1, 1, 1], bos: [1, 1, 1, 1], dosya: 1, lv: 0 }); morgKablo(K, 99); YR.forEach((x, i) => K.actor(DIRI[i], x, 2.65 + (i % 3 ? 0 : .2), x < 8 ? 'e' : 'w', { sy: 1 + Math.sin(K.rt * 2 + i) * .008 })); K.light(8, 1.3, 4.6, 4.6, [1, .84, .78], .9); K.light(8, 1.2, 3.6, 5, RED, .45 + .12 * Math.sin(K.rt * 5)); }
 
+  Object.assign(ORT, { morg, morgKablo, ZS3, DIRI });
   const caps = [[156.4, 159, 'Makine kopyalarını geri istiyor.'], [138.2, 138.9, '']].filter((c) => c[2]);
   const cards = [[69, '3. PERDE', 'BOŞ ÇİVİ']];
   const fx = (add, steps) => {

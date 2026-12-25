@@ -56,10 +56,10 @@ const FILMS = {
     title: 'Kaçan Klon: Doktor', role: 'Doktor', path: 'doktor.html', image: 'onizleme-doktor.png', desc: "Kaçan bir klon geceleri hastalarından kan çalıyor. Neden kanadığını öğrenmeden ölmek istemiyor.",
     intro: "Kaçan bir klon geceleri hastalarından kan çalıyor. Neden kanadığını öğrenmeden ölmek istemiyor. Korku ve kan içerir, ışıklar yanıp söner.",
     search: "Space Station 13 sprite'larıyla yapılmış 75 saniyelik 2.5D korku filmi. Joseph Warton'ın makinesinden kaçan bir klon doktor olur, hastalığının nedenini ararken morgda kendi yüzünü bulur. Tarayıcıda oynar." } },
-  'final.html': { page: 'joseph/page.html', js: ['final/assets', ...KIT, 'final/ortak', 'final/perde1', 'final/perde2', 'final/perde3', 'joseph/synth', 'final/birlestir', 'joseph/player'], text: {
-    title: 'Son Kopya', role: 'Final', path: 'final.html', image: 'onizleme-final.png', desc: "Joseph Warton serisinin finali, ilk üç perde. Bildiğiniz hikâye, bu kez duvarın arkasından.",
-    intro: "Finalin ilk üç perdesi, son ikisi çekiliyor. Bildiğiniz hikâye, bu kez duvarın arkasından. Kan, silah ve yanıp sönen ışık içerir.",
-    search: "Space Station 13 sprite'larıyla yapılmış 2.5D film, ilk üç perdesiyle 12 dakika. Joseph Warton serisinin finali: gerçek Joseph bunca zaman duvarın arkasındaymış. Tarayıcıda oynar." } },
+  'final.html': { page: 'joseph/page.html', js: ['final/assets', ...KIT, 'final/ortak', 'final/perde1', 'final/perde2', 'final/perde3', 'final/perde4', 'final/perde5', 'joseph/synth', 'final/birlestir', 'joseph/player'], text: {
+    title: 'Son Kopya', role: 'Final', path: 'final.html', image: 'onizleme-final.png', desc: "Joseph Warton serisinin finali. Bildiğiniz hikâye, bu kez duvarın arkasından.",
+    intro: "Beş perdelik final. Bildiğiniz hikâye, bu kez duvarın arkasından. Kan, silah ve yanıp sönen ışık içerir.",
+    search: "Space Station 13 sprite'larıyla yapılmış 2.5D film, beş perde, 21 dakika. Joseph Warton serisinin finali: gerçek Joseph bunca zaman duvarın arkasındaymış. Tarayıcıda oynar." } },
 };
 // taslak: henüz yayınlanmadı, bölüm seçicide görünmez
 const EPS = Object.entries(FILMS).filter(([, f]) => f.text && !f.taslak);                  // bölüm seçici: tanıtım ve klonların meslekleri, yayın sırasıyla

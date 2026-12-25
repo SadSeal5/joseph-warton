@@ -463,6 +463,14 @@ function kit(E, rt, calm) {
   K.pool = (x, z, k, n = 1) => { if (k > 0) K.flat('blood' + n, x - .75 * k, z - .6 * k, x + .75 * k, z + .6 * k, .013, {}, 1); };
   return K;
 }
+/* açık kapının arkası: yandaki koridorun bir parçası (zemin, arka duvar, yan duvarlar) ve kapı boşluğunun iki yanı. renk: oranın ışığı.
+   Derinlik ve yükseklik, ön duvarın üstünden görünmeyecek kadar tutulur. */
+function gecit(K, x, z, h, tex, renk) {
+  const L = Math.max(...renk, .001), t = renk.map((v) => v / L * (.5 + 1.1 * L)), o = { tint: t, e: .06 + .7 * L }, z0 = z - .5, H = .9, yer = SPR.floor ? 'floor' : 'dark';
+  for (let i = -1; i < 2; i++) { K.flat(yer, x + i, z0, x + i + 1, z, 0, { ...o, crop: [0, 0, 32, 16] }); K.face(tex, x + i, x + i + 1, 0, H, z0, { ...o, crop: [0, 14, 32, 40] }); } K.flat(yer, x, z, x + 1, z + 1, 0, { tint: t, e: .04 + .4 * L });
+  for (const [X, n] of [[x - 1, 1], [x + 2, -1]]) K.q(0, tex, [[X, H, z0], [X, H, z], [X, 0, z], [X, 0, z0]], { ...o, ...((K.camX - X) * n < 0 ? { tint: [.012, .012, .022], e: 1 } : {}), n: [n, 0, 0], crop: [0, 14, 16, 40] });   // yandaki pencereden bakınca karanlıkta kalsın
+  for (const [X, n] of [[x, 1], [x + 1, -1]]) K.q(0, tex, [[X, h, z], [X, h, z + 1], [X, 0, z + 1], [X, 0, z]], { tint: t.map((v) => v * .75), e: .03 + .35 * L, n: [n, 0, 0], crop: [0, 0, 32, 40] });
+}
 function drawSet(K, set, o = {}) {
   const { rows, cell, wall, top } = set;
   rows.forEach((r, z) => [...r].forEach((c, x) => {
@@ -478,7 +486,7 @@ function drawSet(K, set, o = {}) {
           for (const X of [x, x + 1]) K.q(0, tex, [[X, h, z + .06], [X, h, z + 1], [X, 0, z + 1], [X, 0, z + .06]], { n: [X > x ? -1 : 1, 0, 0], crop: [0, 0, 32, 40] }); return;
         }
         const door = o.doors?.[x] ?? o.door ?? 0, spr = o.doorSprs?.[x] || o.doorSpr || 'door';
-        K.flat('dark', x, z, x + 1, z + 1, 0); K.face('white', x, x + 1, 0, h, z + .06, { tint: o.doorCol || [.03, .03, .05], e: 1 });
+        if (door > .02) gecit(K, x, z, h, tex, o.doorCols?.[x] || o.doorCol || [.05, .05, .08]); else { K.flat('dark', x, z, x + 1, z + 1, 0); K.face('white', x, x + 1, 0, h, z + .06, { tint: [.03, .03, .05], e: 1 }); }
         K.face('wall', x, x + 1, h - .28, h, z + 1, { crop: [0, 0, 32, 8] }); K.face(spr + Math.round(door * 7), x, x + 1, 0, 1.12, z + .9);
       } else K.face(tex, x, x + 1, 0, h, z + 1, { crop });
     }
@@ -502,27 +510,27 @@ function room(K, t, o) {                                                     // 
     if (o.pod !== '0') { K.light(5.55, .9, 2.35, 4.6, bad ? [1, .16, .1] : [.65, 1, .25], (o.podI ?? 1) * (.85 + .15 * Math.sin(K.rt * 5)) + pop * 1.4); K.glow(5.55, 1, 1.9, 1.1 + pop, bad ? [1, .15, .1] : [.6, 1, .3], .16 + pop * .5); }
   }
 }
-function core(K, t, stress) {                                               // reaktör odası
+function core(K, t, stress, o = {}) {                                               // reaktör odası
   const lc = mix3([1, .78, .28], [1, .2, .08], stress), smC = mix3([.92, .9, .85], [1, .42, .3], stress), rt = K.rt, beat = .85 + .15 * Math.sin(rt * (3 + stress * 6));
-  drawSet(K, SETS.core, {}); K.prop('console' + (stress > .5 ? 'Red' : ''), 9.6, 1.5); K.prop('canister', 11.4, 2.2, { s: 1.1 }); K.prop('canister', 11.3, 6.6, { s: 1.1 });
+  drawSet(K, o.set || SETS.core, o); K.prop('console' + (stress > .5 ? 'Red' : ''), 9.6, 1.5); K.prop('canister', 11.4, 2.2, { s: 1.1 }); K.prop('canister', 11.3, 6.6, { s: 1.1 });
   const rods = [[4.7, 3], [8.3, 3], [3.7, 6.5], [9.3, 6.5]]; for (const [x, z] of rods) K.prop('rod', x, z);
   K.shadow(6.5, 4.45, 1.1, .9); K.bb('sm' + Math.floor(rt * 9) % 3, 6.5, 4.5, { s: 1.6 + stress * .06 * Math.sin(rt * 22), tint: smC });
   K.light(6.5, 1.1, 4.9, 8, lc, (.7 + stress) * beat); K.light(6.5, 1.1, 3.9, 5, lc, .6 * beat); K.glow(6.5, 1, 4.52, 1.8 + stress * .8, lc, (.1 + stress * .2) * beat);
   for (let i = 0; i < 16; i++) { const k = (rt * (.25 + hash(i, 1) * .3 + stress * .4) + hash(i, 2)) % 1, a = hash(i, 3) * TAU + rt * .6; K.spark(6.5 + Math.cos(a) * (.5 + k * .6), .2 + k * 2, 4.5 + Math.sin(a) * .5, .024, lc, 1 - k); }
   if (stress > .4) for (let i = 0; i < 3; i++) { const st = Math.floor(rt * 9) + i * 31; if (hash(st, 5) > stress * .7) continue; const e = rods[Math.floor(hash(st, 6) * 4)]; K.arc([6.5, 1.1, 4.55], [e[0], 1.1, e[1] + .05], st, .026, [1, .85, .6]); }
   if (stress > .3) for (const [x, z, i, s] of [[2.5, 4.4, 0, .9], [9.4, 2.4, 1, 1], [10.6, 5.3, 2, .8], [3, 1.8, 3, .7], [8.9, 6.8, 4, .75]]) { K.bb('flame' + (Math.floor(rt * 9) + i) % 4, x, z, { s: s * (.7 + stress * .4), e: .5, flip: i % 2, tint: [.8, .72, .7] }, 2); K.light(x, .45, z + .2, 2.6, [1, .5, .12], .5 * stress); }
-  for (const x of [1.8, 11.2]) { K.bb(stress > .5 ? 'fireOn' : 'fireOff', x, 1.02, { y: .55 }); K.light(x, .9, 1.7, 5, [1, .1, .06], stress * (.3 + .7 * (K.calm ? .5 : .5 + .5 * Math.sin(rt * TAU)))); }
+  for (const x of [o.set ? 1.6 : 1.8, 11.2]) { K.bb(stress > .5 ? 'fireOn' : 'fireOff', x, 1.02, { y: .55 }); K.light(x, .9, 1.7, 5, [1, .1, .06], stress * (.3 + .7 * (K.calm ? .5 : .5 + .5 * Math.sin(rt * TAU)))); }
 }
 function corridor(K, o = {}) {
-  drawSet(K, SETS.corr, { door: o.door, doorCol: o.doorCol, lamps: [[1.8, 1], [7.5, 1], [15.5, 1], [21, 1]].map(([x, v]) => [x, v * (o.lamp ?? 1), o.lampCol]) });
+  drawSet(K, o.set || SETS.corr, { doors: o.doors, door: o.door, doorCol: o.doorCol, lamps: [[1.8, 1], [7.5, 1], [15.5, 1], [21, 1]].map(([x, v]) => [x, v * (o.lamp ?? 1), o.lampCol]) });
   K.prop('vend', 7.6, 1.35, { s: 1.12 }); K.light(7.6, .7, 1.9, 2.6, [1, .35, .35], .5); K.prop('cola', 16.6, 1.35, { s: 1.12 }); K.light(16.6, .7, 1.9, 2.6, [.4, .45, 1], .5);
-  K.prop('plant5', 1.6, 1.5); K.prop('plant1', 21.4, 1.5); K.bb('posWork', 1.5, 1.03, { y: .4 }); K.bb('exting', 8.6, 1.03, { y: .35 }); K.bb('intercom', 14.5, 1.03, { y: .5 }); K.bb('posNT', 10.5, 1.03, { y: .42 });
+  if (!o.set) { K.prop('plant5', 1.6, 1.5); K.prop('plant1', 21.4, 1.5); K.bb('posWork', 1.5, 1.03, { y: .4 }); } K.bb('exting', 8.6, 1.03, { y: .35 }); K.bb('intercom', 14.5, 1.03, { y: .5 }); K.bb('posNT', 10.5, 1.03, { y: .42 });
 }
-function garden(K) {
-  drawSet(K, SETS.garden, { lamps: [[2, .75, [.85, 1, .75]], [8.5, .55, [.85, 1, .75]], [13.4, .6, [.85, 1, .75]]] });
+function garden(K, o = {}) {
+  drawSet(K, o.set || SETS.garden, { ...o, lamps: [[2, .75, [.85, 1, .75]], [8.5, .55, [.85, 1, .75]], [13.4, .6, [.85, 1, .75]]] });
   for (let i = 0; i < 40; i++) { const x = 1 + Math.floor(hash(i, 60) * 13), z = 1 + Math.floor(hash(i, 61) * 6); if (x > 4 && x < 8 && z > 2 && z < 6 && i % 3) continue; K.flat((x > 7 ? 'vineM' : 'vineL') + (1 + i % 3), x, z, x + 1, z + 1, .008, {}, 1); }
-  for (const x of [8, 9, 10, 12, 13]) K.face('vineL' + (1 + x % 3), x, x + 1, .1, 1.3, 1.03, {}, 1);
-  for (const [n, x, z] of [['sunf', 1.7, 1.9], ['toma', 3, 1.9], ['wheat', 1.7, 3.4]]) { K.prop('tray', x, z, { s: 1.05 }); K.bb(n, x, z + .02, { y: .38 }); }
+  for (const x of o.set ? [8, 9, 10] : [8, 9, 10, 12, 13]) K.face('vineL' + (1 + x % 3), x, x + 1, .1, 1.3, 1.03, {}, 1);
+  for (const [n, x, z] of o.set ? [['sunf', 1.55, 3.1], ['toma', 3.75, 1.7], ['wheat', 1.55, 5.9]] : [['sunf', 1.7, 1.9], ['toma', 3, 1.9], ['wheat', 1.7, 3.4]]) { K.prop('tray', x, z, { s: 1.05 }); K.bb(n, x, z + .02, { y: .38 }); }
   K.prop('hydrobe', 4.6, 1.4, { s: 1.12 }); K.light(4.6, .7, 2, 2.8, [.3, 1, .4], .6); K.prop('bud', 12.6, 5.4, { s: 1.1 }); K.prop('bud', 9.4, 2.2, {}); K.prop('bud', 5.4, 6.4, { s: .8 });
 }
 function bridge(K, t, alarm) {
@@ -539,7 +547,7 @@ function localTime(s, t) { const l = t - s.t[0]; if (!s.freeze) return l; const 
 const frozen = (s, t) => { if (!s.freeze) return 0; const l = t - s.t[0], [f, n] = s.freeze; return ss(f + .1, f + .2, l) * (l < f + n ? 1 : 0); };
 
 function buildScene(E, t, calm) {
-  const s = shotAt(t), lt = localTime(s, t), fr = frozen(s, t), K = kit(E, s.t[0] + lt, calm), cam = camAt(s.cam, lt), r = s.draw(K, lt), rt = t;
+  const s = shotAt(t), lt = localTime(s, t), fr = frozen(s, t), K = kit(E, s.t[0] + lt, calm), cam = camAt(s.cam, lt), r = (K.camX = cam.x, s.draw(K, lt)), rt = t;
   const drop = t >= PULSE[0] && t < PULSE[1] ? 1 : 0, bp = (t / BEAT) % 1 * BEAT, pulse = drop * hit(bp, 0, 9) * (1 - fr), cut = hit(t - s.t[0], 0, 9) * drop;
   const sh = (calm ? 0 : 1) * (r.shake || 0) * (1 - fr * .8), pun = (calm ? .3 : 1) * ((r.punch || 0) * .07 + pulse * .02);
   cam.dist *= 1 - Math.min(.2, pun) + (calm ? 0 : cut * .09) - fr * .04 * ss(0, 1.5, t - s.t[0] - (s.freeze || [0])[0]);
@@ -582,8 +590,9 @@ function drawOverlay(g, W, H, t, S) {
   const put = (s, col, x, y, k, a = 1, al = .5) => { const c = textCanvas(s, col); g.globalAlpha = clamp(a); g.drawImage(c, Math.round(clamp(x - c.width * k * al, 4, Math.max(4, W - c.width * k - 4))), Math.round(y), c.width * k, c.height * k); g.globalAlpha = 1; };
   if (S.peep != null) drawPeep(g, W, H, S.peep);
   if (!S.fr) for (const m of S.say) {                                        // kafa üstü konuşma
-    const P = [m.x, m.y, m.z, 1], q = [0, 1, 3].map((r) => P.reduce((sum, v, i) => sum + v * S.vp[i * 4 + r], 0)), k = fit(m.s, m.s === '!' ? 7 * u : 4 * u);
-    put(m.s, m.col, (q[0] / q[2] * .5 + .5) * W, clamp((.5 - q[1] / q[2] * .5) * H - 14 * k - (1 - m.k) * -8 * u, bar + 4, H * .74), k, m.k * m.a);
+    const P = [m.x, m.y, m.z, 1], q = [0, 1, 3].map((r) => P.reduce((sum, v, i) => sum + v * S.vp[i * 4 + r], 0)), k = fit(m.s, m.s === '!' ? 7 * u : 4 * u), X = (q[0] / q[2] * .5 + .5) * W;
+    const Y = clamp((.5 - q[1] / q[2] * .5) * H - 14 * k - (1 - m.k) * -8 * u, bar + 4, H * .74), sag = Math.min(W - 4, X + textW(m.s) * k / 2), sayac = S.hud.length && Y < bar + 66 * u && sag > W - 34 * u - Math.max(...S.hud.map(([s]) => textW(s) * fit(s, 4 * u)));   // sağ üstteki sayaca binmesin
+    put(m.s, m.col, X, sayac ? bar + 68 * u : Y, k, m.k * m.a);
   }
   g.fillStyle = '#07070d'; g.fillRect(0, 0, W, bar); g.fillRect(0, H - bar, W, bar);
   if (!S.fr) for (const [s, col] of S.hud) put(s, col, W - 22 * u, bar + 16 * u, fit(s, 4 * u), 1, 1);
@@ -856,9 +865,18 @@ function score({ kick, clap, hat, sub, bell, box, pad, pluck, heart, drop, riser
   if (!E) { $('msg').textContent = 'Bu tarayıcı WebGL2 açamadı. Güncel Chrome, Edge veya Firefox ile dene.'; return; }
   const g = ov.getContext('2d'); let t = 3.4, playing = false, started = false, ac = null, vol, src = null, plan = [], base = 0, clock = 0, muted = false, busy = false;
   /* ses arka planda hazırlanır; perdeli filmde (PARTS) perde perde, sırayla */
-  const parts = (typeof PARTS === 'undefined' ? [undefined] : PARTS), tracks = [], bufs = []; let ends = 0; const O = parts.map((p) => { const o = ends; ends += p ? p.dur : DUR; return o; });
-  for (const [i, p] of parts.entries()) tracks.push((tracks[i - 1] || Promise.resolve()).then(() => makeTrack(p)).catch((e) => { console.error(e); return null; }).then((b) => (bufs[i] = b)));
-  const partAt = (s) => Math.max(0, O.findLastIndex((o) => s >= o)); let ready = 1; tracks.forEach((p, i) => p.then(() => { ready = Math.max(ready, i + 1); }));
+  const parts = (typeof PARTS === 'undefined' ? [undefined] : PARTS), tracks = [], bufs = [], blobs = [], bitti = [], yol = []; let ends = 0; const O = parts.map((p) => { const o = ends; ends += p ? p.dur : DUR; return o; });
+  for (const [i, p] of parts.entries()) tracks.push((tracks[i - 1] || Promise.resolve()).then(() => makeTrack(p)).catch((e) => { console.error(e); return null; }).then((b) => { bitti[i] = true; if (parts.length > 1 && b) blobs[i] = paket(b); if (parts.length < 2 || yakin(i)) bufs[i] = b; }));
+  /* uzun filmde bellek: biten perdenin sesi 16 bit saklanır, yalnız çalan ve sıradaki perde açık durur */
+  const yakin = (i) => { const p = partAt(t); return i === p || i === p + 1; }, eksik = (i) => parts.length > 1 && !bufs[i] && !(bitti[i] && !blobs[i]);
+  function paket(b) { const L = b.getChannelData(0), R = b.getChannelData(1), o = new Int16Array(L.length * 2); for (let k = 0; k < L.length; k++) { o[k * 2] = L[k] * 32767; o[k * 2 + 1] = R[k] * 32767; } return { n: L.length, hz: b.sampleRate, veri: new Blob([o]) }; }
+  const getir = (i) => (bufs[i] || !blobs[i] ? null : (yol[i] ??= (async () => {
+    const { n, hz, veri } = blobs[i], o = new Int16Array(await veri.arrayBuffer()), b = new AudioBuffer({ length: n, numberOfChannels: 2, sampleRate: hz }), L = b.getChannelData(0), R = b.getChannelData(1);
+    for (let k = 0; k < n; k++) { L[k] = o[k * 2] / 32767; R[k] = o[k * 2 + 1] / 32767; if (k % 1e6 === 999999) await new Promise((r) => setTimeout(r)); }
+    if (yakin(i)) bufs[i] = b; yol[i] = null;
+  })()));
+  const ayikla = () => { if (parts.length > 1) for (let i = 0; i < parts.length; i++) yakin(i) ? getir(i) : (bufs[i] = undefined); };
+  const partAt = (s) => Math.max(0, O.findLastIndex((o) => s >= o));
   function fit() {
     const r = stage.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2), w = Math.max(320, Math.min(1920, Math.round(r.width * d))), h = Math.round(w * 9 / 16);
     E.resize(w, h); if (ov.width !== w || ov.height !== h) { ov.width = w; ov.height = h; }
@@ -870,23 +888,23 @@ function score({ kick, clap, hat, sub, bell, box, pad, pluck, heart, drop, riser
   const now = () => (ac && src ? ac.currentTime - (ac.outputLatency || 0) : performance.now() / 1000);
   function stopSrc() { for (const s of plan) if (s) try { s.stop(); } catch { /* zaten durmuş */ } plan = []; src = null; }
   function sched() {                                                          // hazır perdelerin sesini filmin saatine diz
-    for (let i = partAt(base); i < parts.length; i++) if (bufs[i] && !plan[i]) { const w = O[i] - base, s = ac.createBufferSource(); s.buffer = bufs[i]; s.connect(vol); if (clock + w >= ac.currentTime) s.start(clock + w); else s.start(0, ac.currentTime - clock - w); plan[i] = s; src ??= s; }
+    for (let i = partAt(base); i < parts.length; i++) if (bufs[i] && !plan[i]) { const w = O[i] - base, s = ac.createBufferSource(); s.buffer = bufs[i]; s.connect(vol); if (clock + w >= ac.currentTime) s.start(clock + w); else s.start(0, ac.currentTime - clock - w); plan[i] = s; s.onended = () => { if (plan[i] === s) plan[i] = 'bitti'; }; src = true; }
   }
   function setPlay(p) {
     stopSrc(); playing = p; $('play').textContent = p ? 'Duraklat' : 'Oynat'; stage.classList.toggle('paused', !p);
     if (p) { base = t; if (ac && bufs[partAt(t)]) { clock = ac.currentTime; sched(); } else clock = now(); }
   }
   function frame() {
-    if (playing && src) sched(); if (playing) { t = clamp(base + now() - clock, 0, DUR); if (ac && partAt(t) >= ready) { const b = O[partAt(t)]; if (t - b < .25) t = b; return bekle(); } draw(); if (t >= DUR - .02) { t = DUR; setPlay(false); $('again').hidden = false; } }
+    ayikla(); if (playing && src) sched(); if (playing) { t = clamp(base + now() - clock, 0, DUR); if (ac && eksik(partAt(t))) { const b = O[partAt(t)]; if (t - b < .25) t = b; return bekle(); } draw(); if (t >= DUR - .02) { t = DUR; setPlay(false); $('again').hidden = false; } }
     requestAnimationFrame(frame);
   }
   async function bekle() {                                                    // sıradaki perdenin sesi henüz hazır değil
-    setPlay(false); draw(); busy = true; $('play').textContent = 'Ses hazırlanıyor'; await tracks[partAt(t)]; busy = false; requestAnimationFrame(frame); setPlay(true);
+    setPlay(false); draw(); busy = true; $('play').textContent = 'Ses hazırlanıyor'; await tracks[partAt(t)]; await getir(partAt(t)); busy = false; requestAnimationFrame(frame); setPlay(true);
   }
   async function begin(from = 0) {
     if (busy) return; busy = true;
     $('again').hidden = true; $('start').disabled = true; $('start').textContent = $('play').textContent = 'Ses hazırlanıyor';
-    try { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); vol = ac.createGain(); vol.gain.value = muted ? 0 : 1; vol.connect(ac.destination); } await tracks[partAt(from)]; await ac.resume(); } catch (e) { console.error(e); }
+    try { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); vol = ac.createGain(); vol.gain.value = muted ? 0 : 1; vol.connect(ac.destination); } t = from; await tracks[partAt(from)]; await getir(partAt(from)); await ac.resume(); } catch (e) { console.error(e); }
     $('intro').hidden = true; started = true; busy = false; t = from; setPlay(true);
   }
   const toggle = () => { if (busy) return; if (!ac) return begin(started && t < DUR ? t : 0); if (t >= DUR) return begin(); setPlay(!playing); };
