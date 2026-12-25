@@ -4,12 +4,47 @@ const src = new URL('../src/', import.meta.url), KIT = ['sprites', 'engine', 'jo
 const FILMS = {
   'son-vardiya.html': { page: 'page.html', js: ['assets', 'sprites', 'engine', 'scene', 'main'] },
   'index.html': { page: 'joseph/page.html', js: ['joseph/assets', ...KIT, 'joseph/film', 'joseph/synth', 'joseph/sound', 'joseph/player'], text: {
-    title: 'Joseph Warton', path: '', image: 'onizleme.png', desc: 'Korkak bir bilim adamı, çalıntı bir klonlama makinesi ve dört atkı. Bir Space Station 13 hikayesi.',
+    title: 'Joseph Warton', role: 'Introduction', path: '', image: 'onizleme.png', desc: 'Korkak bir bilim adamı, çalıntı bir klonlama makinesi ve dört atkı. Bir Space Station 13 hikayesi.',
     intro: 'Korkak bir bilim adamı, çalıntı bir klonlama makinesi ve dört atkı. Kan ve yanıp sönen ışık içerir.',
     search: "Space Station 13 sprite'larıyla yapılmış 88 saniyelik 2.5D kısa film. Korkak bilim adamı Joseph Warton kendini klonlar, korkuyu silen bir çip takar ve dört korkusuz klonunun sonunu gösterir. Tarayıcıda oynar." } },
+  'hain.html': { page: 'joseph/page.html', js: ['hain/assets', ...KIT, 'hain/film', 'joseph/synth', 'hain/sound', 'joseph/player'], text: {
+    title: 'Klon 5: Hain', role: 'Hain', path: 'hain.html', image: 'onizleme-hain.png', desc: "Joseph Warton'ın beşinci klonu bir hain. Işın kılıcı, iki ortak ve tek görev: güvenliği yok et.",
+    intro: "Joseph Warton'ın beşinci klonu bir hain. Işın kılıcı, iki ortak, tek görev. Kan ve yanıp sönen ışık içerir.",
+    search: "Space Station 13 sprite'larıyla yapılmış 40 saniyelik 2.5D kısa film. Joseph Warton'ın hain klonu, aşçı ve pandomimciyle birlikte güvenlik ekibine saldırır. Tarayıcıda oynar." } },
+  'anomali.html': { page: 'joseph/page.html', js: ['anomali/assets', ...KIT, 'anomali/film', 'joseph/synth', 'anomali/sound', 'joseph/player'], text: {
+    title: 'Klon 6: Anomali', role: 'Araştırma Direktörü', path: 'anomali.html', image: 'onizleme-anomali.png', desc: "Joseph Warton'ın altıncı klonu Araştırma Direktörü. Herkes anomaliden kaçarken o not alıyor.",
+    intro: "Joseph Warton'ın altıncı klonu Araştırma Direktörü. Herkes kaçarken o not alıyor. Kan ve yanıp sönen ışık içerir.",
+    search: "Space Station 13 sprite'larıyla yapılmış 40 saniyelik 2.5D kısa film. Joseph Warton'ın korkusuz Araştırma Direktörü klonu, kontrolden çıkan bir anomaliye fazla yaklaşır. Tarayıcıda oynar." } },
+  'muhendis.html': { page: 'joseph/page.html', js: ['muhendis/assets', ...KIT, 'muhendis/film', 'joseph/synth', 'muhendis/sound', 'joseph/player'], text: {
+    title: 'Klon 7: Mühendis', role: 'Mühendis', path: 'muhendis.html', image: 'onizleme-muhendis.png', desc: "Joseph Warton'ın yedinci klonu mühendis. Motor eriyor, o beş dakika daha uyumak istiyor.",
+    intro: "Joseph Warton'ın yedinci klonu mühendis. Motor eriyor, o uyuyor. Kan ve yanıp sönen ışık içerir.",
+    search: "Space Station 13 sprite'larıyla yapılmış 40 saniyelik 2.5D kısa film. Joseph Warton'ın tembel mühendis klonu, istasyonun motoru erirken alarmı susturur. Tarayıcıda oynar." } },
+  'madenci.html': { page: 'joseph/page.html', js: ['madenci/assets', ...KIT, 'madenci/film', 'joseph/synth', 'madenci/sound', 'joseph/player'], text: {
+    title: 'Klon 8: Madenci', role: 'Madenci', path: 'madenci.html', image: 'onizleme-madenci.png', desc: "Joseph Warton'ın sekizinci klonu madenci. Karşısında bir ejderha var, o hâlâ altın topluyor.",
+    intro: "Joseph Warton'ın sekizinci klonu madenci. Ejderha ateş püskürtüyor, o altın topluyor. Kan ve yanıp sönen ışık içerir.",
+    search: "Space Station 13 sprite'larıyla yapılmış 42 saniyelik 2.5D kısa film. Joseph Warton'ın açgözlü madenci klonu, lav gezegeninde bir ejderhanın hazinesini kaçırmaya çalışır. Tarayıcıda oynar." } },
+  'rahip.html': { page: 'joseph/page.html', js: ['rahip/assets', ...KIT, 'rahip/film', 'joseph/synth', 'rahip/sound', 'joseph/player'], text: {
+    title: 'Klon 9: Rahip', role: 'Rahip', path: 'rahip.html', image: 'onizleme-rahip.png', desc: "Joseph Warton'ın dokuzuncu klonu rahip. Şapele canavar giriyor, o canavarı bile affediyor.",
+    intro: "Joseph Warton'ın dokuzuncu klonu rahip. Herkesi affediyor, canavarı bile. Kan ve yanıp sönen ışık içerir.",
+    search: "Space Station 13 sprite'larıyla yapılmış 44 saniyelik 2.5D kısa film. Joseph Warton'ın iyi niyetli rahip klonu, şapelde şekil değiştiren bir canavarı affetmeye çalışır. Tarayıcıda oynar." } },
+  'kaptan.html': { page: 'joseph/page.html', js: ['kaptan/assets', ...KIT, 'kaptan/film', 'joseph/synth', 'kaptan/sound', 'joseph/player'], text: {
+    title: 'Klon 10: Kaptan', role: 'Kaptan', path: 'kaptan.html', image: 'onizleme-kaptan.png', desc: "Joseph Warton'ın onuncu klonu kaptan. Klon olduğunu biliyor, dokuzunun öldüğünü de. Yine de gidiyor.",
+    intro: "Joseph Warton'ın onuncu klonu kaptan. Kaçıncı olduğunu biliyor. Kan ve yanıp sönen ışık içerir.",
+    search: "Space Station 13 sprite'larıyla yapılmış 54 saniyelik 2.5D kısa film. Joseph Warton'ın kaptan klonu nükleer ajanlara, bir muz kabuğuna ve durmayan bir bombaya karşı. Tarayıcıda oynar." } },
+  'temizlikci.html': { page: 'joseph/page.html', js: ['temizlikci/assets', ...KIT, 'temizlikci/film', 'joseph/synth', 'temizlikci/sound', 'joseph/player'], text: {
+    title: 'Klon 11: Temizlikçi', role: 'Temizlikçi', path: 'temizlikci.html', image: 'onizleme-temizlikci.png', desc: "Joseph Warton'ın on birinci klonu temizlikçi. Tarikat kanla rün çiziyor, o arkalarından siliyor.",
+    intro: "Joseph Warton'ın on birinci klonu temizlikçi. Kurallar kuraldır. Kan ve yanıp sönen ışık içerir.",
+    search: "Space Station 13 sprite'larıyla yapılmış 50 saniyelik 2.5D kısa film. Joseph Warton'ın kuralcı temizlikçi klonu, bir kan tarikatının ayinini paspasla bozar. Tarayıcıda oynar." } },
+  'dedektif.html': { page: 'joseph/page.html', js: ['dedektif/assets', ...KIT, 'dedektif/film', 'joseph/synth', 'dedektif/sound', 'joseph/player'], text: {
+    title: 'Klon 12: Dedektif', role: 'Dedektif', path: 'dedektif.html', image: 'onizleme-dedektif.png', desc: "Son bölüm. Joseph Warton'ın on ikinci klonu dedektif: on bir ölüm, hep aynı yüz, tek şüpheli.",
+    intro: "Son bölüm. Joseph Warton'ın on ikinci klonu dedektif ve kimseye güvenmiyor. Kan, silah ve yanıp sönen ışık içerir.",
+    search: "Space Station 13 sprite'larıyla yapılmış 64 saniyelik 2.5D kısa film. Zombi salgınında paranoyak dedektif klon, on bir klonun ölümünü soruşturur ve Joseph Warton'ın kapısına varır. Tarayıcıda oynar." } },
 };
+const EPS = Object.entries(FILMS).filter(([, f]) => f.text);                  // bölüm seçici: tanıtım ve klonların meslekleri, yayın sırasıyla
+const nav = (name) => EPS.map(([n, { text: e }]) => `<a href="${n}" title="${e.title}"${n === name ? ' aria-current="page"' : ''}>${e.role}</a>`).join('');
+const next = (name) => { const n = EPS[EPS.findIndex(([k]) => k === name) + 1]; return n ? `<a id="next" href="${n[0]}">Sonraki bölüm</a>` : ''; };
 for (const [name, { page, js, text = {} }] of Object.entries(FILMS)) {
   if (![page, ...js.map((n) => n + '.js')].every((f) => existsSync(new URL(f, src)))) continue;
   const code = js.map((n) => `<script>\n${r(new URL(n + '.js', src), 'utf8')}</script>`).join('\n');
-  const out = r(new URL(page, src), 'utf8').replace(/\{\{(\w+)\}\}/g, (_, k) => text[k]).replace('/*SCRIPTS*/', () => code); w(new URL('../' + name, import.meta.url), out); console.log(name, Math.round(out.length / 1024), 'KB');
+  const out = r(new URL(page, src), 'utf8').replace(/\{\{(\w+)\}\}/g, (_, k) => ({ ...text, nav: nav(name), next: next(name) })[k]).replace('/*SCRIPTS*/', () => code); w(new URL('../' + name, import.meta.url), out); console.log(name, Math.round(out.length / 1024), 'KB');
 }

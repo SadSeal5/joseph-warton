@@ -8,9 +8,25 @@ Joseph Warton ölümden ödü kopan bir bilim adamı. Ölmemek için bir klonlam
 
 Space Station 13 sprite'larıyla yapılmış 2.5D kısa film. Kan ve yanıp sönen ışık içerir.
 
+## Bölümler
+
+| Bölüm | Konu | Süre |
+|---|---|---|
+| [Introduction](https://sadseal5.github.io/joseph-warton/) | Joseph Warton ve ilk dört klon | 88 sn |
+| [Hain](https://sadseal5.github.io/joseph-warton/hain.html) | Klon 5: ışın kılıcı, iki ortak, tek görev | 40 sn |
+| [Araştırma Direktörü](https://sadseal5.github.io/joseph-warton/anomali.html) | Klon 6: herkes anomaliden kaçarken not alıyor | 40 sn |
+| [Mühendis](https://sadseal5.github.io/joseph-warton/muhendis.html) | Klon 7: motor eriyor, o uyumak istiyor | 40 sn |
+| [Madenci](https://sadseal5.github.io/joseph-warton/madenci.html) | Klon 8: ejderhanın altınını bırakmıyor | 42 sn |
+| [Rahip](https://sadseal5.github.io/joseph-warton/rahip.html) | Klon 9: canavarı bile affediyor | 44 sn |
+| [Kaptan](https://sadseal5.github.io/joseph-warton/kaptan.html) | Klon 10: kaçıncı klon olduğunu biliyor | 54 sn |
+| [Temizlikçi](https://sadseal5.github.io/joseph-warton/temizlikci.html) | Klon 11: kan tarikatının rünlerini paspaslıyor | 50 sn |
+| [Dedektif](https://sadseal5.github.io/joseph-warton/dedektif.html) | Klon 12, son bölüm: on bir ölüm, tek şüpheli | 64 sn |
+
+Bölümler arasında sayfanın üstündeki seçiciyle geçebilirsin.
+
 ## Çalıştırmak
 
-`index.html` tek dosyadır. İndirip tarayıcıda açman yeterli, internet gerekmez. WebGL2 destekleyen güncel bir tarayıcı gerekir.
+Her bölüm tek dosyadır (`index.html`, `hain.html`, ...). İndirip tarayıcıda açman yeterli, internet gerekmez. WebGL2 destekleyen güncel bir tarayıcı gerekir.
 
 ## Değiştirmek
 
@@ -18,13 +34,22 @@ Space Station 13 sprite'larıyla yapılmış 2.5D kısa film. Kan ve yanıp sön
 |---|---|
 | `src/joseph/film.js` | Sahneler, kamera, alt yazılar, klon kartları |
 | `src/joseph/sound.js` | Müzik ve efekt zamanları (tempo 120, bir vuruş yarım saniye) |
-| `src/joseph/stage.js`, `synth.js` | Ortak sahne takımı ve ses motoru |
+| `src/hain/` | Klon 5: Hain bölümünün sahneleri ve sesi |
+| `src/anomali/` | Klon 6: Anomali bölümünün sahneleri ve sesi |
+| `src/muhendis/` | Klon 7: Mühendis bölümünün sahneleri ve sesi |
+| `src/madenci/` | Klon 8: Madenci bölümünün sahneleri ve sesi |
+| `src/rahip/` | Klon 9: Rahip bölümünün sahneleri ve sesi |
+| `src/kaptan/` | Klon 10: Kaptan bölümünün sahneleri ve sesi |
+| `src/temizlikci/` | Klon 11: Temizlikçi bölümünün sahneleri ve sesi |
+| `src/dedektif/` | Klon 12: Dedektif (son bölüm) sahneleri ve sesi |
+| `src/joseph/stage.js`, `synth.js` | Bölümlerin ortak sahne takımı ve ses motoru |
 | `src/engine.js` | WebGL2 motoru: ışık, gölge, parlama |
 | `tools/extract_joseph.py` | Karakter kıyafetleri; sprite ve sesleri oyun deposundan okur |
+| `tools/extract_<bölüm>.py` | Her bölümün kendi kıyafetleri, eşyaları ve sesleri |
 
 ```sh
 python tools/extract_joseph.py <PsychonautStation klasörü>   # isteğe bağlı: varlıkları yeniden üretir (Pillow gerekir)
-node tools/build.mjs                                          # index.html dosyasını üretir
+node tools/build.mjs                                          # bütün bölümlerin HTML dosyalarını üretir
 ```
 
 ## Kaynak ve lisans
