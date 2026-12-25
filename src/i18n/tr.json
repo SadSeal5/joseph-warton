@@ -1,0 +1,112 @@
+{
+  "code": "tr",
+  "name": "Türkçe",
+  "dir": "ltr",
+  "ui": {
+    "play": "Oynat",
+    "pause": "Duraklat",
+    "prep": "Ses hazırlanıyor",
+    "mute": "Sesi kapat",
+    "unmute": "Sesi aç",
+    "full": "Tam ekran",
+    "watch": "İzle",
+    "again": "Baştan izle",
+    "next": "Sonraki bölüm",
+    "sec": "sn",
+    "ovLabel": "Animasyon",
+    "barLabel": "Zaman",
+    "navLabel": "Bölümler",
+    "langLabel": "Dil",
+    "webglErr": "Bu tarayıcı WebGL2 açamadı. Güncel Chrome, Edge veya Firefox ile dene.",
+    "foot": "Sprite, uzay arka planı ve sesler: <a href=\"https://github.com/psychonaut-station/PsychonautStation\">PsychonautStation</a> ve tgstation katkıcıları, <a href=\"https://creativecommons.org/licenses/by-sa/3.0/\">CC BY-SA 3.0</a>. Birleştirildi, renklendirildi ve canlandırıldı. Müzik bu film için kodla üretildi. Siren sesi: IFartInUrGeneralDirection, <a href=\"https://freesound.org/s/46092/\">CC BY 4.0</a>.",
+    "sneeze": "Hapşırma sesi: InspectorJ, <a href=\"https://freesound.org/s/352177/\">CC BY 4.0</a>."
+  },
+  "meta": {
+    "index.html": {
+      "title": "Joseph Warton",
+      "role": "Giriş",
+      "desc": "Korkak bir bilim adamı, çalıntı bir klonlama makinesi ve dört atkı. Bir Space Station 13 hikayesi.",
+      "intro": "Korkak bir bilim adamı, çalıntı bir klonlama makinesi ve dört atkı. Kan ve yanıp sönen ışık içerir."
+    },
+    "hain.html": {
+      "title": "Klon 5: Hain",
+      "role": "Hain",
+      "desc": "Joseph Warton'ın beşinci klonu bir hain. Işın kılıcı, iki ortak ve tek görev: güvenliği yok et.",
+      "intro": "Joseph Warton'ın beşinci klonu bir hain. Işın kılıcı, iki ortak, tek görev. Kan ve yanıp sönen ışık içerir."
+    },
+    "anomali.html": {
+      "title": "Klon 6: Araştırma Direktörü",
+      "role": "Araştırma Direktörü",
+      "desc": "Joseph Warton'ın altıncı klonu Araştırma Direktörü. Herkes anomaliden kaçarken o not alıyor.",
+      "intro": "Joseph Warton'ın altıncı klonu Araştırma Direktörü. Herkes kaçarken o not alıyor. Kan ve yanıp sönen ışık içerir."
+    },
+    "muhendis.html": {
+      "title": "Klon 7: Mühendis",
+      "role": "Mühendis",
+      "desc": "Joseph Warton'ın yedinci klonu mühendis. Motor eriyor, o beş dakika daha uyumak istiyor.",
+      "intro": "Joseph Warton'ın yedinci klonu mühendis. Motor eriyor, o uyuyor. Kan ve yanıp sönen ışık içerir."
+    },
+    "madenci.html": {
+      "title": "Klon 8: Madenci",
+      "role": "Madenci",
+      "desc": "Joseph Warton'ın sekizinci klonu madenci. Karşısında bir ejderha var, o hâlâ altın topluyor.",
+      "intro": "Joseph Warton'ın sekizinci klonu madenci. Ejderha ateş püskürtüyor, o altın topluyor. Kan ve yanıp sönen ışık içerir."
+    },
+    "rahip.html": {
+      "title": "Klon 9: Rahip",
+      "role": "Rahip",
+      "desc": "Joseph Warton'ın dokuzuncu klonu rahip. Şapele canavar giriyor, o canavarı bile affediyor.",
+      "intro": "Joseph Warton'ın dokuzuncu klonu rahip. Herkesi affediyor, canavarı bile. Kan ve yanıp sönen ışık içerir."
+    },
+    "kaptan.html": {
+      "title": "Klon 10: Kaptan",
+      "role": "Kaptan",
+      "desc": "Joseph Warton'ın onuncu klonu kaptan. Klon olduğunu biliyor, dokuzunun öldüğünü de. Yine de gidiyor.",
+      "intro": "Joseph Warton'ın onuncu klonu kaptan. Kaçıncı olduğunu biliyor. Kan ve yanıp sönen ışık içerir."
+    },
+    "temizlikci.html": {
+      "title": "Klon 11: Temizlikçi",
+      "role": "Temizlikçi",
+      "desc": "Joseph Warton'ın on birinci klonu temizlikçi. Tarikat kanla rün çiziyor, o arkalarından siliyor.",
+      "intro": "Joseph Warton'ın on birinci klonu temizlikçi. Kurallar kuraldır. Kan ve yanıp sönen ışık içerir."
+    },
+    "dedektif.html": {
+      "title": "Klon 12: Dedektif",
+      "role": "Dedektif",
+      "desc": "Son bölüm. Joseph Warton'ın on ikinci klonu dedektif: on bir ölüm, hep aynı yüz, tek şüpheli.",
+      "intro": "Son bölüm. Joseph Warton'ın on ikinci klonu dedektif ve kimseye güvenmiyor. Kan, silah ve yanıp sönen ışık içerir."
+    },
+    "asistan.html": {
+      "title": "Kaçan Klon: Asistan",
+      "role": "Asistan",
+      "desc": "Joseph Warton uyurken bir klon kaçtı. İşi yok, yetkisi yok, bir günü var.",
+      "intro": "Joseph uyurken bir klon kaçtı. İşi yok, yetkisi yok, bir günü var. Kan ve yanıp sönen ışık içerir."
+    },
+    "barmen.html": {
+      "title": "Kaçan Klon: Barmen",
+      "role": "Barmen",
+      "desc": "Kaçan bir klon barda herkesi dinliyor. Bu gece karşısına kendi yüzü oturdu.",
+      "intro": "Kaçan bir klon barda herkesi dinliyor. Bu gece karşısına kendi yüzü oturdu. Kan, silah ve yanıp sönen ışık içerir."
+    },
+    "mahkum.html": {
+      "title": "Kaçan Klon: Mahkum",
+      "role": "Mahkum",
+      "desc": "Kaçan bir klon, başka bir klonun suçundan hapse düştü. Ömrü bitmeden kaçması gerekiyor.",
+      "intro": "Kaçan bir klon, başka bir klonun suçundan hapse düştü. Ömrü bitmeden kaçması gerekiyor. Kan ve yanıp sönen ışık içerir."
+    },
+    "doktor.html": {
+      "title": "Kaçan Klon: Doktor",
+      "role": "Doktor",
+      "desc": "Kaçan bir klon geceleri hastalarından kan çalıyor. Neden kanadığını öğrenmeden ölmek istemiyor.",
+      "intro": "Kaçan bir klon geceleri hastalarından kan çalıyor. Neden kanadığını öğrenmeden ölmek istemiyor. Korku ve kan içerir, ışıklar yanıp söner."
+    },
+    "final.html": {
+      "title": "Son Kopya",
+      "role": "Final",
+      "desc": "Joseph Warton serisinin finali. Bildiğiniz hikâye, bu kez duvarın arkasından.",
+      "intro": "Beş perdelik final. Bildiğiniz hikâye, bu kez duvarın arkasından. Kan, silah ve yanıp sönen ışık içerir."
+    }
+  },
+  "prefixes": {},
+  "strings": {}
+}

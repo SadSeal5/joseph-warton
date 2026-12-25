@@ -199,47 +199,67 @@ function drawPeep(g, W, H, k) {
   g.fillStyle = '#07060a'; if (k < .01) return g.fillRect(0, 0, W, H);
   const D = 256 * k * H / 84, B = D * 1.5, x = W / 2 - B / 2, y = H / 2 - D / 2; if (x > 0) { g.fillRect(0, 0, x + 1, H); g.fillRect(x + B - 1, 0, x + 1, H); } if (y > 0) { g.fillRect(0, 0, W, y + 1); g.fillRect(0, y + D - 1, W, y + 1); } g.drawImage(peepMask(), x, y, B, D);
 }
+const LANG_CODES = ['tr', 'en', 'es', 'fr', 'de', 'pt', 'it', 'ru', 'ja', 'zh', 'ko', 'ar'];
+let LANG_EXPLICIT = false;
 let LANG = (() => {
+  const norm = (c) => { if (!c) return null; const l = String(c).toLowerCase().split(/[-_]/)[0]; return LANG_CODES.includes(l) ? l : null; };
   try {
-    const q = new URLSearchParams(location.search).get('lang');
-    if (q === 'en' || q === 'tr') return q;
-    const s = localStorage.getItem('jw_lang');
-    if (s === 'en' || s === 'tr') return s;
+    const q = norm(new URLSearchParams(location.search).get('lang'));
+    if (q) { LANG_EXPLICIT = true; return q; }
+    const s = norm(localStorage.getItem('jw_lang'));
+    if (s) { LANG_EXPLICIT = true; return s; }
   } catch {}
-  return 'tr';
+  try {
+    const list = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''];
+    for (const item of list) { const m = norm(item); if (m) return m; }
+  } catch {}
+  return 'en';
 })();
-const TR_PREFIXES = [
-  ['ANOMALİ: ', 'ANOMALY: '], ['MERMİ: ', 'AMMO: '], ['KAN: %', 'BLOOD: '],
-  ['NABIZ: ', 'PULSE: '], ['GÜVENLİK: ', 'SECURITY: '], ['KRİSTAL %', 'CRYSTAL '],
-  ['GANİMET: ', 'LOOT: '], ['MEKİK: ', 'SHUTTLE: '], ['GÜN ', 'DAY '],
-  ['BÜTÜNLÜK: %', 'INTEGRITY: '], ['PATLAMA: ', 'DETONATION: '],
-  ['CEMAAT: ', 'FLOCK: '], ['İHLAL: ', 'VIOLATION: '], ['KOPYA ', 'COPY '], ['ŞAKA: ', 'JOKE: '],
-];
 const TR_PCT = new Set(['KAN: %', 'KRİSTAL %', 'BÜTÜNLÜK: %']);
 function tr(s) {
-  if (LANG !== 'en' || typeof s !== 'string') return s;
-  if (typeof EN !== 'undefined' && Object.prototype.hasOwnProperty.call(EN, s)) return EN[s];
-  for (const [p, ep] of TR_PREFIXES) if (s.startsWith(p)) { const rest = s.slice(p.length); return ep + (typeof EN !== 'undefined' && Object.prototype.hasOwnProperty.call(EN, rest) ? EN[rest] : rest) + (TR_PCT.has(p) ? '%' : ''); }
+  if (LANG === 'tr' || typeof s !== 'string' || typeof I18N_DATA === 'undefined') return s;
+  const D = I18N_DATA[LANG]; if (!D) return s;
+  if (D.str && Object.prototype.hasOwnProperty.call(D.str, s)) return D.str[s];
+  if (D.pfx) for (const p in D.pfx) if (s.startsWith(p)) {
+    const rest = s.slice(p.length), trRest = D.str && Object.prototype.hasOwnProperty.call(D.str, rest) ? D.str[rest] : rest;
+    return D.pfx[p] + trRest + (TR_PCT.has(p) ? '%' : '');
+  }
   return s;
 }
-let textCache = {};
+let textCache = {}, measureCtx = null;
+const isBitmap = (s) => { for (const ch of s) if (!FONT[ch]) return false; return true; };
+const U_RES = 4, U_FONT = '700 36px "Noto Sans", "DejaVu Sans", "Segoe UI", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans", "Noto Sans JP", "Malgun Gothic", "Noto Sans KR", "Noto Sans Arabic", system-ui, sans-serif';
 function clearTextCache() { textCache = {}; }
 function textCanvas(s, color) {
-  const key = color + s; if (textCache[key]) return textCache[key];
-  const w = textW(s) + 2, c = document.createElement('canvas'); c.width = w; c.height = 14; const g = c.getContext('2d');
-  const put = (dx, dy, col) => { g.fillStyle = col; let x = 1; for (const ch of s) { const f = FONT[ch] || FONT['?']; f.rows.forEach((v, y) => { for (let b = 0; b < 5; b++) if (v & (16 >> b)) g.fillRect(x + b - f.l + dx, y + 1 + dy, 1, 1); }); x += f.w + 1; } };
-  for (const [a, b] of [[-1, 0], [1, 0], [0, -1], [0, 1], [1, 1], [-1, 1]]) put(a, b, '#0b0b12'); put(0, 0, color);
-  return (textCache[key] = c);
+  const key = (LANG === 'ar' ? 'r' : 'l') + '|' + color + '|' + s;
+  if (textCache[key]) return textCache[key];
+  if (isBitmap(s)) {
+    const w = Math.max(2, textW(s) + 2), c = document.createElement('canvas'); c.width = w; c.height = 14; const g = c.getContext('2d');
+    const put = (dx, dy, col) => { g.fillStyle = col; let x = 1; for (const ch of s) { const f = FONT[ch] || FONT['?']; f.rows.forEach((v, y) => { for (let b = 0; b < 5; b++) if (v & (16 >> b)) g.fillRect(x + b - f.l + dx, y + 1 + dy, 1, 1); }); x += f.w + 1; } };
+    for (const [a, b] of [[-1, 0], [1, 0], [0, -1], [0, 1], [1, 1], [-1, 1]]) put(a, b, '#0b0b12'); put(0, 0, color);
+    return (textCache[key] = { c, w, h: 14, uni: false });
+  }
+  if (!measureCtx) measureCtx = document.createElement('canvas').getContext('2d');
+  measureCtx.font = U_FONT;
+  const tw = Math.ceil(measureCtx.measureText(s).width), w = Math.max(8, tw + 18), h = 14 * U_RES;
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
+  if (LANG === 'ar') g.direction = 'rtl';
+  g.font = U_FONT; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 8;
+  g.strokeStyle = '#0b0b12'; g.strokeText(s, w / 2, h / 2 + 1);
+  g.fillStyle = color; g.fillText(s, w / 2, h / 2 + 1);
+  return (textCache[key] = { c, w: w / U_RES, h: 14, uni: true });
 }
+const measureW = (s) => (isBitmap(s) ? Math.max(2, textW(s) + 2) : textCanvas(s, '#ffffff').w);
 function drawOverlay(g, W, H, t, S) {
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); g.imageSmoothingEnabled = false;
-  const u = H / 720, bar = Math.round(H * .075), fit = (s, k) => Math.max(1, Math.min(Math.round(k), Math.floor((W - 16) / (textW(s) + 2))));
-  const put = (s, col, x, y, k, a = 1, al = .5) => { const c = textCanvas(s, col); g.globalAlpha = clamp(a); g.drawImage(c, Math.round(clamp(x - c.width * k * al, 4, Math.max(4, W - c.width * k - 4))), Math.round(y), c.width * k, c.height * k); g.globalAlpha = 1; };
+  const u = H / 720, bar = Math.round(H * .075), fit = (s, k) => Math.max(1, Math.min(Math.round(k), Math.floor((W - 16) / Math.max(1, measureW(s)))));
+  const blit = (tc, x, y, k) => { g.imageSmoothingEnabled = tc.uni; g.drawImage(tc.c, x, y, tc.w * k, tc.h * k); g.imageSmoothingEnabled = false; };
+  const put = (s, col, x, y, k, a = 1, al = .5) => { const tc = textCanvas(s, col); g.globalAlpha = clamp(a); blit(tc, Math.round(clamp(x - tc.w * k * al, 4, Math.max(4, W - tc.w * k - 4))), Math.round(y), k); g.globalAlpha = 1; };
   if (S.peep != null) drawPeep(g, W, H, S.peep);
   const hudT = S.hud.map(([s, col]) => [tr(s), col]);
   if (!S.fr) for (const m of S.say) {                                        // kafa üstü konuşma
     const ms = tr(m.s), P = [m.x, m.y, m.z, 1], q = [0, 1, 3].map((r) => P.reduce((sum, v, i) => sum + v * S.vp[i * 4 + r], 0)), k = fit(ms, ms === '!' ? 7 * u : 4 * u), X = (q[0] / q[2] * .5 + .5) * W;
-    const Y = clamp((.5 - q[1] / q[2] * .5) * H - 14 * k - (1 - m.k) * -8 * u, bar + 4, H * .74), sag = Math.min(W - 4, X + textW(ms) * k / 2), sayac = hudT.length && Y < bar + 66 * u && sag > W - 34 * u - Math.max(...hudT.map(([s]) => textW(s) * fit(s, 4 * u)));   // sağ üstteki sayaca binmesin
+    const Y = clamp((.5 - q[1] / q[2] * .5) * H - 14 * k - (1 - m.k) * -8 * u, bar + 4, H * .74), sag = Math.min(W - 4, X + measureW(ms) * k / 2), sayac = hudT.length && Y < bar + 66 * u && sag > W - 34 * u - Math.max(...hudT.map(([s]) => measureW(s) * fit(s, 4 * u)));   // sağ üstteki sayaca binmesin
     put(ms, m.col, X, sayac ? bar + 68 * u : Y, k, m.k * m.a);
   }
   g.fillStyle = '#07070d'; g.fillRect(0, 0, W, bar); g.fillRect(0, H - bar, W, bar);
@@ -249,13 +269,13 @@ function drawOverlay(g, W, H, t, S) {
     const cs = tr(s), k = fit(cs, (big ? 8 : 5) * u), pop = 1 - ss(a, a + .12, t), al = 1 - ss(b - .2, b, t); put(cs, '#ffffff', W / 2, H - bar - (big ? 150 : 74) * u + pop * 14 * u, k, (1 - pop) * al);
   }
   for (const [a, n, nm] of CARDS) {                                          // klon kartı: soldan girer, soldan çıkar
-    const d = t - a; if (d < 0 || d > 1.95) continue; const tn = tr(n), tnm = tr(nm), x = lerp(-W * .6, 0, ss(0, .22, d) - ss(1.7, 1.95, d)), y = bar + 34 * u, k1 = fit(tn, 4 * u), k2 = fit(tnm, 8 * u), w = Math.max(textW(tn) * k1, textW(tnm) * k2) + 70 * u;
+    const d = t - a; if (d < 0 || d > 1.95) continue; const tn = tr(n), tnm = tr(nm), x = lerp(-W * .6, 0, ss(0, .22, d) - ss(1.7, 1.95, d)), y = bar + 34 * u, k1 = fit(tn, 4 * u), k2 = fit(tnm, 8 * u), w = Math.max(measureW(tn) * k1, measureW(tnm) * k2) + 70 * u;
     g.fillStyle = '#0b0b12e0'; g.beginPath(); g.moveTo(x, y); g.lineTo(x + w + 30 * u, y); g.lineTo(x + w, y + 14 * k1 + 13 * k2); g.lineTo(x, y + 14 * k1 + 13 * k2); g.fill(); g.fillStyle = '#d91414'; g.fillRect(x, y, 12 * u, 14 * k1 + 13 * k2);
-    if (x > -W * .5) { g.save(); g.translate(x, 0); for (const [s, c, yy, k] of [[tn, '#ff8f86', y + 4 * u, k1], [tnm, '#ffffff', y + 12 * k1, k2]]) { const cv = textCanvas(s, c); g.drawImage(cv, Math.round(30 * u), Math.round(yy), cv.width * k, cv.height * k); } g.restore(); }
+    if (x > -W * .5) { g.save(); g.translate(x, 0); for (const [s, c, yy, k] of [[tn, '#ff8f86', y + 4 * u, k1], [tnm, '#ffffff', y + 12 * k1, k2]]) blit(textCanvas(s, c), Math.round(30 * u), Math.round(yy), k); g.restore(); }
   }
   if (S.fr > 0) {                                                            // ölüm damgası
-    const [a, b] = S.shot.end, ta = tr(a), tb = tr(b), d = t - S.shot.t[0] - S.shot.freeze[0], z = 1 + (1 - ss(.3, .42, d)) * .7, c = textCanvas(ta, '#ffffff'), k = fit(ta, 11 * u), k2 = fit(tb, 5 * u);
-    g.save(); g.translate(W / 2, H * .7); g.rotate(-.045); g.scale(z, z); g.globalAlpha = ss(.3, .36, d); g.fillStyle = '#c01218'; g.fillRect(-W, -7 * k, W * 2, 13.5 * k); g.drawImage(c, Math.round(-c.width * k / 2), Math.round(-6 * k), c.width * k, c.height * k); g.restore();
+    const [a, b] = S.shot.end, ta = tr(a), tb = tr(b), d = t - S.shot.t[0] - S.shot.freeze[0], z = 1 + (1 - ss(.3, .42, d)) * .7, tc = textCanvas(ta, '#ffffff'), k = fit(ta, 11 * u), k2 = fit(tb, 5 * u);
+    g.save(); g.translate(W / 2, H * .7); g.rotate(-.045); g.scale(z, z); g.globalAlpha = ss(.3, .36, d); g.fillStyle = '#c01218'; g.fillRect(-W, -7 * k, W * 2, 13.5 * k); blit(tc, Math.round(-tc.w * k / 2), Math.round(-6 * k), k); g.restore();
     put(tb, '#ffffff', W / 2, H - bar - 84 * u, k2, ss(.5, .6, d));
   }
   const [T0, T, sub] = TITLE, tt = tr(T), tsub = tr(sub), en = ss(T0, T0 + 1, t); if (en) { const k = fit(tt, 9 * u); put(tt, '#ffffff', W / 2, H * .5 - 7 * k, k, en); put(tsub, '#ff8f86', W / 2, H * .5 + 8 * k, fit(tsub, 3 * u), en); }

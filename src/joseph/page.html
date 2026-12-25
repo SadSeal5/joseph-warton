@@ -35,10 +35,11 @@ h1{margin:0;font-size:clamp(28px,8cqh,72px);line-height:1.05;text-shadow:0 3px 0
 #start,#again,#next{min-height:48px;padding:0 26px;font-size:17px;font-weight:700;background:#c01218;border-color:#ff6a5e}#start:hover,#next:hover{background:#dd1b22}
 #end{position:absolute;left:50%;top:76%;transform:translate(-50%,-50%);display:flex;gap:12px;width:max-content}#again[hidden]+#next{display:none}
 #next{display:grid;place-items:center;border:1px solid #ff6a5e;color:#f2efed;text-decoration:none}#again:not(:last-child){background:#1d1b25;border-color:#57525f}#again:hover{background:#dd1b22}
-#lang{flex:none;min-height:30px;padding:0 10px;border-color:#4d4857;background:#1a1822;color:#e9e6e4;font-size:12px;font-weight:700;letter-spacing:.04em}
+#lang{flex:none;min-height:30px;max-width:118px;padding:0 6px;border:1px solid #4d4857;background:#1a1822;color:#e9e6e4;font:inherit;font-size:12px;font-weight:700;cursor:pointer;color-scheme:dark}
+#lang:hover{background:#34303f}#lang:focus-visible{outline:2px solid #ff8f86;outline-offset:2px}
 footer{padding:10px 14px;font-size:13px;color:#a9a3a8}footer a{color:#ff9d95}
 :fullscreen footer{display:none}
-@media(max-width:700px){#ui{position:static;flex-wrap:wrap;margin-top:56.25vw}#stage{aspect-ratio:auto;overflow:visible;container-type:inline-size}#gl,#ov{aspect-ratio:16/9;height:auto}#intro{inset:0 0 auto;height:56.25vw}#intro{gap:8px;padding:8px}h1{font-size:26px}#intro p{font-size:13px;line-height:1.3}#end{top:44vw;gap:8px}#again,#next{min-height:44px;padding:0 14px;font-size:14px}#eps{position:static;flex-direction:column;padding:4px 8px 10px;background:none}#eplist{flex-wrap:wrap;justify-content:center}#eps a{min-height:40px;background:#1d1b25}#lang{min-height:36px;padding:0 14px}.idle:not(.paused) :is(#ui,#eps):not(:focus-within){opacity:1;pointer-events:auto}}
+@media(max-width:700px){#ui{position:static;flex-wrap:wrap;margin-top:56.25vw}#stage{aspect-ratio:auto;overflow:visible;container-type:inline-size}#gl,#ov{aspect-ratio:16/9;height:auto}#intro{inset:0 0 auto;height:56.25vw}#intro{gap:8px;padding:8px}h1{font-size:26px}#intro p{font-size:13px;line-height:1.3}#end{top:44vw;gap:8px}#again,#next{min-height:44px;padding:0 14px;font-size:14px}#eps{position:static;flex-direction:column;padding:4px 8px 10px;background:none}#eplist{flex-wrap:wrap;justify-content:center}#eps a{min-height:40px;background:#1d1b25}#lang{min-height:36px;padding:0 10px}.idle:not(.paused) :is(#ui,#eps):not(:focus-within){opacity:1;pointer-events:auto}}
 </style>
 </head>
 <body>
@@ -47,7 +48,7 @@ footer{padding:10px 14px;font-size:13px;color:#a9a3a8}footer a{color:#ff9d95}
   <canvas id="gl"></canvas>
   <canvas id="ov" aria-label="Animasyon"></canvas>
   <div id="ui"><button id="play">Oynat</button><input id="bar" type="range" min="0" step="0.05" value="0" aria-label="Zaman"><span id="time"></span><button id="mute">Sesi kapat</button><button id="full">Tam ekran</button></div>
-  <nav id="eps" aria-label="Bölümler"><div id="eplist">{{nav}}</div><button id="lang" type="button" aria-label="Switch to English">EN</button></nav>
+  <nav id="eps" aria-label="Bölümler"><div id="eplist">{{nav}}</div><select id="lang" aria-label="Language"></select></nav>
   <div id="intro"><h1>{{title}}</h1><p id="msg">{{intro}}</p><button id="start" disabled>İzle</button></div>
   <div id="end"><button id="again" hidden>Baştan izle</button>{{next}}</div>
 </div>
