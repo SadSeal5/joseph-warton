@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Lavaland 2.5D — Birebir Harita</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07070d;color:#e9e6e4;font:13px/1.35 Verdana,Geneva,sans-serif}
+#app{position:relative;width:100%;height:100%;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#gl{cursor:grab}#gl:active{cursor:grabbing}
+#ov{pointer-events:none}
+#top{position:absolute;inset:0 0 auto;display:flex;align-items:center;gap:6px;padding:6px 10px;background:#0b0b12e0;border-bottom:1px solid #2c2838;overflow-x:auto;scrollbar-width:none;z-index:2}
+#top h1{margin:0 8px 0 2px;font-size:14px;white-space:nowrap;color:#fff;text-shadow:0 1px 0 #a50f14;letter-spacing:.3px}
+#top .sep{width:1px;height:20px;background:#3a3448;flex:none;margin:0 2px}
+button{flex:none;min-height:28px;padding:0 10px;border:1px solid #484255;background:#191722;color:#e2dce0;font:inherit;font-size:12px;cursor:pointer;white-space:nowrap}
+button:hover{background:#2d293a;color:#fff;border-color:#706880}
+button.active{background:#8d1218;border-color:#ff6a5e;color:#fff}
+#bot{position:absolute;inset:auto 0 0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:5px 12px;background:#0b0b12d9;border-top:1px solid #2c2838;font-size:12px;color:#c9c2c8;z-index:2}
+#info{display:flex;align-items:center;gap:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#coord{font-family:monospace;color:#ffb3ab}
+#area{color:#fff;font-weight:700}
+#hint{color:#9a929c;white-space:nowrap}
+#err{position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);padding:16px 22px;background:#1a1016;border:1px solid #ff6a5e;color:#fff;max-width:440px;text-align:center;z-index:10}
+[hidden]{display:none!important}
+#loading{position:absolute;inset:0;display:grid;place-content:center;gap:10px;text-align:center;background:#07070d;z-index:9}
+#loading h2{margin:0;font-size:22px;text-shadow:0 2px 0 #a50f14}
+#loading p{margin:0;color:#b8b0b8;font-size:13px}
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="gl"></canvas>
+  <canvas id="ov"></canvas>
+  <div id="top">
+    <h1>Lavaland 2.5D</h1>
+    <button id="m25" class="active" title="2.5D sinematik bakış">2.5D</button>
+    <button id="mTop" title="Kuşbakışı tam harita">Üstten</button>
+    <button id="mLit" class="active" title="İstasyon ışıklarını aç/kapat">Işık</button>
+    <button id="mLbl" class="active" title="Bölüm etiketlerini göster/gizle">Etiket</button>
+    <span class="sep"></span>
+    <span id="presets" style="display:flex;gap:4px"></span>
+  </div>
+  <div id="bot">
+    <div id="info"><span id="area">Lavaland</span><span id="coord">—</span><span id="stats"></span></div>
+    <div id="hint">Sürükle / WASD: gez · Tekerlek: yakınlaş · Q/E: döndür · R/F: eğim</div>
+  </div>
+  <div id="loading"><h2>Lavaland 2.5D</h2><p id="lmsg">Harita ve sprite atlası yükleniyor…</p></div>
+  <div id="err" hidden></div>
+</div>
+/*SCRIPTS*/
+</body>
+</html>
