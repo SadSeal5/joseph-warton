@@ -310,12 +310,17 @@ def make_book_stack(layers):
 put('book_pile_s', make_book_stack(3)); trim('book_pile_s')
 put('book_pile_l', make_book_stack(6)); trim('book_pile_l')
 
-# Kağıt ve pano
+# Kağıt ve pano (yer/masa + gerçek inhand sprite'ları — AGENTS.md Kural 5)
 BUR = O + 'service/bureaucracy.dmi'
 for st in ('paper', 'paper_words', 'clipboard', 'folder_red'):
     if has_state(BUR, st):
         put(st, G(BUR, st))
         trim(st)
+INH_R = 'icons/mob/inhands/items_righthand.dmi'
+for key, st in (('inhand_paper_r', 'paper'), ('inhand_clip_r', 'clipboard')):
+    if has_state(INH_R, st):
+        for d in 'snew':
+            put(f'{key}_{d}', G(INH_R, st, d))
 
 # Dağın zirvesine dikilen ufak tabela
 def make_peak_sign():

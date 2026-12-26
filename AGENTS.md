@@ -1,0 +1,93 @@
+# Agent Kuralları — SS13 2.5D Film Çekimleri ve Harita Üretimi
+
+Bu depo (`SadSeal5/joseph-warton`), `SadSeal5/PsychonautStationMy` sprite'larını ve haritalarını WebGL2 2.5D sanat tarzıyla birleştirerek kısa filmler ve keşfedilebilir haritalar üretir.
+
+Harita modelleme ve çıkarma kurallarının tamamı için ayrıca [docs/ss13_25d_principles.md](docs/ss13_25d_principles.md) belgesine bak.
+
+---
+
+## 1. Set Serbestisi (Çekim İçin Düzenleme)
+- Film çeken agentlar **seti istedikleri gibi değiştirebilir**:
+  - Sadece sahnede görünen bölgeyi (`RX0..RX1`, `RZ0..RZ1`) kırpıp ışıklandırabilirler.
+  - Kadrajı veya karakter yolunu bozan masa, sandalye, dolap, bitki, tabela ve yerdeki dağınık eşyaları taşıyabilir veya gizleyebilirler.
+  - Kapıları dinamik aç/kapa (`DYN_DOOR_SET` / `openDoors`) yapabilirler; `META.doors` içindeki 5. eleman olan `isGlass` bayrağını her zaman koruyup camlı kapıları alfa geçişinde (`mode = 1`) çizmelidirler.
+  - Sahnede dramatik vurgu için `BOOST` ışık kaynakları ekleyebilirler; ancak kaynak haritayı (`PsychonautStationMy` deposunu) **asla** değiştirmezler.
+  - **Öncelik:** Hikâye ve okunabilirlik, ham `.dmm` dosyasındaki dekoratif kalabalıktan üstündür.
+
+## 2. Kamera Önü Engeller: Transparan / Yarı Transparan Yapma
+- Duvar, cam pencere, sütun, kapı veya dolap **kamera ile karakter/aksiyon hattını kapatıyorsa** agentlar bu engeli gizleyebilir veya **transparan / yarı transparan** yapabilir.
+- Teknik uygulama (WebGL2 `uMode`):
+  - Statik/opak geçiş (`uMode = 0`) `t.a < 0.5` değerlerini atar; bu nedenle saydamlaştırılan her yüzey **alfa geçişinde (`uMode = 1`, `depthMask(false)`, `SRC_ALPHA / ONE_MINUS_SRC_ALPHA`)** çizilmelidir.
+  - Önerilen değerler:
+    - Kamera önü duvar/dolap kesiti (cutaway): `a = 0.18 .. 0.35` (veya tamamen `0.0` gizli).
+    - Camlı hava kilitleri (`isGlass = 1`): gerçek `overlays.dmi :: glass_closed` (`alpha ≈ 103..149`, yani `~0.40 .. 0.58`) + `uMode = 1`.
+    - Tam kare cam pencereler: üst kapak `a = 0.34 .. 0.36`, dikey cam paneller `uMode = 1`.
+- Önemli: Karakterin arkasındaki duvarları değil, yalnızca **kamera–hedef görüş hattını** kesen engelleri saydamlaştır.
+
+## 3. Yürüme Animasyonu YOK (SS13 Tarzı Hareket)
+`PsychonautStationMy` içinde insan karakterlerin bacak sallama / yürüme karesi döngüsü yoktur. Hareket tamamen **düz kayma (`glide`) ve 4 yön (`n`/`s`/`e`/`w`) değişimi** ile yapılır:
+- Kaynak kod: `code/__DEFINES/movement.dm`
+  - `MIN_GLIDE_SIZE = 1`, `MAX_GLIDE_SIZE = ICON_SIZE_ALL` (`32 px = 1 tile`)
+  - `DELAY_TO_GLIDE_SIZE(delay) = clamp((32 / max(delay / tick_lag, 1)) * glide_size_multiplier, 1, 32)`
+- Film kuralları:
+  - **Zıplama / bobbing yasak:** `Math.abs(Math.sin(...))` ile dikey yürüme sıçraması (`bob`) **eklenmez** (`bob = 0`).
+  - Karakterler tek karelik duran sprite (`_s0`, `_n0`, `_e0`, `_w0`) ile sabit `y` yüksekliğinde hedefe doğru doğrusal veya yumuşak kayarak (`lerp`) ilerler.
+  - Yön (`dir`), hareket vektörünün baskın eksenine göre `e`/`w`/`s`/`n` olarak anında döner (`|dx| >= |dz| ? (dx > 0 ? 'e' : 'w') : (dz > 0 ? 's' : 'n')`).
+  - Taşınan kutu/eşya varsa karakterle birlikte sabit kayar; yapay salınım yalnızca sarsılma/korku (`shake`) veya çarpışma anlarında kullanılır.
+
+## 4. Oturma Sadece Yükseltilerle (`z_add` / `w_add`) ve Katman Sırasıyla
+`PsychonautStationMy` içinde ayrı bir "oturan karakter" sprite'ı yoktur; oturma tamamen **karakterin dikey/yatay piksel ofseti ve katman sırası** ile verilir (`32 px = 1 tile`, 2.5D dünyada dikey ölçek `YS = 1.2` ⇒ `Δy = z_add / 32 * YS`).
+
+Kaynak kod: `code/game/objects/structures/beds_chairs/chair.dm` ve `bed.dm`
+
+| Mobilya / Tür | Kaynak Satır | `buckle_lying` | Ofset (oyun içi px) | 2.5D `Δy` (`YS = 1.2`) | Not |
+|---|---|---|---|---|---|
+| Standart / ahşap / ofis / comfy sandalye | `chair.dm:8` | `0` | `z_add = 0` | `0.000` | `dir == NORTH` ise sandalye `ABOVE_MOB_LAYER` (`4.1`) ile öne geçer |
+| Plastik katlanır sandalye (`/chair/plastic`) | `chair.dm:651` | `0` | `z_add = 2` | `+0.075` | |
+| Tabure (`/chair/stool`) | `chair.dm:338` | `0` | `z_add = 4` | `+0.150` | |
+| Görünmez mim sandalyesi (`/chair/mime`) | `chair.dm:633` | `0` | `z_add = 5` | `+0.1875` | |
+| Bar taburesi (`/chair/stool/bar`) | `chair.dm:378` | `0` | `z_add = 7` | `+0.2625` | |
+| Korkuluk (`/structure/handrail`) | `chair.dm:717-728` | `NO_BUCKLE_LYING` | `N: z=-4, S: z=8, E: w=-8, W: w=8` | yönüne göre | |
+| Yatak (`/structure/bed`) | `bed.dm:17,98,124` | `90` / `270` | `pixel_y = base_pixel_y` | `y ≈ 0.05` + rotasyon | `LYING_MOB_LAYER = 3.8` |
+
+Katman kuralları (`chair.dm:102-111, 151-155` & `code/__DEFINES/layers.dm`):
+- `OBJ_LAYER = 3`, `LYING_MOB_LAYER = 3.8`, `MOB_LAYER = 4`, `ABOVE_MOB_LAYER = 4.1`.
+- Sandalye **kuzeye (`NORTH`, kameradan uzağa)** bakıyorsa, sırtlık karakterin **önüne** (`ABOVE_MOB_LAYER`) çizilir.
+- Sandalye `SOUTH`/`EAST`/`WEST` yönüne bakıyorsa karakter sandalyenin **önündedir** (`OBJ_LAYER` arkada).
+- Kolçaklı (`has_armrest = TRUE`, ör. `/chair/comfy`) sandalyelerde otururken `[icon_state]_armrest` katmanı karakterin **önüne** (`ABOVE_MOB_LAYER`) eklenir.
+- Shuttle koltuğunda (`chair.dm:280-286`) `[icon_state]_down_behind` karakterin arkasında, `[icon_state]_down_front` önünde (`ABOVE_MOB_LAYER + 0.01`) çizilir.
+- **Yasak:** Oturma efekti için karakter sprite'ını bükme, küçültme veya sahte "bükülmüş bacak" çizme.
+
+## 5. Silahlar ve Eldeki Eşyalar — Varsayılan: Inhand Sprite
+Kasıtlı olarak yakın plan, masa üstü vitrin veya hikâye vurgusu (hero prop) gerekmiyorsa **tüm silahlar ve elde tutulan eşyalar `inhand` sprite** kullanmalıdır.
+
+Kaynak kod: `code/game/objects/items.dm:21-25, 65-67`, `code/modules/mob/living/carbon/human/human_update_icons.dm:420-432, 560-650`, `code/__DEFINES/mobs.dm:827`:
+- **Katman:** `HANDS_LAYER = 3` (insan karakter katman listesi içinde ellerin üzerinde).
+- **Dosya & state seçimi:**
+  - `inhand_icon_state` (yoksa `icon_state`).
+  - Sol el: `lefthand_file` (varsayılan `icons/mob/inhands/items_lefthand.dmi`).
+  - Sağ el: `righthand_file` (varsayılan `icons/mob/inhands/items_righthand.dmi`).
+- **Silah inhand DMI'ları** (`icons/mob/inhands/weapons/`):
+  - Tabanca/tüfek/enerji silahları: `guns_lefthand.dmi` / `guns_righthand.dmi` (**32×32**, 247 state).
+  - Büyük/uzun silahlar (pompalı, şırınga tüfeği, blastcannon vb.): `64x_guns_left.dmi` / `64x_guns_right.dmi` (**64×64**, `inhand_x_dimension = 64`, `inhand_y_dimension = 64`).
+  - Kılıçlar: `swords_{left,right}hand.dmi` (32×32).
+  - Yakın dövüş (sopa, baston vb.): `melee_{left,right}hand.dmi` (32×32).
+  - Diğerleri: `axes_`, `hammers_`, `polearms_`, `staves_`, `bows_`, `chainsaw_`, `flamethrower_`, `bombs_`, `thrown_`, `sledgehammer_`, `goliath_hammer_` (`{left,right}hand.dmi`).
+- **Eşya inhand DMI'ları** (`icons/mob/inhands/`):
+  - Genel (kağıt, pano/clipboard, araçlar): `items_{left,right}hand.dmi` (`paper`, `clipboard`, `clipboard_white`, `clipboard_black` vb.).
+  - Alt klasör: `icons/mob/inhands/items/` (`books_`, `chairs_`, `devices_`, `drinks_`, `food_`, `chemistry_`, `sheets_`, `tiles_`, `plushes_` vb.).
+- **Hizalama ve boyut (`human_update_icons.dm:618-648`):**
+  - Sprite `center_image(standing, inhand_x_dimension, inhand_y_dimension)` ile ortalanır; 64×64 silahlar karakterin `32×32` gövdesi üzerine **merkezli** taşar, **32×32'ye küçültülmez**.
+  - `get_item_offsets_for_index`: eller için `vector(0, 16)` ofseti uygulanır (`pixel_z += 16`).
+  - **İstisna:** Eşya/silah yerde veya masada duruyorsa, ya da özel bir yakın plan/hero prop olarak kasıtlı gösteriliyorsa (ör. Küratör filmindeki kırmızı-altın `"Cuckold Hikayesi"` özel baskı kapağı) normal `icons/obj/...` item sprite'ı kullanılabilir.
+
+## 6. Harita ve Build Akışı
+- MetaStation verisi güncellendiğinde önce MetaStation, ardından onu kullanan filmler yeniden üretilmelidir:
+  ```sh
+  python3 tools/extract_metastation.py <PsychonautStationMy_dir>
+  node tools/build_metastation.mjs
+  python3 tools/extract_kurator.py <PsychonautStationMy_dir>
+  node tools/build_kurator.mjs
+  ```
+- Dolap/vendor/smartfridge çizen her film (`src/kurator/film.js` vb.), [src/metastation/viewer.js](src/metastation/viewer.js) içindeki **`cabMap` + skorlamalı `cabinetFace`** ve **camlı kapı `isGlass` alfa geçişi** mantığını birebir kullanmalıdır.
+- `PsychonautStationMy` deposu salt okunurdur; hiçbir script o klasöre yazmaz.

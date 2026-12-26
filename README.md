@@ -62,6 +62,8 @@ python tools/extract_joseph.py <PsychonautStation klasörü>   # isteğe bağlı
 node tools/build.mjs                                          # bütün bölümlerin HTML dosyalarını üretir
 ```
 
+Film çekimi ve harita modelleme kuralları için [AGENTS.md](AGENTS.md) ve [docs/ss13_25d_principles.md](docs/ss13_25d_principles.md) belgelerine bak.
+
 ## Kaynak ve lisans
 
 - Sprite'lar, uzay arka planı ve ses efektleri: [PsychonautStation](https://github.com/psychonaut-station/PsychonautStation) ve [tgstation](https://github.com/tgstation/tgstation) katkıcıları, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Birleştirildi, renklendirildi ve canlandırıldı.

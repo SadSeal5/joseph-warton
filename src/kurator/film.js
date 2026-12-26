@@ -33,15 +33,18 @@
 
   // --- harita ızgarası ---
   const wallMap = new Uint8Array(MW * MH), winMap = new Uint8Array(MW * MH);
-  const tableMap = new Uint8Array(MW * MH), doorMap = new Uint8Array(MW * MH), doorEW = new Uint8Array(MW * MH);
+  const tableMap = new Uint8Array(MW * MH), doorMap = new Uint8Array(MW * MH), doorEW = new Uint8Array(MW * MH), cabMap = new Uint8Array(MW * MH);
   for (const w of META.walls) wallMap[w[1] * MW + w[0]] = 1;
   for (const w of META.wins) winMap[w[1] * MW + w[0]] = 1 + w[2];
   for (const t of META.tables) tableMap[t[1] * MW + t[0]] = 1;
   for (const d of META.doors) { doorMap[d[1] * MW + d[0]] = 1; doorEW[d[1] * MW + d[0]] = d[3] ? 1 : 0; }
+  for (const pr of META.props) { const bk = pr[11] || 0; if (bk === 1 || bk === 2) cabMap[pr[1] * MW + pr[0]] = bk; }
   const isWall = (x, z) => x >= 0 && z >= 0 && x < MW && z < MH && wallMap[z * MW + x] === 1;
   const isWin = (x, z) => x >= 0 && z >= 0 && x < MW && z < MH && winMap[z * MW + x] > 0;
+  const isTable = (x, z) => x >= 0 && z >= 0 && x < MW && z < MH && tableMap[z * MW + x] === 1;
   const isDoor = (x, z) => x >= 0 && z >= 0 && x < MW && z < MH && doorMap[z * MW + x] === 1;
   const isDoorEW = (x, z) => x >= 0 && z >= 0 && x < MW && z < MH && doorEW[z * MW + x] === 1;
+  const isCab = (x, z) => x >= 0 && z >= 0 && x < MW && z < MH && cabMap[z * MW + x] > 0;
   const isWallOrWin = (x, z) => isWall(x, z) || isWin(x, z);
 
   // Dinamik açılır/kapanır kapılar: bu karelerdeki kapılar statik yerine her karede çizilir
@@ -239,25 +242,29 @@
     const slot = flatStack[z * MW + x]++;
     flat(1, SPRN[si], x, z, x + 1, z + 1, 0.006 + slot * 0.005, { a: alp / 255 });
   }
+  // AGENTS.md Kural 2: Medbay Lobby çekimlerinde kamera önü engeli (70..73, 101) yarı saydam kesit!
+  const isLobbyCut = (x, z) => z === 101 && x >= 70 && x <= 73;
   for (const [x, z, ti, fi] of META.walls) {
     if (!inRgn(x, z)) continue;
+    const cut = isLobbyCut(x, z), wm = cut ? 1 : 0, wa = cut ? 0.24 : 1;
     const topN = SPRN[ti], frN = SPRN[fi];
-    flat(0, topN, x, z, x + 1, z + 1, WH, { tint: [1.18, 1.2, 1.26] });
-    if (!isWall(x, z + 1)) faceZ(0, frN, x, x + 1, 0, WH, z + 1, { n: SOUTH });
-    if (!isWall(x, z - 1)) sPush(0, frN, [[x + 1, WH, z], [x, WH, z], [x, 0, z], [x + 1, 0, z]], { n: NORTH });
-    if (!isWall(x + 1, z)) faceX(0, frN, z + 1, z, 0, WH, x + 1, EAST);
-    if (!isWall(x - 1, z)) faceX(0, frN, z, z + 1, 0, WH, x, WEST);
+    flat(wm, topN, x, z, x + 1, z + 1, WH, { tint: [1.18, 1.2, 1.26], a: wa });
+    if (!isWall(x, z + 1)) faceZ(wm, frN, x, x + 1, 0, WH, z + 1, { n: SOUTH, a: wa });
+    if (!isWall(x, z - 1)) sPush(wm, frN, [[x + 1, WH, z], [x, WH, z], [x, 0, z], [x + 1, 0, z]], { n: NORTH, a: wa });
+    if (!isWall(x + 1, z)) faceX(wm, frN, z + 1, z, 0, WH, x + 1, EAST, { a: wa });
+    if (!isWall(x - 1, z)) faceX(wm, frN, z, z + 1, 0, WH, x, WEST, { a: wa });
   }
   const winFrames = ['winFrame', 'winFrameR', 'winFrameP', 'winFrameS'];
   const winGlass = ['glass', 'glassR', 'glassP', 'glassS'];
   for (const [x, z, wk] of META.wins) {
     if (!inRgn(x, z)) continue;
+    const cut = isLobbyCut(x, z), wm = cut ? 1 : 0, wa = cut ? 0.24 : 1, ga = cut ? 0.16 : 1;
     const wf = winFrames[wk] || 'winFrameR', wg = winGlass[wk] || 'glassR';
-    flat(1, wg, x, z, x + 1, z + 1, WH + 0.005, { a: 0.34, e: 0.1 });
-    if (!isWall(x, z + 1) && !isWin(x, z + 1)) { faceZ(0, wf, x, x + 1, 0, WH, z + 1); faceZ(1, wg, x, x + 1, 0, WH, z + 0.975, { e: 0.14 }); }
-    if (!isWall(x, z - 1) && !isWin(x, z - 1)) { sPush(0, wf, [[x + 1, WH, z], [x, WH, z], [x, 0, z], [x + 1, 0, z]], { n: NORTH }); sPush(1, wg, [[x + 1, WH, z + 0.025], [x, WH, z + 0.025], [x, 0, z + 0.025], [x + 1, 0, z + 0.025]], { n: NORTH, e: 0.14 }); }
-    if (!isWall(x + 1, z) && !isWin(x + 1, z)) { faceX(0, wf, z + 1, z, 0, WH, x + 1, EAST); faceX(1, wg, z + 1, z, 0, WH, x + 0.975, EAST, { e: 0.14 }); }
-    if (!isWall(x - 1, z) && !isWin(x - 1, z)) { faceX(0, wf, z, z + 1, 0, WH, x, WEST); faceX(1, wg, z, z + 1, 0, WH, x + 0.025, WEST, { e: 0.14 }); }
+    flat(1, wg, x, z, x + 1, z + 1, WH + 0.005, { a: cut ? 0.14 : 0.34, e: 0.1 });
+    if (!isWall(x, z + 1) && !isWin(x, z + 1)) { faceZ(wm, wf, x, x + 1, 0, WH, z + 1, { a: wa }); faceZ(1, wg, x, x + 1, 0, WH, z + 0.975, { e: 0.14, a: ga }); }
+    if (!isWall(x, z - 1) && !isWin(x, z - 1)) { sPush(wm, wf, [[x + 1, WH, z], [x, WH, z], [x, 0, z], [x + 1, 0, z]], { n: NORTH, a: wa }); sPush(1, wg, [[x + 1, WH, z + 0.025], [x, WH, z + 0.025], [x, 0, z + 0.025], [x + 1, 0, z + 0.025]], { n: NORTH, e: 0.14, a: ga }); }
+    if (!isWall(x + 1, z) && !isWin(x + 1, z)) { faceX(wm, wf, z + 1, z, 0, WH, x + 1, EAST, { a: wa }); faceX(1, wg, z + 1, z, 0, WH, x + 0.975, EAST, { e: 0.14, a: ga }); }
+    if (!isWall(x - 1, z) && !isWin(x - 1, z)) { faceX(wm, wf, z, z + 1, 0, WH, x, WEST, { a: wa }); faceX(1, wg, z, z + 1, 0, WH, x + 0.025, WEST, { e: 0.14, a: ga }); }
   }
   const skirtColors = META.skirts.map(hex3), tileShadowDone = new Uint8Array(MW * MH);
   for (const [x, z, si, mask, ski] of META.tables) {
@@ -273,11 +280,60 @@
     if (!(mask & 2) && !(mask & 8)) solidBox(x + 0.04, 0, z + 0.96 - lw, x + 0.04 + lw, 0.44, z + 0.96, legC);
     if (!(mask & 2) && !(mask & 4)) solidBox(x + 0.96 - lw, 0, z + 0.96 - lw, x + 0.96, 0.44, z + 0.96, legC);
   }
-  for (const [x, z, si, isEW] of META.doors) {
+  for (const [x, z, si, isEW, isGlass] of META.doors) {
     if (!inRgn(x, z) || DYN_DOOR_SET.has(x + ',' + z)) continue;
     const sn = SPRN[si], bump = isWin(x, z) ? 0.05 : 0;
-    if (isEW) { faceX(0, sn, z + 1, z, 0, 1.18, x + 0.505 + bump, EAST, { e: 0.08 }); faceX(0, sn, z, z + 1, 0, 1.18, x + 0.495 + bump, WEST, { e: 0.08 }); }
-    else { faceZ(0, sn, x, x + 1, 0, 1.18, z + 0.855 + bump, { n: SOUTH, e: 0.08 }); sPush(0, sn, [[x + 1, 1.18, z + 0.845 + bump], [x, 1.18, z + 0.845 + bump], [x, 0, z + 0.845 + bump], [x + 1, 0, z + 0.845 + bump]], { n: NORTH, e: 0.08 }); }
+    const dm = isGlass ? 1 : 0, de = isGlass ? 0.05 : 0.06;
+    if (isEW) { faceX(dm, sn, z + 1, z, 0, 1.18, x + 0.505 + bump, EAST, { e: de }); faceX(dm, sn, z, z + 1, 0, 1.18, x + 0.495 + bump, WEST, { e: de }); }
+    else { faceZ(dm, sn, x, x + 1, 0, 1.18, z + 0.855 + bump, { n: SOUTH, e: de }); sPush(dm, sn, [[x + 1, 1.18, z + 0.845 + bump], [x, 1.18, z + 0.845 + bump], [x, 0, z + 0.845 + bump], [x + 1, 0, z + 0.845 + bump]], { n: NORTH, e: de }); }
+  }
+  const _sampleCv = document.createElement('canvas'); _sampleCv.width = AW; _sampleCv.height = AH;
+  const _sampleCtx = _sampleCv.getContext('2d'); _sampleCtx.drawImage(atlasIm, 0, 0);
+  const _tintCache = new Map();
+  function spriteTint(sn, fallback = [0.68, 0.71, 0.76]) {
+    if (_tintCache.has(sn)) return _tintCache.get(sn);
+    const s = POS[sn]; if (!s) return fallback;
+    const d = _sampleCtx.getImageData(s[0], s[1], s[2], s[3]).data;
+    let r = 0, gr = 0, b = 0, c = 0;
+    for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 180) { r += d[i]; gr += d[i + 1]; b += d[i + 2]; c++; }
+    if (!c) { _tintCache.set(sn, fallback); return fallback; }
+    const mr = clamp(r / c / 255, 0.18, 0.92), mg = clamp(gr / c / 255, 0.18, 0.92), mb = clamp(b / c / 255, 0.18, 0.92);
+    const res = [clamp(0.72 * 0.55 + mr * 0.45, 0.30, 0.92), clamp(0.74 * 0.55 + mg * 0.45, 0.30, 0.92), clamp(0.78 * 0.55 + mb * 0.45, 0.30, 0.92)];
+    _tintCache.set(sn, res); return res;
+  }
+  const CAB_DIRS = [[2, 0, 1], [1, 0, -1], [4, 1, 0], [8, -1, 0]];
+  function cabOpenDist(x, z, dx, dz) {
+    for (let i = 1; i <= 4; i++) {
+      const nx = x + dx * i, nz = z + dz * i;
+      if (isWallOrWin(nx, nz) || isCab(nx, nz) || isTable(nx, nz)) return i - 1;
+    }
+    return 4;
+  }
+  function cabinetFace(x, z, boxDir) {
+    const nsDoor = (isDoor(x - 1, z) && !isDoorEW(x - 1, z)) || (isDoor(x + 1, z) && !isDoorEW(x + 1, z));
+    const ewDoor = (isDoor(x, z - 1) && isDoorEW(x, z - 1)) || (isDoor(x, z + 1) && isDoorEW(x, z + 1));
+    let bestD = boxDir || 2, bestS = -1e9;
+    for (const [d, fdx, fdz] of CAB_DIRS) {
+      const bdx = -fdx, bdz = -fdz, fx = x + fdx, fz = z + fdz, bx = x + bdx, bz = z + bdz, sdx = -fdz, sdz = fdx;
+      let s = 0;
+      if (isWallOrWin(fx, fz)) s -= 1000;
+      else if (isCab(fx, fz)) s -= 500;
+      else if (isTable(fx, fz)) s -= 120;
+      else if (isDoor(fx, fz)) s -= 15;
+      if (isWallOrWin(bx, bz)) s += 100;
+      else if (isCab(bx, bz)) s += 25;
+      for (const sg of [-1, 1]) {
+        const nx = x + sdx * sg, nz = z + sdz * sg;
+        if (isCab(nx, nz)) { s += 35; if (isWallOrWin(nx + bdx, nz + bdz)) s += 80; }
+        else if (isWallOrWin(nx, nz) && (isDoor(x - sdx * sg, z - sdz * sg) || isTable(x - sdx * sg, z - sdz * sg))) s += 45;
+      }
+      if ((d === 1 || d === 2) && nsDoor) s += 20;
+      if ((d === 4 || d === 8) && ewDoor) s += 20;
+      s += cabOpenDist(x, z, fdx, fdz) * 2;
+      if (d === (boxDir || 2)) s += 3;
+      if (s > bestS) { bestS = s; bestD = d; }
+    }
+    return bestD;
   }
   for (const wm of META.wallm) {
     const [x, z, si, d, kind] = wm, onWall = wm[5] || 0;
@@ -288,18 +344,19 @@
     const w = isMap ? 1 : s[2] / 32 * baseSc, h = isMap ? 0.92 : s[3] / 32 * YS * baseSc;
     const y0 = isMap ? 0.30 : isCam ? 1.10 : isLamp ? 1.06 : isBulb ? 1.02 : isTiny ? 0.58 : 0.44;
     const em = isMap ? 0.06 : isLamp ? 0.85 : isBulb ? (sn === 'bulbOff' ? 0.02 : 0.72) : isCam ? 0.14 : 0.08;
+    const wa = (isLobbyCut(x, z) || (z === 100 && d === 2 && x >= 71 && x <= 72)) ? 0.24 : 1;
     if (onWall) {
-      if (d === 1 && !isWall(x, z - 1)) sPush(1, sn, [[x + 0.5 + w / 2, y0 + h, z - 0.045], [x + 0.5 - w / 2, y0 + h, z - 0.045], [x + 0.5 - w / 2, y0, z - 0.045], [x + 0.5 + w / 2, y0, z - 0.045]], { n: NORTH, e: em });
-      else if (d === 2 && !isWall(x, z + 1)) sPush(1, sn, [[x + 0.5 - w / 2, y0 + h, z + 1.045], [x + 0.5 + w / 2, y0 + h, z + 1.045], [x + 0.5 + w / 2, y0, z + 1.045], [x + 0.5 - w / 2, y0, z + 1.045]], { n: SOUTH, e: em });
-      else if (d === 4 && !isWall(x + 1, z)) sPush(1, sn, [[x + 1.045, y0 + h, z + 0.5 + w / 2], [x + 1.045, y0 + h, z + 0.5 - w / 2], [x + 1.045, y0, z + 0.5 - w / 2], [x + 1.045, y0, z + 0.5 + w / 2]], { n: EAST, e: em });
-      else if (d === 8 && !isWall(x - 1, z)) sPush(1, sn, [[x - 0.045, y0 + h, z + 0.5 - w / 2], [x - 0.045, y0 + h, z + 0.5 + w / 2], [x - 0.045, y0, z + 0.5 + w / 2], [x - 0.045, y0, z + 0.5 - w / 2]], { n: WEST, e: em });
+      if (d === 1 && !isWall(x, z - 1)) sPush(1, sn, [[x + 0.5 + w / 2, y0 + h, z - 0.045], [x + 0.5 - w / 2, y0 + h, z - 0.045], [x + 0.5 - w / 2, y0, z - 0.045], [x + 0.5 + w / 2, y0, z - 0.045]], { n: NORTH, e: em, a: wa });
+      else if (d === 2 && !isWall(x, z + 1)) sPush(1, sn, [[x + 0.5 - w / 2, y0 + h, z + 1.045], [x + 0.5 + w / 2, y0 + h, z + 1.045], [x + 0.5 + w / 2, y0, z + 1.045], [x + 0.5 - w / 2, y0, z + 1.045]], { n: SOUTH, e: em, a: wa });
+      else if (d === 4 && !isWall(x + 1, z)) sPush(1, sn, [[x + 1.045, y0 + h, z + 0.5 + w / 2], [x + 1.045, y0 + h, z + 0.5 - w / 2], [x + 1.045, y0, z + 0.5 - w / 2], [x + 1.045, y0, z + 0.5 + w / 2]], { n: EAST, e: em, a: wa });
+      else if (d === 8 && !isWall(x - 1, z)) sPush(1, sn, [[x - 0.045, y0 + h, z + 0.5 - w / 2], [x - 0.045, y0 + h, z + 0.5 + w / 2], [x - 0.045, y0, z + 0.5 + w / 2], [x - 0.045, y0, z + 0.5 - w / 2]], { n: WEST, e: em, a: wa });
       continue;
     }
     const yS = (isLamp || isBulb) ? 0.94 : isCam ? 0.98 : 0.24;
-    if (d === 1) sPush(1, sn, [[x + 0.5 - w / 2, y0 + h, z + 0.04], [x + 0.5 + w / 2, y0 + h, z + 0.04], [x + 0.5 + w / 2, y0, z + 0.04], [x + 0.5 - w / 2, y0, z + 0.04]], { n: SOUTH, e: em });
-    else if (d === 2) sPush(1, sn, [[x + 0.5 - w / 2, yS + h, z + 0.96], [x + 0.5 + w / 2, yS + h, z + 0.96], [x + 0.5 + w / 2, yS, z + 0.96], [x + 0.5 - w / 2, yS, z + 0.96]], { n: SOUTH, e: em });
-    else if (d === 4) sPush(1, sn, [[x + 0.96, y0 + h, z + 0.5 + w / 2], [x + 0.96, y0 + h, z + 0.5 - w / 2], [x + 0.96, y0, z + 0.5 - w / 2], [x + 0.96, y0, z + 0.5 + w / 2]], { n: WEST, e: em });
-    else if (d === 8) sPush(1, sn, [[x + 0.04, y0 + h, z + 0.5 - w / 2], [x + 0.04, y0 + h, z + 0.5 + w / 2], [x + 0.04, y0, z + 0.5 + w / 2], [x + 0.04, y0, z + 0.5 - w / 2]], { n: EAST, e: em });
+    if (d === 1) sPush(1, sn, [[x + 0.5 - w / 2, y0 + h, z + 0.04], [x + 0.5 + w / 2, y0 + h, z + 0.04], [x + 0.5 + w / 2, y0, z + 0.04], [x + 0.5 - w / 2, y0, z + 0.04]], { n: SOUTH, e: em, a: wa });
+    else if (d === 2) sPush(1, sn, [[x + 0.5 - w / 2, yS + h, z + 0.96], [x + 0.5 + w / 2, yS + h, z + 0.96], [x + 0.5 + w / 2, yS, z + 0.96], [x + 0.5 - w / 2, yS, z + 0.96]], { n: SOUTH, e: em, a: wa });
+    else if (d === 4) sPush(1, sn, [[x + 0.96, y0 + h, z + 0.5 + w / 2], [x + 0.96, y0 + h, z + 0.5 - w / 2], [x + 0.96, y0, z + 0.5 - w / 2], [x + 0.96, y0, z + 0.5 + w / 2]], { n: WEST, e: em, a: wa });
+    else if (d === 8) sPush(1, sn, [[x + 0.04, y0 + h, z + 0.5 - w / 2], [x + 0.04, y0 + h, z + 0.5 + w / 2], [x + 0.04, y0, z + 0.5 + w / 2], [x + 0.04, y0, z + 0.5 - w / 2]], { n: EAST, e: em, a: wa });
   }
   const winPaneSeen = new Set();
   for (const pr of META.props) {
@@ -317,15 +374,32 @@
       continue;
     }
     if (boxKind === 1 || boxKind === 2) {
-      const w_ = clamp(s[2] / 32 * 0.98, 0.42, boxKind === 1 ? 0.56 : 0.72), h_ = clamp(s[3] / 32 * 0.82, 0.72, 0.94), dp = clamp(w_ * 0.56, 0.28, 0.40);
-      const fd = isWallOrWin(x, z - 1) ? 2 : isWallOrWin(x, z + 1) ? 1 : isWallOrWin(x - 1, z) ? 4 : isWallOrWin(x + 1, z) ? 8 : (boxDir || 2);
-      const cx = x + 0.5, cz = z + 0.5;
+      if (!tileShadowDone[z * MW + x]) { tileShadowDone[z * MW + x] = 1; flat(1, 'blob', x + 0.08, z + 0.12, x + 0.92, z + 0.88, 0.04, { a: 0.56 }); }
+      const maxW = boxKind === 1 ? 0.56 : 0.72, maxH = boxKind === 1 ? 0.88 : 0.94, minH = boxKind === 1 ? 0.72 : 0.80;
+      const w_ = clamp(s[2] / 32 * 0.98, 0.42, maxW), h_ = clamp(s[3] / 32 * 0.82, minH, maxH), dp = clamp(w_ * 0.56, 0.28, 0.40);
+      const fd = cabinetFace(x, z, boxDir);
+      const tc = spriteTint(sn), topT = [tc[0] * 1.06, tc[1] * 1.06, tc[2] * 1.08];
+      const cx = x + 0.5; let cz = z + 0.5;
+      const adjWallZ = isWallOrWin(x, z - 1) || isWallOrWin(x, z + 1);
+      const adjWallX = isWallOrWin(x - 1, z) || isWallOrWin(x + 1, z);
+      const adjNSDoor = (isDoor(x - 1, z) && !isDoorEW(x - 1, z)) || (isDoor(x + 1, z) && !isDoorEW(x + 1, z));
+      if (!adjWallZ && adjNSDoor && (fd === 1 || fd === 2)) cz = Math.min(z + 0.85, z + 0.99 - dp / 2);
       let x0 = cx - w_ / 2, x1 = cx + w_ / 2, z0 = cz - dp / 2, z1 = cz + dp / 2;
       if (fd === 4 || fd === 8) { x0 = cx - dp / 2; x1 = cx + dp / 2; z0 = cz - w_ / 2; z1 = cz + w_ / 2; }
+      if (fd === 2 && isWallOrWin(x, z - 1)) { const sh = z0 - (z + 0.03); z0 -= sh; z1 -= sh; }
+      else if (fd === 1 && isWallOrWin(x, z + 1)) { const sh = (z + 0.97) - z1; z0 += sh; z1 += sh; }
+      else if (fd === 4 && isWallOrWin(x - 1, z)) { const sh = x0 - (x + 0.03); x0 -= sh; x1 -= sh; }
+      else if (fd === 8 && isWallOrWin(x + 1, z)) { const sh = (x + 0.97) - x1; x0 += sh; x1 += sh; }
+      if (isDoor(x, z + 1) && isDoorEW(x, z + 1)) { const ov = z1 - (z + 0.99); if (ov > 0) { z0 -= ov; z1 -= ov; } }
+      else if (isDoor(x, z - 1) && isDoorEW(x, z - 1)) { const ov = (z + 0.01) - z0; if (ov > 0) { z0 += ov; z1 += ov; } }
+      if (isDoor(x + 1, z) && !isDoorEW(x + 1, z) && !adjWallX) { const ov = x1 - (x + 0.99); if (ov > 0) { x0 -= ov; x1 -= ov; } }
+      else if (isDoor(x - 1, z) && !isDoorEW(x - 1, z) && !adjWallX) { const ov = (x + 0.01) - x0; if (ov > 0) { x0 += ov; x1 += ov; } }
+      solidBox(x0 + 0.015, 0, z0 + 0.015, x1 - 0.015, 0.045, z1 - 0.015, [0.18, 0.20, 0.24]);
       const sideSpr = POS.cabSide ? 'cabSide' : 'whitepx', topSpr = POS.cabTop ? 'cabTop' : 'whitepx';
-      flat(0, topSpr, x0, z0, x1, z1, h_, { tint: [0.76, 0.78, 0.84] });
-      if (fd === 1 || fd === 2) { faceZ(0, sn, x0, x1, 0.02, h_, z1, { e: 0.06 }); sPush(0, sn, [[x1, h_, z0], [x0, h_, z0], [x0, 0.02, z0], [x1, 0.02, z0]], { n: NORTH, e: 0.04 }); faceX(0, sideSpr, z1, z0, 0.02, h_, x1, EAST); faceX(0, sideSpr, z0, z1, 0.02, h_, x0, WEST); }
-      else { faceZ(0, sideSpr, x0, x1, 0.02, h_, z1); sPush(0, sideSpr, [[x1, h_, z0], [x0, h_, z0], [x0, 0.02, z0], [x1, 0.02, z0]], { n: NORTH }); faceX(0, sn, z1, z0, 0.02, h_, x1, EAST, { e: 0.06 }); faceX(0, sn, z0, z1, 0.02, h_, x0, WEST, { e: 0.04 }); }
+      const emF = boxKind === 1 ? 0.06 : 0.14, emB = emF * 0.72;
+      flat(0, topSpr, x0, z0, x1, z1, h_, { tint: topT });
+      if (fd === 1 || fd === 2) { faceZ(0, sn, x0, x1, 0.02, h_, z1, { e: fd === 2 ? emF : emB }); sPush(0, sn, [[x1, h_, z0], [x0, h_, z0], [x0, 0.02, z0], [x1, 0.02, z0]], { n: NORTH, e: fd === 1 ? emF : emB }); faceX(0, sideSpr, z1, z0, 0.02, h_, x1, EAST, { tint: tc }); faceX(0, sideSpr, z0, z1, 0.02, h_, x0, WEST, { tint: tc }); }
+      else { faceZ(0, sideSpr, x0, x1, 0.02, h_, z1, { tint: tc }); sPush(0, sideSpr, [[x1, h_, z0], [x0, h_, z0], [x0, 0.02, z0], [x1, 0.02, z0]], { n: NORTH, tint: tc }); faceX(0, sn, z1, z0, 0.02, h_, x1, EAST, { e: fd === 4 ? emF : emB }); faceX(0, sn, z0, z1, 0.02, h_, x0, WEST, { e: fd === 8 ? emF : emB }); }
       continue;
     }
     if (boxKind === 3 || boxKind === 4 || boxKind === 5) continue;
@@ -366,7 +440,7 @@
     });
     return { vao, vbo };
   };
-  const dDoor = dynGeo(), dKurOp = dynGeo(), dKurAl = dynGeo();
+  const dDoor = dynGeo(), dDoorAl = dynGeo(), dKurOp = dynGeo(), dKurAl = dynGeo();
 
   // --- framebuffers ---
   let W = 0, H = 0, T = null;
@@ -454,20 +528,26 @@
   const kGlow = (x, y, z, r, col, a) => {
     pushTo(kAl, KPOS, 'halo', [[x, y + r, z], [x, y + r, z], [x, y - r, z], [x, y - r, z]], { tint: col, a, e: 0.4, bill: [-r, r, r, -r, 1.0] });
   };
+  // SS13 oturma yükseltileri (chair.dm: z_add px / 32 * YS — ayrı oturan sprite çizilmez!)
+  const SEAT_Z = { chair: 0, plastic: 2 / 32 * YS, stool: 4 / 32 * YS, mime: 5 / 32 * YS, bar: 7 / 32 * YS };
   function drawActor(who, x, z, dir, o = {}) {
-    const bob = o.moving ? Math.abs(Math.sin(o.t * 11 + (o.phase || 0))) * 0.08 : 0;
+    // SS13 hareket kuralı: yürüme/zıplama animasyonu YOK (yalnız glide + 4 yön değişimi)
+    const seatY = o.seat ? (SEAT_Z[o.seat] ?? 0) : 0;
+    const baseY = (o.y || 0) + seatY;
     const shX = o.shake ? Math.sin(o.t * 48 + (o.phase || 0)) * o.shake : 0;
+    const sc = o.s || 1.12;
     if (!o.noShadow) kShadow(x, z, 0.36);
-    kBB(`${who}_${dir}0`, x + shX, z, { y: (o.y || 0) + bob, s: o.s || 1.12, rot: o.rot || 0, e: o.e ?? 0.18, tint: o.tint });
+    kBB(`${who}_${dir}0`, x + shX, z, { y: baseY, s: sc, rot: o.rot || 0, e: o.e ?? 0.18, tint: o.tint });
     if (o.carry === 'box') {
-      kBB('hand_box', x + shX, z + (dir === 'n' ? -0.1 : 0.14), { y: (o.y || 0) + bob + 0.38, s: 0.96, rot: Math.sin(o.t * 7 + (o.phase || 0)) * 0.06, e: 0.18 });
-      if (o.doubleBox) kBB('hand_box', x + shX + 0.02, z + (dir === 'n' ? -0.1 : 0.15), { y: (o.y || 0) + bob + 0.72, s: 0.88, rot: -Math.sin(o.t * 8 + (o.phase || 0)) * 0.09, e: 0.18 });
-    } else if (o.carry === 'paper') {
-      kBB('paper_words', x + shX + (dir === 'w' ? -0.24 : 0.24), z + 0.1, { y: (o.y || 0) + bob + 0.42, s: 0.65, e: 0.3 });
+      kBB('hand_box', x + shX, z + (dir === 'n' ? -0.1 : 0.14), { y: baseY + 0.38, s: 0.96, rot: 0, e: 0.18 });
+      if (o.doubleBox) kBB('hand_box', x + shX + 0.02, z + (dir === 'n' ? -0.1 : 0.15), { y: baseY + 0.72, s: 0.88, rot: 0, e: 0.18 });
+    } else if (o.carry === 'paper' && KPOS[`inhand_paper_r_${dir}`]) {
+      kBB(`inhand_paper_r_${dir}`, x + shX, z + (dir === 'n' ? -0.02 : 0.02), { y: baseY, s: sc, e: 0.22 });
+    } else if (o.carry === 'clip' && KPOS[`inhand_clip_r_${dir}`]) {
+      kBB(`inhand_clip_r_${dir}`, x + shX, z + (dir === 'n' ? -0.02 : 0.02), { y: baseY, s: sc, e: 0.2 });
     } else if (o.carry === 'book') {
-      kBB('book_ch', x + shX + (dir === 'w' ? -0.22 : 0.22), z + 0.12, { y: (o.y || 0) + bob + 0.40, s: 0.72, e: 0.25 });
-    } else if (o.carry === 'clip') {
-      kBB('clipboard', x + shX + 0.22, z + 0.1, { y: (o.y || 0) + bob + 0.38, s: 0.62, e: 0.2 });
+      // Kasıtlı yakın plan / hikâye vurgusu (hero prop): kırmızı-altın CH özel baskısı
+      kBB('book_ch', x + shX + (dir === 'w' ? -0.22 : 0.22), z + 0.12, { y: baseY + 0.40, s: 0.72, e: 0.25 });
     }
   }
   const tell = (who, txt, x, z, a, b, t, col = '#ffffff', y = 1.48) => {
@@ -782,28 +862,31 @@
       drawActor('dok4', 74.0, 100.4, 's', { t });
     }
 
-    // Dinamik kapı geometrisi
-    const ddArr = [];
-    for (const [x, z, si, isEW] of DYN_DOORS) {
+    // Dinamik kapı geometrisi (camlı kapılar yarı saydam alfa geçişinde, katı kapılar opak geçişte!)
+    const ddOpArr = [], ddAlArr = [];
+    for (const [x, z, si, isEW, isGlass] of DYN_DOORS) {
       const k = openDoors[x + ',' + z] || 0;
       const sn = SPRN[si], s = POS[sn]; if (!s) continue;
       const slide = k * 0.88, w_ = 1 - slide;
       if (w_ <= 0.04) continue;
+      const target = isGlass ? ddAlArr : ddOpArr;
+      const de = isGlass ? 0.05 : 0.06;
       if (isEW) {
-        pushTo(ddArr, POS, sn, [[x + 0.505, 1.18, z + 1], [x + 0.505, 1.18, z + slide], [x + 0.505, 0, z + slide], [x + 0.505, 0, z + 1]], { n: EAST, e: 0.08, crop: [0, 0, s[2] * w_, s[3]] });
-        pushTo(ddArr, POS, sn, [[x + 0.495, 1.18, z + slide], [x + 0.495, 1.18, z + 1], [x + 0.495, 0, z + 1], [x + 0.495, 0, z + slide]], { n: WEST, e: 0.08, crop: [0, 0, s[2] * w_, s[3]] });
+        pushTo(target, POS, sn, [[x + 0.505, 1.18, z + 1], [x + 0.505, 1.18, z + slide], [x + 0.505, 0, z + slide], [x + 0.505, 0, z + 1]], { n: EAST, e: de, crop: [0, 0, s[2] * w_, s[3]] });
+        pushTo(target, POS, sn, [[x + 0.495, 1.18, z + slide], [x + 0.495, 1.18, z + 1], [x + 0.495, 0, z + 1], [x + 0.495, 0, z + slide]], { n: WEST, e: de, crop: [0, 0, s[2] * w_, s[3]] });
       } else {
-        pushTo(ddArr, POS, sn, [[x + slide, 1.18, z + 0.855], [x + 1, 1.18, z + 0.855], [x + 1, 0, z + 0.855], [x + slide, 0, z + 0.855]], { n: SOUTH, e: 0.08, crop: [0, 0, s[2] * w_, s[3]] });
-        pushTo(ddArr, POS, sn, [[x + 1, 1.18, z + 0.845], [x + slide, 1.18, z + 0.845], [x + slide, 0, z + 0.845], [x + 1, 0, z + 0.845]], { n: NORTH, e: 0.08, crop: [0, 0, s[2] * w_, s[3]] });
+        pushTo(target, POS, sn, [[x + slide, 1.18, z + 0.855], [x + 1, 1.18, z + 0.855], [x + 1, 0, z + 0.855], [x + slide, 0, z + 0.855]], { n: SOUTH, e: de, crop: [0, 0, s[2] * w_, s[3]] });
+        pushTo(target, POS, sn, [[x + 1, 1.18, z + 0.845], [x + slide, 1.18, z + 0.845], [x + slide, 0, z + 0.845], [x + 1, 0, z + 0.845]], { n: NORTH, e: de, crop: [0, 0, s[2] * w_, s[3]] });
       }
     }
-    gl.bindBuffer(gl.ARRAY_BUFFER, dDoor.vbo); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(ddArr), gl.DYNAMIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, dDoor.vbo); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(ddOpArr), gl.DYNAMIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, dDoorAl.vbo); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(ddAlArr), gl.DYNAMIC_DRAW);
     gl.bindBuffer(gl.ARRAY_BUFFER, dKurOp.vbo); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(kOp), gl.DYNAMIC_DRAW);
     gl.bindBuffer(gl.ARRAY_BUFFER, dKurAl.vbo); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(kAl), gl.DYNAMIC_DRAW);
 
     cam.x += Math.sin(t * 29) * shake;
     cam.y += Math.cos(t * 33) * shake * 0.6;
-    return { cam, amb, warm, flash, fade, ddCount: ddArr.length / F, kOpCount: kOp.length / F, kAlCount: kAl.length / F };
+    return { cam, amb, warm, flash, fade, ddCount: ddOpArr.length / F, ddAlCount: ddAlArr.length / F, kOpCount: kOp.length / F, kAlCount: kAl.length / F };
   }
 
   // --- Ses Motoru (kodla üretilen komik sneaky-synth + gerçek PsychonautStationMy SFX) ---
@@ -1028,6 +1111,7 @@
     gl.uniform2f(u.uAtlasSize, AW, AH);
     bind(u.uT, tCol, 0); bind(u.uG, tGlow, 1);
     gl.bindVertexArray(statAl.vao); gl.drawArrays(gl.TRIANGLES, 0, statAl.count);
+    if (S.ddAlCount) { gl.bindVertexArray(dDoorAl.vao); gl.drawArrays(gl.TRIANGLES, 0, S.ddAlCount); }
 
     gl.uniform2f(u.uAtlasSize, KW, KH);
     bind(u.uT, tKCol, 0); bind(u.uG, tKGlow, 1);
