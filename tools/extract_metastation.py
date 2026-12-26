@@ -634,8 +634,8 @@ for ck in ('carpet', 'carpet_royalblue', 'carpet_red', 'carpet_purple', 'carpet_
 
 # Generic sprite extractor with smart compositing & caching
 _sig_to_name = {}
-def ensure_sprite(dmi_path, state, dir_num=2, color=None, alpha=255, extra_overlays=(), glow_mode='auto', trim=False, force_name=None, frame=0):
-    sig = (dmi_path, state, dir_num, color, int(alpha), tuple(extra_overlays), glow_mode, trim, frame)
+def ensure_sprite(dmi_path, state, dir_num=2, color=None, alpha=255, extra_overlays=(), glow_mode='auto', trim=False, force_name=None, frame=0, glow_overlays=()):
+    sig = (dmi_path, state, dir_num, color, int(alpha), tuple(extra_overlays), tuple(glow_overlays), glow_mode, trim, frame)
     if sig in _sig_to_name:
         return _sig_to_name[sig]
     im = get_dmi_frame(dmi_path, state, dir_num, frame)
@@ -690,6 +690,21 @@ def ensure_sprite(dmi_path, state, dir_num=2, color=None, alpha=255, extra_overl
             ng2 = Image.new('L', im.size)
             ng2.paste(og, ((im.width - og.width) // 2, im.height - og.height))
             g = ImageChops.lighter(g, ng2)
+
+    # Emissive-only light masks: boost glow channel ONLY so RGB glass/products stay crisp
+    for gv in glow_overlays:
+        gv_path, gv_state, gv_dir, gv_glow = gv
+        gim = get_dmi_frame(gv_path, gv_state, gv_dir or dir_num, 0)
+        if gim is None:
+            continue
+        gg = mask_glow(gim, gv_glow)
+        if gg.size != g.size:
+            ng = Image.new('L', im.size)
+            ng.paste(g, ((im.width - g.width) // 2, im.height - g.height))
+            g = ng
+        ng2 = Image.new('L', im.size)
+        ng2.paste(gg, ((im.width - gg.width) // 2, im.height - gg.height))
+        g = ImageChops.lighter(g, ng2)
 
     if alpha < 254:
         im = apply_alpha(im, alpha)
@@ -749,8 +764,8 @@ SKIP_PREFIXES = (
 )
 
 def is_open_floor_for_pipes(turf_path):
-    # Strictly NO removable floor tile on top (only plating, space, chasm, lava)
-    if turf_path.startswith('/turf/open/floor/plating'):
+    # Strictly NO removable floor tile on top (only plating, catwalk grating, space, chasm, lava)
+    if turf_path.startswith('/turf/open/floor/plating') or turf_path.startswith('/turf/open/floor/catwalk_floor'):
         return True
     if turf_path.startswith('/turf/open/space') or turf_path.startswith('/turf/open/chasm') or turf_path.startswith('/turf/open/lava'):
         return True
@@ -887,6 +902,9 @@ for cy in range(GH):
                 win_grid[(cx, cy)] = window_kind_of(p)
             elif p.startswith('/obj/structure/table'):
                 table_grid[(cx, cy)] = table_kind_of(p)
+            elif p.startswith('/obj/structure/falsewall'):
+                wall_grid[(cx, cy)] = wall_kind_of(p)
+                floor_kind_grid[(cx, cy)] = 'wall'
             elif p.startswith('/obj/structure/cable'):
                 lp = 'l3' if 'layer3' in p else ('l1' if 'layer1' in p else 'l2')
                 col = parse_hex_color(pr.get('color') or resolve(p).get('color')) or '#d83828'
@@ -1203,25 +1221,31 @@ def build_canister_sprite(name_key, main_hex, stripe_hex=None, style='default', 
     _can_cache[key] = spr_name
     return spr_name
 
-# Helper to build airlock sprite (closed + fill_closed glow!)
+# Helper to build airlock sprite: glass doors use translucent glass_closed (NO opaque fill_closed!), solid doors use non-glowing fill_closed
 def airlock_sprite(path, props, base):
     icon = parse_str(props.get('icon') or base.get('icon'))
-    if not icon: return None
+    if not icon: return None, 0
     D = load_dmi(icon)
     if D is None:
-        return None
+        return None, 0
     st = 'closed' if 'closed' in D.states else (parse_str(base.get('icon_state')) or next(iter(D.states), None))
+    is_glass = 1 if ('/glass' in path or path.endswith('/glass') or parse_int(base.get('glass'), 0) == 1) else 0
     ovs = []
     ov_file = parse_str(base.get('overlays_file')) or icon
     oD = load_dmi(ov_file)
-    if oD and 'fill_closed' in oD.states:
-        ovs.append((ov_file, 'fill_closed', 2, None, 130))
-    elif 'fill_closed' in D.states:
-        ovs.append((icon, 'fill_closed', 2, None, 130))
-    if oD and 'lights_open' not in oD.states and 'panel_closed' in oD.states:
-        pass
-    # glowing indicator strip if glass/command/sec/med/engi/sci
-    return ensure_sprite(icon, st, 2, extra_overlays=ovs, glow_mode='none', trim=False)
+    if is_glass:
+        if oD and 'glass_closed' in oD.states:
+            ovs.append((ov_file, 'glass_closed', 2, None, 0))
+        elif 'glass_closed' in D.states:
+            ovs.append((icon, 'glass_closed', 2, None, 0))
+        else:
+            ovs.append(('icons/obj/doors/airlocks/station/overlays.dmi', 'glass_closed', 2, None, 0))
+    else:
+        if oD and 'fill_closed' in oD.states:
+            ovs.append((ov_file, 'fill_closed', 2, None, 0))
+        elif 'fill_closed' in D.states:
+            ovs.append((icon, 'fill_closed', 2, None, 0))
+    return ensure_sprite(icon, st, 2, extra_overlays=ovs, glow_mode='none', trim=False), is_glass
 
 # Determine light color for area / lamp
 def area_light_color(area_path):
@@ -1342,6 +1366,15 @@ for cy in range(GH):
                         ovs = []
                         if 'firealarm' in p:
                             ovs.append((icon, 'fire_0', spr_d, None, 0))
+                        elif '/machinery/power/apc' in p and 'broken' not in p:
+                            state = 'apc0'
+                            ovs.extend([
+                                (icon, 'apcox-1', spr_d, None, 160),
+                                (icon, 'apco3-2', spr_d, None, 190),
+                                (icon, 'apco0-3', spr_d, None, 190),
+                                (icon, 'apco1-3', spr_d, None, 190),
+                                (icon, 'apco2-3', spr_d, None, 190),
+                            ])
                         sn = ensure_sprite(icon, state, spr_d, parse_hex_color(pr.get('color') or base.get('color')), extra_overlays=ovs, trim=True, glow_mode='soft')
                         if sn:
                             if '/machinery/camera' in p:
@@ -1391,6 +1424,19 @@ for cy in range(GH):
                 sn = pick_carpet(carpet_grid[(cx, cy)], cx, cy)
                 if sn:
                     floors.append([cx, cy, sid(sn)])
+            elif turf_p.startswith('/turf/open/floor/catwalk_floor'):
+                if 'iron_dark' in turf_p: cw_t = 'darkiron'
+                elif 'iron_white' in turf_p: cw_t = 'whiteiron'
+                elif 'iron_smooth' in turf_p: cw_t = 'smoothiron'
+                elif 'titanium' in turf_p: cw_t = 'titanium'
+                elif '/iron' in turf_p: cw_t = 'iron'
+                else: cw_t = 'maint'
+                sn_below = ensure_sprite('icons/turf/floors/catwalk_plating.dmi', f'{cw_t}_below', 2, glow_mode='none') or ensure_sprite('icons/turf/floors.dmi', 'plating', 2, glow_mode='none')
+                if sn_below:
+                    floors.append([cx, cy, sid(sn_below)])
+                sn_above = ensure_sprite('icons/turf/floors/catwalk_plating.dmi', f'{cw_t}_above', 2, glow_mode='none')
+                if sn_above:
+                    flats.append([cx, cy, sid(sn_above), 3, 0, 255])
             elif turf_p.startswith('/turf/open/genturf'):
                 bs_opts = ('basalt', 'basalt0', 'basalt4', 'basalt6', 'basalt7', 'basalt8', 'basalt10', 'basalt11', 'basalt12')
                 bst = bs_opts[((cx * 73856093) ^ (cy * 19349663)) % len(bs_opts)]
@@ -1409,6 +1455,10 @@ for cy in range(GH):
 
         # 4) OBJECTS ON TILE
         has_table = (cx, cy) in table_grid
+        has_closed_closet = any(
+            p.startswith('/obj/structure/closet/') and 'open' not in p and parse_int(pr.get('opened'), 0) != 1
+            for p, pr in items
+        )
         # Cables and hidden pipes are ONLY visible when there is NO floor tile on top (plating/space/chasm/lava)
         open_for_pipes = is_open_floor_for_pipes(turf_p)
         is_broken = any(p == '/obj/effect/mapping_helpers/broken_floor' for p, _ in items)
@@ -1611,7 +1661,7 @@ for cy in range(GH):
             # Airlocks & poddoors & glass doors
             if p.startswith('/obj/machinery/door/'):
                 base = resolve(p)
-                sn = airlock_sprite(p, pr, base)
+                sn, is_glass = airlock_sprite(p, pr, base)
                 if sn:
                     # Orient EW (vertical doorway, faceX) when walls/windows/doors span N-S; horizontal (faceZ) when spanning E-W
                     def has_span(x, y):
@@ -1624,7 +1674,7 @@ for cy in range(GH):
                         is_ew = 0
                     else:
                         is_ew = 1 if get_dir(p, pr, base) in (4, 8) else 0
-                    doors.append([cx, cy, sid(sn), is_ew])
+                    doors.append([cx, cy, sid(sn), is_ew, is_glass])
                 continue
 
             # Floor lights -> real in-game 'floor' sprite flat on floor with bright warm lit glass center + point light
@@ -1657,8 +1707,8 @@ for cy in range(GH):
                     lights.append([round(lx, 2), round(ly, 2), 1.15, 4.2 if is_small else 6.8, lc, 0.55 if is_small else 0.92])
                 continue
 
-            # Turf decals, cleanables & flat boss-arena stone tiles (flat!)
-            if p.startswith('/obj/effect/turf_decal/') or p.startswith('/obj/effect/decal/cleanable/') or p.startswith('/obj/structure/stone_tile'):
+            # Turf decals, cleanables, broken flooring tiles & flat boss-arena stone tiles (flat!)
+            if p.startswith('/obj/effect/turf_decal/') or p.startswith('/obj/effect/decal/cleanable/') or p.startswith('/obj/structure/stone_tile') or p.startswith('/obj/structure/broken_flooring'):
                 base = resolve(p)
                 icon = parse_str(pr.get('icon') or base.get('icon'))
                 state = parse_str(pr.get('icon_state') or base.get('icon_state'))
@@ -1671,8 +1721,8 @@ for cy in range(GH):
                         flats.append([cx, cy, sid(sn), 3 if ('turf_decal' in p or 'stone_tile' in p) else 4, 0, alp])
                 continue
 
-            # Floor vents, scrubbers, holopads, pipe valves/pumps (flat!)
-            if any(k in p for k in ('vent_pump', 'vent_scrubber', '/holopad', '/atmospherics/components/binary', '/atmospherics/components/trinary', '/atmospherics/components/unary/outlet_injector', '/atmospherics/components/unary/passive_vent', '/atmospherics/components/unary/portables_connector', '/atmospherics/components/unary/vent_')):
+            # Floor vents, scrubbers, holopads, mechpads, pipe valves/pumps (flat!)
+            if any(k in p for k in ('vent_pump', 'vent_scrubber', '/holopad', '/machinery/mechpad', '/machinery/piratepad', '/atmospherics/components/binary', '/atmospherics/components/trinary', '/atmospherics/components/unary/outlet_injector', '/atmospherics/components/unary/passive_vent', '/atmospherics/components/unary/portables_connector', '/atmospherics/components/unary/vent_')):
                 base = resolve(p)
                 icon = parse_str(pr.get('icon') or base.get('icon'))
                 state = parse_str(pr.get('icon_state') or base.get('icon_state'))
@@ -1734,6 +1784,15 @@ for cy in range(GH):
                     ovs = []
                     if 'firealarm' in p:
                         ovs.append((icon, 'fire_0', spr_d, None, 0))
+                    elif '/machinery/power/apc' in p and 'broken' not in p:
+                        state = 'apc0'
+                        ovs.extend([
+                            (icon, 'apcox-1', spr_d, None, 160),
+                            (icon, 'apco3-2', spr_d, None, 190),
+                            (icon, 'apco0-3', spr_d, None, 190),
+                            (icon, 'apco1-3', spr_d, None, 190),
+                            (icon, 'apco2-3', spr_d, None, 190),
+                        ])
                     elif 'defibrillator_mount' in p:
                         ovs.append((icon, 'defib', spr_d, None, 0))
                     elif 'noticeboard' in p:
@@ -1772,13 +1831,6 @@ for cy in range(GH):
                 sn = ensure_sprite('icons/obj/service/library.dmi', bst, 2, glow_mode='none', trim=True)
                 if sn:
                     props_out.append([cx, cy, sid(sn), 0.0, 1.0, 0, 1, 0])
-                continue
-
-            # Falsewall: render cleanly as an iron wall panel
-            if p.startswith('/obj/structure/falsewall'):
-                sn = ensure_sprite('icons/turf/walls/wall.dmi', 'wall-0', 2, glow_mode='none')
-                if sn:
-                    props_out.append([cx, cy, sid(sn), 0.0, 1.0, 0, 0, 0])
                 continue
 
             # Directional thin glass windows (crisp 2.5D vertical edge panes!)
@@ -1860,6 +1912,7 @@ for cy in range(GH):
             d = get_dir(p, pr, base)
             col = parse_hex_color(pr.get('color') or base.get('color'))
             ovs = []
+            glow_ovs = []
             gm = 'none'
             emit_light = None
             box_kind = 0
@@ -1874,17 +1927,49 @@ for cy in range(GH):
                     ovs.append((icon, kbd, d, None, 110))
                 emit_light = (2.6, '#8ac6ff', 0.45)
 
-            # Vending machines & Smartfridges: add light mask & render as crisp 3D cabinet box!
-            elif p.startswith('/obj/machinery/vending/') or p.startswith('/obj/machinery/smartfridge'):
+            # Vending machines: keep real PsychonautStationMy front art; light_mask ONLY feeds glow channel!
+            elif p.startswith('/obj/machinery/vending/'):
                 D = load_dmi(icon)
+                d = 2
                 lm = parse_str(base.get('light_mask')) or (f'{state}-light-mask' if D and f'{state}-light-mask' in D.states else None)
                 if lm and D and lm in D.states:
-                    ovs.append((icon, lm, d, None, 150))
+                    glow_ovs.append((icon, lm, 2, 115))
                 else:
                     gm = 'soft'
                 emit_light = (2.4, '#ffd0a0', 0.4)
                 box_kind = 2
+
+            # Smartfridges: compose real PsychonautStationMy base + contents + glass + powered + glow-only light-mask!
+            elif p.startswith('/obj/machinery/smartfridge'):
+                D = load_dmi(icon)
                 d = 2
+                if '/drying' in p:
+                    state = 'dehydrator'
+                    for ov_st, ov_g in (('dehydrator-contents-1', 0), ('dehydrator-glass', 0), ('dehydrator-on', 130)):
+                        if D and ov_st in D.states:
+                            ovs.append((icon, ov_st, 2, None, ov_g))
+                    if D and 'dehydrator-on' in D.states:
+                        glow_ovs.append((icon, 'dehydrator-on', 2, 115))
+                else:
+                    state = 'smartfridge'
+                    if '/chemistry/virology' in p: sf_ov = 'viro'
+                    elif '/chemistry' in p: sf_ov = 'chem'
+                    elif '/drinks' in p: sf_ov = 'drink'
+                    elif '/food' in p: sf_ov = 'food'
+                    elif '/organ' in p: sf_ov = 'organ'
+                    elif '/petri' in p: sf_ov = 'petri'
+                    elif '/extract' in p: sf_ov = 'slime'
+                    else: sf_ov = 'plant'
+                    if D and f'smartfridge-{sf_ov}-3' in D.states:
+                        ovs.append((icon, f'smartfridge-{sf_ov}-3', 2, None, 0))
+                    if D and 'smartfridge-glass' in D.states:
+                        ovs.append((icon, 'smartfridge-glass', 2, None, 0))
+                    if D and 'smartfridge-powered' in D.states:
+                        ovs.append((icon, 'smartfridge-powered', 2, None, 150))
+                    if D and 'smartfridge-light-mask' in D.states:
+                        glow_ovs.append((icon, 'smartfridge-light-mask', 2, 95))
+                emit_light = (2.4, '#b8e8ff', 0.36)
+                box_kind = 2
 
             # Closets, lockers & suit storage units: guaranteed closed door overlay + crisp 3D metal box!
             elif p.startswith('/obj/structure/closet/') and not p.startswith('/obj/structure/closet/crate'):
@@ -1911,6 +1996,10 @@ for cy in range(GH):
             elif p.startswith('/obj/structure/bed') and 'roller' not in p:
                 if 'sheet' not in p:
                     ovs.append(('icons/obj/bedsheets.dmi', 'sheetgrey', d, None, 0))
+
+            # Skip loose items contained inside closed closets, lockers, or crates (wall mounts/plants already handled above)
+            if has_closed_closet and p.startswith('/obj/item/'):
+                continue
 
             # Items & tabletop machinery sitting on table vs floor (respect real pixel_x/pixel_y + flat vs upright!)
             is_item = p.startswith('/obj/item/')
@@ -1963,7 +2052,7 @@ for cy in range(GH):
                 else:
                     missing_spr[(icon, state)] += 1
                 continue
-            sn = ensure_sprite(icon, state, d, col, extra_overlays=ovs, glow_mode=gm, trim=True)
+            sn = ensure_sprite(icon, state, d, col, extra_overlays=ovs, glow_mode=gm, trim=True, glow_overlays=glow_ovs)
             if sn:
                 box_d = get_dir(p, pr, base) if box_kind else 0
                 props_out.append([cx, cy, sid(sn), round(y_off, 3), round(scale, 2), 0, has_sh, 0, round(px_off, 3), round(py_off, 3), is_flat_item, box_kind, box_d])

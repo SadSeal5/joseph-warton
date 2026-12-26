@@ -31,15 +31,18 @@
   const tableMap = new Uint8Array(MW * MH);
   const doorMap = new Uint8Array(MW * MH);
   const doorEW = new Uint8Array(MW * MH);
+  const cabMap = new Uint8Array(MW * MH);
   for (const w of META.walls) wallMap[w[1] * MW + w[0]] = 1;
   for (const w of META.wins) winMap[w[1] * MW + w[0]] = 1 + w[2];
   for (const t of META.tables) tableMap[t[1] * MW + t[0]] = 1;
   for (const d of META.doors) { doorMap[d[1] * MW + d[0]] = 1; doorEW[d[1] * MW + d[0]] = d[3] ? 1 : 0; }
+  for (const pr of META.props) { const bk = pr[11] || 0; if (bk === 1 || bk === 2) cabMap[pr[1] * MW + pr[0]] = bk; }
   const isWall = (x, z) => x >= 0 && z >= 0 && x < MW && z < MH && wallMap[z * MW + x] === 1;
   const isWin = (x, z) => x >= 0 && z >= 0 && x < MW && z < MH && winMap[z * MW + x] > 0;
   const isTable = (x, z) => x >= 0 && z >= 0 && x < MW && z < MH && tableMap[z * MW + x] === 1;
   const isDoor = (x, z) => x >= 0 && z >= 0 && x < MW && z < MH && doorMap[z * MW + x] === 1;
   const isDoorEW = (x, z) => x >= 0 && z >= 0 && x < MW && z < MH && doorEW[z * MW + x] === 1;
+  const isCab = (x, z) => x >= 0 && z >= 0 && x < MW && z < MH && cabMap[z * MW + x] > 0;
   const isSolidOcc = (x, z) => isWall(x, z);
 
   // --- ışıkları duvar-raycast gölgeli 2x çözünürlüklü lightmap'e fırınla ---
@@ -298,16 +301,46 @@
     faceX(0, 'whitepx', z0, z1, y0, y1, x0, WEST, { tint, e });
   }
   const isWallOrWin = (x, z) => isWall(x, z) || isWin(x, z);
-  // Helper: orient a 3D cabinet box facing away from adjacent wall/window (prefer N/S row alignment), or aligned with adjacent door
+  const CAB_DIRS = [[2, 0, 1], [1, 0, -1], [4, 1, 0], [8, -1, 0]];
+  function cabOpenDist(x, z, dx, dz) {
+    for (let i = 1; i <= 4; i++) {
+      const nx = x + dx * i, nz = z + dz * i;
+      if (isWallOrWin(nx, nz) || isCab(nx, nz) || isTable(nx, nz)) return i - 1;
+    }
+    return 4;
+  }
+  // Helper: orient a 3D cabinet/locker/vendor box facing into open space, backed by wall/window, aligned with its row!
   function cabinetFace(x, z, boxDir) {
-    if (isWallOrWin(x, z - 1)) return 2; // face south
-    if (isWallOrWin(x, z + 1)) return 1; // face north
-    if (isWallOrWin(x - 1, z)) return 4; // face east
-    if (isWallOrWin(x + 1, z)) return 8; // face west
-    // Align with adjacent door axis
-    if ((isDoor(x - 1, z) && !isDoorEW(x - 1, z)) || (isDoor(x + 1, z) && !isDoorEW(x + 1, z))) return 2;
-    if ((isDoor(x, z - 1) && isDoorEW(x, z - 1)) || (isDoor(x, z + 1) && isDoorEW(x, z + 1))) return 4;
-    return boxDir || 2;
+    const nsDoor = (isDoor(x - 1, z) && !isDoorEW(x - 1, z)) || (isDoor(x + 1, z) && !isDoorEW(x + 1, z));
+    const ewDoor = (isDoor(x, z - 1) && isDoorEW(x, z - 1)) || (isDoor(x, z + 1) && isDoorEW(x, z + 1));
+    let bestD = boxDir || 2, bestS = -1e9;
+    for (const [d, fdx, fdz] of CAB_DIRS) {
+      const bdx = -fdx, bdz = -fdz;
+      const fx = x + fdx, fz = z + fdz, bx = x + bdx, bz = z + bdz;
+      const sdx = -fdz, sdz = fdx;
+      let s = 0;
+      if (isWallOrWin(fx, fz)) s -= 1000;
+      else if (isCab(fx, fz)) s -= 500;
+      else if (isTable(fx, fz)) s -= 120;
+      else if (isDoor(fx, fz)) s -= 15;
+      if (isWallOrWin(bx, bz)) s += 100;
+      else if (isCab(bx, bz)) s += 25;
+      for (const sg of [-1, 1]) {
+        const nx = x + sdx * sg, nz = z + sdz * sg;
+        if (isCab(nx, nz)) {
+          s += 35;
+          if (isWallOrWin(nx + bdx, nz + bdz)) s += 80;
+        } else if (isWallOrWin(nx, nz) && (isDoor(x - sdx * sg, z - sdz * sg) || isTable(x - sdx * sg, z - sdz * sg))) {
+          s += 45;
+        }
+      }
+      if ((d === 1 || d === 2) && nsDoor) s += 20;
+      if ((d === 4 || d === 8) && ewDoor) s += 20;
+      s += cabOpenDist(x, z, fdx, fdz) * 2;
+      if (d === (boxDir || 2)) s += 3;
+      if (s > bestS) { bestS = s; bestD = d; }
+    }
+    return bestD;
   }
   function drawCabinet3D(sn, x, z, maxW, dpRatio, maxH, minH, faceDir, emFront = 0.08) {
     const s = getPos(sn);
@@ -433,21 +466,19 @@
     if (!(mask & 1) && !(mask & 4)) solidBox3D(x + 0.96 - lw, 0, z + 0.04, x + 0.96, 0.44, z + 0.04 + lw, legC);
     if (!(mask & 2) && !(mask & 8)) solidBox3D(x + 0.04, 0, z + 0.96 - lw, x + 0.04 + lw, 0.44, z + 0.96, legC);
     if (!(mask & 2) && !(mask & 4)) solidBox3D(x + 0.96 - lw, 0, z + 0.96 - lw, x + 0.96, 0.44, z + 0.96, legC);
-    // For single wide table ends (where mask connects N/S or E/W), add sleek horizontal cross-brace
-    if (mask === 1 || mask === 2) {
-      solidBox3D(x + 0.04, 0.12, z + 0.47, x + 0.96, 0.16, z + 0.53, legC);
-    }
   }
-  // 6) Hava kilitleri / kapılar (iki yönden de düz okunur, E/W aynalama hatası düzeltildi!)
-  for (const [x, z, si, isEW] of META.doors) {
+  // 6) Hava kilitleri / kapılar (iki yönden de düz okunur, E/W aynalama hatası düzeltildi, camlı kapılar şeffaf!)
+  for (const [x, z, si, isEW, isGlass] of META.doors) {
     const sn = SPRN[si];
     const bump = isWin(x, z) ? 0.05 : 0;
+    const dm = isGlass ? 1 : 0;
+    const de = isGlass ? 0.05 : 0.06;
     if (isEW) {
-      faceX(0, sn, z + 1, z, 0, 1.18, x + 0.505 + bump, EAST, { e: 0.08 });
-      faceX(0, sn, z, z + 1, 0, 1.18, x + 0.495 + bump, WEST, { e: 0.08 });
+      faceX(dm, sn, z + 1, z, 0, 1.18, x + 0.505 + bump, EAST, { e: de });
+      faceX(dm, sn, z, z + 1, 0, 1.18, x + 0.495 + bump, WEST, { e: de });
     } else {
-      faceZ(0, sn, x, x + 1, 0, 1.18, z + 0.855 + bump, { n: SOUTH, e: 0.08 });
-      pushQuad(0, sn, [[x + 1, 1.18, z + 0.845 + bump], [x, 1.18, z + 0.845 + bump], [x, 0, z + 0.845 + bump], [x + 1, 0, z + 0.845 + bump]], { n: NORTH, e: 0.08 });
+      faceZ(dm, sn, x, x + 1, 0, 1.18, z + 0.855 + bump, { n: SOUTH, e: de });
+      pushQuad(dm, sn, [[x + 1, 1.18, z + 0.845 + bump], [x, 1.18, z + 0.845 + bump], [x, 0, z + 0.845 + bump], [x + 1, 0, z + 0.845 + bump]], { n: NORTH, e: de });
     }
   }
   // 7) Duvara monteli ekipman, posterler, aynalar, kameralar & ışıklar
