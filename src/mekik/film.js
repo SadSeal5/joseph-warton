@@ -13,8 +13,8 @@ const FILM = async () => {
   const sayac = (id, lt, sa) => { let n = 1; for (const k in HALKA) { if (k === id) { n += HALKA[k].filter((a) => lt >= a).length; break; } n += HALKA[k].length; } hud('SAAT  ' + sa, '#ffd86b'); hud('ZİNCİR  ' + n, '#ffffff'); };
   const kova = (x, z, o = {}) => { vShadow(x, z, 0.45); vBB('kova', x, z, { s: 1, e: 0.16, ...o }); };
   const kovada = (x, z, dir, t, ang = 60) => { person({ who: 'guv', x, z, dir, t, y: 0.22, item: 'cop', ang, shake: 0.02 }); kova(x, z + 0.05, { rot: Math.sin(t * 14) * 0.03 }); };
-  // Koltukta oturan: koltuk arkada, korkuluğu önde
-  const otur = (x, f, t) => { vShadow(x, 13.25, 0.5); vBB('mkoltukA', x, 13.2, { e: 0.14 }); f(x, 13.24); vBB('mkoltukO', x, 13.3, { e: 0.14 }); };
+  // Mekik koltuğu (chair.dm): öne bakarken koltuk arkada, emniyet kolu önde; pencereye dönükken koltuğun sırtı oturanın önünde
+  const otur = (x, f, arka) => { const o = { s: 1.12, e: 0.14 }; vShadow(x, 13.25, 0.5); if (!arka) vBB('mkoltukS', x, 13.2, o); f(x, 13.24); vBB(arka ? 'mkoltukN' : 'mkoltukO', x, 13.3, o); };
 
   const SCENES = [
     // 1 — YATAKHANE: ilk halka
@@ -138,7 +138,7 @@ const FILM = async () => {
       draw(lt, t, R) {
         if (lt < 33.4) { hud('SAAT  08.44', '#ffd86b'); hud('İSTASYON  %3', '#ff5a50'); } const KAV = 24.8, SUS = 27.6, UCU = 33.4, ODA = 41.6, POP = 47.2, kavga = lt > KAV && lt < SUS, cam = lt > UCU; R.shake = kavga ? 0.03 : 0.005;
         const X = (i) => 21.4 + i * 1.05, KIM = ['tar1', 'tar2', null, 'novaI', 'delI', 'capB', 'mely', 'mahB', 'hop', 'carp'];
-        KIM.forEach((who, i) => otur(X(i), (x, z) => { const y = 0.1 + (kavga ? Math.abs(Math.sin(t * 11 + i)) * 0.09 : 0); if (who === null) { amip('amip', x, z, t, 0.55, 2); vBB('it_fis', x + 0.24, z + 0.04, { s: 0.34, y: 0.3, e: 0.4 }); } else if (who === 'carp') balik(x, z, lt > 20 && lt < SUS ? 'w' : 's', t, { y: 0.36, s: 0.95 }); else person({ who, x, z, y, dir: cam && i !== 8 ? 'n' : kavga ? (i % 2 ? 'w' : 'e') : lt > 12 && lt < 20.2 && i < 2 ? 'e' : 's', t, ph: i, noShadow: true, e: who === 'capB' ? 0.34 : undefined, hat: cam ? 0 : 0 }); }, t));
+        KIM.forEach((who, i) => otur(X(i), (x, z) => { const y = kavga ? Math.abs(Math.sin(t * 11 + i)) * 0.05 : 0; if (who === null) { vBB('amip' + Math.floor(t * 7 + 2) % 6, x, z, { y: 0.34, s: 0.55, e: 0.3 }); vBB('it_fis', x + 0.24, z + 0.03, { s: 0.34, y: 0.6, e: 0.4 }); } else if (who === 'carp') balik(x, z, lt > 20 && lt < SUS ? 'w' : 's', t, { y: 0.36, s: 0.95 }); else person({ who, x, z, y, dir: cam && i !== 8 ? 'n' : kavga ? (i % 2 ? 'w' : 'e') : lt > 12 && lt < 20.2 && i < 2 ? 'e' : 's', t, ph: i, noShadow: true, e: who === 'capB' ? 0.34 : undefined, hat: cam ? 0 : 0 }); }, cam && who && who !== 'hop' && who !== 'carp'));
         const k = glide(lt, [[0, 25.6, 15.0, 's'], [4.4, 25.6, 15.0, 's'], [5.0, 23.5, 15.0, 'e'], [7.39, 23.5, 15.0, 'e'], [7.4, 30.1, 15.0, 'w'], [11.39, 30.1, 15.0, 'w'], [11.4, 26.0, 14.8, 'w'], [12.4, 24.2, 14.8, 'w'], [20.19, 24.2, 14.8, 'w'], [20.2, 26.9, 14.9, 'e'], [KAV, 26.9, 14.9, 'e'], [SUS, 25.1, 15.0, 's'], [UCU, 25.1, 15.0, 's'], [UCU + 0.8, 28.75, 14.7, 'n']]);
         person({ who: 'kpt', x: k.x, z: k.z, dir: lt < 4.4 || lt > KAV && lt < UCU ? 's' : cam ? (lt > 38.6 && lt < 41 ? 'e' : 'n') : k.dir, t, shake: kavga || lt < 3 ? 0.02 : 0 });
         // pencerenin dışı: ilk filmin sonu, öbür taraftan

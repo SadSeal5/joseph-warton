@@ -190,7 +190,7 @@ JN = O + 'service/janitor.dmi'; kv = G(JN, 'mopbucket').copy(); kv.alpha_composi
 CN = O + 'pipes_n_cables/canisters.dmi'
 tk = ImageChops.multiply(tint(G(CN, 'base'), '#3f8ff0'), G(CN, 'multi_shader')); tk.putalpha(G(CN, 'base').getchannel('A'))
 for k in ('outline', 'double_stripe', 'can-3', 'lights'): tk.alpha_composite(G(CN, k))
-put('it_tank', tk); koy('mkoltuk', O + 'chairs.dmi', 'shuttle_chair'); koy('mkoltukA', O + 'chairs.dmi', 'shuttle_chair_down_behind'); koy('mkoltukO', O + 'chairs.dmi', 'shuttle_chair_down_front'); koy('ofis', O + 'chairs.dmi', 'officechair_white')
+put('it_tank', tk); koy('mkoltukS', O + 'chairs.dmi', 'shuttle_chair', tr=0); koy('mkoltukN', O + 'chairs.dmi', 'shuttle_chair', 'n', tr=0); koy('mkoltukO', O + 'chairs.dmi', 'shuttle_chair_down_front', tr=0); koy('ofis', O + 'chairs.dmi', 'officechair_white')
 def flama(d):                                               # doğum günü yazısı: ip, flamalar ve pano
     R5 = ['#ff5a50', '#ffd86b', '#7fe07f', '#6fd8ff', '#ff7ad0']
     d.line([0, 2, 191, 2], fill='#e8e4d8')
