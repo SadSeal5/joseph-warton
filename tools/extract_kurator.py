@@ -180,6 +180,13 @@ CAST = {
         hr=('parted', '#7f8088'),
     ),
 }
+U_SEC = C + 'under/security.dmi'
+CAST['sec'] = make_char(   # Güvenlik memuru: konvoyu durdurur, "delile" el koyar
+    skin='#d9a47e', under=[(U_SEC, 'rsecurity'), (FEET, 'jackboots')],
+    extras=[(HANDS, 'black'), (C + 'suits/armor.dmi', 'armor_sec'), (EARS, 'sec_headset')],
+    eyes=[(EYE, 'sun')], facial=('selleck', '#2b1c14'), hats=[(HAT, 'secsoft')])
+CAST['hasta'] = make_char(  # Kolu kırık hasta
+    skin='#f0c8a8', under=[(U_CIV, 'curator'), (FEET, 'laceups')], extras=[], hr=('bedhead', '#8a5a2c'))
 for n, fn in CAST.items():
     person(n, fn)
 
@@ -191,167 +198,86 @@ for st in ('binder', 'binder1', 'binder2', 'photocopier', 'photocopier1', 'photo
         put(st, im, glowing(im, 100, 210))
         trim(st)
 
-# kitap sprite'ları (oyunun gerçek renkli kitapları)
-for st in ('book1', 'book2', 'book3', 'book4', 'book5', 'book6', 'book7', 'book8', 'chuuni_manga', 'book_pirate', 'chemistrybook', 'bookSpaceLaw'):
-    if has_state(LIB, st):
-        im = G(LIB, st)
-        put(st, im)
-        trim(st)
+# ---------------------------------------------------------------- "Cuckold Hikayesi": sıfırdan çizilmiş 2B piksel kitap
+# Oyunun library.dmi kitaplarıyla aynı dil: 12x17 piksel, solda sırt, altta krem sayfa bandı, koyu alt çizgi.
+# {k}f0..3 ön kapak, {k}b0..3 arka kapak; sayı kitabın üst kenarının baktığı yön (0 yukarı, 1 sağ, 2 aşağı, 3 sol).
+HEART = ['Y.....Y', '.Y...Y.', 'YYY.YYY', 'YYYrYYY', 'YYrYYYY', '.YYrYY.', '..YrY..', '...Y...']   # boynuzlu kırık kalp
+AXE = ['YY..Y..', 'YYYYYY.', 'YYYYYY.', 'YYYYY..', 'YY..Y..', '....Y..', '....Y..', '....Y..']       # Suç ve Ceza
+BAR = ['YYYYYYY', '.......', 'YYYYY..', '.......', '.......', '...CCCC', '...CrCr', '...CCCC']       # arka kapak yazısı + barkod
+CREAM, CREAM2 = '#f0deb4', '#c9a878'
+def emblem(rows, ink, dark, quad):
+    im = new(7, 8)
+    for y, row in enumerate(rows):
+        for x, c in enumerate(row):
+            if c != '.': im.putpixel((x, y), rgb({'Y': ink, 'r': dark, 'C': CREAM}[c]) + (255,))
+    return im.rotate(-90 * quad, expand=True)
+def book2d(base, light, dark, ink, rows, quad, back=False):
+    w, h = (12, 14) if quad % 2 == 0 else (16, 11)
+    im = new(w, h + 3); d = ImageDraw.Draw(im)
+    d.rectangle([0, 0, w - 1, h - 1], fill=base, outline=dark); d.line([1, 0, w - 2, 0], fill=light); d.line([2, 1, w - 2, 1], fill=light)
+    side = (quad + (2 if back else 0)) % 4                                     # sırt: 0 sol, 1 üst, 2 sağ, 3 alt
+    if side == 3:                                                              # sırt bize bakıyor
+        d.rectangle([0, h, w - 1, h + 1], fill=base); d.line([0, h, w - 1, h], fill=light)
+        for x in (2, 3, w - 4, w - 3): d.line([x, h, x, h + 1], fill=ink)
+        d.line([6, h + 1, w - 7, h + 1], fill=ink)
+    else:
+        d.line([0, h, w - 1, h], fill=CREAM); d.line([0, h + 1, w - 1, h + 1], fill=CREAM2)
+        if side in (0, 2):
+            x = 0 if side == 0 else w - 1; d.line([x, h, x, h + 1], fill=dark); m = 1 if side == 0 else w - 2; d.line([m, 1, m, h - 2], fill=light)
+    d.line([0, h + 2, w - 1, h + 2], fill=dark)
+    e = emblem(rows, ink, dark, quad); im.alpha_composite(e, ((w - e.width + (1 if quad % 2 == 0 and not back else 0)) // 2, 2 + (h - 3 - e.height) // 2))
+    return im
+def opened(k, base, light, dark, front):                                        # okuyanın elinde açık kitap: dıştan iki kapak
+    im = new(24, 15); d = ImageDraw.Draw(im)
+    d.line([2, 0, 10, 0], fill=CREAM); d.line([13, 0, 21, 0], fill=CREAM); d.line([1, 1, 22, 1], fill=CREAM2)
+    for x, sp in ((0, BAR), (13, front)):
+        d.rectangle([x, 2, x + 10, 14], fill=base, outline=dark); d.line([x + 1, 3, x + 9, 3], fill=light)
+        im.alpha_composite(emblem(sp, INK[k], dark, 0), (x + 2, 5))
+    d.rectangle([11, 2, 12, 14], fill=dark); d.line([11, 3, 11, 13], fill=light)
+    return im
+def opened_side(k, base, light, dark):                                          # yandan: sayfalar okuyana bakar
+    im = new(8, 15); d = ImageDraw.Draw(im)
+    d.rectangle([0, 1, 2, 13], fill=CREAM); d.line([2, 1, 2, 13], fill=CREAM2); d.rectangle([3, 0, 7, 14], fill=base, outline=dark); d.line([4, 1, 6, 1], fill=light)
+    d.line([5, 4, 5, 10], fill=INK[k]); return im
+INK = {'ck': '#ffcf3a', 'cg': '#a3101a', 'cd': '#e4edf5'}
+for k, base, light, dark in (('ck', '#b0141c', '#dc3428', '#560810'), ('cg', '#e2a91c', '#ffe26a', '#7a4806'), ('cd', '#12527c', '#2f82b0', '#072a44')):
+    fr = AXE if k == 'cd' else HEART
+    for q in range(4):
+        for side, im in (('f', book2d(base, light, dark, INK[k], fr, q)), ('b', book2d(base, light, dark, INK[k], BAR, q, True))):
+            put(f'{k}{side}{q}', im, glowing(im, 80, 70) if k == 'cg' else None)
+    put(f'{k}_open', opened(k, base, light, dark, fr)); put(f'{k}_side', opened_side(k, base, light, dark))
+# Testerenin ikiye böldüğü cilt
+for n, y0, y1 in (('ck_h0', 0, 8), ('ck_h1', 8, 17)):
+    im = OUT['ckf0'][0].crop((0, y0, 12, y1))
+    for x in range(12):
+        if x % 3 != 1: im.putpixel((x, im.height - 1 if y0 == 0 else 0), rgb(CREAM) + (255,))
+    put(n, im)
+page = Image.new('RGBA', (8, 10), '#fbf5e4'); d = ImageDraw.Draw(page)
+for y in (2, 4, 6, 8): d.line([1, y, 6 - (y * 3) % 4, y], fill='#a89a88')
+put('pg', page)
 
-# Özel "Cuckold Hikayesi" (CH) koleksiyon baskısı: kırmızı kapak + altın şerit + parlak baskı!
-ch_norm = G(LIB, 'book2').convert('RGBA').convert('L').convert('RGBA')
-ch_norm.putalpha(G(LIB, 'book2').getchannel('A'))
-ch_norm = ImageEnhance.Brightness(ch_norm).enhance(1.35)
-ch_cover = tint(ch_norm, '#e62e3d')
-px = ch_cover.load()
-for y in range(ch_cover.height):
-    for x in range(ch_cover.width):
-        r, g, b, a = px[x, y]
-        if a > 60 and 11 <= y <= 14 and 11 <= x <= 20:
-            px[x, y] = (255, 224, 102, a)
-        elif a > 60 and y == 16 and 12 <= x <= 19:
-            px[x, y] = (255, 240, 175, a)
-        elif a > 60 and y == 19 and 12 <= x <= 18:
-            px[x, y] = (255, 200, 90, a)
-put('book_ch', ch_cover, glowing(ch_cover, 120, 100))
-trim('book_ch')
+# ---------------------------------------------------------------- gerçek eşya ikonları (ITEMS)
+def clipb():
+    f = O + 'service/bureaucracy.dmi'; im = G(f, 'clipboard').copy()
+    for st in ('paper', 'paper_words', 'clipboard_over'): im.alpha_composite(G(f, st))
+    return im
+put('it_clip', clipb())
+put('it_saw', G(O + 'medical/surgery_tools.dmi', 'saw'))
+MD = O + 'medical/'
+bag = G(MD + 'bloodpack.dmi', 'bloodpack').copy(); bag.alpha_composite(tint(G(MD + 'reagent_fillings.dmi', 'bloodpack100'), '#c0141c'))
+put('it_blood', bag)
+for f, st, k in ((O + 'economy.dmi', 'spacecash1000', 'it_cash'),):
+    if has_state(f, st): put(k, G(f, st))
+    else: print('EŞYA YOK', f, st, [x for x in dmi(os.path.join(R, f)).states][:30] if os.path.exists(os.path.join(R, f)) else 'dosya yok')
+put('paper', G(O + 'service/bureaucracy.dmi', 'paper_words')); trim('paper')
 
-# Altın imzalı özel baskı (dağın zirvesi için!)
-ch_gold = tint(ch_norm, '#ffd94a')
-gpx = ch_gold.load()
-for y in range(ch_gold.height):
-    for x in range(ch_gold.width):
-        r, g, b, a = gpx[x, y]
-        if a > 60 and 12 <= y <= 15 and 11 <= x <= 20:
-            gpx[x, y] = (196, 22, 32, a)
-        elif a > 60 and y == 17 and 12 <= x <= 19:
-            gpx[x, y] = (196, 22, 32, a)
-put('book_ch_gold', ch_gold, glowing(ch_gold, 80, 170))
-trim('book_ch_gold')
-
-# ---------------------------------------------------------------- kutular ve kasalar
-BOX = O + 'storage/box.dmi'
-CRT = O + 'storage/crates.dmi'
-for n, f, st in [
-    ('box', BOX, 'box'),
-    ('hugbox', BOX, 'hugbox'),
-    ('hugbox_large', BOX, 'hugbox_large'),
-    ('plasticbox', BOX, 'plasticbox'),
-    ('cardboard', CRT, 'cardboard'),
-    ('cardboardopen', CRT, 'cardboardopen'),
-    ('wooden', CRT, 'wooden'),
-]:
-    if has_state(f, st):
-        put(n, G(f, st))
-        trim(n)
-
-# "CH" etiketli açık/kapalı kitap kutusu (oyunun gerçek box & cardboard sprite'ları üzerine kitap taşmaları + CH etiketi!)
-def make_ch_box(open_top=False):
-    b = G(CRT, 'cardboardopen' if open_top else 'cardboard').convert('RGBA')
-    o = new(36, 48)
-    o.alpha_composite(b, (2, 0))
-    if open_top:
-        # Kutu ağzından taşan renkli kitaplar
-        for i, (bn, ox, oy) in enumerate([('book_ch', 4, 4), ('book2', 12, 3), ('book_ch', 8, 1), ('book4', 15, 6), ('book_ch_gold', 9, -2)]):
-            bk = OUT[bn][0]
-            o.alpha_composite(bk, (ox, max(0, 16 + oy)))
-    # Ön yüze kırmızı-beyaz "CH" etiketi
-    d = ImageDraw.Draw(o)
-    d.rectangle([10, 29, 25, 38], fill=(248, 240, 226, 255), outline=(170, 24, 34, 255))
-    # Tiny crisp pixel C H
-    C_px = [(12,31),(13,31),(14,31),(12,32),(12,33),(12,34),(12,35),(13,35),(14,35)]
-    H_px = [(17,31),(17,32),(17,33),(17,34),(17,35),(18,33),(19,33),(20,31),(20,32),(20,33),(20,34),(20,35)]
-    for (px_, py_) in C_px + H_px:
-        o.putpixel((px_, py_), (185, 22, 30, 255))
-    # Küçük altın çizgi
-    for px_ in range(12, 23):
-        o.putpixel((px_, 37), (218, 165, 32, 255))
-    return o
-
-put('crate_ch', make_ch_box(False))
-trim('crate_ch')
-put('crate_ch_open', make_ch_box(True))
-trim('crate_ch_open')
-
-# Küçük taşınabilir kitap kolisi (doktorların elinde!)
-def make_hand_box():
-    b = G(BOX, 'box').convert('RGBA').resize((20, 20), 0)
-    o = new(24, 24)
-    o.alpha_composite(b, (2, 4))
-    # Üstünden taşan kitaplar
-    bk1 = OUT['book_ch'][0].resize((10, 12), 0)
-    bk2 = OUT['book4'][0].resize((10, 12), 0)
-    o.alpha_composite(bk2, (3, 0))
-    o.alpha_composite(bk1, (10, 1))
-    d = ImageDraw.Draw(o)
-    d.rectangle([5, 11, 18, 18], fill=(250, 242, 228, 255), outline=(170, 24, 34, 255))
-    for (px_, py_) in [(7,13),(8,13),(9,13),(7,14),(7,15),(7,16),(8,16),(9,16),(12,13),(12,14),(12,15),(12,16),(13,14),(14,14),(15,13),(15,14),(15,15),(15,16)]:
-        o.putpixel((px_, py_), (185, 22, 30, 255))
-    return o
-put('hand_box', make_hand_box())
-trim('hand_box')
-
-# Dağ için küçük kitap yığını (3 katlı + 5 katlı)
-def make_book_stack(layers):
-    o = new(34, 12 + layers * 6)
-    colors = ['book_ch', 'book2', 'book_ch', 'book6', 'book_ch_gold', 'book4', 'book_ch']
-    for i in range(layers):
-        bn = colors[i % len(colors)]
-        bk = OUT[bn][0]
-        ox = 4 + ((i * 5) % 9)
-        oy = o.height - bk.height - i * 5
-        o.alpha_composite(bk, (ox, max(0, oy)))
-        # Yanına ikinci kitap
-        if i < layers - 1:
-            bn2 = colors[(i + 2) % len(colors)]
-            bk2 = OUT[bn2][0]
-            o.alpha_composite(bk2, (min(o.width - bk2.width, ox + 9), max(0, oy + 1)))
-    return o
-put('book_pile_s', make_book_stack(3)); trim('book_pile_s')
-put('book_pile_l', make_book_stack(6)); trim('book_pile_l')
-
-# Kağıt ve pano (yer/masa + gerçek inhand sprite'ları — AGENTS.md Kural 5)
-BUR = O + 'service/bureaucracy.dmi'
-for st in ('paper', 'paper_words', 'clipboard', 'folder_red'):
-    if has_state(BUR, st):
-        put(st, G(BUR, st))
-        trim(st)
-INH_R = 'icons/mob/inhands/items_righthand.dmi'
-for key, st in (('inhand_paper_r', 'paper'), ('inhand_clip_r', 'clipboard')):
-    if has_state(INH_R, st):
-        for d in 'snew':
-            put(f'{key}_{d}', G(INH_R, st, d))
-
-# Dağın zirvesine dikilen ufak tabela
-def make_peak_sign():
-    o = new(36, 30)
-    d = ImageDraw.Draw(o)
-    # Direk
-    d.rectangle([16, 16, 19, 29], fill=(120, 82, 48, 255))
-    # Tabela gövdesi
-    d.rectangle([1, 2, 34, 18], fill=(168, 24, 34, 255), outline=(255, 222, 110, 255))
-    d.rectangle([3, 4, 32, 16], fill=(248, 238, 220, 255))
-    # "C.H." + "500"
-    glyphs = {
-        'C': ["111","100","100","100","111"],
-        'H': ["101","101","111","101","101"],
-        '5': ["111","100","111","001","111"],
-        '0': ["111","101","101","101","111"],
-        '!': ["1","1","1","0","1"],
-    }
-    def draw_str(txt, sx, sy, col):
-        x = sx
-        for ch in txt:
-            if ch == ' ': x += 2; continue
-            g_ = glyphs[ch]
-            for ry, row in enumerate(g_):
-                for rx, v in enumerate(row):
-                    if v == '1': o.putpixel((x + rx, sy + ry), col)
-            x += len(g_[0]) + 1
-    draw_str('CH 500!', 5, 8, (175, 20, 30, 255))
-    return o
-put('peak_sign', make_peak_sign(), glowing(make_peak_sign(), 120, 60))
-trim('peak_sign')
+# ---------------------------------------------------------------- oyunun kendi vuruş efektleri
+FXD = 'icons/effects/effects.dmi'
+for st, n in (('slash', 6), ('smash', 3), ('punch', 5), ('kick', 4), ('sparks', 8), ('smoke', 4), ('shield-flash', 8)):
+    for i in range(n):
+        im = G(FXD, st, 's', i)
+        put(f"fx_{st.replace('-', '_')}{i}", im, im.getchannel('A').point(lambda a: int(a * .8)) if st != 'smoke' else None)
+put('px', Image.new('RGBA', (4, 4), (255, 255, 255, 255)))
 
 # Gölge ve ışık halkası
 blob = new(32, 32); bd = blob.load()
@@ -397,6 +323,20 @@ SOUNDS = {
     'step3': 'effects/footstep/floor3.ogg',
     'step4': 'effects/footstep/wood1.ogg',
     'step5': 'effects/footstep/wood2.ogg',
+    'miss': 'items/weapons/punchmiss.ogg',
+    'slashmiss': 'items/weapons/slashmiss.ogg',
+    'parry': 'items/weapons/parry.ogg',
+    'slice': 'items/weapons/bladeslice.ogg',
+    'smash': 'items/weapons/smash.ogg',
+    'genhit': 'items/weapons/genhit1.ogg',
+    'punch1': 'items/weapons/punch1.ogg',
+    'throw': 'items/weapons/throw.ogg',
+    'body': 'effects/bodyfall/bodyfall1.ogg',
+    'heart': 'effects/heart_beat.ogg',
+    'boom': 'effects/explosion/explosion1.ogg',
+    'saw': 'items/weapons/circsawhit.ogg',
+    'creak': 'effects/creak/creak1.ogg',
+    'splat': 'effects/splat.ogg',
 }
 
 # ---------------------------------------------------------------- sprite atlası paketle
@@ -452,30 +392,4 @@ with open(out_js, 'w', encoding='utf-8') as f:
 print(f"Wrote {out_js}: {len(OUT)} sprites ({atlas_w}x{atlas_h}), {len(snd_out)} sounds, {os.path.getsize(out_js)//1024} KB")
 
 if PREVIEW:
-    S = 4
-    cols = 10
-    keys = list(CAST.keys())
-    props = [k for k in ('binder','binder1','photocopier','photocopier1','book_ch','book_ch_gold','book1','book2','book4','chuuni_manga','crate_ch','crate_ch_open','hand_box','book_pile_s','book_pile_l','peak_sign','paper_words','clipboard','cardboard','box') if k in OUT]
-    rows = len(keys) + (len(props) + cols - 1) // cols
-    pw_ = 40 * S * cols
-    ph_ = 48 * S * rows
-    pv = Image.new('RGBA', (pw_, ph_), (52, 54, 66, 255))
-    pd = ImageDraw.Draw(pv)
-    for ri, cn in enumerate(keys):
-        for ci, d in enumerate('snew'):
-            im = OUT[f'{cn}_{d}0'][0]
-            pv.alpha_composite(im.resize((im.width * S, im.height * S), 0), (ci * 40 * S + 16, ri * 48 * S + 20))
-        pd.text((4 * 40 * S + 16, ri * 48 * S + 44), cn, fill=(255, 220, 180, 255))
-    base_r = len(keys)
-    for idx, pn in enumerate(props):
-        im = OUT[pn][0]
-        cx = (idx % cols) * 40 * S + (40 * S - im.width * S) // 2
-        cy = (base_r + idx // cols) * 48 * S + (48 * S - im.height * S) // 2
-        if im.width * S <= 40 * S and im.height * S <= 48 * S:
-            pv.alpha_composite(im.resize((im.width * S, im.height * S), 0), (cx, cy))
-        else:
-            sc_ = min((38 * S) / im.width, (44 * S) / im.height)
-            ni = im.resize((int(im.width * sc_), int(im.height * sc_)), 0)
-            pv.alpha_composite(ni, ((idx % cols) * 40 * S + (40 * S - ni.width) // 2, (base_r + idx // cols) * 48 * S + 4))
-    pv.save(PREVIEW)
-    print("Wrote preview:", PREVIEW)
+    sheet.resize((sheet.width * 3, sheet.height * 3), 0).save(PREVIEW)

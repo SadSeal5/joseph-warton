@@ -80,7 +80,7 @@ Kaynak kod: `code/game/objects/items.dm:21-25, 65-67`, `code/modules/mob/living/
   - Sprite `center_image(standing, inhand_x_dimension, inhand_y_dimension)` ile ortalanır; 64×64 silahlar karakterin `32×32` gövdesi üzerine **merkezli** taşar, **32×32'ye küçültülmez**.
   - `get_item_offsets_for_index`: eller için `vector(0, 16)` ofseti uygulanır (`pixel_z += 16`).
   - **Dövüş istisnası (kullanıcı kararı):** Dövüş sahnelerinde ve silahı/eşyayı hikâyede öne çıkan karakterlerde inhand yerine **gerçek `icons/obj/...` ikonu ele verilir**: tutuş pikselinden döndürülür, gerilir–savrulur–toparlanır, vuruşta oyunun `effects.dmi` kareleri (`slash`, `punch`, `kick`, `sparks`, `shield-flash`…) çıkar. Referans uygulama: `src/vardiya/film.js` (`ITEMS`, `drawItem`, `fight`). Keskin ağız her zaman **rakibe** bakar (ikonda sırt tarafındaysa `fl: 1` ile sapın ekseninde aynalanır), içilen bardak **ağza doğru** eğilir, vuruş efekti saldıranın yönüne göre çevrilir. Karakter masa karesine (`x..x+1`, `z..z+1`) basmaz; masanın önünde en az `z+1.15` durur. Botanikçinin baltası her zaman hidroponik **hatchet**'tir (`service/hydroponics/equipment.dmi :: hatchet`).
-  - **İstisna:** Eşya/silah yerde veya masada duruyorsa, ya da özel bir yakın plan/hero prop olarak kasıtlı gösteriliyorsa (ör. Küratör filmindeki kırmızı-altın `"Cuckold Hikayesi"` özel baskı kapağı) normal `icons/obj/...` item sprite'ı kullanılabilir.
+  - **İstisna:** Eşya/silah yerde veya masada duruyorsa, ya da özel bir yakın plan/hero prop olarak kasıtlı gösteriliyorsa (ör. Küratör filmindeki `"Cuckold Hikayesi"` cildi) normal `icons/obj/...` item sprite'ı kullanılabilir.
 
 ## 6. Harita ve Build Akışı
 - MetaStation verisi güncellendiğinde önce MetaStation, ardından onu kullanan filmler yeniden üretilmelidir:
@@ -89,9 +89,11 @@ Kaynak kod: `code/game/objects/items.dm:21-25, 65-67`, `code/modules/mob/living/
   node tools/build_metastation.mjs
   python3 tools/extract_kurator.py <PsychonautStationMy_dir>
   node tools/build_kurator.mjs
+  # yalnızca kitap kulesi/çığı değişecekse: npm i --prefix <geçici> @dimforge/rapier3d-compat && node tools/bake_kitap.mjs <geçici>
   ```
 - Dolap/vendor/smartfridge çizen her film (`src/kurator/film.js` vb.), [src/metastation/viewer.js](src/metastation/viewer.js) içindeki **`cabMap` + skorlamalı `cabinetFace`** ve **camlı kapı `isGlass` alfa geçişi** mantığını birebir kullanmalıdır.
 - `PsychonautStationMy` deposu salt okunurdur; hiçbir script o klasöre yazmaz.
+- **Eşyalar 2B piksel sprite kalır (kullanıcı kararı):** Kitap gibi eşyalar 3B kutu/model olarak çizilmez; oyunun `icons/obj` diliyle 32 px = 1 karo yoğunluğunda sprite kullanılır. Fizik (`src/kurator/fizik.js`) yalnızca her kitabın **yerini ve yönünü** verir; `src/kurator/film.js :: book / pile` bunu 4 çizilmiş yön + 15° adımla sprite'a çevirir ve yıkılan her cilt ayrı ayrı görünür.
 
 ## 7. Karakter Üstü Konuşma Yazıları — Arka Plan YOK
 - Karakterin üzerinde beliren konuşma/diyalog yazılarının arkasında **asla** arka plan kutusu, şerit, kart veya baloncuk dolgusu (`fillRect`, opak/yarı saydam dikdörtgen vb.) **bulunmaz**.
