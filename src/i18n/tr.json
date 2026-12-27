@@ -148,6 +148,12 @@
       "role": "Tokyo Kargo",
       "desc": "V8 motorlu bir golf arabası, altmış saniyelik bir teslimat. Kargocunun gözünde bir drift efsanesi. AI'ın gözünde istasyonun en büyük tehdidi.",
       "intro": "V8 motorlu bir golf arabası, altmış saniyelik bir teslimat. Kargocunun gözünde bir drift efsanesi. AI'ın gözünde istasyonun en büyük tehdidi."
+    },
+    "sorgu.html": {
+      "title": "Sorgu (deneme)",
+      "role": "Işık denemesi",
+      "desc": "Tek oda, tek lamba, iki kişi. Palyaço hayatında ilk kez ciddi.",
+      "intro": "Tek oda, tek lamba, iki kişi. Palyaço hayatında ilk kez ciddi."
     }
   },
   "prefixes": {},

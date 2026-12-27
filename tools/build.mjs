@@ -53,6 +53,9 @@ const FILMS = {
     search: "Space Station 13 sprite'larıyla yapılmış 2.5D kara komedi. Hiçbir şeyin olmadığı bir vardiya, her şeyi yasaklayan bir güvenlik ve bardağına bakan bir bar. Tarayıcıda oynar." },
   'tokyo.html': { page: 'joseph/page.html', ep: 'tokyo', gunluk: true, path: 'tokyo.html', image: 'onizleme-tokyo.png', diller: ['tr'], foot: FOOT25, js: [...HARITA, 'tokyo/assets', SES25, 'tokyo/sound', 'film25/motor', 'film25/ucleme', 'tokyo/film', ...OYNAT25],
     search: "Space Station 13 sprite'larıyla yapılmış 2.5D drift komedisi. V8 motorlu golf arabası, altmış saniyelik bir teslimat ve kargocuyu en büyük tehdit sayan bir yapay zekâ. Tarayıcıda oynar." },
+  // Sorgu: yönlü ışık denemesi. Ana sayfada kartı ve menüde yeri yoktur
+  'sorgu.html': { page: 'joseph/page.html', ep: 'sorgu', gunluk: true, path: 'sorgu.html', image: 'onizleme-sorgu.png', diller: ['tr'], foot: FOOT25, js: [...HARITA, 'sorgu/assets', SES25, 'sorgu/sound', 'film25/motor', 'film25/ucleme', 'sorgu/film', ...OYNAT25],
+    search: "Space Station 13 sprite'larıyla yapılmış 2.5D sorgu odası denemesi. Tarayıcıda oynar." },
   'vardiya.html': { page: 'joseph/page.html', path: 'vardiya.html', image: 'onizleme-vardiya.png', diller: ['tr'], foot: FOOT25, js: [...HARITA, 'vardiya/assets', SES25, 'vardiya/sound', 'vardiya/film', ...OYNAT25],
     meta: { title: '11454. Vardiya Raporu', role: '11454. Vardiya', desc: '2556, 13 Aralık. Kavgalar, kitap çılgınlığı, Supermadde faciası, uzaylılarla Irish beer, Lavaland palyaçosu ve Malf AI.', intro: 'Kaptan Therius deftere "sakin bir vardiya" yazdı. Sonra biri mutfaktan bir domates aldı.' },
     search: "Space Station 13 sprite'larıyla yapılmış 204 saniyelik 2.5D film: 11454. vardiyanın günlük raporu. Tarayıcıda oynar." },
