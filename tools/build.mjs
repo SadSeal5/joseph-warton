@@ -5,7 +5,7 @@ const LANG_ORDER = ['tr', 'en', 'es', 'fr', 'de', 'pt', 'it', 'ru', 'ja', 'zh', 
 
 const FILMS = {
   'son-vardiya.html': { page: 'page.html', js: ['assets', 'sprites', 'engine', 'scene', 'main'] },
-  'index.html': { page: 'joseph/page.html', ep: 'joseph', path: '', image: 'onizleme.png', js: ['joseph/assets', ...KIT, 'joseph/film', 'joseph/synth', 'joseph/sound', 'joseph/player'],
+  'joseph.html': { page: 'joseph/page.html', ep: 'joseph', path: 'joseph.html', metaKey: 'index.html', image: 'onizleme.png', js: ['joseph/assets', ...KIT, 'joseph/film', 'joseph/synth', 'joseph/sound', 'joseph/player'],
     search: "Space Station 13 sprite'larıyla yapılmış 88 saniyelik 2.5D kısa film. Korkak bilim adamı Joseph Warton kendini klonlar, korkuyu silen bir çip takar ve dört korkusuz klonunun sonunu gösterir. Tarayıcıda oynar." },
   'hain.html': { page: 'joseph/page.html', ep: 'hain', path: 'hain.html', image: 'onizleme-hain.png', js: ['hain/assets', ...KIT, 'hain/film', 'joseph/synth', 'hain/sound', 'joseph/player'],
     search: "Space Station 13 sprite'larıyla yapılmış 40 saniyelik 2.5D kısa film. Joseph Warton'ın hain klonu, aşçı ve pandomimciyle birlikte güvenlik ekibine saldırır. Tarayıcıda oynar." },
@@ -46,7 +46,8 @@ const LANG_LIST = ACTIVE_LANGS.map((c) => [c, PACKS[c].name]);
 const TR = PACKS.tr;
 
 const EPS = Object.entries(FILMS).filter(([, f]) => f.ep && !f.taslak);
-const nav = (name) => EPS.map(([n]) => `<a href="${n}" title="${TR.meta[n].title}"${n === name ? ' aria-current="page"' : ''}>${TR.meta[n].role}</a>`).join('');
+const metaOf = (P, name, f) => P.meta[name] || P.meta[f?.metaKey || FILMS[name]?.metaKey];
+const nav = (name) => EPS.map(([n, f]) => { const m = metaOf(TR, n, f); return `<a href="${n}" title="${m.title}"${n === name ? ' aria-current="page"' : ''}>${m.role}</a>`; }).join('');
 const next = (name) => { const i = EPS.findIndex(([k]) => k === name), n = i < 0 ? null : EPS[i + 1]; return n ? `<a id="next" href="${n[0]}">${TR.ui.next}</a>` : ''; };
 
 // Collect only the translation keys actually referenced in a given episode's JS source
@@ -71,7 +72,7 @@ for (const [name, f] of Object.entries(FILMS)) {
   let i18nScript = '';
   let text = {};
   if (f.ep && TR) {
-    const trM = TR.meta[name];
+    const trM = metaOf(TR, name, f);
     text = {
       title: trM.title, role: trM.role, path: f.path, image: f.image,
       desc: trM.desc, intro: trM.intro, search: f.search,
@@ -81,8 +82,8 @@ for (const [name, f] of Object.entries(FILMS)) {
     const data = {};
     for (const code of ACTIVE_LANGS) {
       const P = PACKS[code];
-      const navMap = Object.fromEntries(EPS.map(([en]) => [en, [P.meta[en].title, P.meta[en].role]]));
-      const entry = { dir: P.dir || 'ltr', ui: P.ui, meta: P.meta[name], nav: navMap };
+      const navMap = Object.fromEntries(EPS.map(([en, ef]) => { const m = metaOf(P, en, ef); return [en, [m.title, m.role]]; }));
+      const entry = { dir: P.dir || 'ltr', ui: P.ui, meta: metaOf(P, name, f), nav: navMap };
       if (code !== 'tr') {
         const str = {};
         for (const k of strKeys) if (P.strings && k in P.strings) str[k] = P.strings[k];

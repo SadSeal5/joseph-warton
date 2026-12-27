@@ -41,7 +41,9 @@ button.active{background:#8d1218;border-color:#ff6a5e;color:#fff}
     <button id="mLit" class="active" title="İstasyon ışıklarını aç/kapat">Işık</button>
     <button id="mLbl" class="active" title="Bölüm etiketlerini göster/gizle">Etiket</button>
     <span class="sep"></span>
-    <span id="presets" style="display:flex;gap:4px"></span>
+    <span id="presets" style="display:flex;gap:4px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none"></span>
+    <span class="sep"></span>
+    <a id="home" href="index.html" style="flex:none;display:inline-flex;align-items:center;min-height:28px;padding:0 11px;border:1px solid #ff6a5e;background:#23141a;color:#fff;font-size:12px;font-weight:700;text-decoration:none;white-space:nowrap">← Ana Menüye Geri Dön</a>
   </div>
   <div id="bot">
     <div id="info"><span id="area">Lavaland</span><span id="coord">—</span><span id="stats"></span></div>

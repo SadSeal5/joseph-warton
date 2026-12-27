@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>13. Uzay İstasyonu — 2.5D Film &amp; Harita Arşivi</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' rx='2' fill='%230b0b12'/%3E%3Crect x='2' y='2' width='12' height='3' fill='%23c01218'/%3E%3Crect x='2' y='5' width='12' height='2' fill='%231d1b25'/%3E%3Crect x='2' y='7' width='12' height='2' fill='%23c01218'/%3E%3Crect x='8' y='9' width='4' height='2' fill='%231d1b25'/%3E%3Crect x='8' y='11' width='4' height='2' fill='%23c01218'/%3E%3Crect x='8' y='13' width='1' height='1' fill='%23e0262b'/%3E%3Crect x='11' y='13' width='1' height='1' fill='%23e0262b'/%3E%3C/svg%3E">
+<meta name="description" content="PsychonautStationMy sprite'ları ve gerçek SS13 haritalarıyla WebGL2 2.5D kısa filmler: Vardiya Günlükleri, Joseph Warton Hikayeleri ve 2.5D Haritalar.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="13. Uzay İstasyonu — 2.5D Film & Harita Arşivi">
+<meta property="og:description" content="Vardiya Günlükleri, Joseph Warton Hikayeleri ve keşfedilebilir 2.5D SS13 haritaları.">
+<meta property="og:image" content="https://sadseal5.github.io/joseph-warton/onizleme.png">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#07070d;
+  --panel:#12111b;
+  --panel2:#191725;
+  --line:#2d2840;
+  --accent:#e0262b;
+  --accent-hi:#ff6a5e;
+  --gold:#ffd86b;
+  --cyan:#7cf5e8;
+  --txt:#f2eef2;
+  --mut:#afa7b8;
+}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100vh;background:var(--bg);color:var(--txt);font:15px/1.5 Verdana,Geneva,sans-serif}
+body{
+  background:
+    radial-gradient(ellipse 80% 45% at 50% -8%, #3c121a55 0%, transparent 70%),
+    radial-gradient(ellipse 60% 40% at 90% 100%, #14223a44 0%, transparent 70%),
+    linear-gradient(180deg, #07070d 0%, #090912 100%);
+  display:flex;flex-direction:column;
+}
+.starfield{
+  position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.45;
+  background-image:
+    radial-gradient(1px 1px at 12% 18%, #fff 80%, transparent),
+    radial-gradient(1px 1px at 28% 72%, #cfe4ff 80%, transparent),
+    radial-gradient(1.5px 1.5px at 44% 26%, #ffd86b 80%, transparent),
+    radial-gradient(1px 1px at 67% 14%, #fff 80%, transparent),
+    radial-gradient(1px 1px at 81% 62%, #7cf5e8 80%, transparent),
+    radial-gradient(1px 1px at 92% 31%, #fff 80%, transparent),
+    radial-gradient(1px 1px at 36% 88%, #ff9d95 80%, transparent),
+    radial-gradient(1px 1px at 58% 51%, #fff 80%, transparent);
+  background-size:320px 260px;
+}
+.shell{position:relative;z-index:1;width:min(1160px,100%);margin:0 auto;padding:28px 20px 36px;flex:1;display:flex;flex-direction:column;gap:24px}
+
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.eyebrow{font:700 12px/1.2 monospace;letter-spacing:2.4px;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
+h1{margin:0;font-size:clamp(26px,4.2vw,44px);line-height:1.08;letter-spacing:-.4px;text-shadow:0 3px 0 #8d1016,0 12px 28px #000}
+.lead{margin:8px 0 0;color:var(--mut);max-width:60ch;font-size:14.5px}
+
+/* Üst 3 sekme çubuğu */
+nav.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tab-btn{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:14px 18px;background:var(--panel);border:1px solid var(--line);border-bottom:3px solid transparent;
+  color:#dcd6e2;font:700 15px/1.25 Verdana,Geneva,sans-serif;cursor:pointer;text-align:left;transition:.16s;
+}
+.tab-btn:hover{background:var(--panel2);color:#fff;border-color:#4c4366}
+.tab-btn[aria-selected="true"]{background:#24141c;border-color:#6e2430;border-bottom-color:var(--accent);color:#fff}
+.tab-btn .cnt{font:700 11.5px/1 monospace;padding:4px 7px;background:#0b0b12;border:1px solid #352e4a;color:var(--gold);white-space:nowrap}
+
+/* Ana Menü portal kartları */
+#menu{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.portal{
+  display:flex;flex-direction:column;gap:14px;padding:24px;min-height:250px;
+  background:linear-gradient(160deg,#161423 0%,#0f0e17 100%);
+  border:1px solid var(--line);border-top:4px solid var(--accent);
+  color:inherit;text-align:left;cursor:pointer;font:inherit;transition:transform .16s,border-color .16s,background .16s;
+}
+.portal:hover{transform:translateY(-3px);border-color:var(--accent-hi);background:linear-gradient(160deg,#211623 0%,#13101c 100%)}
+.portal.p-gold{border-top-color:var(--gold)}
+.portal.p-gold:hover{border-color:#ffe599}
+.portal.p-cyan{border-top-color:var(--cyan)}
+.portal.p-cyan:hover{border-color:#a5fff5}
+.portal .tag{font:700 11px/1 monospace;letter-spacing:1.8px;text-transform:uppercase;color:var(--mut)}
+.portal h2{margin:0;font-size:23px;line-height:1.18;color:#fff}
+.portal p{margin:0;color:var(--mut);font-size:14px;flex:1}
+.portal .go{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:13.5px;color:#fff}
+
+/* Sekme içerikleri */
+.panel{display:flex;flex-direction:column;gap:18px}
+.panel-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.panel-head h2{margin:0;font-size:24px;color:#fff}
+.panel-head span{font-size:13px;color:var(--mut)}
+
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.grid-eps{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+
+a.card{
+  display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);
+  text-decoration:none;color:inherit;overflow:hidden;transition:transform .15s,border-color .15s,background .15s;
+}
+a.card:hover{transform:translateY(-2px);border-color:var(--accent-hi);background:var(--panel2)}
+a.card:focus-visible,.tab-btn:focus-visible,.portal:focus-visible,.back-btn:focus-visible{outline:2px solid #ff8f86;outline-offset:2px}
+.thumb{aspect-ratio:16/9;background:#0b0b12;overflow:hidden;border-bottom:1px solid var(--line);display:grid;place-items:center;position:relative}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb.banner{aspect-ratio:22/9;max-height:190px;width:100%;padding:14px;text-align:center}
+.thumb.banner .b-kicker{font:700 11px/1 monospace;letter-spacing:2px;text-transform:uppercase;color:#ffffffcc;margin-bottom:6px}
+.thumb.banner .b-title{font:800 22px/1.15 Verdana,Geneva,sans-serif;color:#fff;text-shadow:0 2px 0 #000000aa}
+.b-vardiya{background:linear-gradient(135deg,#3b1016 0%,#140d1d 55%,#5b1d12 100%)}
+.b-kurator{background:linear-gradient(135deg,#2a1019 0%,#111524 55%,#4f1419 100%)}
+.b-sestest{background:linear-gradient(135deg,#102229 0%,#12111d 60%,#1c362c 100%)}
+.b-meta{background:linear-gradient(135deg,#102238 0%,#0f1320 55%,#1d3142 100%)}
+.b-lava{background:linear-gradient(135deg,#47150a 0%,#180b10 58%,#75280a 100%)}
+.badge{position:absolute;top:8px;right:8px;padding:3px 7px;background:#07070de0;border:1px solid #443b5c;font:700 11px/1 monospace;color:var(--gold)}
+
+.cbody{padding:13px 15px 15px;display:flex;flex-direction:column;gap:6px;flex:1}
+.crole{font:700 11px/1 monospace;letter-spacing:1.3px;text-transform:uppercase;color:#ff9d95}
+.cbody h3{margin:0;font-size:16.5px;line-height:1.25;color:#fff}
+.cbody p{margin:0;font-size:13px;color:var(--mut);flex:1}
+
+/* Her sekmenin en sonundaki Ana Menüye Geri Dön tuşu */
+.back-row{display:flex;justify-content:center;padding-top:10px;border-top:1px solid var(--line)}
+.back-btn{
+  display:inline-flex;align-items:center;gap:10px;min-height:46px;padding:0 26px;
+  background:#1f1620;border:1px solid #ff6a5e;color:#fff;font:700 14.5px/1 Verdana,Geneva,sans-serif;
+  cursor:pointer;text-decoration:none;transition:.15s;
+}
+.back-btn:hover{background:#c01218;border-color:#ff9d95}
+
+footer{position:relative;z-index:1;padding:14px 20px;border-top:1px solid var(--line);font-size:12.5px;color:#9f96aa;text-align:center}
+footer a{color:#ff9d95}
+
+@media(max-width:820px){
+  nav.tabs,#menu{grid-template-columns:1fr}
+  .portal{min-height:170px}
+}
+</style>
+</head>
+<body>
+<div class="starfield" aria-hidden="true"></div>
+<div class="shell">
+  <header>
+    <div>
+      <div class="eyebrow">Space Station 13 · WebGL2 2.5D</div>
+      <h1>13. Uzay İstasyonu Arşivi</h1>
+      <p class="lead">Gerçek <code>PsychonautStationMy</code> sprite'ları ve birebir <code>.dmm</code> haritalarıyla hazırlanan kısa filmler ve keşfedilebilir 2.5D ortamlar.</p>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Ana sekmeler">
+    <button class="tab-btn" role="tab" id="tab-vardiya" data-tab="vardiya" aria-selected="false">
+      <span>Vardiya Günlükleri</span><span class="cnt">2 film · ses</span>
+    </button>
+    <button class="tab-btn" role="tab" id="tab-joseph" data-tab="joseph" aria-selected="false">
+      <span>Joseph Warton Hikayeleri</span><span class="cnt">14 bölüm</span>
+    </button>
+    <button class="tab-btn" role="tab" id="tab-haritalar" data-tab="haritalar" aria-selected="false">
+      <span>2.5D Haritalar</span><span class="cnt">2 harita</span>
+    </button>
+  </nav>
+
+  <!-- Varsayılan Ana Menü Görünümü -->
+  <main id="menu" aria-label="Ana Menü">
+    <button class="portal" data-open="vardiya">
+      <span class="tag">Sekme 1 · Raporlar</span>
+      <h2>Vardiya Günlükleri</h2>
+      <p>11454. Vardiya Günlük Raporu (Malf AI, 3 uzaylıya Irish beer, Lavaland palyaçosu) ve Küratör &amp; Medbay hikâyesi.</p>
+      <span class="go">Vardiya Günlüklerini Aç →</span>
+    </button>
+    <button class="portal p-gold" data-open="joseph">
+      <span class="tag">Sekme 2 · Seri</span>
+      <h2>Joseph Warton Hikayeleri</h2>
+      <p>Korkak bilim adamı Joseph Warton'ın klonlarıyla başlayan ve 5 perdelik finalle biten 14 bölümlük 2.5D seri.</p>
+      <span class="go">14 Bölümü Gör →</span>
+    </button>
+    <button class="portal p-cyan" data-open="haritalar">
+      <span class="tag">Sekme 3 · Keşfet</span>
+      <h2>2.5D Haritalar</h2>
+      <p>MetaStation ve Lavaland'in ışıklandırılmış, camlı kapılı, 3B dolaplı birebir WebGL2 2.5D harita gezintisi.</p>
+      <span class="go">Haritaları Aç →</span>
+    </button>
+  </main>
+
+  <!-- SEKME 1: Vardiya Günlükleri -->
+  <section id="panel-vardiya" class="panel" role="tabpanel" aria-labelledby="tab-vardiya" hidden>
+    <div class="panel-head">
+      <h2>Vardiya Günlükleri</h2>
+      <span>13. Uzay İstasyonu vardiya hikâyeleri ve ses denetim aracı</span>
+    </div>
+    <div class="grid-2">
+      <a class="card" href="vardiya.html">
+        <div class="thumb banner b-vardiya">
+          <div><div class="b-kicker">2556 · 13 Aralık</div><div class="b-title">11454. Vardiya Raporu</div></div>
+          <span class="badge">84 sn</span>
+        </div>
+        <div class="cbody">
+          <div class="crole">Vardiya Günlüğü · Yeni</div>
+          <h3>11454. Vardiya Günlük Raporu</h3>
+          <p>Kaptan Seoron Therius, mutfak/bar kavgaları, kütüphane kitap çılgınlığı, Supermadde faciası, 3 uzaylıya Irish beer, Lavaland palyaçosu ve Malf AI.</p>
+        </div>
+      </a>
+      <a class="card" href="kurator.html">
+        <div class="thumb banner b-kurator">
+          <div><div class="b-kicker">MetaStation · Gece Vardiyası</div><div class="b-title">Küratör ve Medbay</div></div>
+          <span class="badge">76 sn</span>
+        </div>
+        <div class="cbody">
+          <div class="crole">Vardiya Hikâyesi</div>
+          <h3>Küratör ve Medbay — Cuckold Hikayesi</h3>
+          <p>Dört sıkılmış doktor, küratörden kutular dolusu kitap bastırıp Medbay'in ortasına 4.2 metrelik bir dağ halinde yığar.</p>
+        </div>
+      </a>
+      <a class="card" href="ses-test.html">
+        <div class="thumb banner b-sestest">
+          <div><div class="b-kicker">Denetim İstasyonu</div><div class="b-title">Ses Dinleme &amp; Test</div></div>
+          <span class="badge">OGG</span>
+        </div>
+        <div class="cbody">
+          <div class="crole">Yardımcı Araç</div>
+          <h3>Ses Dinleme ve Denetim İstasyonu</h3>
+          <p>Vardiya ve Küratör filmlerindeki tüm gömülü OGG efektlerini dalga formu, tepe/RMS ve kırpılma rozetleriyle tek tıkla dinle.</p>
+        </div>
+      </a>
+    </div>
+    <div class="back-row">
+      <button class="back-btn" data-home>← Ana Menüye Geri Dön</button>
+    </div>
+  </section>
+
+  <!-- SEKME 2: Joseph Warton Hikayeleri -->
+  <section id="panel-joseph" class="panel" role="tabpanel" aria-labelledby="tab-joseph" hidden>
+    <div class="panel-head">
+      <h2>Joseph Warton Hikayeleri</h2>
+      <span>14 bölümlük 2.5D seri · 12 dil destekli</span>
+    </div>
+    <div class="grid-eps">
+      <a class="card" href="joseph.html">
+        <div class="thumb"><img src="onizleme.png" alt="Joseph Warton Giriş" loading="lazy"><span class="badge">88 sn</span></div>
+        <div class="cbody"><div class="crole">Bölüm 1 · Giriş</div><h3>Joseph Warton</h3><p>Korkak bilim adamı kendini klonlar, korkuyu silen çip takar ve dört klonunun sonunu izler.</p></div>
+      </a>
+      <a class="card" href="hain.html">
+        <div class="thumb"><img src="onizleme-hain.png" alt="Hain" loading="lazy"><span class="badge">40 sn</span></div>
+        <div class="cbody"><div class="crole">Bölüm 2 · Hain</div><h3>Hain</h3><p>Hain klon, aşçı ve pandomimciyle birlikte güvenlik ekibine saldırır.</p></div>
+      </a>
+      <a class="card" href="anomali.html">
+        <div class="thumb"><img src="onizleme-anomali.png" alt="Anomali" loading="lazy"><span class="badge">40 sn</span></div>
+        <div class="cbody"><div class="crole">Bölüm 3 · RD</div><h3>Anomali</h3><p>Korkusuz Araştırma Direktörü klonu, kontrolden çıkan anomaliye fazla yaklaşır.</p></div>
+      </a>
+      <a class="card" href="muhendis.html">
+        <div class="thumb"><img src="onizleme-muhendis.png" alt="Mühendis" loading="lazy"><span class="badge">40 sn</span></div>
+        <div class="cbody"><div class="crole">Bölüm 4 · Mühendis</div><h3>Mühendis</h3><p>Tembel mühendis klon, istasyonun motoru erirken alarmı susturur.</p></div>
+      </a>
+      <a class="card" href="madenci.html">
+        <div class="thumb"><img src="onizleme-madenci.png" alt="Madenci" loading="lazy"><span class="badge">42 sn</span></div>
+        <div class="cbody"><div class="crole">Bölüm 5 · Madenci</div><h3>Madenci</h3><p>Açgözlü madenci klon, lav gezegeninde bir ejderhanın hazinesini kaçırmaya çalışır.</p></div>
+      </a>
+      <a class="card" href="rahip.html">
+        <div class="thumb"><img src="onizleme-rahip.png" alt="Rahip" loading="lazy"><span class="badge">44 sn</span></div>
+        <div class="cbody"><div class="crole">Bölüm 6 · Rahip</div><h3>Rahip</h3><p>İyi niyetli rahip klon, şapelde şekil değiştiren bir canavarı affetmeye çalışır.</p></div>
+      </a>
+      <a class="card" href="kaptan.html">
+        <div class="thumb"><img src="onizleme-kaptan.png" alt="Kaptan" loading="lazy"><span class="badge">54 sn</span></div>
+        <div class="cbody"><div class="crole">Bölüm 7 · Kaptan</div><h3>Kaptan</h3><p>Kaptan klon nükleer ajanlara, bir muz kabuğuna ve durmayan bombaya karşı.</p></div>
+      </a>
+      <a class="card" href="temizlikci.html">
+        <div class="thumb"><img src="onizleme-temizlikci.png" alt="Temizlikçi" loading="lazy"><span class="badge">50 sn</span></div>
+        <div class="cbody"><div class="crole">Bölüm 8 · Temizlikçi</div><h3>Temizlikçi</h3><p>Kuralcı temizlikçi klon, bir kan tarikatının ayinini paspasla bozar.</p></div>
+      </a>
+      <a class="card" href="dedektif.html">
+        <div class="thumb"><img src="onizleme-dedektif.png" alt="Dedektif" loading="lazy"><span class="badge">64 sn</span></div>
+        <div class="cbody"><div class="crole">Bölüm 9 · Dedektif</div><h3>Dedektif</h3><p>Zombi salgınında paranoyak dedektif klon, Joseph Warton'ın kapısına varır.</p></div>
+      </a>
+      <a class="card" href="asistan.html">
+        <div class="thumb"><img src="onizleme-asistan.png" alt="Asistan" loading="lazy"><span class="badge">60 sn</span></div>
+        <div class="cbody"><div class="crole">Bölüm 10 · Asistan</div><h3>Asistan</h3><p>Makineden kaçan bir klon, istasyonda asistan olarak kısacık bir hayat kurar.</p></div>
+      </a>
+      <a class="card" href="barmen.html">
+        <div class="thumb"><img src="onizleme-barmen.png" alt="Barmen" loading="lazy"><span class="badge">63 sn</span></div>
+        <div class="cbody"><div class="crole">Bölüm 11 · Barmen</div><h3>Barmen</h3><p>Makineden kaçan barmen klon, bir gece aynı yüzü taşıyan dedektifle karşılaşır.</p></div>
+      </a>
+      <a class="card" href="mahkum.html">
+        <div class="thumb"><img src="onizleme-mahkum.png" alt="Mahkum" loading="lazy"><span class="badge">64 sn</span></div>
+        <div class="cbody"><div class="crole">Bölüm 12 · Mahkum</div><h3>Mahkum</h3><p>Yanlış yüz yüzünden hapse düşen klon, Beepsky'den kaçar ve ömrünü durdurmaya çalışır.</p></div>
+      </a>
+      <a class="card" href="doktor.html">
+        <div class="thumb"><img src="onizleme-doktor.png" alt="Doktor" loading="lazy"><span class="badge">75 sn</span></div>
+        <div class="cbody"><div class="crole">Bölüm 13 · Doktor</div><h3>Doktor</h3><p>Doktor olan klon, hastalığının nedenini ararken morgda kendi yüzünü bulur.</p></div>
+      </a>
+      <a class="card" href="final.html">
+        <div class="thumb"><img src="onizleme-final.png" alt="Final" loading="lazy"><span class="badge">5 perde</span></div>
+        <div class="cbody"><div class="crole">Bölüm 14 · Final</div><h3>Son Kopya</h3><p>Serinin beş perdelik finali: gerçek Joseph bunca zaman duvarın arkasındaymış.</p></div>
+      </a>
+    </div>
+    <div class="back-row">
+      <button class="back-btn" data-home>← Ana Menüye Geri Dön</button>
+    </div>
+  </section>
+
+  <!-- SEKME 3: 2.5D Haritalar -->
+  <section id="panel-haritalar" class="panel" role="tabpanel" aria-labelledby="tab-haritalar" hidden>
+    <div class="panel-head">
+      <h2>2.5D Haritalar</h2>
+      <span>WASD / sürükle / tekerlek / Q-E ile tarayıcıda keşfet</span>
+    </div>
+    <div class="grid-2">
+      <a class="card" href="metastation.html">
+        <div class="thumb banner b-meta">
+          <div><div class="b-kicker">Birebir .dmm Harita</div><div class="b-title">MetaStation 2.5D</div></div>
+          <span class="badge">WebGL2</span>
+        </div>
+        <div class="cbody">
+          <div class="crole">İstasyon Haritası</div>
+          <h3>MetaStation 2.5D</h3>
+          <p>Yeşil APC'ler, yönlendirilmiş vendor/smartfridge ve dolaplar, şeffaf camlı hava kilitleri, gerçek aydınlatma ve tüm bölümler.</p>
+        </div>
+      </a>
+      <a class="card" href="lavaland.html">
+        <div class="thumb banner b-lava">
+          <div><div class="b-kicker">Birebir .dmm Harita</div><div class="b-title">Lavaland 2.5D</div></div>
+          <span class="badge">WebGL2</span>
+        </div>
+        <div class="cbody">
+          <div class="crole">Maden Gezegeni</div>
+          <h3>Lavaland 2.5D</h3>
+          <p>Lav nehirleri, volkanik bazalt arazisi ve maden karakolu ile Lavaland'i 2.5D sinematik veya kuşbakışı açıyla gez.</p>
+        </div>
+      </a>
+    </div>
+    <div class="back-row">
+      <button class="back-btn" data-home>← Ana Menüye Geri Dön</button>
+    </div>
+  </section>
+</div>
+
+<footer>
+  Sprite'lar, haritalar ve sesler: <a href="https://github.com/SadSeal5/PsychonautStationMy">PsychonautStationMy</a> &amp; <a href="https://github.com/tgstation/tgstation">tgstation</a> katkıcıları (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>).
+</footer>
+
+<script>
+(() => {
+  const menu = document.getElementById('menu');
+  const tabs = [...document.querySelectorAll('.tab-btn')];
+  const panels = {
+    vardiya: document.getElementById('panel-vardiya'),
+    joseph: document.getElementById('panel-joseph'),
+    haritalar: document.getElementById('panel-haritalar'),
+  };
+  function show(id, push = true) {
+    const valid = id && panels[id] ? id : null;
+    menu.hidden = !!valid;
+    for (const [k, el] of Object.entries(panels)) el.hidden = (k !== valid);
+    for (const b of tabs) b.setAttribute('aria-selected', String(b.dataset.tab === valid));
+    if (push) {
+      const targetHash = valid ? '#' + valid : '#';
+      if (location.hash !== targetHash) history.replaceState(null, '', valid ? targetHash : location.pathname + location.search);
+    }
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+  tabs.forEach((b) => b.onclick = () => show(b.dataset.tab));
+  document.querySelectorAll('[data-open]').forEach((b) => b.onclick = () => show(b.dataset.open));
+  document.querySelectorAll('[data-home]').forEach((b) => b.onclick = () => show(null));
+  const h = location.hash.slice(1);
+  if (panels[h]) show(h, false);
+  window.addEventListener('hashchange', () => {
+    const nh = location.hash.slice(1);
+    show(panels[nh] ? nh : null, false);
+  });
+})();
+</script>
+</body>
+</html>
