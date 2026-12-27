@@ -6,7 +6,7 @@ const FILM = async () => {
   const M = await MOTOR25({ assets: TUR_ASSETS, SETS, ITEMS: UC_ITEMS, dur: DUR });
   if (!M) return null;
   const { clamp, lerp, ss, hit, hash, vBB, vFlat, vShadow, vGlow, tell, glide, beam, burst, SPARK, person, sip, cup, airlock, yuz, esya, hud } = M;
-  const { C, balik, amip, kabuk, masada, duman, oda, YDUY, uz } = UCLEME(M);
+  const { C, balik, amip, kabuk, masada, duman, oda, parca, YDUY, uz } = UCLEME(M);
   const YESIL = [[0.65, 1, 0.25], [0.45, 0.75, 0.15], [0.85, 1, 0.4]];
   // Zincir sayacı: her çarpma bir halka
   const HALKA = { yatak: [5.6], koridor: [2.6, 4.0, 6.2, 8.6], revir: [6.6, 9.8, 10.0], kopru: [3.6, 13.4], liman: [9.6, 11.0, 16.4] };
@@ -134,9 +134,11 @@ const FILM = async () => {
       [27.6, 'mekik', [[0, 27.2, 0.88, 13.8, 7.0, 13, 0], [5.6, 27.2, 0.88, 13.8, 6.4, 13, 0]]],
       [33.4, 'mekik', [[0, 26.8, 1.35, 13.6, 8.0, 9, 0], [8.6, 26.8, 1.35, 13.4, 7.8, 9, 0]]],
       [42.2, 'mekik', [[0, 27.2, 1.4, 13.4, 7.8, 9, 0], [8.6, 27.2, 1.45, 13.2, 7.0, 9, 0]]],
+      [45.7, 'mekik', [[0, 26.9, 1.02, 2.0, 13.4, 8, -5], [2.3, 26.8, 1.05, 2.0, 11.0, 9, 2]]],
+      [48.0, 'mekik', [[0, 27.2, 1.44, 13.3, 7.3, 9, 0], [3.0, 27.2, 1.45, 13.2, 7.0, 9, 0]]],
     ],
       draw(lt, t, R) {
-        if (lt < 33.4) { hud('SAAT  08.44', '#ffd86b'); hud('İSTASYON  %3', '#ff5a50'); } const KAV = 24.8, SUS = 27.6, UCU = 33.4, ODA = 41.6, POP = 47.2, kavga = lt > KAV && lt < SUS, cam = lt > UCU; R.shake = kavga ? 0.03 : 0.005;
+        if (lt < 33.4) { hud('SAAT  08.44', '#ffd86b'); hud('İSTASYON  %3', '#ff5a50'); } const KAV = 24.8, SUS = 27.6, UCU = 33.4, ODA = 41.6, POP = 47.2, YAK = 45.7, DON = 48.0, kavga = lt > KAV && lt < SUS, cam = lt > UCU; R.shake = kavga ? 0.03 : 0.005;
         const X = (i) => 21.4 + i * 1.05, KIM = ['tar1', 'tar2', null, 'novaI', 'delI', 'capB', 'mely', 'mahB', 'hop', 'carp'];
         KIM.forEach((who, i) => otur(X(i), (x, z) => { const y = kavga ? Math.abs(Math.sin(t * 11 + i)) * 0.05 : 0; if (who === null) { vBB('amip' + Math.floor(t * 7 + 2) % 6, x, z, { y: 0.34, s: 0.55, e: 0.3 }); vBB('it_fis', x + 0.24, z + 0.03, { s: 0.34, y: 0.6, e: 0.4 }); } else if (who === 'carp') balik(x, z, lt > 20 && lt < SUS ? 'w' : 's', t, { y: 0.36, s: 0.95 }); else person({ who, x, z, y, dir: cam && i !== 8 ? 'n' : kavga ? (i % 2 ? 'w' : 'e') : lt > 12 && lt < 20.2 && i < 2 ? 'e' : 's', t, ph: i, noShadow: true, e: who === 'capB' ? 0.34 : undefined, hat: cam ? 0 : 0 }); }, cam && who && who !== 'hop' && who !== 'carp'));
         const k = glide(lt, [[0, 25.6, 15.0, 's'], [4.4, 25.6, 15.0, 's'], [5.0, 23.5, 15.0, 'e'], [7.39, 23.5, 15.0, 'e'], [7.4, 30.1, 15.0, 'w'], [11.39, 30.1, 15.0, 'w'], [11.4, 26.0, 14.8, 'w'], [12.4, 24.2, 14.8, 'w'], [20.19, 24.2, 14.8, 'w'], [20.2, 26.9, 14.9, 'e'], [KAV, 26.9, 14.9, 'e'], [SUS, 25.1, 15.0, 's'], [UCU, 25.1, 15.0, 's'], [UCU + 0.8, 28.75, 14.7, 'n']]);
@@ -145,7 +147,12 @@ const FILM = async () => {
         const dis = (who, a, x0, v, y, r) => { const u = lt - a, x = x0 + u * v; if (u > 0 && x < 35 && x > 17) person({ who, x, z: 10.2, dir: 's', t, y: y + Math.sin(t * 0.8 + a) * 0.1, rot: 0.3 + u * r, noShadow: true }); };
         dis('pal', UCU + 0.5, 21.0, 1.4, 0.95, -0.7); dis('guv', UCU + 1.5, 21.0, 1.4, 1.15, 0.6); dis('kar', UCU + 2.6, 21.0, 1.45, 0.95, 0.5); if (lt > UCU + 0.2) vBB('it_pasta', 21.9 + (lt - UCU) * 1.5, 10.3, { y: 1.3 + Math.sin(t) * 0.1, s: 0.8, rot: (lt - UCU) * 0.5, e: 0.25 });
         if (lt > 24) for (let i = 0; i < 3; i++) balik(33 - (lt - 24) * 0.6 + i * 1.6, 9.6, 'w', t, { y: 0.9 + i * 0.25, ph: i, uzay: 1, s: 0.8 });
-        if (lt > ODA) { const u = lt - ODA, x = 30.6 - u * 0.5, y = 0.52 + Math.sin(u * 0.5) * 0.06, tt = lt > POP - 1.2 && lt < POP && Math.sin(lt * 47) + Math.sin(lt * 31) > 0.7, kap = lt > POP || tt; vBB(kap ? 'odaK' : 'odaA', x, 8.6, { y, s: 0.52, e: kap ? 0.12 : 0.6 }); if (!kap) vGlow(x, 1.2, 8.7, 1.7, [1, 0.85, 0.55], 0.3); }
+        // Kopan oda: önce pencereden, lamba patlarken yakından
+        if (lt > ODA) { const u = lt - ODA, yakin = lt > YAK && lt < DON, tt = lt > POP - 1.2 && lt < POP && Math.sin(lt * 47) + Math.sin(lt * 31) > 0.7, yan = lt > POP || tt ? 0 : 1, d = lt - POP;
+          parca(...(yakin ? [26.6, 0.75, 2.0] : [30.0 - u * 0.42, 1.5 + Math.sin(u * 0.5) * 0.08, 6.4]), t, ({ koy, yer, kisi }) => {
+            koy('bed', 0.75, 0.55, { s: 1.05 }); kisi('cemE', 2.0, 1.25, d > 0.5 ? 'e' : 's'); kisi('joe', 2.95, 1.35, d > 0.9 ? 'w' : 's'); koy('it_kabuk', 3.45, 2.0, { s: 0.55, y: -0.14 });
+            if (d > 0 && d < 0.6) { const q = yer([2.15, 1.15, 0.3]); vGlow(q[0], q[1], q[2], 1.1, [1, 0.9, 0.7], 0.8 * (1 - d / 0.25 > 0 ? 1 - d / 0.25 : 0)); burst(lt, POP, q[0], q[1], q[2], 16, SPARK, { v: 1.6, life: 0.6, up: 0.6, g: 0.6, size: 0.5 }); }
+          }, { s: yakin ? 0.92 : 0.6, yaw: -0.34 + u * 0.035, pitch: 0.2 + Math.sin(u * 0.4) * 0.05, roll: -0.09 + Math.sin(u * 0.33) * 0.05, yan }); }
         tell('HİÇ KİMSE KIPIRDAMASIN!', 25.6, 15.0, 0.6, 2.6, lt, C.kpt); tell('HAİN ARAMIZDA!', 25.6, 15.0, 2.8, 4.5, lt, C.kpt);
         tell('Soğutma kendi kendine durdu!', X(3), 13.3, 4.65, 6.35, lt, C.nova, 1.55); tell('BEN DURDURMADIM!', X(4), 13.3, 6.4, 7.6, lt, C.del, 1.62); tell('KOVAMI KİM ÇALDI?!', X(6), 13.3, 7.6, 8.9, lt, C.mely, 1.6); tell('Hastam patladı!', X(7), 13.3, 9.0, 10.3, lt, C.mah, 1.5); tell('Blup.', X(2), 13.3, 10.3, 11.4, lt, C.amip, 0.9); tell('Dün geldim ben.', X(5), 13.3, 10.0, 11.4, lt, C.cap, 1.6);
         tell('Siz kimsiniz?', k.x, k.z, 12.5, 13.8, lt, C.kpt); tell('Kitap kulübü.', X(0), 13.3, 14.0, 15.2, lt, C.tar, 1.6); tell('Ne okuyorsunuz?', k.x, k.z, 15.4, 16.7, lt, C.kpt); tell('Kıyamet.', X(0), 13.3, 16.9, 18.0, lt, C.tar, 1.6); tell('Dört dakikamız kalmıştı.', X(1), 13.3, 18.2, 20.0, lt, C.tar, 1.6);

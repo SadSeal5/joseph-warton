@@ -630,6 +630,8 @@ const MOTOR25 = async ({ assets: VARLIK, SETS, ITEMS, dur: DUR }) => {
   const airlock = (n, x, z, k) => yuz(n + Math.round(clamp(k) * 7), x, x + 1, 0, 1.38, z + 0.85, { e: 0.1 });
   // Güneye bakan düz yüzey (kapı, pano, duvar yazısı). o.alpha: alfa geçişi
   function yuz(n, x0, x1, y0, y1, z, o = {}) { pushTo(o.alpha ? vAl : vOp, VPOS, n, [[x0, y1, z], [x1, y1, z], [x1, y0, z], [x0, y0, z]], { n: SOUTH, e: 0.1, ...o }); }
+  // Serbest dörtgen (dönen 3B parça) ve sprite'ın piksel boyu
+  const vYuzey = (n, p, o = {}) => pushTo(o.alpha ? vAl : vOp, VPOS, n, p, o), boyut = (n) => VPOS[n] && [VPOS[n][2], VPOS[n][3]];
   const esya = (n, x, z, s = 1, o = {}) => { vShadow(x, z + 0.05, 0.46 * s); vBB(n, x, z, { s, e: 0.14, ...o }); };          // yerde duran makine/mobilya
   const FOV = 22;
   function camAt(K, t) {
@@ -821,5 +823,5 @@ const MOTOR25 = async ({ assets: VARLIK, SETS, ITEMS, dur: DUR }) => {
   return { dur: DUR, kapak, resize, render: renderAt, overlay: (t) => drawOverlay(t, VP), nota };
   }
 
-  return { clamp, lerp, ss, hit, hash, vBB, vFlat, vShadow, vGlow, tell, glide, drawItem, beam, burst, SPARK, person, sip, steam, cup, airlock, yuz, esya, hud: (s, c) => hudList.push([s, c]), VPOS, YS, bitir };
+  return { clamp, lerp, ss, hit, hash, vBB, vFlat, vShadow, vGlow, tell, glide, drawItem, beam, burst, SPARK, person, sip, steam, cup, airlock, yuz, vYuzey, boyut, esya, hud: (s, c) => hudList.push([s, c]), VPOS, YS, bitir };
 };

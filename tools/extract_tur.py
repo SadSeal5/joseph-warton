@@ -202,17 +202,10 @@ FNT = next(f for f in ('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', '
 dr_.text((96, 21), 'İYİ Kİ DOĞDUN KAPTAN', font=ImageFont.truetype(FNT, 13), fill='#c0202c', anchor='mm'); put('flama', fl)
 def dugme(d): d.rectangle([0, 0, 25, 13], fill='#3a3c44', outline='#15161c'); d.rectangle([2, 2, 23, 11], fill='#c8a020'); d.rectangle([5, 3, 20, 10], fill='#b01820', outline='#5a0810'); d.rectangle([7, 4, 18, 6], fill='#ff5a50')
 im = ciz(26, 14, dugme); put('dugme', im, mask(im, 90))
-for n, yan in (('odaA', 1), ('odaK', 0)):                   # Cemal'in odası, mekiğin penceresinden: uzayda tek başına
-    o = new(160, 112)
-    for x in range(5):
-        for y in range(2):
-            if (x, y) in ((0, 1),): continue
-            o.paste(G(FL, 'wood' if y else 'floor'), (x * 32, 48 + y * 32))
-        o.paste(Image.new('RGBA', (32, 40), (96, 100, 112, 255) if x % 2 else (90, 94, 106, 255)), (x * 32, 8)); ImageDraw.Draw(o).rectangle([x * 32, 8, x * 32 + 31, 13], fill='#6c7080')
-    L_ = OUT['duyA' if yan else 'duyK'][0]; o.alpha_composite(L_, (66, 24)); o.alpha_composite(OUT['bed'][0], (4, 52))
-    o.alpha_composite(OUT['cemE_s0'][0], (62, 50)); o.alpha_composite(OUT['cemEh_s'][0], (62, 50)); o.alpha_composite(OUT['joe_s0'][0], (94, 52)); o.alpha_composite(OUT['it_kabuk'][0].resize((20, 20), 0), (118, 88))
-    if not yan: o = tint(o, '#4a4e66') if False else Image.blend(o, Image.composite(Image.new('RGBA', o.size, (10, 12, 22, 255)), o, o.getchannel('A')), .74); 
-    put(n, o, mask(o, 120) if yan else None)
+# Kopan istasyon parçası (UCLEME.parca) 3B hücrelerden kurulur; dokuları oyunun zemin, duvar ve kafesidir
+WL = T + 'walls/wall.dmi'; w = G(WL, 'wall-12'); o = new(32, 40); o.paste(w.crop((0, 21, 32, 32)), (0, 0)); o.paste(w.crop((0, 8, 32, 24)), (0, 11)); o.paste(w.crop((0, 21, 32, 32)), (0, 25)); o.paste((58, 60, 65, 255), (0, 35, 32, 40))
+put('kyDuvar', ImageEnhance.Brightness(o).enhance(1.32)); put('kyUst', G(WL, 'wall-255') if 'wall-255' in dmi(os.path.join(R, WL)).states else G(WL, 'wall-0').crop((8, 4, 24, 20)))
+put('kyAhsap', G(FL, 'wood')); put('kyPlaka', G(FL, 'plating')); put('kyKafes', G(O + 'smooth_structures/lattice.dmi', 'lattice-15'))
 
 put('px', Image.new('RGBA', (4, 4), (255, 255, 255, 255)))
 blob, halo = new(), new(); b, h = blob.load(), halo.load()
