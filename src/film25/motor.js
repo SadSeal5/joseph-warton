@@ -3,6 +3,7 @@
    Kullanım: const M = await MOTOR25({ assets, SETS, ITEMS, dur }); ... return M.bitir(SCENES, { kapak, nota, kart })
    Kurallar aynıdır: haritadan kopyalanan film setleri, 22° lens, glide + 4 yön, 2B piksel eşyalar, konuşmada zemin yok.
    Pozlama: sete kis (genel parlaklık, 1 = eski) ve hale (ışık taşması, 1 = eski) yazılır; beyazlayan sahne böyle kısılır, renk ve ışık yönü değişmez.
+   Hareketli kamera: draw içinde R.cam = { tx, ty, tz, dist, tilt, yaw, fov, roll } (açılar radyan) o karenin kamerasını ezer; sahneye sert: true yazılırsa kararmadan kesilir; kart, sahne noktasını ekrana çeviren yer(x, y, z) alır.
    Yeni: build satırında boşluk (' ') zemin koymaz, arkasında uzay görünür; bitir(SCENES, { yazi }) filmi oynatıcının istediği biçimde döndürür. */
 const MOTOR25 = async ({ assets: VARLIK, SETS, ITEMS, dur: DUR }) => {
   const $ = (id) => document.getElementById(id);
@@ -516,8 +517,9 @@ const MOTOR25 = async ({ assets: VARLIK, SETS, ITEMS, dur: DUR }) => {
   const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
   const norm = (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
   const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-  const mLook = (e, tg) => {
-    const z = norm(sub(e, tg)), x = norm(cross([0, 1, 0], z)), y = cross(z, x);
+  const mLook = (e, tg, yat = 0) => {                                          // yat: ufkun eğimi (radyan)
+    const z = norm(sub(e, tg)), x0 = norm(cross([0, 1, 0], z)), y0 = cross(z, x0), c = Math.cos(yat), s = Math.sin(yat);
+    const x = x0.map((v, i) => v * c + y0[i] * s), y = y0.map((v, i) => v * c - x0[i] * s);
     return { m: [x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -dot(x, e), -dot(y, e), -dot(z, e), 1], right: x };
   };
   const mMul = (A, B) => {
@@ -655,7 +657,8 @@ const MOTOR25 = async ({ assets: VARLIK, SETS, ITEMS, dur: DUR }) => {
     const sh = sc.shots.findLast((s) => lt >= s[0]) || sc.shots[0], cam = camAt(sh[2], lt - sh[0]);
     const R = { amb: [0.46, 0.48, 0.56], tint: [1, 1, 1], kara: 0, flash: 0, shake: 0, punch: 0, red: 0, lava: 0 };
     sc.draw(lt, t, R);
-    const fade = ss(0, 0.35, lt) * (1 - ss(sc.dur - 0.3, sc.dur, lt)) * (1 - ss(DUR - 1.8, DUR, t)) * (1 - R.kara);
+    if (R.cam) Object.assign(cam, R.cam);
+    const fade = (sc.sert ? 1 : ss(0, 0.35, lt) * (1 - ss(sc.dur - 0.3, sc.dur, lt))) * (1 - ss(DUR - 1.8, DUR, t)) * (1 - R.kara);
 
     gl.bindBuffer(gl.ARRAY_BUFFER, dOp.vbo); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(vOp), gl.DYNAMIC_DRAW);
     gl.bindBuffer(gl.ARRAY_BUFFER, dBk.vbo); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(vBk), gl.DYNAMIC_DRAW);
@@ -754,7 +757,8 @@ const MOTOR25 = async ({ assets: VARLIK, SETS, ITEMS, dur: DUR }) => {
     // Filmin kendi kartları (kapanış, tur raporu)
     if (kart) {
       const txt = (s, x, y, px, col, w = 700, al = 'center', a = 1) => { g.save(); g.globalAlpha = a; g.textAlign = al; g.textBaseline = 'middle'; g.font = `${w} ${Math.max(12, Math.round(px * u))}px Verdana,Geneva,sans-serif`; g.lineJoin = 'round'; g.lineWidth = Math.max(3.5, px * 0.11 * u); g.strokeStyle = '#07070df2'; g.strokeText(s, x * W, y * H); g.fillStyle = col; g.fillText(s, x * W, y * H); g.restore(); };
-      kart({ t, g, u, W, H, txt });
+      const yer = (x, y, z) => { const w = x * vp[3] + y * vp[7] + z * vp[11] + vp[15]; return w > 0.1 ? [((x * vp[0] + y * vp[4] + z * vp[8] + vp[12]) / w * 0.5 + 0.5) * W, (0.5 - (x * vp[1] + y * vp[5] + z * vp[9] + vp[13]) / w * 0.5) * H] : null; };
+      kart({ t, g, u, W, H, txt, yer });
     }
   }
 
@@ -762,7 +766,7 @@ const MOTOR25 = async ({ assets: VARLIK, SETS, ITEMS, dur: DUR }) => {
   function renderAt(t) {
     const S = buildScene(t);
     const { cam } = S, { statOp, statAl, tLM } = S.stage;
-    const look = mLook([cam.x, cam.y, cam.z], [cam.tx, cam.ty, cam.tz]);
+    const look = mLook([cam.x, cam.y, cam.z], [cam.tx, cam.ty, cam.tz], cam.roll);
     const vp = mMul(mPersp(cam.fov * Math.PI / 180, W / H, 0.2, 220), look.m);
     VP = vp;
 

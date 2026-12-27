@@ -141,6 +141,12 @@
       "role": "Greenshift",
       "desc": "Bilinen tehdit yok. Güvenlik koşmayı, kornayı ve alet çantasını yasaklıyor. Barda altı kişi bardağına bakıyor. Saat hâlâ 14.02.",
       "intro": "Bilinen tehdit yok. Güvenlik koşmayı, kornayı ve alet çantasını yasaklıyor. Barda altı kişi bardağına bakıyor. Saat hâlâ 14.02."
+    },
+    "tokyo.html": {
+      "title": "Tokyo Kargo",
+      "role": "Tokyo Kargo",
+      "desc": "V8 motorlu bir golf arabası, altmış saniyelik bir teslimat. Kargocunun gözünde bir drift efsanesi. AI'ın gözünde istasyonun en büyük tehdidi.",
+      "intro": "V8 motorlu bir golf arabası, altmış saniyelik bir teslimat. Kargocunun gözünde bir drift efsanesi. AI'ın gözünde istasyonun en büyük tehdidi."
     }
   },
   "prefixes": {},

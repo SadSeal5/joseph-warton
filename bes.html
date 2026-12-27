@@ -51,7 +51,7 @@ footer{padding:10px 14px;font-size:13px;color:#a9a3a8}footer a{color:#ff9d95}
   <canvas id="gl"></canvas>
   <canvas id="ov" aria-label="Animasyon"></canvas>
   <div id="ui"><button id="play">Oynat</button><input id="bar" type="range" min="0" step="0.05" value="0" aria-label="Zaman"><span id="time"></span><button id="mute">Sesi kapat</button><button id="full">Tam ekran</button></div>
-  <nav id="eps" aria-label="Bölümler"><div id="eplist"><a href="vardiya.html" title="11454. Vardiya Raporu">11454. Vardiya</a><a href="kurator.html" title="Cuckold Hikayesi">Küratör ve Medbay</a><a href="kahraman.html" title="Bizi Joseph Warton Kurtardı">Kahraman</a><a href="kahve.html" title="Kahve Makinesi">Kahve</a><a href="tur.html" title="Asistanın Turu">Tur</a><a href="bes.html" title="Aynı Beş Dakika" aria-current="page">Beş Dakika</a><a href="mekik.html" title="Mekik Çağrıldı">Mekik</a><a href="greenshift.html" title="Greenshift">Greenshift</a></div><select id="lang" aria-label="Language"></select><a class="home-btn" href="index.html">← Ana Menüye Geri Dön</a></nav>
+  <nav id="eps" aria-label="Bölümler"><div id="eplist"><a href="vardiya.html" title="11454. Vardiya Raporu">11454. Vardiya</a><a href="kurator.html" title="Cuckold Hikayesi">Küratör ve Medbay</a><a href="kahraman.html" title="Bizi Joseph Warton Kurtardı">Kahraman</a><a href="kahve.html" title="Kahve Makinesi">Kahve</a><a href="tur.html" title="Asistanın Turu">Tur</a><a href="bes.html" title="Aynı Beş Dakika" aria-current="page">Beş Dakika</a><a href="mekik.html" title="Mekik Çağrıldı">Mekik</a><a href="greenshift.html" title="Greenshift">Greenshift</a><a href="tokyo.html" title="Tokyo Kargo">Tokyo Kargo</a></div><select id="lang" aria-label="Language"></select><a class="home-btn" href="index.html">← Ana Menüye Geri Dön</a></nav>
   <div id="intro"><h1>Aynı Beş Dakika</h1><p id="msg">Aynı beş dakika, dört tanık. Üçü bir cinayet gördü. Dördüncüsü pastayı taşıyordu.</p><button id="start" disabled>İzle</button></div>
   <div id="end"><button id="again" hidden>Baştan izle</button><a id="next" href="mekik.html">Sonraki bölüm</a></div>
 </div>
@@ -253,6 +253,7 @@ const BES_SES = ({ calgi, kayFx, kayNota }) => {
    Kullanım: const M = await MOTOR25({ assets, SETS, ITEMS, dur }); ... return M.bitir(SCENES, { kapak, nota, kart })
    Kurallar aynıdır: haritadan kopyalanan film setleri, 22° lens, glide + 4 yön, 2B piksel eşyalar, konuşmada zemin yok.
    Pozlama: sete kis (genel parlaklık, 1 = eski) ve hale (ışık taşması, 1 = eski) yazılır; beyazlayan sahne böyle kısılır, renk ve ışık yönü değişmez.
+   Hareketli kamera: draw içinde R.cam = { tx, ty, tz, dist, tilt, yaw, fov, roll } (açılar radyan) o karenin kamerasını ezer; sahneye sert: true yazılırsa kararmadan kesilir; kart, sahne noktasını ekrana çeviren yer(x, y, z) alır.
    Yeni: build satırında boşluk (' ') zemin koymaz, arkasında uzay görünür; bitir(SCENES, { yazi }) filmi oynatıcının istediği biçimde döndürür. */
 const MOTOR25 = async ({ assets: VARLIK, SETS, ITEMS, dur: DUR }) => {
   const $ = (id) => document.getElementById(id);
@@ -766,8 +767,9 @@ const MOTOR25 = async ({ assets: VARLIK, SETS, ITEMS, dur: DUR }) => {
   const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
   const norm = (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
   const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-  const mLook = (e, tg) => {
-    const z = norm(sub(e, tg)), x = norm(cross([0, 1, 0], z)), y = cross(z, x);
+  const mLook = (e, tg, yat = 0) => {                                          // yat: ufkun eğimi (radyan)
+    const z = norm(sub(e, tg)), x0 = norm(cross([0, 1, 0], z)), y0 = cross(z, x0), c = Math.cos(yat), s = Math.sin(yat);
+    const x = x0.map((v, i) => v * c + y0[i] * s), y = y0.map((v, i) => v * c - x0[i] * s);
     return { m: [x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -dot(x, e), -dot(y, e), -dot(z, e), 1], right: x };
   };
   const mMul = (A, B) => {
@@ -905,7 +907,8 @@ const MOTOR25 = async ({ assets: VARLIK, SETS, ITEMS, dur: DUR }) => {
     const sh = sc.shots.findLast((s) => lt >= s[0]) || sc.shots[0], cam = camAt(sh[2], lt - sh[0]);
     const R = { amb: [0.46, 0.48, 0.56], tint: [1, 1, 1], kara: 0, flash: 0, shake: 0, punch: 0, red: 0, lava: 0 };
     sc.draw(lt, t, R);
-    const fade = ss(0, 0.35, lt) * (1 - ss(sc.dur - 0.3, sc.dur, lt)) * (1 - ss(DUR - 1.8, DUR, t)) * (1 - R.kara);
+    if (R.cam) Object.assign(cam, R.cam);
+    const fade = (sc.sert ? 1 : ss(0, 0.35, lt) * (1 - ss(sc.dur - 0.3, sc.dur, lt))) * (1 - ss(DUR - 1.8, DUR, t)) * (1 - R.kara);
 
     gl.bindBuffer(gl.ARRAY_BUFFER, dOp.vbo); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(vOp), gl.DYNAMIC_DRAW);
     gl.bindBuffer(gl.ARRAY_BUFFER, dBk.vbo); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(vBk), gl.DYNAMIC_DRAW);
@@ -1004,7 +1007,8 @@ const MOTOR25 = async ({ assets: VARLIK, SETS, ITEMS, dur: DUR }) => {
     // Filmin kendi kartları (kapanış, tur raporu)
     if (kart) {
       const txt = (s, x, y, px, col, w = 700, al = 'center', a = 1) => { g.save(); g.globalAlpha = a; g.textAlign = al; g.textBaseline = 'middle'; g.font = `${w} ${Math.max(12, Math.round(px * u))}px Verdana,Geneva,sans-serif`; g.lineJoin = 'round'; g.lineWidth = Math.max(3.5, px * 0.11 * u); g.strokeStyle = '#07070df2'; g.strokeText(s, x * W, y * H); g.fillStyle = col; g.fillText(s, x * W, y * H); g.restore(); };
-      kart({ t, g, u, W, H, txt });
+      const yer = (x, y, z) => { const w = x * vp[3] + y * vp[7] + z * vp[11] + vp[15]; return w > 0.1 ? [((x * vp[0] + y * vp[4] + z * vp[8] + vp[12]) / w * 0.5 + 0.5) * W, (0.5 - (x * vp[1] + y * vp[5] + z * vp[9] + vp[13]) / w * 0.5) * H] : null; };
+      kart({ t, g, u, W, H, txt, yer });
     }
   }
 
@@ -1012,7 +1016,7 @@ const MOTOR25 = async ({ assets: VARLIK, SETS, ITEMS, dur: DUR }) => {
   function renderAt(t) {
     const S = buildScene(t);
     const { cam } = S, { statOp, statAl, tLM } = S.stage;
-    const look = mLook([cam.x, cam.y, cam.z], [cam.tx, cam.ty, cam.tz]);
+    const look = mLook([cam.x, cam.y, cam.z], [cam.tx, cam.ty, cam.tz], cam.roll);
     const vp = mMul(mPersp(cam.fov * Math.PI / 180, W / H, 0.2, 220), look.m);
     VP = vp;
 
@@ -1397,7 +1401,7 @@ const FILM = async () => {
 };
 </script>
 <script>
-const HAS_SNEEZE = false, LANG_LIST = [["tr","Türkçe"]], I18N_DATA = {"tr":{"dir":"ltr","ui":{"play":"Oynat","pause":"Duraklat","prep":"Ses hazırlanıyor","mute":"Sesi kapat","unmute":"Sesi aç","full":"Tam ekran","watch":"İzle","again":"Baştan izle","next":"Sonraki bölüm","sec":"sn","ovLabel":"Animasyon","barLabel":"Zaman","navLabel":"Bölümler","langLabel":"Dil","webglErr":"Bu tarayıcı WebGL2 açamadı. Güncel Chrome, Edge veya Firefox ile dene.","foot":"Harita ve sprite'lar: <a href=\"https://github.com/SadSeal5/PsychonautStationMy\">PsychonautStationMy</a> (CC BY-SA 3.0). MetaStation 2.5D motoru üzerinde koşar. Müzik bu hikâye için kodla üretildi.","sneeze":"Hapşırma sesi: InspectorJ, <a href=\"https://freesound.org/s/352177/\">CC BY 4.0</a>."},"meta":{"title":"Aynı Beş Dakika","role":"Beş Dakika","desc":"Aynı beş dakika, dört tanık. Üçü bir cinayet gördü. Dördüncüsü pastayı taşıyordu.","intro":"Aynı beş dakika, dört tanık. Üçü bir cinayet gördü. Dördüncüsü pastayı taşıyordu."},"nav":{"vardiya.html":["11454. Vardiya Raporu","11454. Vardiya"],"kurator.html":["Cuckold Hikayesi","Küratör ve Medbay"],"kahraman.html":["Bizi Joseph Warton Kurtardı","Kahraman"],"kahve.html":["Kahve Makinesi","Kahve"],"tur.html":["Asistanın Turu","Tur"],"bes.html":["Aynı Beş Dakika","Beş Dakika"],"mekik.html":["Mekik Çağrıldı","Mekik"],"greenshift.html":["Greenshift","Greenshift"]}}};
+const HAS_SNEEZE = false, LANG_LIST = [["tr","Türkçe"]], I18N_DATA = {"tr":{"dir":"ltr","ui":{"play":"Oynat","pause":"Duraklat","prep":"Ses hazırlanıyor","mute":"Sesi kapat","unmute":"Sesi aç","full":"Tam ekran","watch":"İzle","again":"Baştan izle","next":"Sonraki bölüm","sec":"sn","ovLabel":"Animasyon","barLabel":"Zaman","navLabel":"Bölümler","langLabel":"Dil","webglErr":"Bu tarayıcı WebGL2 açamadı. Güncel Chrome, Edge veya Firefox ile dene.","foot":"Harita ve sprite'lar: <a href=\"https://github.com/SadSeal5/PsychonautStationMy\">PsychonautStationMy</a> (CC BY-SA 3.0). MetaStation 2.5D motoru üzerinde koşar. Müzik bu hikâye için kodla üretildi.","sneeze":"Hapşırma sesi: InspectorJ, <a href=\"https://freesound.org/s/352177/\">CC BY 4.0</a>."},"meta":{"title":"Aynı Beş Dakika","role":"Beş Dakika","desc":"Aynı beş dakika, dört tanık. Üçü bir cinayet gördü. Dördüncüsü pastayı taşıyordu.","intro":"Aynı beş dakika, dört tanık. Üçü bir cinayet gördü. Dördüncüsü pastayı taşıyordu."},"nav":{"vardiya.html":["11454. Vardiya Raporu","11454. Vardiya"],"kurator.html":["Cuckold Hikayesi","Küratör ve Medbay"],"kahraman.html":["Bizi Joseph Warton Kurtardı","Kahraman"],"kahve.html":["Kahve Makinesi","Kahve"],"tur.html":["Asistanın Turu","Tur"],"bes.html":["Aynı Beş Dakika","Beş Dakika"],"mekik.html":["Mekik Çağrıldı","Mekik"],"greenshift.html":["Greenshift","Greenshift"],"tokyo.html":["Tokyo Kargo","Tokyo Kargo"]}}};
 </script>
 <script>
 'use strict';

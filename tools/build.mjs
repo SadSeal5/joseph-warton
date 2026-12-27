@@ -51,6 +51,8 @@ const FILMS = {
     search: "Space Station 13 sprite'larıyla yapılmış 2.5D komedi. Yerdeki bir muz kabuğundan başlayan zincir bütün istasyonu mekiğe koşturur. Tarayıcıda oynar." },
   'greenshift.html': { page: 'joseph/page.html', ep: 'greenshift', gunluk: true, path: 'greenshift.html', image: 'onizleme-greenshift.png', diller: ['tr'], foot: FOOT25, js: [...HARITA, 'greenshift/assets', SES25, 'greenshift/sound', 'film25/motor', 'film25/ucleme', 'film25/kurgu', 'greenshift/film', ...OYNAT25],
     search: "Space Station 13 sprite'larıyla yapılmış 2.5D kara komedi. Hiçbir şeyin olmadığı bir vardiya, her şeyi yasaklayan bir güvenlik ve bardağına bakan bir bar. Tarayıcıda oynar." },
+  'tokyo.html': { page: 'joseph/page.html', ep: 'tokyo', gunluk: true, path: 'tokyo.html', image: 'onizleme-tokyo.png', diller: ['tr'], foot: FOOT25, js: [...HARITA, 'tokyo/assets', SES25, 'tokyo/sound', 'film25/motor', 'film25/ucleme', 'tokyo/film', ...OYNAT25],
+    search: "Space Station 13 sprite'larıyla yapılmış 2.5D drift komedisi. V8 motorlu golf arabası, altmış saniyelik bir teslimat ve kargocuyu en büyük tehdit sayan bir yapay zekâ. Tarayıcıda oynar." },
   'vardiya.html': { page: 'joseph/page.html', path: 'vardiya.html', image: 'onizleme-vardiya.png', diller: ['tr'], foot: FOOT25, js: [...HARITA, 'vardiya/assets', SES25, 'vardiya/sound', 'vardiya/film', ...OYNAT25],
     meta: { title: '11454. Vardiya Raporu', role: '11454. Vardiya', desc: '2556, 13 Aralık. Kavgalar, kitap çılgınlığı, Supermadde faciası, uzaylılarla Irish beer, Lavaland palyaçosu ve Malf AI.', intro: 'Kaptan Therius deftere "sakin bir vardiya" yazdı. Sonra biri mutfaktan bir domates aldı.' },
     search: "Space Station 13 sprite'larıyla yapılmış 204 saniyelik 2.5D film: 11454. vardiyanın günlük raporu. Tarayıcıda oynar." },
@@ -71,7 +73,7 @@ const LANG_LIST = ACTIVE_LANGS.map((c) => [c, PACKS[c].name]);
 const TR = PACKS.tr;
 
 const EPS = Object.entries(FILMS).filter(([, f]) => f.ep && !f.taslak && !f.gunluk);
-const EPS25 = Object.entries(FILMS).filter(([, f]) => f.meta && !f.gunluk).concat(['kahraman.html', 'kahve.html', 'tur.html', 'bes.html', 'mekik.html', 'greenshift.html'].map((n) => [n, FILMS[n]]));   // seriye girmeyen filmlerin menüsü
+const EPS25 = Object.entries(FILMS).filter(([, f]) => f.meta && !f.gunluk).concat(['kahraman.html', 'kahve.html', 'tur.html', 'bes.html', 'mekik.html', 'greenshift.html', 'tokyo.html'].map((n) => [n, FILMS[n]]));   // seriye girmeyen filmlerin menüsü
 const listOf = (name) => (FILMS[name].meta || FILMS[name].gunluk ? EPS25 : EPS);
 const metaOf = (P, name, f) => f?.meta || P.meta[name] || P.meta[f?.metaKey || FILMS[name]?.metaKey];
 const nav = (name) => listOf(name).map(([n, f]) => { const m = metaOf(TR, n, f); return `<a href="${n}" title="${m.title}"${n === name ? ' aria-current="page"' : ''}>${m.role}</a>`; }).join('');
