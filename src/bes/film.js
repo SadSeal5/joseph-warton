@@ -9,7 +9,7 @@ const FILM = async () => {
   const M = await MOTOR25({ assets: TUR_ASSETS, SETS, ITEMS: UC_ITEMS, dur: DUR });
   if (!M) return null;
   const { clamp, lerp, ss, hit, hash, vBB, vFlat, vShadow, vGlow, tell, glide, drawItem, beam, burst, SPARK, person, sip, airlock, yuz, esya, hud } = M;
-  const { C, kabuk, gozler, vurus, duman, oda, balik } = UCLEME(M);
+  const { C, kabuk, gozler, masada, vurus, duman, oda, balik } = UCLEME(M);
   const SOS = [[0.8, 0.08, 0.1], [0.6, 0.04, 0.08], [0.95, 0.2, 0.2]], RENK = [[1, 0.36, 0.32], [1, 0.85, 0.42], [0.5, 0.88, 0.5], [0.44, 0.85, 1], [1, 0.48, 0.82]];
   const saat = (dk, tanik) => { hud('SAAT  08.0' + clamp(Math.floor(dk), 0, 5), '#ffd86b'); if (tanik) hud('TANIK  ' + tanik, '#ffffff'); };
   const pal = (kirli, p, t, o = {}) => person({ who: kirli ? 'palK' : 'pal', ...p, t, ...o });
@@ -26,7 +26,7 @@ const FILM = async () => {
   // --- 08.01 BAR: çilek sosu (patlama u = 3)
   const PATLA = 3.0;
   const bar = (u, t, R) => {
-    const kir = u > PATLA; vBB('it_pasta', 104.35, 82.45, { y: 0.5, s: 0.78, e: 0.25 });
+    const kir = u > PATLA; masada('it_pasta', 104.35, 82.45, 0.78, { e: 0.25 });
     person({ who: kir ? 'palK' : 'pal', x: 103.5, z: 81.35, dir: 's', t, item: u < PATLA + 0.4 ? 'sos' : 'bicak', ang: u < PATLA + 0.4 ? -150 * ss(1.2, 1.8, u) : 8, lift: 0.22, shake: u > 2.0 && u < PATLA + 1.2 ? 0.02 : 0 });
     burst(u, PATLA, 103.3, 0.95, 81.6, 60, SOS, { v: 4.2, up: 2.6, size: 0.7, life: 1.2 }); R.punch = Math.max(R.punch, hit(u, PATLA, 5) * 0.08);
     if (kir) { const k = ss(PATLA, PATLA + 0.2, u); [[-0.9, 0.35, 0.6], [0.5, 0.62, 0.45], [1.7, 0.2, 0.36], [-0.2, 0.75, 0.3]].forEach(([a, b, r]) => vFlat('leke0', 103.4 + a - r * k, 82.0 + b * 0.6 - r * 0.45 * k, 103.4 + a + r * k, 82.0 + b * 0.6 + r * 0.45 * k, 0.6, { alpha: true, a: 0.9, tint: [0.75, 0.1, 0.12] })); }
@@ -53,7 +53,7 @@ const FILM = async () => {
   const SAPKA = (who, i, x, z, d) => { if (who !== 'bereli' && who !== 'sigara') vBB('parti_' + d, x, z + 0.03, { y: 0.02, s: 1.12, tint: RENK[i % 5].map((v) => v * 1.5), e: 0.2 }); };
   const davetliler = (t, o = {}) => DAVET.forEach(([who, x, z, d], i) => { const zip = o.zip ? Math.abs(Math.sin(t * 9 + i)) * 0.1 : 0, D = o.dir || d; person({ who, x, z, dir: D, t, y: zip, hat: who === 'sigara' ? null : 0, ...(who === 'pembe' && o.korna ? { item: 'duduk', ang: 90, lift: 0.3, thrust: -0.05 } : {}) }); SAPKA(who, i, x, z, D); });
   const suslu = (t, k = 1) => { yuz('flama', 23.1, 28.1, 0.55, 1.36, 12.04, { alpha: true, e: 0, tint: [0.62, 0.6, 0.58] }); [[21.9, 12.5], [22.6, 12.35], [23.0, 12.9], [28.2, 12.6], [28.7, 12.35], [29.3, 12.6]].forEach(([x, z], i) => vBB('balon' + i, x + Math.sin(t * 0.9 + i) * 0.05, z, { y: 0.36 + Math.sin(t * 1.3 + i * 2) * 0.05, s: 1.1 * k, e: 0.2 })); vBB('hediye1', 28.9, 13.2, { s: 0.9 }); vBB('hediye2', 27.35, 13.55, { s: 0.8 }); };
-  const masa = () => vBB('it_pasta', 26.5, 13.5, { y: 0.36, s: 0.8, e: 0.2 });
+  const masa = () => masada('it_pasta', 26.5, 13.5, 0.8, { e: 0.2 });
 
   const SCENES = [
     // 1 — GÜVENLİK: bir cinayetin izinde

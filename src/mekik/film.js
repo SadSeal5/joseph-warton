@@ -5,8 +5,8 @@ const FILM = async () => {
   const SETS = UC_SEC('yatak', 'yatakAcik', 'koridor', 'revir', 'kopru', 'liman', 'mekik'), DUR = 167;
   const M = await MOTOR25({ assets: TUR_ASSETS, SETS, ITEMS: UC_ITEMS, dur: DUR });
   if (!M) return null;
-  const { clamp, lerp, ss, hit, hash, vBB, vShadow, vGlow, tell, glide, beam, burst, SPARK, person, sip, cup, airlock, yuz, esya, hud } = M;
-  const { C, balik, amip, kabuk, duman, oda, YDUY, uz } = UCLEME(M);
+  const { clamp, lerp, ss, hit, hash, vBB, vFlat, vShadow, vGlow, tell, glide, beam, burst, SPARK, person, sip, cup, airlock, yuz, esya, hud } = M;
+  const { C, balik, amip, kabuk, masada, duman, oda, YDUY, uz } = UCLEME(M);
   const YESIL = [[0.65, 1, 0.25], [0.45, 0.75, 0.15], [0.85, 1, 0.4]];
   // Zincir sayacı: her çarpma bir halka
   const HALKA = { yatak: [5.6], koridor: [2.6, 4.0, 6.2, 8.6], revir: [6.6, 9.8, 10.0], kopru: [3.6, 13.4], liman: [9.6, 11.0, 16.4] };
@@ -86,8 +86,8 @@ const FILM = async () => {
       draw(lt, t, R) {
         sayac('kopru', lt, '08.30'); const BAS = 13.4, AL = 17.2, kz = 72.5; esya(`ai${Math.floor(t * 5) % 5}`, 77.4, 71.4, 1.15, { e: 0.5, y: 0.1 }); vGlow(77.4, 0.7, 71.5, 0.9, [0.4, 0.85, 1], 0.24);
         if (lt > BAS) R.red = 0.2 * Math.max(0, Math.sin(t * 5)); const bas = lt > BAS && lt < AL;
-        vBB('it_eldiven', 81.28, 71.42, { y: 0.24, s: 0.6, e: 0.4 }); vBB('dugme', 81.78, 71.66, { y: 0.36, s: 0.56, e: bas ? 0.9 : 0.35 }); vGlow(81.78, 0.48, 71.7, bas ? 0.5 : 0.28, [1, 0.15, 0.1], bas ? 0.55 : 0.22);
-        if (bas) { vBB('it_kahve', 81.8, 71.78, { y: 0.44, s: 0.5, e: 0.3 }); M.steam(81.8, 0.86, 71.8, t, 0.8); }
+        masada('it_eldiven', 81.29, 71.46, 0.5, { e: 0.4 }); yuz('px', 81.51, 81.95, 0.5, 0.545, 71.8, { tint: [0.1, 0.1, 0.13] }); vFlat('dugme', 81.51, 71.48, 81.95, 71.8, 0.545, { e: bas ? 0.9 : 0.35 }); vGlow(81.73, 0.56, 71.7, bas ? 0.5 : 0.28, [1, 0.15, 0.1], bas ? 0.55 : 0.22);
+        if (bas) { masada('it_kahve', 81.73, 71.68, 0.5, { h: 0.045, e: 0.3 }); M.steam(81.73, 0.8, 71.7, t, 0.8); }
         const c = glide(lt, [[1.4, 86.8, 73.6, 'w'], [3.6, 82.62, 72.35, 'w'], [8.0, 82.62, 72.35, 'w'], [9.8, 85.9, 73.4, 'e'], [11.2, 88.6, 73.6, 'e']]); if (lt > 1.4 && lt < 11.2) { esya('ofis', c.x, c.z, 1); person({ who: 'capB', x: c.x, z: c.z + 0.04, dir: lt < 3.4 ? ['w', 's', 'e', 'n'][Math.floor(lt * 7) % 4] : c.dir, t, e: 0.34, noShadow: true }); }
         const j = glide(lt, [[9.0, 87.4, 73.6, 'w'], [11.4, 82.55, 72.2, 'w'], [18.0, 82.55, 72.2, 'w'], [20.8, 87.6, 73.6, 'e']]), el = lt > BAS - 0.5 && lt < BAS + 0.3 || lt > AL - 0.3 && lt < AL + 0.1; if (lt > 9 && lt < 20.9) { if (bas || lt > AL && lt < AL) person({ who: 'joe', x: j.x, z: j.z, dir: lt > BAS + 1 && lt < AL - 0.4 ? 's' : 'w', t, shake: 0.016 }); else cup({ who: 'joe', x: j.x - (el ? 0.12 : 0), z: j.z, dir: j.dir, shake: 0.012 }, 'kahve', t, 0); }
         const bak = lt < 3.4 ? 0 : lt < 8.6 ? 1 : lt < 18.4 ? 2 : 3; person({ who: 'kpt', x: 79.45, z: kz, dir: bak === 1 || bak === 3 ? 'e' : bak === 2 ? 'w' : lt > 1.6 ? 'e' : 's', t, shake: bak === 3 ? 0.02 : 0 }); person({ who: 'hop', x: 80.55, z: kz + 0.05, dir: bak === 1 ? 'e' : bak === 2 ? 'w' : lt > 20.6 ? 'w' : lt > 1.8 ? 'w' : 's', t, ph: 2 });

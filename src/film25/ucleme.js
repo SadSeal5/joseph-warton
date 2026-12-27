@@ -49,6 +49,9 @@ const UCLEME = (M) => {
   const balik = (x, z, dir, t, o = {}) => { const y = (o.y ?? 0.32) + Math.sin(t * 5 + (o.ph || 0)) * 0.06; if (!o.uzay) vShadow(x, z, 0.4, 0.4); vBB(`carp_${dir}${Math.floor(t * 7 + (o.ph || 0)) % 3}`, x, z, { y, s: o.s || 1, e: 0.22, rot: o.rot }); };
   const amip = (n, x, z, t, s = 1, ph = 0) => { if (s <= 0.02) return; vShadow(x, z, 0.5 * s, 0.5); vBB(`${n}${Math.floor(t * 7 + ph) % 6}`, x, z, { s: s * (1 + Math.sin(t * 3 + ph) * 0.03), e: 0.3 }); };
   const kabuk = (x, z) => vBB('it_kabuk', x, z, { s: 0.62, y: -0.16, e: 0.2 });
+  // Masanın üstünde duran eşya: masa yüzeyi 0.5'tedir; sprite'ın altındaki boş satırlar düşülür ki eşya ne gömülsün ne havada kalsın. h: masadan yüksekliği
+  const ALT = { it_eldiven: 9, it_pasta: 8, it_kahve: 8 };
+  const masada = (n, x, z, s, o = {}) => vBB(n, x, z, { ...o, s, y: 0.503 + (o.h || 0) - ALT[n] / 32 * s * M.YS });
   // Karanlıkta parlayan gözler: sprite'ın kendi göz piksellerinin üstüne, piksel boyunda. [sütun, satır]; listede olmayan herkes 14 ve 16. sütun, 6. satır
   const GOZ = { pembe: [[16, 6]], sigara: [[13, 7], [14, 7], [16, 7], [17, 7]] };
   const gozler = (who, x, z, y = 0) => { const k = 1.12 / 32; for (const [c, r] of GOZ[who] || [[14, 6], [16, 6]]) vBB('px', x + (c - 15.5) * k, z + 0.05, { y: y + (31 - r) * k * M.YS + 0.042, s: 0.28, e: 1.2, tint: [0.8, 1.2, 1.1] }); };
@@ -68,5 +71,5 @@ const UCLEME = (M) => {
     R.red = Math.max(R.red, k * (0.35 + 0.35 * Math.max(0, Math.sin(t * 6))));
   };
   const mumlar = (t, son) => { for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283 + 0.5, x = 64.2 + Math.cos(a) * 1.75, z = 141.95 + Math.sin(a) * 1.0; if (son(i)) vBB('mumS', x, z, { s: 1 }); else { vBB(`mum${Math.floor(t * 8 + i * 2) % 6}`, x, z, { s: 1, e: 0.9 }); vGlow(x, 0.34, z + 0.02, 0.34 + Math.sin(t * 11 + i * 3) * 0.03, [1, 0.6, 0.25], 0.42); } } };
-  return { C, GOREV, ist, uz, cem, balik, amip, kabuk, gozler, vurus, duman, govde, YDUY, oda, kristal, mumlar };
+  return { C, GOREV, ist, uz, cem, balik, amip, kabuk, gozler, masada, vurus, duman, govde, YDUY, oda, kristal, mumlar };
 };

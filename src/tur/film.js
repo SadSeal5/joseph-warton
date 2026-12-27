@@ -8,7 +8,7 @@ const FILM = async () => {
   if (!M) return null;
   const { clamp, lerp, ss, hit, hash, vBB, vFlat, vShadow, vGlow, tell, glide, drawItem, beam, burst, SPARK, person, sip, steam, cup, airlock, yuz, esya, hud } = M;
 
-  const { C, GOREV, ist, uz, cem, balik, amip, kabuk, vurus, duman, govde, YDUY, oda, kristal, mumlar } = UCLEME(M);
+  const { C, GOREV, ist, uz, cem, balik, amip, kabuk, masada, vurus, duman, govde, YDUY, oda, kristal, mumlar } = UCLEME(M);
 
   const SCENES = [
     // 1 — YATAKHANE: ampul gitmiş
@@ -195,7 +195,7 @@ const FILM = async () => {
       draw(lt, t, R) {
         const kap = 30.8, kor = lt > kap; ist(lt < kap ? 41 : 19); if (kor) { R.amb = [0.13, 0.14, 0.22]; R.tint = [0.8, 0.85, 1.05]; R.red = 0.16 * Math.max(0, Math.sin(t * 3)); } else R.red = 0.14 * Math.max(0, Math.sin(t * 4));
         const kap3 = lt > kap + 0.9; esya(kap3 ? 'aiO' : `ai${Math.floor(t * 5) % 5}`, 77.4, 71.4, 1.15, { e: kap3 ? 0.1 : 0.5, y: 0.1 }); if (!kap3) vGlow(77.4, 0.7, 71.5, 0.9, [0.4, 0.85, 1], kor ? 0.5 * (1 - (lt - kap) / 0.9) : 0.24);
-        if (lt < 23.6) vBB('it_eldiven', 81.5, 71.5, { y: 0.24, s: 0.72, e: 0.4 });
+        if (lt < 23.6) masada('it_eldiven', 81.5, 71.5, 0.72, { e: 0.4 });
         yuz(kor ? 'anh0' : 'anh1', 85.64, 85.88, 0.64, 1.0, 71.03, { e: kor ? 0.15 : 0.6 });
         const p = glide(lt, [[0, 85.5, 76.2, 'n'], [8.8, 85.5, 76.2, 'n'], [10.2, 85.4, 73.2, 'n'], [11.6, 82.55, 72.7, 'w'], [24.8, 82.55, 72.7, 'w'], [26.0, 85.3, 72.7, 'e'], [26.8, 85.3, 71.75, 'n'], [27.2, 85.32, 71.7, 'e'], [31.4, 85.32, 71.7, 'e'], [32.4, 85.4, 73.3, 's'], [34, 85.5, 76.2, 's']]);
         const al = lt > 22.8 && lt < 23.8; if (lt < kap + 3) cem('cemB', { x: p.x, z: p.z, dir: p.dir }, t, lt >= 23.6 ? { item: 'eldiven', ang: 0, lift: 0.14 } : { lean: al ? 0.1 : 0 });
