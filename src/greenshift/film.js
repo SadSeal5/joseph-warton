@@ -1,14 +1,14 @@
 'use strict';
 /* Greenshift: tehdidi olmayan bir vardiya. Güvenlik her şeyi yasaklar, mürettebat barda bardağına bakar; sıkıntıdan ölen bile aynı vardiyaya uyandırılır.
-   Silah hiç gösterilmez: ses kadrajın dışından gelir, barda kimse kımıldamaz. Son patlama şampanyadır.
+   Bardaki silah sesleri kadrajın dışından gelir, kimse kımıldamaz; revirde kargocu silahı çantasından çıkarır, patlama anında kamera paramediğe geçer (kan ve yara gösterilmez). Son patlama şampanyadır.
    Motor: src/film25/motor.js, koridor/revir/köprü: src/film25/ucleme.js, bar bu filmin setidir, ses: src/greenshift/sound.js */
 const FILM = async () => {
-  const DUR = 188.9, TZ = 14, OZ = 13.78;                       // tezgâhın karesi ve oturanların hizası
+  const DUR = 193.1, TZ = 14, OZ = 13.78;                       // tezgâhın karesi ve oturanların hizası
   const bar = { rgn: [15, 43, 6, 24], cut: 17, saydam: 0.35, empty: true, build: { x: 19, z: 11, floor: 's12', core: [0, 0, 0, 0, 's12'], props: [],
     rows: ['###########PPPP#####', '#..................#', '#..................#', '#..................#', '#..................#', '#..................#', '####################'] },
     table: [22, 23, 24, 25, 26, 27, 28, 29].map((x) => [x, TZ, `tb_reinf_${x === 22 ? 4 : x === 29 ? 8 : 12}`]), boost: [[23.6, 13.4, 5.5, '#ffc48c', 0.75], [28.2, 13.4, 5.5, '#ffc48c', 0.75], [34.2, 14, 5.5, '#ffd9b0', 0.7], [26, 16, 5, '#cfe0ff', 0.3]] };
   const SETS = { ...UC_SEC('koridor', 'revir', 'kopru'), bar };
-  const ITEMS = { ...UC_ITEMS, korna: { n: 'it_korna', g: [25, 25], ax: -45, s: 0.8 }, kutu: { n: 'it_kutu', g: [15.5, 12], ax: 0, s: 0.62 }, sam: { n: 'it_sam', g: [16.5, 14], ax: 0, s: 0.72 }, samA: { n: 'it_samA', g: [16.5, 14], ax: 0, s: 0.72 }, kalkan: { n: 'it_kalkan', g: [16, 16], ax: 0, s: 1.15 } };
+  const ITEMS = { ...UC_ITEMS, korna: { n: 'it_korna', g: [25, 25], ax: -45, s: 0.8 }, kutu: { n: 'it_kutu', g: [15.5, 12], ax: 0, s: 0.62 }, sam: { n: 'it_sam', g: [16.5, 14], ax: 0, s: 0.72 }, tab: { n: 'it_tab', g: [9.5, 20], ax: 90, fl: 1, s: 0.62 }, samA: { n: 'it_samA', g: [16.5, 14], ax: 0, s: 0.72 }, kalkan: { n: 'it_kalkan', g: [16, 16], ax: 0, s: 1.15 } };
   for (const k of ['vek', 'galen', 'pal', 'c7', 'c4', 'kar', 'sam', 'kpt']) ITEMS['b_' + k] = { n: 'ic_' + k, g: [5, 9], ax: 0, s: 0.62 };
   const M = await MOTOR25({ assets: GS_ASSETS, SETS, ITEMS, dur: DUR });
   if (!M) return null;
@@ -101,16 +101,20 @@ const FILM = async () => {
       } },
 
     // 4 — REVİR: aynı vardiya
-    { id: 'revir', dur: 17.0, card: ['REVİR · 14.11', 'GERİ DÖNÜŞ'], shots: [
-      [0, 'revir', [[0, 54.7, 0.76, 110.3, 6.4, 25, -2], [3.0, 54.5, 0.68, 110.5, 6.1, 23, 0], [17.0, 54.4, 0.7, 110.5, 5.7, 23, 0]]],
+    { id: 'revir', dur: 21.2, card: ['REVİR · 14.11', 'GERİ DÖNÜŞ'], shots: [
+      [0, 'revir', [[0, 54.7, 0.76, 110.3, 6.4, 25, -2], [3.0, 54.5, 0.68, 110.5, 6.1, 23, 0], [13.8, 54.4, 0.7, 110.5, 5.8, 23, 0]]],
+      [13.8, 'revir', [[0, 53.85, 0.86, 110.8, 4.4, 20, 0], [2.8, 53.95, 0.9, 110.8, 3.8, 19, 0]]],
+      [16.6, 'revir', [[0, 55.75, 0.98, 110.9, 3.2, 18, 0], [2.4, 55.75, 0.98, 110.9, 3.0, 18, 0]]],
+      [19.0, 'revir', [[0, 54.3, 0.6, 110.7, 6.0, 25, 0], [2.2, 54.3, 0.6, 110.7, 5.7, 25, 0]]],
     ],
       draw(lt, t, R) {
-        const Z = 1.3, kal = ss(2.0, 2.5, lt); pano('14.11', lt > 13.0 ? 184 : 183); vShadow(54.2, 110.55, 0.6); vBB('bed', 54.2, 110.3, { s: 1.15, y: 0.0 });
-        person({ who: 'kar', x: 54.3, z: lerp(110.45, 110.95, kal), dir: lt < 10.2 ? kal < 1 ? 's' : 'e' : 'w', t, rot: kal < 1 ? 1.5 * (1 - kal) : 0, y: lerp(-0.02, 0, kal) + 0.12 * hit(lt, Z, 5), white: lt > Z && lt < Z + 0.4 && Math.sin(t * 60) > 0, noShadow: kal < 1 });
+        const Z = 1.3, B = 16.6, kal = ss(2.0, 2.5, lt), ol = lt > B, cik = ss(14.6, 14.9, lt), kaf = ss(15.6, 16.2, lt); pano('14.11', lt > 20.0 ? 185 : lt > 13.0 ? 184 : 183); vShadow(54.2, 110.55, 0.6); vBB('bed', 54.2, 110.3, { s: 1.15, y: 0.0 });
+        if (ol) person({ who: 'kar', x: 54.35, z: 111.35, dir: 's', t, rot: 1.5, y: -0.3 }); else person({ item: cik > 0 ? 'tab' : null, ang: lerp(lerp(150, 20, cik), -90, kaf), lift: lerp(lerp(-0.22, 0.05, cik), 0.52, kaf), thrust: 0.14 * kaf, who: 'kar', x: 54.3, z: lerp(110.45, 110.95, kal), dir: lt < 10.2 ? kal < 1 ? 's' : 'e' : lt < 14.0 ? 'w' : 's', t, rot: kal < 1 ? 1.5 * (1 - kal) : 0, y: lerp(-0.02, 0, kal) + 0.12 * hit(lt, Z, 5), white: lt > Z && lt < Z + 0.4 && Math.sin(t * 60) > 0, noShadow: kal < 1 });
         person({ who: 'mahsul', x: 55.5, z: 110.95, dir: 'w', t, item: lt < 2.2 ? 'kasik' : 'olcer', ang: 0, lift: 0.08, thrust: 0.25 * hit(lt, Z, 3) }); esya('sok', 56.4, 110.4, 0.62); burst(lt, Z, 54.5, 0.6, 110.6, 18, SPARK, { v: 3, life: 0.7 }); R.flash = hit(lt, Z, 7) * 0.25;
-        const g = glide(lt, [[9.6, 50.2, 111.0, 'e'], [10.6, 53.1, 111.0, 'e']]); if (lt > 9.6) person({ who: 'guv', x: g.x, z: g.z, dir: 'e', t, item: lt > 12.9 ? 'fis' : 'defter', ang: 0, lift: 0.06 });
+        const g = glide(lt, [[9.6, 50.2, 111.0, 'e'], [10.6, 53.1, 111.0, 'e']]); if (lt > 9.6) person({ who: 'guv', x: g.x, z: g.z, dir: 'e', t, item: lt > 12.9 && lt < 19 ? 'fis' : 'defter', ang: 0, lift: 0.06 });
         tell('HAZIR!', 55.55, 110.6, 0.4, 1.6, lt, C.mah); tell('Neredeyim?', 54.2, 110.55, 2.6, 3.8, lt, C.kar); tell('Aynı vardiyadasın.', 55.55, 110.6, 4.0, 5.5, lt, C.mah); tell('Saat?', 54.2, 110.55, 5.7, 6.7, lt, C.kar); tell('14.11.', 55.55, 110.6, 6.9, 8.1, lt, C.mah); tell('...Hayır.', 54.2, 110.55, 8.6, 10.0, lt, C.kar);
-        tell('İzinsiz ölmüşsün.', g.x, g.z, 10.6, 12.1, lt, C.guv); tell('Beş yüz kredi.', g.x, g.z, 12.3, 13.6, lt, C.guv); tell('Param yok.', 54.2, 110.55, 13.8, 14.9, lt, C.kar); tell('Çalışır ödersin.', g.x, g.z, 15.1, 16.7, lt, C.guv);
+        tell('İzinsiz ölmüşsün.', g.x, g.z, 10.6, 12.1, lt, C.guv); tell('Beş yüz kredi.', g.x, g.z, 12.3, 13.6, lt, C.guv); PATLAMA(lt, B, R, 0.9);
+        tell('Ruhsatı var mı?', g.x, g.z, 14.9, 16.4, lt, C.guv, 1.42); tell('Daha yeni uyandırmıştım.', 55.5, 110.95, 17.3, 18.9, lt, C.mah, 1.45); tell('...Bin kredi.', g.x, g.z, 19.3, 20.8, lt, C.guv);
       } },
 
     // 5 — KÖPRÜ: gerekçe yok
@@ -182,7 +186,7 @@ const FILM = async () => {
   const film = M.bitir(SCENES, { kapak: 0, nota: GS_SES, kart: ({ t, g, W, H, txt }) => {
     const s = SCENES.at(-1), d = t - s.t0; if (d < 0) return; const e = 1 - ss(s.dur - 1.0, s.dur - 0.2, d); g.fillStyle = '#060c08'; g.globalAlpha = 1; g.fillRect(0, 0, W, H);
     txt('GREENSHIFT', 0.5, 0.22, 52, '#7fe07f', 900, 'center', ss(0.3, 0.8, d) * e); txt('TUR RAPORU', 0.5, 0.36, 18, '#ffd86b', 700, 'center', ss(1.0, 1.4, d) * e);
-    [['Hain', 'Yoktu'], ['Tehdit', 'Yoktu'], ['Kesilen ceza', '297'], ['Can sıkıntısından ölen', '2, ikisi de geri çağrıldı'], ['Merkezin notu', 'Böyle devam']].forEach(([a, b], i) => { const k = ss(1.6 + i * 0.7, 1.9 + i * 0.7, d) * e, y = 0.45 + i * 0.075; txt(a, 0.485, y, 20, '#a8acb8', 700, 'right', k); txt(b, 0.515, y, 20, i === 4 ? '#7fe07f' : '#ffffff', 700, 'left', k); });
+    [['Hain', 'Yoktu'], ['Tehdit', 'Yoktu'], ['Kesilen ceza', '297'], ['Can sıkıntısından ölen', '3, hepsi geri çağrıldı'], ['Merkezin notu', 'Böyle devam']].forEach(([a, b], i) => { const k = ss(1.6 + i * 0.7, 1.9 + i * 0.7, d) * e, y = 0.45 + i * 0.075; txt(a, 0.485, y, 20, '#a8acb8', 700, 'right', k); txt(b, 0.515, y, 20, i === 4 ? '#7fe07f' : '#ffffff', 700, 'left', k); });
   } });
-  return { ...KURGU({ ...film, kapak: SCENES[1].t0 + 9.2 }, SCENES, { kor: [[0, 4.3], [5, 28.4]] }, 1.05), SCENES };
+  return { ...KURGU({ ...film, kapak: SCENES[1].t0 + 9.2 }, SCENES, { kor: [[0, 4.3], [5, 28.4]] }, 1.075), SCENES };
 };
