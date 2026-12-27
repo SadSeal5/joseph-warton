@@ -3,7 +3,7 @@
   const $ = (id) => document.getElementById(id), stage = $('stage'), cv = $('gl'), ov = $('ov'), bar = $('bar'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const langSel = $('lang');
   if (typeof LANG_LIST !== 'undefined' && langSel) {
-    langSel.innerHTML = LANG_LIST.map(([code, name]) => `<option value="${code}">${name}</option>`).join('');
+    langSel.innerHTML = LANG_LIST.map(([code, name]) => `<option value="${code}">${name}</option>`).join(''); langSel.hidden = LANG_LIST.length < 2;
   }
   const uiOf = (l) => (typeof I18N_DATA !== 'undefined' && I18N_DATA[l] ? I18N_DATA[l].ui : {
     play: 'Play', pause: 'Pause', prep: 'Preparing audio', mute: 'Mute', unmute: 'Unmute',
@@ -49,7 +49,7 @@
   if (here) eplist.scrollLeft = here.offsetLeft - (eplist.clientWidth - here.offsetWidth) / 2;   // dar ekranda açık bölüm görünsün
   let E; try { E = Engine(cv, await loadAssets()); } catch (e) { console.error(e); }
   if (!E) { webglFailed = true; applyUI(); return; }
-  const g = ov.getContext('2d'); let t = 3.4, ac = null, vol, src = null, plan = [], base = 0, clock = 0;
+  const g = ov.getContext('2d'); let t = typeof KAPAK === 'undefined' ? 3.4 : KAPAK, ac = null, vol, src = null, plan = [], base = 0, clock = 0;
   /* ses: kısa bölümde tek parça; perdeli uzun filmde (PARTS) 15 saniyelik lokmalar, yalnız çalan ve sıradaki ikisi bellekte */
   const uzun = typeof PARTS !== 'undefined', parts = [], bufs = [], yol = [], bozuk = [], tracks = []; let sira = Promise.resolve(), sonYap = null;
   if (uzun) { let o = 0; for (const p of PARTS) { const yap = yapimci(p), n = Math.ceil(p.dur / 15); for (let i = 0; i < n; i++) parts.push({ yap, bas: o + p.dur * i / n, a: p.dur * i / n, b: p.dur * (i + 1) / n }); o += p.dur; } }
@@ -66,7 +66,7 @@
   }
   function draw() {
     const S = buildScene(E, t, calm); E.render(S); if (started) drawOverlay(g, ov.width, ov.height, t, S); else g.clearRect(0, 0, ov.width, ov.height);
-    if (document.activeElement !== bar || playing) bar.value = t; $('time').textContent = `${Math.floor(t)} / ${DUR} ${uiOf(LANG).sec}`;
+    if (document.activeElement !== bar || playing) bar.value = t; $('time').textContent = `${t >= DUR - .02 ? Math.round(DUR) : Math.floor(t)} / ${Math.round(DUR)} ${uiOf(LANG).sec}`;
   }
   const now = () => (ac && src ? ac.currentTime - (ac.outputLatency || 0) : performance.now() / 1000);
   function stopSrc() { for (const s of plan) if (s) try { s.stop(); } catch { /* zaten durmuş */ } plan = []; src = null; }

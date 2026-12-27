@@ -105,6 +105,12 @@
       "role": "Finale",
       "desc": "Il finale della serie di Joseph Warton. La storia che conoscete, questa volta da dietro il muro.",
       "intro": "Finale in cinque atti. La storia che conoscete, questa volta da dietro il muro. Contiene sangue, armi e luci lampeggianti."
+    },
+    "kahraman.html": {
+      "title": "Joseph Warton ci ha salvati",
+      "role": "Eroe",
+      "desc": "Chi ha portato la bomba? Il curatore Selim incontra tre volte lo stesso volto. In turco.",
+      "intro": "Chi ha portato la bomba? Il curatore Selim incontra tre volte lo stesso volto. In turco."
     }
   },
   "prefixes": {

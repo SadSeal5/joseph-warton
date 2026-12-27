@@ -3,12 +3,12 @@
    Motor src/kurator/film.js ile aynıdır: haritadan kopyalanan film setleri, 22° lens, glide + 4 yön, 2B piksel eşyalar.
    Bu filme özel olan: çıkarılabilen şapkalar (person hat), gazete sayfaları (paper), güvenlik kaydı görüntüsü (rec),
    haritada olmayan iki küçük set (Joseph'in odası, kayıt odası).
-   Kaptan'ın kayıtları yeniden çekilmedi: tools/bake_kayit.mjs, Kaptan bölümünün kendi karelerini alır (kayit.js). */
-(async () => {
+   Kaptan'ın kayıtları yeniden çekilmedi: Kaptan bölümünün kendi motoru ve sahneleri canlı oynar (KAPTAN, tools/build.mjs gömer). */
+const FILM = async () => {
   const $ = (id) => document.getElementById(id);
-  const stage = $('stage'), cv = $('gl'), ov = $('ov'), g = ov.getContext('2d');
+  const cv = $('gl'), ov = $('ov'), g = ov.getContext('2d');
   const gl = cv.getContext('webgl2', { antialias: false, alpha: false, preserveDrawingBuffer: true });
-  if (!gl) { $('msg').textContent = 'WebGL2 açılamadı. Güncel Chrome, Edge veya Firefox ile dene.'; return; }
+  if (!gl) return null;
 
   const DUR = 272.6, BEAT = 0.5, WH = 1.4, YS = 1.2, MW = META.w, MH = META.h;
 
@@ -20,7 +20,6 @@
   const hex3 = (h) => [parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255];
 
   const loadImg = (src) => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = src; });
-  $('msg').textContent = 'MetaStation ve PsychonautStationMy sprite atlasları yükleniyor…';
   const [atlasIm, glowIm, vAtlasIm, vGlowIm, par1, par2, par3, parPl] = await Promise.all([
     loadImg(ASSETS.sheet), loadImg(ASSETS.glow),
     loadImg(KAH_ASSETS.sheet), loadImg(KAH_ASSETS.glow),
@@ -510,9 +509,7 @@
     gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
     return { f, t, w, h };
   }
-  function resize() {
-    const r = stage.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
-    const nw = Math.max(2, Math.round(r.width * dpr)), nh = Math.max(2, Math.round(r.height * dpr));
+  function resize(nw, nh) {
     if (nw === W && nh === H) return;
     W = nw; H = nh; cv.width = ov.width = W; cv.height = ov.height = H;
     const rb = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, rb); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, W, H);
@@ -588,7 +585,7 @@
   // fl: ikonda keskin ağız sırt tarafında; sapın ekseninde aynala ki ağız hep rakibe (öne) baksın ---
   const ITEMS = {
     defter: { n: 'it_defter', g: [16, 22], ax: 0, s: 0.62 },
-    kalem: { n: 'it_kalem', g: [12, 20], ax: 45, s: 0.45 },
+    kalem: { n: 'it_kalem', g: [18, 18], ax: -45, s: 0.6 },
     gazete: { n: 'it_gazete', g: [16, 20], ax: 0, s: 0.95 },
     kahve: { n: 'it_kahve', g: [16, 22], ax: 0, s: 0.75 },
     kokteyl: { n: 'it_kokteyl', g: [16, 22], ax: 0, s: 0.8, e: 0.4 },
@@ -651,7 +648,7 @@
   // Kahverengi defter: Selim yazarken kalem oynar
   function selim(x, z, dir, t, o = {}) {
     person({ who: 'kur', x, z, dir, t, item: o.nobook ? null : 'defter', ang: 8, lift: 0.02, ...o });
-    if (o.write && !o.nobook) { const m = dir === 'w' ? -1 : 1, sx = dir === 's' ? -0.2 : m * 0.24; drawItem('kalem', x + sx + Math.sin(t * 17) * 0.03, 0.62 + Math.sin(t * 23) * 0.02, z + 0.06, 20, m); }
+    if (o.write && !o.nobook) { const m = dir === 'w' ? -1 : 1, sx = dir === 's' ? -0.25 : m * 0.19, k = (t * 1.6) % 1; drawItem('kalem', x + sx + (k - 0.5) * 0.09, 0.62 + Math.sin(t * 23) * 0.012, z + 0.06, dir === 's' ? 32 : -32, m); }   // uç kâğıtta, gövde yazana yatık
   }
   // Çip: takılıyken boyunda yanıp sönen kırmızı ışık (dedektif)
   const neck = (x, z, t, a = 1) => { const k = (t % 1.4) < 0.7 ? 1 : 0.12; vGlow(x + 0.06, 0.9, z + 0.07, 0.12 * a, [1, 0.12, 0.08], 0.95 * k); vBB('px', x + 0.06, z + 0.06, { y: 0.88, s: 0.24, tint: [1, 0.25, 0.2], e: 1.4 * k + 0.1 }); };
@@ -659,8 +656,14 @@
   const steps = (a, b) => { const o = []; for (let i = 0, t = a; t < b; i++, t += 0.34) o.push([t, 'step' + (1 + i % 5), 0.24]); return o; };
 
   // Gazete: sayfa döne döne gelir. PAGES: bu karede çizilecek sayfalar
-  // Güvenlik kaydı: Kaptan bölümünün kareleri
-  const CLIP = Object.fromEntries(await Promise.all(Object.entries(KAYIT).map(async ([k, c]) => [k, { fps: c.fps, f: await Promise.all(c.f.map((b) => loadImg('data:image/webp;base64,' + b))) }])));
+  // Güvenlik kaydı: Kaptan bölümü canlı çizilir, üstüne kamera rengi biner. at: kaptan.html saniyesi
+  const KAP = KAPTAN(), kapCv = document.createElement('canvas'), kapE = KAP.Engine(kapCv, await KAP.loadAssets());
+  function kayit(at) {
+    kapE.resize(W, H); kapE.render(KAP.buildScene(kapE, at, false)); g.save();
+    g.drawImage(kapCv, 0, 0); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.25; g.drawImage(kapCv, 0, 0);
+    g.globalCompositeOperation = 'saturation'; g.globalAlpha = 0.5; g.fillStyle = '#808080'; g.fillRect(0, 0, W, H);
+    g.globalCompositeOperation = 'multiply'; g.globalAlpha = 1; g.fillStyle = '#9cffcb'; g.fillRect(0, 0, W, H); g.restore();
+  }
   let PAGES = [], REC = null;
   const paper = (lt, a, b, head, sub, who, o = {}) => { if (lt >= a && lt <= b) PAGES.push({ k: ss(a, a + (o.still ? 0.3 : 0.6), lt), out: 1 - ss(b - 0.25, b, lt), head, sub, who, x: 0.5, s: 1, r: -0.05, ...o }); };
   const rec = (label, o = {}) => { REC = { label, ...o }; };
@@ -832,16 +835,16 @@
       draw(lt, t, R) {
         const live = (lt >= 9.8 && lt < 17) ? 1 : (lt >= 23 && lt < 32.8) ? 2 : 0;
         if (live === 1) {                                                       // kayıt 1: muz kabuğu, sonra boyundan düşen çip (Kaptan 21.0 ve 30.4)
-          const q = lt - 9.8; rec('KAMERA: LİMAN', q < 1.9 ? { clip: 'muz', at: q * 0.94 } : { clip: 'cip', at: (q - 1.9) * 0.66 });
+          const q = lt - 9.8; rec('KAMERA: LİMAN', q < 1.9 ? { at: 21.02 + q * 0.94 } : { at: 30.4 + (q - 1.9) * 0.66 });
         } else if (live === 2) {                                               // kayıt 2: kapsülün içi (Kaptan 37.1). İleri, geri sar, tekrar
           let q = lt - 23; const rew = lt > 27.4 && lt < 28.6; if (rew) q = lerp(4.4, 2.6, (lt - 27.4) / 1.2); else if (lt >= 28.6) q = 2.6 + (lt - 28.6) * 0.43;
-          rec('KAMERA: KAPSÜL', { rew, clip: 'kapsul', at: q * 0.42 });
+          rec('KAMERA: KAPSÜL', { rew, at: 37.1 + q * 0.42 });
           const say = (s, a, b) => { if (lt >= a && lt <= b) sayList.push({ txt: s, sx: 0.43, sy: 0.3, col: C.kap, k: ss(a, a + 0.14, lt), a: 1 - ss(b - 0.18, b, lt) }); };
           say('K-korkuyorum.', 23.5, 25.5); say('Olsun.', 26.0, 27.4); say('Olsun.', 29.4, 32.3);
         } else {
           R.amb = [0.13, 0.14, 0.2]; R.tint = [0.86, 0.98, 1.02];
           const fl = 0.8 + hash(Math.floor(t * 11)) * 0.2;
-          vBB('ekran1', 25.5, 15.06, { y: 0.1, s: 1.0, e: 0.55 * fl }); vGlow(25.5, 0.8, 15.6, 2.4, [0.35, 1, 0.7], 0.22 * fl);
+          pushTo(vOp, VPOS, 'ekran1', [[24.5, 1.33, 15.03], [26.5, 1.33, 15.03], [26.5, 0.12, 15.03], [24.5, 0.12, 15.03]], { n: SOUTH, e: 0.55 * fl }); vGlow(25.5, 0.8, 15.6, 2.4, [0.35, 1, 0.7], 0.22 * fl);
           for (const x of [22.4, 23.35, 27.25, 30.1]) { vShadow(x, 15.75, 0.45); vBB('cam', x, 15.7, { s: 1.05, e: 0.4 }); vGlow(x, 0.7, 15.9, 0.7, [0.4, 0.8, 1], 0.22); }
           const s = glide(lt, [[0, 28.5, 13.6, 's'], [1.9, 28.5, 13.6, 's'], [3.3, 28.5, 17.0, 's'], [4.0, 27.75, 17.6, 'w']]);
           airlock('dkapi', 28, 14, ss(1.4, 1.9, lt) - ss(3.4, 3.9, lt));
@@ -967,7 +970,6 @@
   // Sahne sesleri + dövüş hamlelerinden otomatik türeyen vuruş sesleri
   const FX = SCENES.flatMap((s) => s.sfx.map(([a, k, v]) => [s.t0 + a, k, v]));
 
-  let trackPromise = null, trackBuf = null;
   // Müzik + efektler sahne sahne ayrı bağlamlarda paralel işlenir (tek parça 204 sn çok bekletiyor), sonra birleştirilir
   const SR = 44100, TAIL = 2.2;
   async function buildAudio() {
@@ -1081,7 +1083,7 @@
     const u = H / 720, bar = Math.round(H * 0.072);
 
     const cardOn = CARDS.some(([a]) => t >= a && t <= a + 2.6), top = bar + (cardOn ? 128 : 66) * u;   // yazı, başlık kartının ve HUD'un altında kalmasın
-    if (REC) { const c = CLIP[REC.clip]; g.drawImage(c.f[clamp(Math.floor(REC.at * c.fps), 0, c.f.length - 1)], 0, 0, W, H); }
+    if (REC) kayit(REC.at);
     for (const m of sayList) {
       const P = [m.x || 0, m.y || 0, m.z || 0, 1];
       const cx = P[0] * vp[0] + P[1] * vp[4] + P[2] * vp[8] + vp[12];
@@ -1179,12 +1181,13 @@
     }
   }
 
-  function renderAt(t, showOv = true) {
-    resize();
+  let VP = null;
+  function renderAt(t) {
     const S = buildScene(t);
     const { cam } = S, { statOp, statAl, tLM } = S.stage;
     const look = mLook([cam.x, cam.y, cam.z], [cam.tx, cam.ty, cam.tz]);
     const vp = mMul(mPersp(cam.fov * Math.PI / 180, W / H, 0.2, 220), look.m);
+    VP = vp; if (REC) return;                                                   // güvenlik kaydı: sahne overlay'de, Kaptan motorundan gelir
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, T.main.f);
     gl.viewport(0, 0, W, H);
@@ -1239,65 +1242,8 @@
     pass(T.a, T.c, 1 / T.a.w, 0); pass(T.c, T.d, 1 / T.c.w, 0); pass(T.d, T.c, 0, 1 / T.c.h);
     fs(comp, null, W, H, (q) => { bind(q.uT, T.main.t, 0); bind(q.uB, T.a.t, 1); bind(q.uB2, T.c.t, 2); gl.uniform1f(q.uFade, S.fade); gl.uniform1f(q.uFlash, S.flash); gl.uniform1f(q.uRedAlarm, S.redAlarm); });
 
-    if (showOv) drawOverlay(t, vp);
-    else g.clearRect(0, 0, W, H);
   }
 
-  // --- Oynatıcı kontrolleri ---
-  const bar = $('bar'); bar.max = DUR;
-  let t = SCENES[2].t0 + 1.6, playing = false, started = false, muted = false, ac = null, vol = null, src = null, base = 0, clock = 0, busy = false;
-  const now = () => (ac && src ? ac.currentTime - (ac.outputLatency || 0) : performance.now() / 1000);
-  function stopSrc() { if (src) { try { src.stop(); } catch {} src = null; } }
-  function setPlay(p) {
-    stopSrc(); playing = p; $('play').textContent = p ? 'Duraklat' : 'Oynat'; stage.classList.toggle('paused', !p);
-    if (p) {
-      base = t; clock = now();
-      if (ac && trackBuf) {
-        src = ac.createBufferSource(); src.buffer = trackBuf; src.connect(vol);
-        clock = ac.currentTime; src.start(0, Math.min(t, Math.max(0, trackBuf.duration - 0.05)));
-      }
-    }
-  }
-  async function begin(from = 0) {
-    if (busy) return; busy = true;
-    $('end').hidden = true; $('start').disabled = true; $('start').textContent = $('play').textContent = 'Ses hazırlanıyor…';
-    try {
-      if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); vol = ac.createGain(); vol.gain.value = muted ? 0 : 1; vol.connect(ac.destination); }
-      trackPromise ??= buildAudio().catch(() => null);
-      trackBuf = await trackPromise;
-      await ac.resume();
-    } catch (e) { console.error(e); }
-    $('intro').hidden = true; started = true; busy = false; t = from; setPlay(true);
-  }
-  const toggle = () => { if (busy) return; if (!ac) return begin(started && t < DUR ? t : 0); if (t >= DUR) return begin(); setPlay(!playing); };
-  $('start').onclick = $('again').onclick = () => begin(0);
-  $('play').onclick = toggle; ov.onclick = () => started && toggle();
-  $('mute').onclick = () => { muted = !muted; if (vol) vol.gain.value = muted ? 0 : 1; $('mute').textContent = muted ? 'Sesi aç' : 'Sesi kapat'; };
-  $('full').onclick = () => { (document.fullscreenElement ? document.exitFullscreen() : $('wrap').requestFullscreen?.())?.catch?.(() => {}); };
-  bar.oninput = () => { if (busy) return; const p = playing; started = true; $('intro').hidden = true; $('end').hidden = true; t = +bar.value; if (p) setPlay(true); draw(); };
-  addEventListener('keydown', (e) => { if (e.code === 'Space' && !/BUTTON|INPUT/.test(e.target.tagName)) { e.preventDefault(); toggle(); } });
-  let idle; const wake = () => { stage.classList.remove('idle'); clearTimeout(idle); idle = setTimeout(() => stage.classList.add('idle'), 2200); };
-  stage.addEventListener('pointermove', wake); stage.addEventListener('pointerdown', wake); wake();
-
-  function draw() {
-    renderAt(t, started);
-    if (document.activeElement !== bar || playing) bar.value = t;
-    $('time').textContent = `${Math.floor(t)} / ${Math.round(DUR)} sn`;
-  }
-  function loop() {
-    if (playing) {
-      t = clamp(base + now() - clock, 0, DUR);
-      draw();
-      if (t >= DUR - 0.02) { t = DUR; setPlay(false); $('end').hidden = false; }
-    }
-    requestAnimationFrame(loop);
-  }
-  new ResizeObserver(() => draw()).observe(stage);
-
-  window.seek = (s) => { started = true; $('intro').hidden = true; $('end').hidden = true; setPlay(false); t = clamp(s, 0, DUR); draw(); };
-  window.FILM_READY = true;
-  $('msg').textContent = "Bombayı kim taşıdı? Küratör Selim, üç metrelik bir kahramanın peşinde aynı yüze üç kez rastlar.";
-  $('start').disabled = false;
-  draw();
-  requestAnimationFrame(loop);
-})();
+  // Oynatıcı: src/joseph/player.js (köprü: src/film25/kopru.js)
+  return { dur: DUR, kapak: SCENES[2].t0 + 1.6, resize, render: renderAt, overlay: (t) => drawOverlay(t, VP), ses: buildAudio };
+};

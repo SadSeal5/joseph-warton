@@ -105,6 +105,12 @@
       "role": "Finale",
       "desc": "Das Finale der Joseph Warton-Reihe. Die Geschichte, die du kennst – diesmal von hinter der Wand.",
       "intro": "Ein Finale in fünf Akten. Die Geschichte, die du kennst – diesmal von hinter der Wand. Enthält Blut, Waffen und Flackerlicht."
+    },
+    "kahraman.html": {
+      "title": "Joseph Warton hat uns gerettet",
+      "role": "Held",
+      "desc": "Wer trug die Bombe? Kurator Selim begegnet dreimal demselben Gesicht. Auf Türkisch.",
+      "intro": "Wer trug die Bombe? Kurator Selim begegnet dreimal demselben Gesicht. Auf Türkisch."
     }
   },
   "prefixes": {

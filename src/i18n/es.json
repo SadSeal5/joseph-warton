@@ -105,6 +105,12 @@
       "role": "Final",
       "desc": "El final de la serie Joseph Warton. La historia que conoces, esta vez desde detrás de la pared.",
       "intro": "Un final en cinco actos. La historia que conoces, esta vez desde detrás de la pared. Contiene sangre, armas y luces parpadeantes."
+    },
+    "kahraman.html": {
+      "title": "Joseph Warton nos salvó",
+      "role": "Héroe",
+      "desc": "¿Quién llevó la bomba? El conservador Selim se cruza tres veces con la misma cara. En turco.",
+      "intro": "¿Quién llevó la bomba? El conservador Selim se cruza tres veces con la misma cara. En turco."
     }
   },
   "prefixes": {

@@ -105,6 +105,12 @@
       "role": "Finale",
       "desc": "The finale of the Joseph Warton series. The story you know, this time from behind the wall.",
       "intro": "A five-act finale. The story you know, this time from behind the wall. Contains blood, guns, and flashing lights."
+    },
+    "kahraman.html": {
+      "title": "Joseph Warton Saved Us",
+      "role": "Hero",
+      "desc": "Who carried the bomb? Curator Selim meets the same face three times. In Turkish.",
+      "intro": "Who carried the bomb? Curator Selim meets the same face three times. In Turkish."
     }
   },
   "prefixes": {

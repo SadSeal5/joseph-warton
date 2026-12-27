@@ -105,6 +105,12 @@
       "role": "Final",
       "desc": "Joseph Warton serisinin finali. Bildiğiniz hikâye, bu kez duvarın arkasından.",
       "intro": "Beş perdelik final. Bildiğiniz hikâye, bu kez duvarın arkasından. Kan, silah ve yanıp sönen ışık içerir."
+    },
+    "kahraman.html": {
+      "title": "Bizi Joseph Warton Kurtardı",
+      "role": "Kahraman",
+      "desc": "Bombayı kim taşıdı? Küratör Selim gerçeği ararken aynı yüze üç kez rastlar.",
+      "intro": "Bombayı kim taşıdı? Küratör Selim, üç metrelik bir kahramanın peşinde aynı yüze üç kez rastlar."
     }
   },
   "prefixes": {},

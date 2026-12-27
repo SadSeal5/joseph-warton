@@ -3,6 +3,10 @@ import { existsSync, readFileSync as r, writeFileSync as w } from 'node:fs';
 const src = new URL('../src/', import.meta.url), KIT = ['sprites', 'engine', 'joseph/stage'];
 const LANG_ORDER = ['tr', 'en', 'es', 'fr', 'de', 'pt', 'it', 'ru', 'ja', 'zh', 'ko', 'ar'];
 
+const HARITA = ['metastation/assets', 'metastation/mapdata'], OYNAT25 = ['film25/kopru', 'joseph/player'];
+const FOOT25 = 'Harita ve sprite\'lar: <a href="https://github.com/SadSeal5/PsychonautStationMy">PsychonautStationMy</a> (CC BY-SA 3.0). MetaStation 2.5D motoru üzerinde koşar. Müzik bu hikâye için kodla üretildi.';
+const KAPTAN = { ic: 'KAPTAN', js: ['kaptan/assets', ...KIT, 'kaptan/film'], ver: 'Engine, loadAssets, buildScene' };   // Kaptan bölümü, kendi kapsamında ve sessiz: Kahraman'daki güvenlik kayıtları
+
 const FILMS = {
   'son-vardiya.html': { page: 'page.html', js: ['assets', 'sprites', 'engine', 'scene', 'main'] },
   'joseph.html': { page: 'joseph/page.html', ep: 'joseph', path: 'joseph.html', metaKey: 'index.html', image: 'onizleme.png', js: ['joseph/assets', ...KIT, 'joseph/film', 'joseph/synth', 'joseph/sound', 'joseph/player'],
@@ -33,7 +37,17 @@ const FILMS = {
     search: "Space Station 13 sprite'larıyla yapılmış 75 saniyelik 2.5D korku filmi. Joseph Warton'ın makinesinden kaçan bir klon doktor olur, hastalığının nedenini ararken morgda kendi yüzünü bulur. Tarayıcıda oynar." },
   'final.html': { page: 'joseph/page.html', ep: 'final', path: 'final.html', image: 'onizleme-final.png', js: ['final/assets', ...KIT, 'final/ortak', 'final/perde1', 'final/perde2', 'final/perde3', 'final/perde4', 'final/perde5', 'joseph/synth', 'final/birlestir', 'joseph/player'],
     search: "Space Station 13 sprite'larıyla yapılmış 2.5D film, beş perde, 21 dakika. Joseph Warton serisinin finali: gerçek Joseph bunca zaman duvarın arkasındaymış. Tarayıcıda oynar." },
+  // 2.5D harita filmleri: aynı sayfa ve oynatıcı. Yazıları yalnız Türkçe
+  'kahraman.html': { page: 'joseph/page.html', ep: 'kahraman', path: 'kahraman.html', image: 'onizleme-kahraman.png', diller: ['tr'], foot: FOOT25, js: [...HARITA, 'kahraman/assets', KAPTAN, 'kahraman/film', ...OYNAT25],
+    search: "Space Station 13 sprite'larıyla yapılmış 273 saniyelik 2.5D kısa film. Kaptan'ın bombasından sonra küratör Selim gerçek kahramanı arar. Tarayıcıda oynar." },
+  'vardiya.html': { page: 'joseph/page.html', path: 'vardiya.html', image: 'onizleme-vardiya.png', diller: ['tr'], foot: FOOT25, js: [...HARITA, 'vardiya/assets', 'vardiya/film', ...OYNAT25],
+    meta: { title: '11454. Vardiya Raporu', role: '11454. Vardiya', desc: '2556, 13 Aralık. Kavgalar, kitap çılgınlığı, Supermadde faciası, uzaylılarla Irish beer, Lavaland palyaçosu ve Malf AI.', intro: 'Kaptan Therius deftere "sakin bir vardiya" yazdı. Sonra biri mutfaktan bir domates aldı.' },
+    search: "Space Station 13 sprite'larıyla yapılmış 204 saniyelik 2.5D film: 11454. vardiyanın günlük raporu. Tarayıcıda oynar." },
+  'kurator.html': { page: 'joseph/page.html', path: 'kurator.html', image: 'onizleme-kurator.png', diller: ['tr'], foot: FOOT25, js: [...HARITA, 'kurator/assets', 'kurator/fizik', 'kurator/film', ...OYNAT25],
+    meta: { title: 'Cuckold Hikayesi', role: 'Küratör ve Medbay', desc: "Gece vardiyasında sıkılan dört doktor, küratöre beş yüz ciltlik bir kitap bastırıp Medbay'in ortasına yığar.", intro: "Gece vardiyasında sıkılan dört doktor, küratöre beş yüz ciltlik bir kitap bastırıp Medbay'in ortasına yığar." },
+    search: "Space Station 13 sprite'larıyla yapılmış 213 saniyelik 2.5D film. Dört doktor Medbay'i beş yüz kitapla doldurur. Tarayıcıda oynar." }
 };
+const ONLY = process.argv.slice(2);                                              // node tools/build.mjs kahraman.html → yalnız o sayfa
 
 // Load all available language JSON packs from src/i18n/
 const PACKS = {};
@@ -46,14 +60,16 @@ const LANG_LIST = ACTIVE_LANGS.map((c) => [c, PACKS[c].name]);
 const TR = PACKS.tr;
 
 const EPS = Object.entries(FILMS).filter(([, f]) => f.ep && !f.taslak);
-const metaOf = (P, name, f) => P.meta[name] || P.meta[f?.metaKey || FILMS[name]?.metaKey];
-const nav = (name) => EPS.map(([n, f]) => { const m = metaOf(TR, n, f); return `<a href="${n}" title="${m.title}"${n === name ? ' aria-current="page"' : ''}>${m.role}</a>`; }).join('');
-const next = (name) => { const i = EPS.findIndex(([k]) => k === name), n = i < 0 ? null : EPS[i + 1]; return n ? `<a id="next" href="${n[0]}">${TR.ui.next}</a>` : ''; };
+const EPS25 = Object.entries(FILMS).filter(([, f]) => f.meta).concat([['kahraman.html', FILMS['kahraman.html']]]);   // seriye girmeyen filmlerin menüsü
+const listOf = (name) => (FILMS[name].meta ? EPS25 : EPS);
+const metaOf = (P, name, f) => f?.meta || P.meta[name] || P.meta[f?.metaKey || FILMS[name]?.metaKey];
+const nav = (name) => listOf(name).map(([n, f]) => { const m = metaOf(TR, n, f); return `<a href="${n}" title="${m.title}"${n === name ? ' aria-current="page"' : ''}>${m.role}</a>`; }).join('');
+const next = (name) => { const L = listOf(name), i = L.findIndex(([k]) => k === name), n = i < 0 ? null : L[i + 1]; return n ? `<a id="next" href="${n[0]}">${TR.ui.next}</a>` : ''; };
 
 // Collect only the translation keys actually referenced in a given episode's JS source
 function usedKeysForEpisode(jsList, allKeys, pfxKeys) {
   const srcText = jsList
-    .filter((n) => !n.endsWith('/assets') && !n.endsWith('/sound') && !n.endsWith('/synth') && n !== 'sprites' && n !== 'engine' && n !== 'joseph/stage' && n !== 'joseph/player')
+    .filter((n) => !n.ic && !n.endsWith('/assets') && !n.endsWith('/sound') && !n.endsWith('/synth') && n !== 'sprites' && n !== 'engine' && n !== 'joseph/stage' && n !== 'joseph/player')
     .map((n) => r(new URL(n + '.js', src), 'utf8'))
     .join('\n')
     .replace(/\\'/g, "'")
@@ -63,15 +79,18 @@ function usedKeysForEpisode(jsList, allKeys, pfxKeys) {
   return { strKeys, usedPfx };
 }
 
+const sessiz = (s) => { const a = JSON.parse(s.slice(s.indexOf('{'), s.lastIndexOf('}') + 1)); delete a.snd; return `const ASSETS = ${JSON.stringify(a)};\n`; };
+
 const ALL_STR_KEYS = Object.keys(PACKS.en?.strings || {});
 const ALL_PFX_KEYS = Object.keys(PACKS.en?.prefixes || {});
 
 for (const [name, f] of Object.entries(FILMS)) {
+  if (ONLY.length && !ONLY.includes(name)) continue;
   const { page, js } = f;
-  if (![page, ...js.map((n) => n + '.js')].every((p) => existsSync(new URL(p, src)))) continue;
+  if (![page, ...js.flatMap((n) => n.js || n).map((n) => n + '.js')].every((p) => existsSync(new URL(p, src)))) continue;
   let i18nScript = '';
   let text = {};
-  if (f.ep && TR) {
+  if ((f.ep || f.meta) && TR) {
     const trM = metaOf(TR, name, f);
     text = {
       title: trM.title, role: trM.role, path: f.path, image: f.image,
@@ -80,10 +99,11 @@ for (const [name, f] of Object.entries(FILMS)) {
     };
     const { strKeys, usedPfx } = usedKeysForEpisode(js, ALL_STR_KEYS, ALL_PFX_KEYS);
     const data = {};
-    for (const code of ACTIVE_LANGS) {
+    const langs = ACTIVE_LANGS.filter((c) => !f.diller || f.diller.includes(c));
+    for (const code of langs) {
       const P = PACKS[code];
-      const navMap = Object.fromEntries(EPS.map(([en, ef]) => { const m = metaOf(P, en, ef); return [en, [m.title, m.role]]; }));
-      const entry = { dir: P.dir || 'ltr', ui: P.ui, meta: metaOf(P, name, f), nav: navMap };
+      const navMap = Object.fromEntries(listOf(name).map(([en, ef]) => { const m = metaOf(P, en, ef); return [en, [m.title, m.role]]; }));
+      const entry = { dir: P.dir || 'ltr', ui: f.foot ? { ...P.ui, foot: f.foot } : P.ui, meta: metaOf(P, name, f), nav: navMap };
       if (code !== 'tr') {
         const str = {};
         for (const k of strKeys) if (P.strings && k in P.strings) str[k] = P.strings[k];
@@ -94,10 +114,12 @@ for (const [name, f] of Object.entries(FILMS)) {
       }
       data[code] = entry;
     }
-    i18nScript = `<script>\nconst HAS_SNEEZE = ${!!f.sneeze}, LANG_LIST = ${JSON.stringify(LANG_LIST)}, I18N_DATA = ${JSON.stringify(data)};\n</script>\n`;
+    i18nScript = `<script>\nconst HAS_SNEEZE = ${!!f.sneeze}, LANG_LIST = ${JSON.stringify(LANG_LIST.filter(([c]) => langs.includes(c)))}, I18N_DATA = ${JSON.stringify(data)};\n</script>\n`;
   }
-  const code = js.map((n) => (n === 'joseph/player' ? i18nScript : '') + `<script>\n${r(new URL(n + '.js', src), 'utf8')}</script>`).join('\n');
+  const oku = (n) => r(new URL(n + '.js', src), 'utf8');
+  const icerik = (n) => (n.ic ? `const ${n.ic} = () => {\n${n.js.map((k) => (k.endsWith('/assets') ? sessiz(oku(k)) : oku(k))).join('\n')}\nreturn { ${n.ver} };\n};\n` : oku(n));
+  const code = js.map((n) => (n === (f.diller ? 'film25/kopru' : 'joseph/player') ? i18nScript : '') + `<script>\n${icerik(n)}</script>`).join('\n');
   const out = r(new URL(page, src), 'utf8').replace(/\{\{(\w+)\}\}/g, (_, k) => ({ credit: '', ...text, nav: nav(name), next: next(name) })[k]).replace('/*SCRIPTS*/', () => code);
   w(new URL('../' + name, import.meta.url), out);
-  console.log(name, Math.round(out.length / 1024), 'KB', f.ep ? `(${ACTIVE_LANGS.length} langs)` : '');
+  console.log(name, Math.round(out.length / 1024), 'KB', f.ep ? `(${f.diller?.length || ACTIVE_LANGS.length} langs)` : '');
 }

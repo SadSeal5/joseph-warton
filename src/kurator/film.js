@@ -3,11 +3,11 @@
    Motor src/vardiya/film.js ile aynıdır: haritadan kopyalanan film setleri, 22° lens, glide + 4 yön, gerçek eşyalarla dövüş.
    Bu filme özel olan: her kitap oyunun kitap ikonlarının tarzında ayrı bir 2B piksel sprite'tır (book); kulenin yıkılışı tools/bake_kitap.mjs'nin
    katı cisim fiziği kaydıdır (fizik.js), yani yıkıldıktan sonra her cilt kendi yerinde tek başına durur. */
-(async () => {
+const FILM = async () => {
   const $ = (id) => document.getElementById(id);
-  const stage = $('stage'), cv = $('gl'), ov = $('ov'), g = ov.getContext('2d');
+  const cv = $('gl'), ov = $('ov'), g = ov.getContext('2d');
   const gl = cv.getContext('webgl2', { antialias: false, alpha: false, preserveDrawingBuffer: true });
-  if (!gl) { $('msg').textContent = 'WebGL2 açılamadı. Güncel Chrome, Edge veya Firefox ile dene.'; return; }
+  if (!gl) return null;
 
   const DUR = 213, BEAT = 0.5, WH = 1.4, YS = 1.2, MW = META.w, MH = META.h;
 
@@ -19,7 +19,6 @@
   const hex3 = (h) => [parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255];
 
   const loadImg = (src) => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = src; });
-  $('msg').textContent = 'MetaStation ve PsychonautStationMy sprite atlasları yükleniyor…';
   const [atlasIm, glowIm, vAtlasIm, vGlowIm, par1, par2, par3, parPl] = await Promise.all([
     loadImg(ASSETS.sheet), loadImg(ASSETS.glow),
     loadImg(KUR_ASSETS.sheet), loadImg(KUR_ASSETS.glow),
@@ -500,9 +499,7 @@
     gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
     return { f, t, w, h };
   }
-  function resize() {
-    const r = stage.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
-    const nw = Math.max(2, Math.round(r.width * dpr)), nh = Math.max(2, Math.round(r.height * dpr));
+  function resize(nw, nh) {
     if (nw === W && nh === H) return;
     W = nw; H = nh; cv.width = ov.width = W; cv.height = ov.height = H;
     const rb = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, rb); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, W, H);
@@ -1152,7 +1149,6 @@
       : [[s.t0 + m.t - 0.1, 'miss', 0.3], [s.t0 + m.t, m.kind === 'punch' ? 'punch1' : HIT[m.kind][0], HIT[m.kind][1]], ...(m.sparks ? [[s.t0 + m.t, 'spark', 0.7]] : [])]),
   ]);
 
-  let trackPromise = null, trackBuf = null;
   // Müzik + efektler sahne sahne ayrı bağlamlarda paralel işlenir (tek parça 204 sn çok bekletiyor), sonra birleştirilir
   const SR = 44100, TAIL = 2.2;
   async function buildAudio() {
@@ -1340,12 +1336,13 @@
     }
   }
 
-  function renderAt(t, showOv = true) {
-    resize();
+  let VP = null;
+  function renderAt(t) {
     const S = buildScene(t);
     const { cam } = S, { statOp, statAl, tLM } = S.stage;
     const look = mLook([cam.x, cam.y, cam.z], [cam.tx, cam.ty, cam.tz]);
     const vp = mMul(mPersp(cam.fov * Math.PI / 180, W / H, 0.2, 220), look.m);
+    VP = vp;
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, T.main.f);
     gl.viewport(0, 0, W, H);
@@ -1400,65 +1397,8 @@
     pass(T.a, T.c, 1 / T.a.w, 0); pass(T.c, T.d, 1 / T.c.w, 0); pass(T.d, T.c, 0, 1 / T.c.h);
     fs(comp, null, W, H, (q) => { bind(q.uT, T.main.t, 0); bind(q.uB, T.a.t, 1); bind(q.uB2, T.c.t, 2); gl.uniform1f(q.uFade, S.fade); gl.uniform1f(q.uFlash, S.flash); gl.uniform1f(q.uRedAlarm, S.redAlarm); });
 
-    if (showOv) drawOverlay(t, vp);
-    else g.clearRect(0, 0, W, H);
   }
 
-  // --- Oynatıcı kontrolleri ---
-  const bar = $('bar'); bar.max = DUR;
-  let t = SCENES[5].t0 + 6.0, playing = false, started = false, muted = false, ac = null, vol = null, src = null, base = 0, clock = 0, busy = false;
-  const now = () => (ac && src ? ac.currentTime - (ac.outputLatency || 0) : performance.now() / 1000);
-  function stopSrc() { if (src) { try { src.stop(); } catch {} src = null; } }
-  function setPlay(p) {
-    stopSrc(); playing = p; $('play').textContent = p ? 'Duraklat' : 'Oynat'; stage.classList.toggle('paused', !p);
-    if (p) {
-      base = t; clock = now();
-      if (ac && trackBuf) {
-        src = ac.createBufferSource(); src.buffer = trackBuf; src.connect(vol);
-        clock = ac.currentTime; src.start(0, Math.min(t, Math.max(0, trackBuf.duration - 0.05)));
-      }
-    }
-  }
-  async function begin(from = 0) {
-    if (busy) return; busy = true;
-    $('end').hidden = true; $('start').disabled = true; $('start').textContent = $('play').textContent = 'Ses hazırlanıyor…';
-    try {
-      if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); vol = ac.createGain(); vol.gain.value = muted ? 0 : 1; vol.connect(ac.destination); }
-      trackPromise ??= buildAudio().catch(() => null);
-      trackBuf = await trackPromise;
-      await ac.resume();
-    } catch (e) { console.error(e); }
-    $('intro').hidden = true; started = true; busy = false; t = from; setPlay(true);
-  }
-  const toggle = () => { if (busy) return; if (!ac) return begin(started && t < DUR ? t : 0); if (t >= DUR) return begin(); setPlay(!playing); };
-  $('start').onclick = $('again').onclick = () => begin(0);
-  $('play').onclick = toggle; ov.onclick = () => started && toggle();
-  $('mute').onclick = () => { muted = !muted; if (vol) vol.gain.value = muted ? 0 : 1; $('mute').textContent = muted ? 'Sesi aç' : 'Sesi kapat'; };
-  $('full').onclick = () => { (document.fullscreenElement ? document.exitFullscreen() : $('wrap').requestFullscreen?.())?.catch?.(() => {}); };
-  bar.oninput = () => { if (busy) return; const p = playing; started = true; $('intro').hidden = true; $('end').hidden = true; t = +bar.value; if (p) setPlay(true); draw(); };
-  addEventListener('keydown', (e) => { if (e.code === 'Space' && !/BUTTON|INPUT/.test(e.target.tagName)) { e.preventDefault(); toggle(); } });
-  let idle; const wake = () => { stage.classList.remove('idle'); clearTimeout(idle); idle = setTimeout(() => stage.classList.add('idle'), 2200); };
-  stage.addEventListener('pointermove', wake); stage.addEventListener('pointerdown', wake); wake();
-
-  function draw() {
-    renderAt(t, started);
-    if (document.activeElement !== bar || playing) bar.value = t;
-    $('time').textContent = `${Math.floor(t)} / ${DUR} sn`;
-  }
-  function loop() {
-    if (playing) {
-      t = clamp(base + now() - clock, 0, DUR);
-      draw();
-      if (t >= DUR - 0.02) { t = DUR; setPlay(false); $('end').hidden = false; }
-    }
-    requestAnimationFrame(loop);
-  }
-  new ResizeObserver(() => draw()).observe(stage);
-
-  window.seek = (s) => { started = true; $('intro').hidden = true; $('end').hidden = true; setPlay(false); t = clamp(s, 0, DUR); draw(); };
-  window.FILM_READY = true;
-  $('msg').textContent = "Gece vardiyasında sıkılan dört doktor, küratöre beş yüz ciltlik bir kitap bastırıp Medbay'in ortasına yığar.";
-  $('start').disabled = false;
-  draw();
-  requestAnimationFrame(loop);
-})();
+  // Oynatıcı: src/joseph/player.js (köprü: src/film25/kopru.js)
+  return { dur: DUR, kapak: SCENES[5].t0 + 6.0, resize, render: renderAt, overlay: (t) => drawOverlay(t, VP), ses: buildAudio };
+};
