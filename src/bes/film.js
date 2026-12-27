@@ -35,7 +35,7 @@ const FILM = async () => {
   // --- 08.03 KORİDOR: torba (sağdan sola)
   const torba = (u, t) => {
     const x = 81.6 - u * 2.05; if (u < -0.2 || x < 62) return;
-    pal(1, { x: x - 1.05, z: 94.35, dir: 'w' }, t); person({ who: 'sigara', x: x + 1.05, z: 94.35, dir: 'w', t, ph: 2 }); vShadow(x, 94.45, 0.7, 0.45); vBB('torba', x, 94.45, { y: 0.34 + Math.sin(t * 9) * 0.015, s: 1.55, e: 0.2 });
+    pal(1, { x: x - 1.05, z: 94.35, dir: 'w' }, t); person({ who: 'galen', x: x + 1.05, z: 94.35, dir: 'w', t, ph: 2 }); vShadow(x, 94.45, 0.7, 0.45); vBB('torba', x, 94.45, { y: 0.34 + Math.sin(t * 9) * 0.015, s: 1.55, e: 0.2 });
     tell('Çok şişirmişiz.', x - 1.05, 94.35, 1.6, 3.4, u, C.pal); tell('VİYK.', x, 94.45, 3.9, 4.9, u, '#d8d8e4', 1.2);
   };
   // --- 08.05 KAPI: kaptan girer (çığlık u = 8.2)
@@ -49,9 +49,9 @@ const FILM = async () => {
     tell('KAPTAN! GİRMEYİN!', g.x, g.z, 6.4, 8.0, u, C.guv, 1.5); tell('AAAAAH!', 25.5, 16.9, GIR, GIR + 1.4, u, C.kpt, 1.35); R.shake = Math.max(R.shake, hit(u, GIR, 3) * 0.04);
   };
   // Parti odası: davetliler, pasta, balonlar
-  const DAVET = [['pembe', 22.8, 14.2, 'e'], ['bereli', 23.35, 13.1, 's'], ['hop', 28.0, 13.55, 'w'], ['mely', 23.2, 15.2, 'e'], ['c4', 28.45, 14.5, 'w'], ['c6', 24.35, 12.8, 's'], ['c7', 25.4, 12.7, 's'], ['sigara', 27.5, 12.85, 's']];
-  const SAPKA = (who, i, x, z, d) => { if (who !== 'bereli' && who !== 'sigara') vBB('parti_' + d, x, z + 0.03, { y: 0.02, s: 1.12, tint: RENK[i % 5].map((v) => v * 1.5), e: 0.2 }); };
-  const davetliler = (t, o = {}) => DAVET.forEach(([who, x, z, d], i) => { const zip = o.zip ? Math.abs(Math.sin(t * 9 + i)) * 0.1 : 0, D = o.dir || d; person({ who, x, z, dir: D, t, y: zip, hat: who === 'sigara' ? null : 0, ...(who === 'pembe' && o.korna ? { item: 'duduk', ang: 90, lift: 0.3, thrust: -0.05 } : {}) }); SAPKA(who, i, x, z, D); });
+  const DAVET = [['pembe', 22.8, 14.2, 'e'], ['bereli', 23.35, 13.1, 's'], ['hop', 28.0, 13.55, 'w'], ['mely', 23.2, 15.2, 'e'], ['c4', 28.45, 14.5, 'w'], ['c6', 24.35, 12.8, 's'], ['c7', 25.4, 12.7, 's'], ['galen', 27.5, 12.85, 's']];
+  const SAPKA = (who, i, x, z, d) => { if (who !== 'bereli' && who !== 'galen') vBB('parti_' + d, x, z + 0.03, { y: 0.02, s: 1.12, tint: RENK[i % 5].map((v) => v * 1.5), e: 0.2 }); };
+  const davetliler = (t, o = {}) => DAVET.forEach(([who, x, z, d], i) => { const zip = o.zip ? Math.abs(Math.sin(t * 9 + i)) * 0.1 : 0, D = o.dir || d; person({ who, x, z, dir: D, t, y: zip, hat: who === 'galen' ? null : 0, ...(who === 'pembe' && o.korna ? { item: 'duduk', ang: 90, lift: 0.3, thrust: -0.05 } : {}) }); SAPKA(who, i, x, z, D); });
   const suslu = (t, k = 1) => { yuz('flama', 23.1, 28.1, 0.55, 1.36, 12.04, { alpha: true, e: 0, tint: [0.62, 0.6, 0.58] }); [[21.9, 12.5], [22.6, 12.35], [23.0, 12.9], [28.2, 12.6], [28.7, 12.35], [29.3, 12.6]].forEach(([x, z], i) => vBB('balon' + i, x + Math.sin(t * 0.9 + i) * 0.05, z, { y: 0.36 + Math.sin(t * 1.3 + i * 2) * 0.05, s: 1.1 * k, e: 0.2 })); vBB('hediye1', 28.9, 13.2, { s: 0.9 }); vBB('hediye2', 27.35, 13.55, { s: 0.8 }); };
   const masa = () => masada('it_pasta', 26.5, 13.5, 0.8, { e: 0.2 });
 

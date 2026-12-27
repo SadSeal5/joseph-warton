@@ -126,8 +126,9 @@ Kullanıcının oyundaki karakterleri burada hazırdır; yeni filmde yeniden çi
 | `caprisun` | Caprisun CB | Ethereal; **çalıntı kırmızı atkı** |
 | `del` | Del Amination | Mühendis; sarı baret, sakal, **çalıntı kırmızı atkı** |
 | `mely` | Mely Canny | Hademe; turuncu uzun saç, kedi kulağı |
-| `pembe`, `sigara`, `bereli` | *(adları bekleniyor)* | Pembe saçlı siyah etekli; beyaz şapkalı sigaralı önlüklü; bereli askılı üstü çıplak |
-| `mor` | *(adı bekleniyor)* | Yer boyu mordan kızıla geçen saç, siyah bere, göz bandı, beyaz üniforma, çapraz mor çanta |
+| `galen` | Galen | Beyaz şapka, arkada toplu siyah saç, bıyık, sigara, beyaz önlük, yeşil bel çantası |
+| `pembe`, `bereli` | *(adları bekleniyor)* | Pembe saçlı siyah etekli; bereli askılı üstü çıplak |
+| `vekelma` | Vekelma | Yer boyu mordan kızıla geçen saç, siyah bere, göz bandı, beyaz üniforma, çapraz mor çanta |
 
 - **Atkıların hikâyesi (kullanıcı kararı):** Kırmızı atkılı yan karakterler atkılarını ölü Joseph'lerden çalmıştır; atkı Joseph'inkiyle birebir aynıdır. Joseph karşılaşırsa tanır.
 - **Ortak motor:** Aynı vardiyada geçen üçleme (Asistanın Turu → Aynı Beş Dakika → Mekik Çağrıldı) `src/film25/motor.js` kullanır; ortak setler, eşyalar ve yardımcılar `src/film25/ucleme.js` içindedir (`UC_SEC`, `UC_ITEMS`, `UCLEME(M)`), film dosyası yalnız sahneleri yazar. Üç film aynı sprite paketini (`src/tur/assets.js`) kullanır. Süreklilik: pasta kaptanın doğum günü içindir (bir gün erken), eldivenler hediyedir, amipi Del'in tankı patlatır, mekiği Joseph'in düğmenin üstüne koyduğu kahve fincanı çağırır, muz kabuğu hep aynı yerdedir.

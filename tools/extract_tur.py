@@ -158,7 +158,7 @@ FXD = 'icons/effects/effects.dmi'
 for st, n in (('sparks', 8), ('splash', n_frames(FXD, 'splash')), ('smoke', 4), ('punch', n_frames(FXD, 'punch')), ('slash', n_frames(FXD, 'slash'))):
     for i in range(n): im = G(FXD, st, 's', i); put(f'fx_{st}{i}', im, im.getchannel('A').point(lambda a: int(a * .8)) if st != 'smoke' else None)
 # ================================================================ üçlemenin devamı: Aynı Beş Dakika, Mekik Çağrıldı
-for k_ in ('pembe', 'sigara', 'bereli'): who(k_, KADRO[k_])
+for k_ in ('pembe', 'galen', 'bereli'): who(k_, KADRO[k_])
 def sicra(baz, renk, n, sd, y0=6, y1=30):                   # verilen karakterin gövdesine sıçrayan sos / amip
     def f(d):
         m = baz(d)[0].getchannel('A'); o = new(); random.seed(sd + 'snew'.index(d))

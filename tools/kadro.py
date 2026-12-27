@@ -51,9 +51,9 @@ def _pembe(d):
     o.alpha_composite(j); wear(o, d, [(C + 'back/backpack.dmi', 'backpack'), (_EAR, 'med_headset')])
     o.alpha_composite(_gecisli('long_bedhead', d, '#ffeefc', '#ff7cff')); return o, None
 _JAK = C + 'suits/jacket.dmi'
-def _sakalli(d):
+def _galen(d):
     o = giyin('#f5d6be', '#161616', [(C + 'under/suits.dmi', 'waiter'), (FEET, 'sneakers_back', '#8a1022'), (FEET, 'sneakers_front', '#a81a2c'), (_HAND, 'red', '#a02030'), (LC, 'labcoat'), (_BELT, 'fannypack_green'), (C + 'back/backpack.dmi', 'backpack')],
-              sac=('bedhead', '#1c1814'), sakal=('selleck', '#1c1814'), gozluk='sun', sapka=(HAT, 'mimesoft'))(d)[0]
+              sac=('ponytail3', '#1c1814'), sakal=('selleck', '#1c1814'), gozluk='sun', sapka=(HAT, 'mimesoft'))(d)[0]
     if d != 'n': o.alpha_composite(G(C + 'mask.dmi', 'cigon', d))
     return o, None
 def bere(d, renk='#15404c'):                                # oyunda insan beresi yok (yalnız corgi'de var): aynı ölçüde çizilir
@@ -71,9 +71,9 @@ def _bereli(d):
 
 # Beyaz üniforması bu depoda olmayan bir giysi: önden görünüş kullanıcının ekran görüntüsünden piksel piksel alındı,
 # öbür yönler aynı parçalardan (yer boyu saç, omuzdan çapraz mor çanta, ters göz bandı, siyah bere) kurulur
-_MOR_ON = 'iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAE9UlEQVR42uWXfWxTVRjGf7dr10HZFw6YG9ts6wbIKBAZMgFlBCEsjmEEmSIiDEUS/APFBRZJJAFUDNFEdNEI6MbXzAxZJGhwgiAjYzTSNSOOQlv3XWBjY2x23W3v8Y/Zshllc50mxpOc3Hvufc55n3Pe9znnPfB/L9JQOun1euF/d7vdALhcLulfIWAwGIRWqwVAiF4eHo+H7u5umpubpX+MQFRUtBg7dgwhISHIskxnZyeKovTD9PT00N7e/rdIqAcLDAvTIssysizjdrtJdE3Bh5fzDZ9wu6WFJdPeQoWaMEYKFVBGyaCIqAZLwOh6CLfbjdvtptZ8FokeVMhMmf8kM5bk4MON4FegGxU9LCRbDBuBLLKFGoVJrslcOHyAheNfRoVMZeeX2Gw2ZFmm5FQ+Ml14aEeL4CSl0rC4YBlZQsGHCi9aVFytKAd6+KHhc+oqq/A02HDZ7KzZ8R4j0aBBhXa4YuAZFgkFD15kRqDCi4d38svYtmsBALEpRgCuVpQTdsoLqJGAUHyDJvCXLkiWEkQIPko4KUUTSgg+dFEP0KUbwbr8M7hs9kBdl3+GNl0IK4u3oEahiw5Ws0gMmwyX8agAiIox0eq9w+I9S7BVX2H/F3tZu3ojKakTmD5tIkZ9At98V8GxFTsAKOH8gOOHDATIYZao14WRGDkZgB3mbUgqCI+O4f6Y8UyfNYMfXzmH6ysHYzLjKHn2EHapndGyTDUN24MOwvn7NmE0xKFPiqfs9MXerTgpHrvjIiuez6bgsUKemmPi2Dkrlyw15Ffm4axtxO5o4mjuiuGRod+41WzBWdsIwIKMtH7GVx5fitVsoez0RfRJ8cEHIcDejwuF0RAXMApgdzThrG0kx7CZ8RHhAeN2R1MA46xtxGiI49N9xSIoAtWXrAGjVbm7EAUnANia8T6pOj3fNvca9xdRcIKq3F0BMlazJXgX2B1NWM0WNChIGzL5LLeYVJ2e6i4nMzdMCOCsZgvShkw0KFjNln4rMmQZ1pw4JvSmyexMO8yoTYmU5B0PGH/79CbsjiaMhrgAUYB5kW60o8cRm2LEZbOTNH+xNGQVeNpusDOtijSTnshHJlKju0x1lxNTzFiOLD/EzHczOLL8EACt3jvcpw7H8FoMybPGcbulBc+t68GtwNNz0sXyjW9S8/MVbhaWImVm8OLabEZHRwJQVFTKqlXZANxqu43jlyYoPMrDL2XR3tLK7v0HKT5bLgW1E549c0FUPv4cAN8vSmfzlvX94sPvAn+7NXcrGiQ2Yw8uH5gtRQiAiguXAR8alH6+vlew+rFHSBm6DMtFh7SbBDEqbzsjEQh8GA0J/Uj4ZdaXlBoFgY8PSBRteIKTYR71ksCLwIsGH+nz5mI1WwIym1RQGJi51Wwhfd5cNPgCVeDlI+LFkFXwIbFCzd3EM+XBeBY/8QZ2Zz3FB0tJRsFWfYXV63Iw6hOwO+v5qQ9+PQNnyfck8Cp3c/0DjBO2a71bsv8Z+ruxvt9DUVjD9UFnxgOehkWMEQAvqG7xeoX5D53vztZ2rZFLFWb2qFopUnr7rOKmFNQ+0LdMS84SAB2uOiJiE+lw1eG4UyUZwqcKfzsiNhEAy9WvpWE5DQO3ofCpQp+qRp+q5kZXHR2uOmYvNfXKdamJDlcdN7rq8GMM4VPFYAkMiukoVfSfDtiptEn3+vefuB3/BvBSNP74MVNiAAAAAElFTkSuQmCC'
-def _mor(d):
-    if d == 's': return Image.open(io.BytesIO(base64.b64decode(_MOR_ON))).convert('RGBA'), None
+_VEKELMA_ON = 'iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAE9UlEQVR42uWXfWxTVRjGf7dr10HZFw6YG9ts6wbIKBAZMgFlBCEsjmEEmSIiDEUS/APFBRZJJAFUDNFEdNEI6MbXzAxZJGhwgiAjYzTSNSOOQlv3XWBjY2x23W3v8Y/Zshllc50mxpOc3Hvufc55n3Pe9znnPfB/L9JQOun1euF/d7vdALhcLulfIWAwGIRWqwVAiF4eHo+H7u5umpubpX+MQFRUtBg7dgwhISHIskxnZyeKovTD9PT00N7e/rdIqAcLDAvTIssysizjdrtJdE3Bh5fzDZ9wu6WFJdPeQoWaMEYKFVBGyaCIqAZLwOh6CLfbjdvtptZ8FokeVMhMmf8kM5bk4MON4FegGxU9LCRbDBuBLLKFGoVJrslcOHyAheNfRoVMZeeX2Gw2ZFmm5FQ+Ml14aEeL4CSl0rC4YBlZQsGHCi9aVFytKAd6+KHhc+oqq/A02HDZ7KzZ8R4j0aBBhXa4YuAZFgkFD15kRqDCi4d38svYtmsBALEpRgCuVpQTdsoLqJGAUHyDJvCXLkiWEkQIPko4KUUTSgg+dFEP0KUbwbr8M7hs9kBdl3+GNl0IK4u3oEahiw5Ws0gMmwyX8agAiIox0eq9w+I9S7BVX2H/F3tZu3ojKakTmD5tIkZ9At98V8GxFTsAKOH8gOOHDATIYZao14WRGDkZgB3mbUgqCI+O4f6Y8UyfNYMfXzmH6ysHYzLjKHn2EHapndGyTDUN24MOwvn7NmE0xKFPiqfs9MXerTgpHrvjIiuez6bgsUKemmPi2Dkrlyw15Ffm4axtxO5o4mjuiuGRod+41WzBWdsIwIKMtH7GVx5fitVsoez0RfRJ8cEHIcDejwuF0RAXMApgdzThrG0kx7CZ8RHhAeN2R1MA46xtxGiI49N9xSIoAtWXrAGjVbm7EAUnANia8T6pOj3fNvca9xdRcIKq3F0BMlazJXgX2B1NWM0WNChIGzL5LLeYVJ2e6i4nMzdMCOCsZgvShkw0KFjNln4rMmQZ1pw4JvSmyexMO8yoTYmU5B0PGH/79CbsjiaMhrgAUYB5kW60o8cRm2LEZbOTNH+xNGQVeNpusDOtijSTnshHJlKju0x1lxNTzFiOLD/EzHczOLL8EACt3jvcpw7H8FoMybPGcbulBc+t68GtwNNz0sXyjW9S8/MVbhaWImVm8OLabEZHRwJQVFTKqlXZANxqu43jlyYoPMrDL2XR3tLK7v0HKT5bLgW1E549c0FUPv4cAN8vSmfzlvX94sPvAn+7NXcrGiQ2Yw8uH5gtRQiAiguXAR8alH6+vlew+rFHSBm6DMtFh7SbBDEqbzsjEQh8GA0J/Uj4ZdaXlBoFgY8PSBRteIKTYR71ksCLwIsGH+nz5mI1WwIym1RQGJi51Wwhfd5cNPgCVeDlI+LFkFXwIbFCzd3EM+XBeBY/8QZ2Zz3FB0tJRsFWfYXV63Iw6hOwO+v5qQ9+PQNnyfck8Cp3c/0DjBO2a71bsv8Z+ruxvt9DUVjD9UFnxgOehkWMEQAvqG7xeoX5D53vztZ2rZFLFWb2qFopUnr7rOKmFNQ+0LdMS84SAB2uOiJiE+lw1eG4UyUZwqcKfzsiNhEAy9WvpWE5DQO3ofCpQp+qRp+q5kZXHR2uOmYvNfXKdamJDlcdN7rq8GMM4VPFYAkMiukoVfSfDtiptEn3+vefuB3/BvBSNP74MVNiAAAAAElFTkSuQmCC'
+def _vekelma(d):
+    if d == 's': return Image.open(io.BytesIO(base64.b64decode(_VEKELMA_ON))).convert('RGBA'), None
     ten = '#ffe0d1'; o = wear(body(d, ten, '#161616'), d, [(JUMP, 'jumpsuit', '#d2d4da'), (FEET, 'sneakers_back', '#33264e'), (FEET, 'sneakers_front', '#5a5a60')], ten)
     a = G(JUMP, 'jumpsuit', d).load()
     for x in range(32):                                     # beldeki ince mor kuşak
@@ -99,11 +99,11 @@ KADRO = {
     'mely': giyin('#ffe0d1', '#161616', [(C + 'under/civilian.dmi', 'janitor_skirt'), (C + 'underwear.dmi', 'white_thigh'), (FEET, 'sneakers_back', '#26282c'), (FEET, 'sneakers_front')],
                   sac=('drillhairextended', '#ff9900'), kulaklar=('cat', '#ff9900')),   # Hademe Mely Canny
     'pembe': _pembe,                                        # adı henüz verilmedi: pembe saçlı, siyah etekli
-    'sigara': _sakalli,                                     # adı henüz verilmedi: beyaz şapkalı, sigaralı, önlüklü
-    'mor': _mor,                                            # adı henüz verilmedi: mor-kızıl yer boyu saçlı, siyah bereli, göz bantlı, beyaz üniformalı
+    'galen': _galen,                                        # Galen: beyaz şapkalı, sigaralı, önlüklü
+    'vekelma': _vekelma,                                    # Vekelma: mor-kızıl yer boyu saçlı, siyah bereli, göz bantlı, beyaz üniformalı
     'bereli': _bereli,                                      # adı henüz verilmedi: bereli, askılı, üstü çıplak
 }
-KADRO_AD = {'nova': 'Nova Starlight', 'mahsul': 'Mahsul Paşa', 'caprisun': 'Caprisun CB', 'del': 'Del Amination', 'mely': 'Mely Canny', 'pembe': '?', 'sigara': '?', 'bereli': '?', 'mor': '?'}
+KADRO_AD = {'nova': 'Nova Starlight', 'mahsul': 'Mahsul Paşa', 'caprisun': 'Caprisun CB', 'del': 'Del Amination', 'mely': 'Mely Canny', 'pembe': '?', 'galen': 'Galen', 'bereli': '?', 'vekelma': 'Vekelma'}
 
 if __name__ == '__main__' and len(sys.argv) > 2:
     from PIL import ImageDraw

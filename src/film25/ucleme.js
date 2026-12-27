@@ -53,7 +53,7 @@ const UCLEME = (M) => {
   const ALT = { it_eldiven: 9, it_pasta: 8, it_kahve: 8 };
   const masada = (n, x, z, s, o = {}) => vBB(n, x, z, { ...o, s, y: 0.503 + (o.h || 0) - ALT[n] / 32 * s * M.YS });
   // Karanlıkta parlayan gözler: sprite'ın kendi göz piksellerinin üstüne, piksel boyunda. [sütun, satır]; listede olmayan herkes 14 ve 16. sütun, 6. satır
-  const GOZ = { pembe: [[16, 6]], sigara: [[13, 7], [14, 7], [16, 7], [17, 7]] };
+  const GOZ = { pembe: [[16, 6]], galen: [[13, 7], [14, 7], [16, 7], [17, 7]] };
   const gozler = (who, x, z, y = 0) => { const k = 1.12 / 32; for (const [c, r] of GOZ[who] || [[14, 6], [16, 6]]) vBB('px', x + (c - 15.5) * k, z + 0.05, { y: y + (31 - r) * k * M.YS + 0.042, s: 0.28, e: 1.2, tint: [0.8, 1.2, 1.1] }); };
   // İstasyondan kopmuş oda: 8 piksellik dolu hücrelerden kurulu gerçek 3B parça. Zemin plakası, altındaki gövde ve iki duvar kırık kenarlıdır; hepsi (içindekilerle birlikte) uzayda döner.
   // Yerel eksenler: x 0..5, z 0..3 karo, y yukarı. o: { s, yaw, pitch, roll, yan: lamba açık mı }
