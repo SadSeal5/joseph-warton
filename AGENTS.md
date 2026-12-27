@@ -104,6 +104,8 @@ Kaynak kod: `code/game/objects/items.dm:21-25, 65-67`, `code/modules/mob/living/
   node tools/build_tokyo.mjs
   python3 tools/extract_sorgu.py <PsychonautStationMy_dir>        # yönlü ışık denemesi; extract_greenshift.py'den sonra
   node tools/build_sorgu.mjs
+  python3 tools/extract_baba.py <PsychonautStationMy_dir>         # extract_sorgu.py'den sonra
+  node tools/build_baba.mjs
   # yalnızca kitap kulesi/çığı değişecekse: npm i --prefix <geçici> @dimforge/rapier3d-compat && node tools/bake_kitap.mjs <geçici>
   ```
 - Dolap/vendor/smartfridge çizen her film (`src/kurator/film.js` vb.), [src/metastation/viewer.js](src/metastation/viewer.js) içindeki **`cabMap` + skorlamalı `cabinetFace`** ve **camlı kapı `isGlass` alfa geçişi** mantığını birebir kullanmalıdır.
@@ -111,7 +113,7 @@ Kaynak kod: `code/game/objects/items.dm:21-25, 65-67`, `code/modules/mob/living/
 - **Ses dizaynı Final bölümünün dilindedir (kullanıcı kararı):** 2.5D filmler ayrı ses motoru yazmaz; `src/<film>/sound.js` efekt, ortam döngüsü ve **sahneye göre yazılmış müziği** verir, `src/joseph/synth.js` işler (`tools/build.mjs :: SES25`, kalıplar `src/film25/ses.js`: müzik kutusu, polka, sinsi yürüyüş, kalp, caz, marş). Her görünen hareketin kendi sesi olur, büyük anlar `riser` + `drop` ile gelir, duygulu anda müzik susar. Kalabalık alkışı `tools/alkis.py` ile üretilir; `clap*.ogg` kayıtları üst üste bindirilmez. Örnekler: `src/{vardiya,kurator,kahraman,kahve}/sound.js`; dövüş vuruşları film.js hamle listesiyle aynı anlarda yazılır.
 - Eski bir bölümden görüntü gerekiyorsa yeniden çekilmez: bölümün motoru ve sahneleri gömülüp canlı oynatılır (`tools/build.mjs :: KAPTAN`, `src/kahraman/film.js :: kayit`).
 - **Eşya ve makine oyundan alınır (kullanıcı kararı):** Oyunda karşılığı olan nesne elle çizilmez (bilet makinesi `bureaucracy.dmi :: ticketmachine`, ışık düğmesi `machines/wallmounts.dmi :: light-on/off`, duvar ampulü `lighting.dmi :: tube*`, elde `ltube`). Duvara takılan nesne duvarda durur. Nesne ateşi `effects/fire.dmi :: fire`'dır; `onfire.dmi` yalnız yanan insanlar içindir.
-- **Vardiya Günlükleri (kullanıcı kararı):** Asistanın Turu, Aynı Beş Dakika, Mekik Çağrıldı, Greenshift ve Tokyo Kargo Joseph Warton filmi değildir; ana sayfada **Vardiya Günlükleri** sekmesinde, "Joseph Warton" etiketi olmadan, `tools/build.mjs` içinde `gunluk: true` ile durur.
+- **Vardiya Günlükleri (kullanıcı kararı):** Asistanın Turu, Aynı Beş Dakika, Mekik Çağrıldı, Greenshift, Tokyo Kargo ve Baba Joseph Warton filmi değildir; ana sayfada **Vardiya Günlükleri** sekmesinde, "Joseph Warton" etiketi olmadan, `tools/build.mjs` içinde `gunluk: true` ile durur.
 - **Uzun telsiz cızırtısı yok (kullanıcı kararı):** `items/radiostatic.ogg` 12 saniye sürer ve radyasyon sayacı gibi tıkırdar; telsiz ve anons için kısa `bip` / `megafon` kullanılır.
 - **Film kısa olur (kullanıcı kararı):** Yeni 2.5D film 3 dakikayı aşmaz; tekrar eden şaka, boş yürüyüş ve replik arası bekleme yazılmaz. Çekilmiş film `src/film25/kurgu.js` ile kısalır: film sonunda `KURGU(film, SCENES, { sahne: [[a, b, hız?], …] })` yalnız tutulan aralıkları verir; görüntü, efekt ve müzik birlikte kesilir, sahne saatleri değişmez. Örnek: `src/tur/film.js`, `src/kahve/film.js`. Kesim replik bittikten sonra yapılır, replik en az ~1,2 sn ekranda kalır.
 - `PsychonautStationMy` deposu salt okunurdur; hiçbir script o klasöre yazmaz.

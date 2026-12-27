@@ -149,6 +149,12 @@
       "desc": "V8 motorlu bir golf arabası, altmış saniyelik bir teslimat. Kargocunun gözünde bir drift efsanesi. AI'ın gözünde istasyonun en büyük tehdidi.",
       "intro": "V8 motorlu bir golf arabası, altmış saniyelik bir teslimat. Kargocunun gözünde bir drift efsanesi. AI'ın gözünde istasyonun en büyük tehdidi."
     },
+    "baba.html": {
+      "title": "Baba",
+      "role": "Baba",
+      "desc": "Güvenlik Şefi gece yarısına doğru morga bir sedyeyle gelir. Galen'in ona bir iyilik borcu vardır.",
+      "intro": "Güvenlik Şefi gece yarısına doğru morga bir sedyeyle gelir. Galen'in ona bir iyilik borcu vardır."
+    },
     "sorgu.html": {
       "title": "Sorgu (deneme)",
       "role": "Işık denemesi",
