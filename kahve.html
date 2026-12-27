@@ -51,9 +51,9 @@ footer{padding:10px 14px;font-size:13px;color:#a9a3a8}footer a{color:#ff9d95}
   <canvas id="gl"></canvas>
   <canvas id="ov" aria-label="Animasyon"></canvas>
   <div id="ui"><button id="play">Oynat</button><input id="bar" type="range" min="0" step="0.05" value="0" aria-label="Zaman"><span id="time"></span><button id="mute">Sesi kapat</button><button id="full">Tam ekran</button></div>
-  <nav id="eps" aria-label="Bölümler"><div id="eplist"><a href="joseph.html" title="Joseph Warton">Giriş</a><a href="hain.html" title="Klon 5: Hain">Hain</a><a href="anomali.html" title="Klon 6: Araştırma Direktörü">Araştırma Direktörü</a><a href="muhendis.html" title="Klon 7: Mühendis">Mühendis</a><a href="madenci.html" title="Klon 8: Madenci">Madenci</a><a href="rahip.html" title="Klon 9: Rahip">Rahip</a><a href="kaptan.html" title="Klon 10: Kaptan">Kaptan</a><a href="temizlikci.html" title="Klon 11: Temizlikçi">Temizlikçi</a><a href="dedektif.html" title="Klon 12: Dedektif">Dedektif</a><a href="asistan.html" title="Kaçan Klon: Asistan">Asistan</a><a href="barmen.html" title="Kaçan Klon: Barmen">Barmen</a><a href="mahkum.html" title="Kaçan Klon: Mahkum">Mahkum</a><a href="doktor.html" title="Kaçan Klon: Doktor">Doktor</a><a href="final.html" title="Son Kopya">Final</a><a href="kahraman.html" title="Bizi Joseph Warton Kurtardı">Kahraman</a><a href="kahve.html" title="Kahve Makinesi" aria-current="page">Kahve</a><a href="tur.html" title="Asistanın Turu">Tur</a></div><select id="lang" aria-label="Language"></select><a class="home-btn" href="index.html">← Ana Menüye Geri Dön</a></nav>
+  <nav id="eps" aria-label="Bölümler"><div id="eplist"><a href="joseph.html" title="Joseph Warton">Giriş</a><a href="hain.html" title="Klon 5: Hain">Hain</a><a href="anomali.html" title="Klon 6: Araştırma Direktörü">Araştırma Direktörü</a><a href="muhendis.html" title="Klon 7: Mühendis">Mühendis</a><a href="madenci.html" title="Klon 8: Madenci">Madenci</a><a href="rahip.html" title="Klon 9: Rahip">Rahip</a><a href="kaptan.html" title="Klon 10: Kaptan">Kaptan</a><a href="temizlikci.html" title="Klon 11: Temizlikçi">Temizlikçi</a><a href="dedektif.html" title="Klon 12: Dedektif">Dedektif</a><a href="asistan.html" title="Kaçan Klon: Asistan">Asistan</a><a href="barmen.html" title="Kaçan Klon: Barmen">Barmen</a><a href="mahkum.html" title="Kaçan Klon: Mahkum">Mahkum</a><a href="doktor.html" title="Kaçan Klon: Doktor">Doktor</a><a href="final.html" title="Son Kopya">Final</a><a href="kahraman.html" title="Bizi Joseph Warton Kurtardı">Kahraman</a><a href="kahve.html" title="Kahve Makinesi" aria-current="page">Kahve</a></div><select id="lang" aria-label="Language"></select><a class="home-btn" href="index.html">← Ana Menüye Geri Dön</a></nav>
   <div id="intro"><h1>Kahve Makinesi</h1><p id="msg">Genetikçinin klonlama makinesi çalındı. Herkes ona kahve makinesi diyor. O da hepsini söküyor.</p><button id="start" disabled>İzle</button></div>
-  <div id="end"><button id="again" hidden>Baştan izle</button><a id="next" href="tur.html">Sonraki bölüm</a></div>
+  <div id="end"><button id="again" hidden>Baştan izle</button></div>
 </div>
 <footer id="foot">Sprite, uzay arka planı ve sesler: <a href="https://github.com/psychonaut-station/PsychonautStation">PsychonautStation</a> ve tgstation katkıcıları, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>. Birleştirildi, renklendirildi ve canlandırıldı. Müzik bu film için kodla üretildi. Siren sesi: IFartInUrGeneralDirection, <a href="https://freesound.org/s/46092/">CC BY 4.0</a>.</footer>
 </div>
@@ -302,6 +302,40 @@ const KAHVE_SES = ({ calgi, kayFx, kayNota }) => {
 </script>
 <script>
 'use strict';
+/* Kurgu: çekilmiş 2.5D filmi yeniden yazmadan kısaltır. Sahneler kendi (kaynak) saatinde kalır; plan yalnız tutulan aralıkları ve hızlarını verir.
+   plan: { sahneId: [[a, b, hız?], ...] } (sahne saati). Atılan aralığın görüntüsü, efekti ve müziği birlikte gider; müzik kalıpları ortadan bölünmez, sonu kısalır. */
+const KURGU = (film, SCENES, plan, HIZ = 1.18) => {
+  const P = []; let top = 0;
+  for (const s of SCENES) for (const [a, b, h = HIZ] of plan[s.id] || [[0, s.dur]]) { P.push({ a: s.t0 + a, b: s.t0 + Math.min(b, s.dur), h, e: top }); top += (Math.min(b, s.dur) - a) / h; }
+  const geri = (t) => { const p = P.findLast((q) => t >= q.e) || P[0]; return Math.min(p.b - 1e-4, p.a + (t - p.e) * p.h); };
+  const icinde = (t) => { const p = P.find((q) => t >= q.a && t < q.b); return p ? p.e + (t - p.a) / p.h : null; };      // kesilen an: null
+  const kis = (t) => { const p = P.find((q) => t < q.b); return p ? p.e + Math.max(0, t - p.a) / p.h : top; };             // kesilen an: sonraki kesime yapışır
+  const ses = (S) => {
+    let grup = null;
+    const bas = (I) => Object.fromEntries(Object.keys(I).map((k) => [k, (...a) => grup.push([k, ...a])]));
+    const bosalt = (I, G) => {
+      if (!G.length) return; const s = Math.min(...G.map((n) => n[1])), e = Math.max(...G.map((n) => n[1])), A = kis(s), B = kis(e);
+      if (icinde(s) === null && !P.some((q) => q.a > s && q.a < e)) return;
+      for (const [k, t, ...r] of G) {
+        const y = A + t - s; if (y > B + 0.02) continue;
+        if (k === 'riser') { r[0] = kis(t + r[0]) - y; if (r[0] < 0.3) continue; }
+        if (k === 'pad') r[1] = Math.min(r[1], Math.max(0.6, kis(t + r[1]) - y + 0.4));
+        I[k](y, ...r);
+      }
+    };
+    let cik = null;
+    const N = film.nota({ ...S, calgi: (I) => { const c = S.calgi(I); return Object.fromEntries(Object.entries(c).map(([k, f]) => [k, typeof f !== 'function' ? f : (...a) => { grup = []; f(...a); const G = grup; grup = null; bosalt(cik, G); }])); } });
+    return { ...N,
+      fx: (add, steps) => N.fx((t, ...a) => { const y = icinde(t); if (y !== null) add(y, ...a); }, (a, b, ...r) => { for (const q of P) { const x = Math.max(a, q.a), z = Math.min(b, q.b); if (z - x > 0.15) steps(kis(x), q.e + (z - q.a) / q.h, ...r); } }),
+      score: (I) => { cik = I; N.score(bas(I)); },
+      loops: N.loops.map(([n, v, a, b, z = b + 0.15]) => [n, v, kis(a), kis(b), kis(z)]).filter(([, , a, b]) => b - a > 0.2),
+    };
+  };
+  return { ...film, dur: top, kapak: kis(film.kapak), render: (t) => film.render(geri(t)), overlay: (t) => film.overlay(geri(t)), nota: ses, geri, kis };
+};
+</script>
+<script>
+'use strict';
 /* Kahve Makinesi (MetaStation 2.5D)
    Motor src/kahraman/film.js ile aynıdır: haritadan kopyalanan film setleri, 22° lens, glide + 4 yön, 2B piksel eşyalar.
    Giriş bölümünden hemen sonra geçer: Joseph makineyi çalmış, kopyaları hâlâ korkak, atkılar henüz az.
@@ -466,7 +500,7 @@ const FILM = async () => {
     // Kapılar doğu–batı uzanan duvarda durur: yüzü kameraya, önü ve arkası geçilir. ghost: kesit için yarı saydam çizilen duvar sırası
     oda: { rgn: [16, 36, 10, 26], cut: 21, empty: true, build: { x: 20, z: 14, floor: 's88', core: [21, 30, 15, 17, 's358'], props: [],
       rows: ['############', '#..........#', '#..........#', '#..........#', '#####D######', '............', '............', '############'] }, boost: [[24.6, 16.6, 6, '#ffb49a', 1.15], [26, 20.2, 6, '#dfe8ff', 1.05]] },
-    gen: { rgn: [16, 37, 8, 25], cut: 19, gise: 14, empty: true, build: { x: 20, z: 12, floor: 's88', core: [21, 32, 15, 18, 's58'], props: [],
+    gen: { rgn: [16, 37, 8, 25], cut: 19, saydam: 0.35, empty: true, build: { x: 20, z: 12, floor: 's88', core: [21, 32, 15, 18, 's58'], props: [],
       rows: ['##############', '..............', '###PPPPPP#DP##', '#............#', '#............#', '#............#', '#............#', '##############'] }, boost: [[26, 16.8, 7, '#e4f0ff', 0.95], [26, 13.4, 6, '#dfe8ff', 0.8]] },
   };
   SETS.odaKesit = { ...SETS.oda, ghost: 18 }; SETS.odaIc = { ...SETS.oda, cut: 18 };
@@ -516,7 +550,7 @@ const FILM = async () => {
   const isCab = (x, z) => x >= 0 && z >= 0 && x < MW && z < MH && cabMap[z * MW + x] > 0;
   const isWallOrWin = (x, z) => isWall(x, z) || isWin(x, z);
 
-  const hAt = (x, z) => (z >= cutZ ? LOW : z === set.gise && isWin(x, z) && x < 30 ? 0.5 : WH);   // gise: koridora bakan alçak tezgâh, arkadan geçen görünür
+  const hAt = (x, z) => (z >= cutZ ? LOW : WH);
   const isTall = (x, z) => isWall(x, z) && z < cutZ;
 
   // --- lightmap ---
@@ -614,13 +648,17 @@ const FILM = async () => {
   const winFrames = ['winFrame', 'winFrameR', 'winFrameP', 'winFrameS'];
   const winGlass = ['glass', 'glassR', 'glassP', 'glassS'];
   for (const [x, z, wk] of M.wins) {
+    const ca = set.saydam ?? 1;   // arkasında oyun olan camda: pencere tam boy kalır, cam yüzeyi incelir, arka çerçeve çizilmez
     const WH = hAt(x, z);   // ön kesitte alçak pencere eşiği
     const wf = winFrames[wk] || 'winFrameR', wg = winGlass[wk] || 'glassR';
-    flat(1, wg, x, z, x + 1, z + 1, WH + 0.005, { a: 0.34, e: 0.1 });
-    if (!isWall(x, z + 1) && !isWin(x, z + 1)) { faceZ(0, wf, x, x + 1, 0, WH, z + 1); faceZ(1, wg, x, x + 1, 0, WH, z + 0.975, { e: 0.14 }); }
-    if (!isWall(x, z - 1) && !isWin(x, z - 1)) { sPush(0, wf, [[x + 1, WH, z], [x, WH, z], [x, 0, z], [x + 1, 0, z]], { n: NORTH }); sPush(1, wg, [[x + 1, WH, z + 0.025], [x, WH, z + 0.025], [x, 0, z + 0.025], [x + 1, 0, z + 0.025]], { n: NORTH, e: 0.14 }); }
-    if (!isWall(x + 1, z) && !isWin(x + 1, z)) { faceX(0, wf, z + 1, z, 0, WH, x + 1, EAST); faceX(1, wg, z + 1, z, 0, WH, x + 0.975, EAST, { e: 0.14 }); }
-    if (!isWall(x - 1, z) && !isWin(x - 1, z)) { faceX(0, wf, z, z + 1, 0, WH, x, WEST); faceX(1, wg, z, z + 1, 0, WH, x + 0.025, WEST, { e: 0.14 }); }
+    flat(1, wg, x, z, x + 1, z + 1, WH + 0.005, { a: 0.34 * ca, e: 0.1 });
+    if (!isWall(x, z + 1) && !isWin(x, z + 1)) {
+      if (ca === 1) faceZ(0, wf, x, x + 1, 0, WH, z + 1);
+      else { faceZ(0, wf, x, x + 1, WH - 0.1, WH, z + 1, { crop: [0, 4, 32, 10] }); faceZ(0, wf, x, x + 1, 0.32, WH - 0.1, z + 1, { crop: [0, 10, 32, 24] }); faceZ(0, wf, x, x + 1, 0, 0.32, z + 1, { crop: [0, 24, 32, 40] }); }   // ince üst kiriş, büyük cam
+      faceZ(1, wg, x, x + 1, ca === 1 ? 0 : 0.32, ca === 1 ? WH : WH - 0.1, z + 0.975, { e: 0.14, a: ca, crop: ca === 1 ? undefined : [2, 10, 30, 24] }); }
+    if (!isWall(x, z - 1) && !isWin(x, z - 1)) { if (ca === 1) sPush(0, wf, [[x + 1, WH, z], [x, WH, z], [x, 0, z], [x + 1, 0, z]], { n: NORTH }); sPush(1, wg, [[x + 1, WH, z + 0.025], [x, WH, z + 0.025], [x, 0, z + 0.025], [x + 1, 0, z + 0.025]], { n: NORTH, e: 0.14, a: ca }); }
+    if (!isWall(x + 1, z) && !isWin(x + 1, z)) { faceX(0, wf, z + 1, z, 0, WH, x + 1, EAST); faceX(1, wg, z + 1, z, 0, WH, x + 0.975, EAST, { e: 0.14, a: ca }); }
+    if (!isWall(x - 1, z) && !isWin(x - 1, z)) { faceX(0, wf, z, z + 1, 0, WH, x, WEST); faceX(1, wg, z, z + 1, 0, WH, x + 0.025, WEST, { e: 0.14, a: ca }); }
   }
   const skirtColors = META.skirts.map(hex3), tileShadowDone = new Uint8Array(MW * MH);
   for (const [x, z, si, mask, ski] of M.tables) {
@@ -1033,7 +1071,7 @@ const FILM = async () => {
       [7.4, 'gen', [[0, 25.7, 0.62, 16.9, 5.2, 30, 0], [3.4, 25.9, 0.7, 16.9, 4.5, 28, 0]]],
       [11.2, 'gen', [[0, 27.4, 0.8, 17.0, 6.7, 27, 3], [8.0, 27.4, 0.82, 17.0, 6.0, 26, 1]]],
       [19.4, 'gen', [[0, 26.8, 0.86, 17.1, 4.5, 23, 0], [5.0, 26.8, 0.9, 17.1, 3.7, 22, 0]]],
-      [25.0, 'gen', [[0, 27.4, 0.8, 16.8, 6.6, 26, 0], [4.0, 26.9, 0.86, 16.2, 7.4, 25, 0], [10.5, 26.9, 0.86, 16.2, 7.0, 25, 0]]],
+      [25.0, 'gen', [[0, 27.4, 0.8, 16.8, 6.6, 26, 0], [4.0, 26.9, 0.84, 16.2, 7.4, 10, 0], [10.5, 26.9, 0.84, 16.2, 7.0, 10, 0]]],
     ],
       draw(lt, t, R) {
         R.amb = [0.46, 0.48, 0.54]; lab(t);
@@ -1042,7 +1080,7 @@ const FILM = async () => {
         const g_ = glide(lt, [[0, 30.5, 13.6, 's'], [0.9, 30.5, 13.6, 's'], [2.1, 30.5, 16.3, 's'], [3.8, 26.9, 16.85, 'w']]), find = lt > 7.6;
         const m = glide(lt, [[0, 30.5, 13.4, 's'], [1.7, 30.5, 13.4, 's'], [2.9, 30.5, 16.2, 's'], [4.8, 27.9, 17.25, 'w']]);
         const jx = 21.6 + (lt - 28.0) * 1.35, scr = lt > 30.4 && lt < 34.6;
-        if (lt > 28.2 && jx < 33) joe(jx, 13.6, 'e', t);
+        if (lt > 28.2 && jx < 33) joe(jx, 13.8, 'e', t);
         const dir = lt < 4 ? g_.dir : lt < 6.9 ? 's' : lt < 11.4 ? 'w' : lt < 19.4 ? 'e' : lt < 25 ? 's' : lt < 28.2 ? 'e' : 's';
         gen(g_.x, g_.z, dir, t, { item: lt < 8 ? 'defter' : lt > 28.2 ? 'anahtar' : null, ang: lt > 28.2 ? lerp(120, -8, ss(28.2, 28.7, lt)) : 6, lift: 0.02, shake: lt > 8 && lt < 11 ? 0.02 : 0 });
         if (lt > 8) { const k = clamp((lt - 8) / 0.35); drawItem('defter', 26.6, 0.5 * (1 - k * k) + 0.14, 17.3, 90 * k); }
@@ -1104,7 +1142,7 @@ const FILM = async () => {
           R.amb = [0.46, 0.5, 0.54]; const jx = 21.4 + (lt - 7.6) * 1.45, look = lt > 8.4 && lt < 12.4;
           for (const x of [22.6, 23.8]) { vShadow(x, 15.6, 0.45); vBB('comm', x, 15.55, { s: 1.05, e: 0.35 }); }
           vShadow(26.6, 16.6, 0.8); vBB('masaA', 26.6, 16.6, { s: 1.35 }); person({ who: 'c3', x: 26.55, z: 16.72, dir: 's', t, rot: 1.5708, y: 0.12, noShadow: true });
-          if (lt > 7.4 && lt < 14.4) joe(jx, 13.6, 'e', t);
+          if (lt > 7.4 && lt < 14.4) joe(jx, 13.8, 'e', t);
           person({ who: 'cer', x: 25.2, z: 17.05, dir: look ? 'n' : lt > 12.4 && lt < 14 ? 's' : 'e', t, item: 'nester', ang: 70 + Math.sin(t * 31) * 13, lift: 0.1 + Math.sin(t * 43) * 0.02, shake: 0.03 });
           tell('Neden titriyor?', 26.5, 16.8, 1.2, 2.9, lt, C.c3, 1.1); tell('Neşter mi?', 25.2, 17.05, 3.1, 4.6, lt, C.cer); tell('Siz.', 26.5, 16.8, 4.8, 5.9, lt, C.c3, 1.1); tell('Üç gündür kahve yok.', 25.2, 17.05, 6.0, 8.0, lt, C.cer);
           tell('...', 25.2, 17.05, 9.4, 11.6, lt, C.cer); tell('Bayıltmayı unutuyordum.', 25.2, 17.05, 12.3, 14.4, lt, C.cer);
@@ -1443,11 +1481,21 @@ const FILM = async () => {
   }
 
   // Oynatıcı: src/joseph/player.js (köprü: src/film25/kopru.js)
-  return { dur: DUR, kapak: SCENES[4].t0 + 31.6, resize, render: renderAt, overlay: (t) => drawOverlay(t, VP), nota: KAHVE_SES };
+  // Kurgu: tutulan aralıklar (sahne saati)
+  return KURGU({ dur: DUR, kapak: SCENES[4].t0 + 31.6, resize, render: renderAt, overlay: (t) => drawOverlay(t, VP), nota: KAHVE_SES }, SCENES, {
+    gece: [[0, 4.3, 1.4], [7.0, 8.75], [10.6, 18.8], [22.8, 25.8]],
+    bos: [[0, 2.4, 1.6], [4.1, 8.4], [8.7, 10.7], [12.9, 22.6], [25.0, 27.0, 1], [27.0, 28.4], [30.0, 34.8]],
+    sokum: [[0, 5.35], [6.5, 13.7], [14, 26, 1.3], [30.1, 33.6], [36.5, 41.0]],
+    yoksun: [[0, 8.0], [12.2, 14.4], [16.0, 19.6], [21.7, 24.7], [25.5, 27.6], [28.6, 31.4], [33.1, 35.4], [36.1, 40.8], [41.4, 45.3], [46.1, 49.0], [49.8, 52.7]],
+    isyan: [[0, 3.6], [5.9, 12.3], [13.8, 15.6], [18.5, 25.1], [25.3, 28.0], [28.8, 31.4], [32.5, 34.8], [35.4, 37.9], [39.3, 42.0]],
+    ondort: [[0, 5.1, 1.7], [5.1, 11.25], [11.4, 16.75], [20.2, 27.2], [31.7, 34.3], [39.6, 45.4]],
+    kapi: [[0, 4.0, 1.4], [4.4, 9.85], [11.5, 13.8], [15.4, 18.8], [20.3, 23.8]],
+    sutlu: [[0, 3.8], [4.7, 6.6], [8.9, 11.6], [12.5, 13.8], [15.1, 18.6], [21.5, 27.0], [31.8, 34.4], [34.9, 44.3], [44.6, 52.4], [57.4, 61.9], [62.2, 68.2, 1], [69.2, 71, 1]],
+  });
 };
 </script>
 <script>
-const HAS_SNEEZE = false, LANG_LIST = [["tr","Türkçe"]], I18N_DATA = {"tr":{"dir":"ltr","ui":{"play":"Oynat","pause":"Duraklat","prep":"Ses hazırlanıyor","mute":"Sesi kapat","unmute":"Sesi aç","full":"Tam ekran","watch":"İzle","again":"Baştan izle","next":"Sonraki bölüm","sec":"sn","ovLabel":"Animasyon","barLabel":"Zaman","navLabel":"Bölümler","langLabel":"Dil","webglErr":"Bu tarayıcı WebGL2 açamadı. Güncel Chrome, Edge veya Firefox ile dene.","foot":"Harita ve sprite'lar: <a href=\"https://github.com/SadSeal5/PsychonautStationMy\">PsychonautStationMy</a> (CC BY-SA 3.0). MetaStation 2.5D motoru üzerinde koşar. Müzik bu hikâye için kodla üretildi.","sneeze":"Hapşırma sesi: InspectorJ, <a href=\"https://freesound.org/s/352177/\">CC BY 4.0</a>."},"meta":{"title":"Kahve Makinesi","role":"Kahve","desc":"Genetikçinin klonlama makinesi çalındı. Herkes ona kahve makinesi diyor. O da hepsini söküyor.","intro":"Genetikçinin klonlama makinesi çalındı. Herkes ona kahve makinesi diyor. O da hepsini söküyor."},"nav":{"joseph.html":["Joseph Warton","Giriş"],"hain.html":["Klon 5: Hain","Hain"],"anomali.html":["Klon 6: Araştırma Direktörü","Araştırma Direktörü"],"muhendis.html":["Klon 7: Mühendis","Mühendis"],"madenci.html":["Klon 8: Madenci","Madenci"],"rahip.html":["Klon 9: Rahip","Rahip"],"kaptan.html":["Klon 10: Kaptan","Kaptan"],"temizlikci.html":["Klon 11: Temizlikçi","Temizlikçi"],"dedektif.html":["Klon 12: Dedektif","Dedektif"],"asistan.html":["Kaçan Klon: Asistan","Asistan"],"barmen.html":["Kaçan Klon: Barmen","Barmen"],"mahkum.html":["Kaçan Klon: Mahkum","Mahkum"],"doktor.html":["Kaçan Klon: Doktor","Doktor"],"final.html":["Son Kopya","Final"],"kahraman.html":["Bizi Joseph Warton Kurtardı","Kahraman"],"kahve.html":["Kahve Makinesi","Kahve"],"tur.html":["Asistanın Turu","Tur"]}}};
+const HAS_SNEEZE = false, LANG_LIST = [["tr","Türkçe"]], I18N_DATA = {"tr":{"dir":"ltr","ui":{"play":"Oynat","pause":"Duraklat","prep":"Ses hazırlanıyor","mute":"Sesi kapat","unmute":"Sesi aç","full":"Tam ekran","watch":"İzle","again":"Baştan izle","next":"Sonraki bölüm","sec":"sn","ovLabel":"Animasyon","barLabel":"Zaman","navLabel":"Bölümler","langLabel":"Dil","webglErr":"Bu tarayıcı WebGL2 açamadı. Güncel Chrome, Edge veya Firefox ile dene.","foot":"Harita ve sprite'lar: <a href=\"https://github.com/SadSeal5/PsychonautStationMy\">PsychonautStationMy</a> (CC BY-SA 3.0). MetaStation 2.5D motoru üzerinde koşar. Müzik bu hikâye için kodla üretildi.","sneeze":"Hapşırma sesi: InspectorJ, <a href=\"https://freesound.org/s/352177/\">CC BY 4.0</a>."},"meta":{"title":"Kahve Makinesi","role":"Kahve","desc":"Genetikçinin klonlama makinesi çalındı. Herkes ona kahve makinesi diyor. O da hepsini söküyor.","intro":"Genetikçinin klonlama makinesi çalındı. Herkes ona kahve makinesi diyor. O da hepsini söküyor."},"nav":{"joseph.html":["Joseph Warton","Giriş"],"hain.html":["Klon 5: Hain","Hain"],"anomali.html":["Klon 6: Araştırma Direktörü","Araştırma Direktörü"],"muhendis.html":["Klon 7: Mühendis","Mühendis"],"madenci.html":["Klon 8: Madenci","Madenci"],"rahip.html":["Klon 9: Rahip","Rahip"],"kaptan.html":["Klon 10: Kaptan","Kaptan"],"temizlikci.html":["Klon 11: Temizlikçi","Temizlikçi"],"dedektif.html":["Klon 12: Dedektif","Dedektif"],"asistan.html":["Kaçan Klon: Asistan","Asistan"],"barmen.html":["Kaçan Klon: Barmen","Barmen"],"mahkum.html":["Kaçan Klon: Mahkum","Mahkum"],"doktor.html":["Kaçan Klon: Doktor","Doktor"],"final.html":["Son Kopya","Final"],"kahraman.html":["Bizi Joseph Warton Kurtardı","Kahraman"],"kahve.html":["Kahve Makinesi","Kahve"]}}};
 </script>
 <script>
 'use strict';

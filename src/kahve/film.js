@@ -163,7 +163,7 @@ const FILM = async () => {
     // Kapılar doğu–batı uzanan duvarda durur: yüzü kameraya, önü ve arkası geçilir. ghost: kesit için yarı saydam çizilen duvar sırası
     oda: { rgn: [16, 36, 10, 26], cut: 21, empty: true, build: { x: 20, z: 14, floor: 's88', core: [21, 30, 15, 17, 's358'], props: [],
       rows: ['############', '#..........#', '#..........#', '#..........#', '#####D######', '............', '............', '############'] }, boost: [[24.6, 16.6, 6, '#ffb49a', 1.15], [26, 20.2, 6, '#dfe8ff', 1.05]] },
-    gen: { rgn: [16, 37, 8, 25], cut: 19, gise: 14, empty: true, build: { x: 20, z: 12, floor: 's88', core: [21, 32, 15, 18, 's58'], props: [],
+    gen: { rgn: [16, 37, 8, 25], cut: 19, saydam: 0.35, empty: true, build: { x: 20, z: 12, floor: 's88', core: [21, 32, 15, 18, 's58'], props: [],
       rows: ['##############', '..............', '###PPPPPP#DP##', '#............#', '#............#', '#............#', '#............#', '##############'] }, boost: [[26, 16.8, 7, '#e4f0ff', 0.95], [26, 13.4, 6, '#dfe8ff', 0.8]] },
   };
   SETS.odaKesit = { ...SETS.oda, ghost: 18 }; SETS.odaIc = { ...SETS.oda, cut: 18 };
@@ -213,7 +213,7 @@ const FILM = async () => {
   const isCab = (x, z) => x >= 0 && z >= 0 && x < MW && z < MH && cabMap[z * MW + x] > 0;
   const isWallOrWin = (x, z) => isWall(x, z) || isWin(x, z);
 
-  const hAt = (x, z) => (z >= cutZ ? LOW : z === set.gise && isWin(x, z) && x < 30 ? 0.5 : WH);   // gise: koridora bakan alçak tezgâh, arkadan geçen görünür
+  const hAt = (x, z) => (z >= cutZ ? LOW : WH);
   const isTall = (x, z) => isWall(x, z) && z < cutZ;
 
   // --- lightmap ---
@@ -311,13 +311,17 @@ const FILM = async () => {
   const winFrames = ['winFrame', 'winFrameR', 'winFrameP', 'winFrameS'];
   const winGlass = ['glass', 'glassR', 'glassP', 'glassS'];
   for (const [x, z, wk] of M.wins) {
+    const ca = set.saydam ?? 1;   // arkasında oyun olan camda: pencere tam boy kalır, cam yüzeyi incelir, arka çerçeve çizilmez
     const WH = hAt(x, z);   // ön kesitte alçak pencere eşiği
     const wf = winFrames[wk] || 'winFrameR', wg = winGlass[wk] || 'glassR';
-    flat(1, wg, x, z, x + 1, z + 1, WH + 0.005, { a: 0.34, e: 0.1 });
-    if (!isWall(x, z + 1) && !isWin(x, z + 1)) { faceZ(0, wf, x, x + 1, 0, WH, z + 1); faceZ(1, wg, x, x + 1, 0, WH, z + 0.975, { e: 0.14 }); }
-    if (!isWall(x, z - 1) && !isWin(x, z - 1)) { sPush(0, wf, [[x + 1, WH, z], [x, WH, z], [x, 0, z], [x + 1, 0, z]], { n: NORTH }); sPush(1, wg, [[x + 1, WH, z + 0.025], [x, WH, z + 0.025], [x, 0, z + 0.025], [x + 1, 0, z + 0.025]], { n: NORTH, e: 0.14 }); }
-    if (!isWall(x + 1, z) && !isWin(x + 1, z)) { faceX(0, wf, z + 1, z, 0, WH, x + 1, EAST); faceX(1, wg, z + 1, z, 0, WH, x + 0.975, EAST, { e: 0.14 }); }
-    if (!isWall(x - 1, z) && !isWin(x - 1, z)) { faceX(0, wf, z, z + 1, 0, WH, x, WEST); faceX(1, wg, z, z + 1, 0, WH, x + 0.025, WEST, { e: 0.14 }); }
+    flat(1, wg, x, z, x + 1, z + 1, WH + 0.005, { a: 0.34 * ca, e: 0.1 });
+    if (!isWall(x, z + 1) && !isWin(x, z + 1)) {
+      if (ca === 1) faceZ(0, wf, x, x + 1, 0, WH, z + 1);
+      else { faceZ(0, wf, x, x + 1, WH - 0.1, WH, z + 1, { crop: [0, 4, 32, 10] }); faceZ(0, wf, x, x + 1, 0.32, WH - 0.1, z + 1, { crop: [0, 10, 32, 24] }); faceZ(0, wf, x, x + 1, 0, 0.32, z + 1, { crop: [0, 24, 32, 40] }); }   // ince üst kiriş, büyük cam
+      faceZ(1, wg, x, x + 1, ca === 1 ? 0 : 0.32, ca === 1 ? WH : WH - 0.1, z + 0.975, { e: 0.14, a: ca, crop: ca === 1 ? undefined : [2, 10, 30, 24] }); }
+    if (!isWall(x, z - 1) && !isWin(x, z - 1)) { if (ca === 1) sPush(0, wf, [[x + 1, WH, z], [x, WH, z], [x, 0, z], [x + 1, 0, z]], { n: NORTH }); sPush(1, wg, [[x + 1, WH, z + 0.025], [x, WH, z + 0.025], [x, 0, z + 0.025], [x + 1, 0, z + 0.025]], { n: NORTH, e: 0.14, a: ca }); }
+    if (!isWall(x + 1, z) && !isWin(x + 1, z)) { faceX(0, wf, z + 1, z, 0, WH, x + 1, EAST); faceX(1, wg, z + 1, z, 0, WH, x + 0.975, EAST, { e: 0.14, a: ca }); }
+    if (!isWall(x - 1, z) && !isWin(x - 1, z)) { faceX(0, wf, z, z + 1, 0, WH, x, WEST); faceX(1, wg, z, z + 1, 0, WH, x + 0.025, WEST, { e: 0.14, a: ca }); }
   }
   const skirtColors = META.skirts.map(hex3), tileShadowDone = new Uint8Array(MW * MH);
   for (const [x, z, si, mask, ski] of M.tables) {
@@ -730,7 +734,7 @@ const FILM = async () => {
       [7.4, 'gen', [[0, 25.7, 0.62, 16.9, 5.2, 30, 0], [3.4, 25.9, 0.7, 16.9, 4.5, 28, 0]]],
       [11.2, 'gen', [[0, 27.4, 0.8, 17.0, 6.7, 27, 3], [8.0, 27.4, 0.82, 17.0, 6.0, 26, 1]]],
       [19.4, 'gen', [[0, 26.8, 0.86, 17.1, 4.5, 23, 0], [5.0, 26.8, 0.9, 17.1, 3.7, 22, 0]]],
-      [25.0, 'gen', [[0, 27.4, 0.8, 16.8, 6.6, 26, 0], [4.0, 26.9, 0.86, 16.2, 7.4, 25, 0], [10.5, 26.9, 0.86, 16.2, 7.0, 25, 0]]],
+      [25.0, 'gen', [[0, 27.4, 0.8, 16.8, 6.6, 26, 0], [4.0, 26.9, 0.84, 16.2, 7.4, 10, 0], [10.5, 26.9, 0.84, 16.2, 7.0, 10, 0]]],
     ],
       draw(lt, t, R) {
         R.amb = [0.46, 0.48, 0.54]; lab(t);
@@ -739,7 +743,7 @@ const FILM = async () => {
         const g_ = glide(lt, [[0, 30.5, 13.6, 's'], [0.9, 30.5, 13.6, 's'], [2.1, 30.5, 16.3, 's'], [3.8, 26.9, 16.85, 'w']]), find = lt > 7.6;
         const m = glide(lt, [[0, 30.5, 13.4, 's'], [1.7, 30.5, 13.4, 's'], [2.9, 30.5, 16.2, 's'], [4.8, 27.9, 17.25, 'w']]);
         const jx = 21.6 + (lt - 28.0) * 1.35, scr = lt > 30.4 && lt < 34.6;
-        if (lt > 28.2 && jx < 33) joe(jx, 13.6, 'e', t);
+        if (lt > 28.2 && jx < 33) joe(jx, 13.8, 'e', t);
         const dir = lt < 4 ? g_.dir : lt < 6.9 ? 's' : lt < 11.4 ? 'w' : lt < 19.4 ? 'e' : lt < 25 ? 's' : lt < 28.2 ? 'e' : 's';
         gen(g_.x, g_.z, dir, t, { item: lt < 8 ? 'defter' : lt > 28.2 ? 'anahtar' : null, ang: lt > 28.2 ? lerp(120, -8, ss(28.2, 28.7, lt)) : 6, lift: 0.02, shake: lt > 8 && lt < 11 ? 0.02 : 0 });
         if (lt > 8) { const k = clamp((lt - 8) / 0.35); drawItem('defter', 26.6, 0.5 * (1 - k * k) + 0.14, 17.3, 90 * k); }
@@ -801,7 +805,7 @@ const FILM = async () => {
           R.amb = [0.46, 0.5, 0.54]; const jx = 21.4 + (lt - 7.6) * 1.45, look = lt > 8.4 && lt < 12.4;
           for (const x of [22.6, 23.8]) { vShadow(x, 15.6, 0.45); vBB('comm', x, 15.55, { s: 1.05, e: 0.35 }); }
           vShadow(26.6, 16.6, 0.8); vBB('masaA', 26.6, 16.6, { s: 1.35 }); person({ who: 'c3', x: 26.55, z: 16.72, dir: 's', t, rot: 1.5708, y: 0.12, noShadow: true });
-          if (lt > 7.4 && lt < 14.4) joe(jx, 13.6, 'e', t);
+          if (lt > 7.4 && lt < 14.4) joe(jx, 13.8, 'e', t);
           person({ who: 'cer', x: 25.2, z: 17.05, dir: look ? 'n' : lt > 12.4 && lt < 14 ? 's' : 'e', t, item: 'nester', ang: 70 + Math.sin(t * 31) * 13, lift: 0.1 + Math.sin(t * 43) * 0.02, shake: 0.03 });
           tell('Neden titriyor?', 26.5, 16.8, 1.2, 2.9, lt, C.c3, 1.1); tell('Neşter mi?', 25.2, 17.05, 3.1, 4.6, lt, C.cer); tell('Siz.', 26.5, 16.8, 4.8, 5.9, lt, C.c3, 1.1); tell('Üç gündür kahve yok.', 25.2, 17.05, 6.0, 8.0, lt, C.cer);
           tell('...', 25.2, 17.05, 9.4, 11.6, lt, C.cer); tell('Bayıltmayı unutuyordum.', 25.2, 17.05, 12.3, 14.4, lt, C.cer);
@@ -1140,5 +1144,15 @@ const FILM = async () => {
   }
 
   // Oynatıcı: src/joseph/player.js (köprü: src/film25/kopru.js)
-  return { dur: DUR, kapak: SCENES[4].t0 + 31.6, resize, render: renderAt, overlay: (t) => drawOverlay(t, VP), nota: KAHVE_SES };
+  // Kurgu: tutulan aralıklar (sahne saati)
+  return KURGU({ dur: DUR, kapak: SCENES[4].t0 + 31.6, resize, render: renderAt, overlay: (t) => drawOverlay(t, VP), nota: KAHVE_SES }, SCENES, {
+    gece: [[0, 4.3, 1.4], [7.0, 8.75], [10.6, 18.8], [22.8, 25.8]],
+    bos: [[0, 2.4, 1.6], [4.1, 8.4], [8.7, 10.7], [12.9, 22.6], [25.0, 27.0, 1], [27.0, 28.4], [30.0, 34.8]],
+    sokum: [[0, 5.35], [6.5, 13.7], [14, 26, 1.3], [30.1, 33.6], [36.5, 41.0]],
+    yoksun: [[0, 8.0], [12.2, 14.4], [16.0, 19.6], [21.7, 24.7], [25.5, 27.6], [28.6, 31.4], [33.1, 35.4], [36.1, 40.8], [41.4, 45.3], [46.1, 49.0], [49.8, 52.7]],
+    isyan: [[0, 3.6], [5.9, 12.3], [13.8, 15.6], [18.5, 25.1], [25.3, 28.0], [28.8, 31.4], [32.5, 34.8], [35.4, 37.9], [39.3, 42.0]],
+    ondort: [[0, 5.1, 1.7], [5.1, 11.25], [11.4, 16.75], [20.2, 27.2], [31.7, 34.3], [39.6, 45.4]],
+    kapi: [[0, 4.0, 1.4], [4.4, 9.85], [11.5, 13.8], [15.4, 18.8], [20.3, 23.8]],
+    sutlu: [[0, 3.8], [4.7, 6.6], [8.9, 11.6], [12.5, 13.8], [15.1, 18.6], [21.5, 27.0], [31.8, 34.4], [34.9, 44.3], [44.6, 52.4], [57.4, 61.9], [62.2, 68.2, 1], [69.2, 71, 1]],
+  });
 };

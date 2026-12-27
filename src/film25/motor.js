@@ -167,6 +167,7 @@ const MOTOR25 = async ({ assets: VARLIK, SETS, ITEMS, dur: DUR }) => {
       lights: set.empty ? [] : META.lights.filter(([x, z]) => x > RX0 - 8 && x < RX1 + 8 && z > RZ0 - 8 && z < RZ1 + 8 && !inB(Math.floor(x), Math.floor(z))),
     };
     for (const [x, z, sn] of set.table || []) M.tables.push([x, z, SPRI(sn), 0, 0]);
+    for (const [x, z] of set.wall || []) M.walls.push([x, z, SPRI('rw0'), SPRI('wallR_front')]);
     if (b) {
       const at = (x, z) => (b.rows[z - b.z] || '')[x - b.x], wall = (x, z) => at(x, z) === '#' ? 1 : 0;
       b.rows.forEach((row, j) => [...row].forEach((c, i) => {
@@ -200,7 +201,7 @@ const MOTOR25 = async ({ assets: VARLIK, SETS, ITEMS, dur: DUR }) => {
   const isCab = (x, z) => x >= 0 && z >= 0 && x < MW && z < MH && cabMap[z * MW + x] > 0;
   const isWallOrWin = (x, z) => isWall(x, z) || isWin(x, z);
 
-  const hAt = (x, z) => (z >= cutZ ? LOW : z === set.gise && isWin(x, z) && x < 36 ? 0.5 : WH);   // gise: alçak camlı tezgâh, arkadan geçen görünür
+  const hAt = (x, z) => (z >= cutZ ? LOW : WH);
   const isTall = (x, z) => isWall(x, z) && z < cutZ;
 
   // --- lightmap ---
@@ -298,13 +299,17 @@ const MOTOR25 = async ({ assets: VARLIK, SETS, ITEMS, dur: DUR }) => {
   const winFrames = ['winFrame', 'winFrameR', 'winFrameP', 'winFrameS'];
   const winGlass = ['glass', 'glassR', 'glassP', 'glassS'];
   for (const [x, z, wk] of M.wins) {
+    const ca = set.saydam ?? 1;   // arkasında oyun olan camda: pencere tam boy kalır, cam yüzeyi incelir, arka çerçeve çizilmez
     const WH = hAt(x, z);   // ön kesitte alçak pencere eşiği
     const wf = winFrames[wk] || 'winFrameR', wg = winGlass[wk] || 'glassR';
-    flat(1, wg, x, z, x + 1, z + 1, WH + 0.005, { a: 0.34, e: 0.1 });
-    if (!isWall(x, z + 1) && !isWin(x, z + 1)) { faceZ(0, wf, x, x + 1, 0, WH, z + 1); faceZ(1, wg, x, x + 1, 0, WH, z + 0.975, { e: 0.14 }); }
-    if (!isWall(x, z - 1) && !isWin(x, z - 1)) { sPush(0, wf, [[x + 1, WH, z], [x, WH, z], [x, 0, z], [x + 1, 0, z]], { n: NORTH }); sPush(1, wg, [[x + 1, WH, z + 0.025], [x, WH, z + 0.025], [x, 0, z + 0.025], [x + 1, 0, z + 0.025]], { n: NORTH, e: 0.14 }); }
-    if (!isWall(x + 1, z) && !isWin(x + 1, z)) { faceX(0, wf, z + 1, z, 0, WH, x + 1, EAST); faceX(1, wg, z + 1, z, 0, WH, x + 0.975, EAST, { e: 0.14 }); }
-    if (!isWall(x - 1, z) && !isWin(x - 1, z)) { faceX(0, wf, z, z + 1, 0, WH, x, WEST); faceX(1, wg, z, z + 1, 0, WH, x + 0.025, WEST, { e: 0.14 }); }
+    flat(1, wg, x, z, x + 1, z + 1, WH + 0.005, { a: 0.34 * ca, e: 0.1 });
+    if (!isWall(x, z + 1) && !isWin(x, z + 1)) {
+      if (ca === 1) faceZ(0, wf, x, x + 1, 0, WH, z + 1);
+      else { faceZ(0, wf, x, x + 1, WH - 0.1, WH, z + 1, { crop: [0, 4, 32, 10] }); faceZ(0, wf, x, x + 1, 0.32, WH - 0.1, z + 1, { crop: [0, 10, 32, 24] }); faceZ(0, wf, x, x + 1, 0, 0.32, z + 1, { crop: [0, 24, 32, 40] }); }   // ince üst kiriş, büyük cam
+      faceZ(1, wg, x, x + 1, ca === 1 ? 0 : 0.32, ca === 1 ? WH : WH - 0.1, z + 0.975, { e: 0.14, a: ca, crop: ca === 1 ? undefined : [2, 10, 30, 24] }); }
+    if (!isWall(x, z - 1) && !isWin(x, z - 1)) { if (ca === 1) sPush(0, wf, [[x + 1, WH, z], [x, WH, z], [x, 0, z], [x + 1, 0, z]], { n: NORTH }); sPush(1, wg, [[x + 1, WH, z + 0.025], [x, WH, z + 0.025], [x, 0, z + 0.025], [x + 1, 0, z + 0.025]], { n: NORTH, e: 0.14, a: ca }); }
+    if (!isWall(x + 1, z) && !isWin(x + 1, z)) { faceX(0, wf, z + 1, z, 0, WH, x + 1, EAST); faceX(1, wg, z + 1, z, 0, WH, x + 0.975, EAST, { e: 0.14, a: ca }); }
+    if (!isWall(x - 1, z) && !isWin(x - 1, z)) { faceX(0, wf, z, z + 1, 0, WH, x, WEST); faceX(1, wg, z, z + 1, 0, WH, x + 0.025, WEST, { e: 0.14, a: ca }); }
   }
   const skirtColors = META.skirts.map(hex3), tileShadowDone = new Uint8Array(MW * MH);
   for (const [x, z, si, mask, ski] of M.tables) {
@@ -678,7 +683,7 @@ const MOTOR25 = async ({ assets: VARLIK, SETS, ITEMS, dur: DUR }) => {
       g.font = `700 ${fs}px Verdana,Geneva,sans-serif`;
       const tw = g.measureText(m.txt).width;
       const tx = clamp(sx, tw / 2 + 16 * u, W - tw / 2 - 16 * u);
-      const ty = Math.max(sy, hudList.length && tx + tw / 2 > W - 330 * u ? bar + (26 + hudList.length * 31) * u + fs : 0) - fs * 0.6 - (1 - m.k) * 10 * u;
+      const ty = Math.max(sy, hudList.length && tx + tw / 2 > W - 330 * u ? bar + (32 + hudList.length * 33) * u + fs : 0) - fs * 0.6 - (1 - m.k) * 10 * u;
       g.save();
       g.globalAlpha = clamp(m.k * m.a);
       g.textAlign = 'center'; g.textBaseline = 'middle';

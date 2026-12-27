@@ -41,9 +41,9 @@ const FILMS = {
   // 2.5D harita filmleri: aynı sayfa ve oynatıcı. Yazıları yalnız Türkçe
   'kahraman.html': { page: 'joseph/page.html', ep: 'kahraman', path: 'kahraman.html', image: 'onizleme-kahraman.png', diller: ['tr'], foot: FOOT25, js: [...HARITA, 'kahraman/assets', KAPTAN, SES25, 'kahraman/sound', 'kahraman/film', ...OYNAT25],
     search: "Space Station 13 sprite'larıyla yapılmış 273 saniyelik 2.5D kısa film. Kaptan'ın bombasından sonra küratör Selim gerçek kahramanı arar. Tarayıcıda oynar." },
-  'kahve.html': { page: 'joseph/page.html', ep: 'kahve', path: 'kahve.html', image: 'onizleme-kahve.png', diller: ['tr'], foot: FOOT25, js: [...HARITA, 'kahve/assets', SES25, 'kahve/sound', 'kahve/film', ...OYNAT25],
+  'kahve.html': { page: 'joseph/page.html', ep: 'kahve', path: 'kahve.html', image: 'onizleme-kahve.png', diller: ['tr'], foot: FOOT25, js: [...HARITA, 'kahve/assets', SES25, 'kahve/sound', 'film25/kurgu', 'kahve/film', ...OYNAT25],
     search: "Space Station 13 sprite'larıyla yapılmış 2.5D komedi. Klonlama makinesi çalınan genetikçi, istasyondaki bütün kahve makinelerini söker. Tarayıcıda oynar." },
-  'tur.html': { page: 'joseph/page.html', ep: 'tur', path: 'tur.html', image: 'onizleme-tur.png', diller: ['tr'], foot: FOOT25, js: [...HARITA, 'tur/assets', SES25, 'tur/sound', 'film25/motor', 'tur/film', ...OYNAT25],
+  'tur.html': { page: 'joseph/page.html', ep: 'tur', gunluk: true, path: 'tur.html', image: 'onizleme-tur.png', diller: ['tr'], foot: FOOT25, js: [...HARITA, 'tur/assets', SES25, 'tur/sound', 'film25/motor', 'film25/kurgu', 'tur/film', ...OYNAT25],
     search: "Space Station 13 sprite'larıyla yapılmış 2.5D komedi. Bir asistan ampul değiştirmek için eldiven arar, arkasında bütün istasyon çöker. Tarayıcıda oynar." },
   'vardiya.html': { page: 'joseph/page.html', path: 'vardiya.html', image: 'onizleme-vardiya.png', diller: ['tr'], foot: FOOT25, js: [...HARITA, 'vardiya/assets', SES25, 'vardiya/sound', 'vardiya/film', ...OYNAT25],
     meta: { title: '11454. Vardiya Raporu', role: '11454. Vardiya', desc: '2556, 13 Aralık. Kavgalar, kitap çılgınlığı, Supermadde faciası, uzaylılarla Irish beer, Lavaland palyaçosu ve Malf AI.', intro: 'Kaptan Therius deftere "sakin bir vardiya" yazdı. Sonra biri mutfaktan bir domates aldı.' },
@@ -64,9 +64,9 @@ const ACTIVE_LANGS = LANG_ORDER.filter((c) => PACKS[c]);
 const LANG_LIST = ACTIVE_LANGS.map((c) => [c, PACKS[c].name]);
 const TR = PACKS.tr;
 
-const EPS = Object.entries(FILMS).filter(([, f]) => f.ep && !f.taslak);
+const EPS = Object.entries(FILMS).filter(([, f]) => f.ep && !f.taslak && !f.gunluk);
 const EPS25 = Object.entries(FILMS).filter(([, f]) => f.meta).concat(['kahraman.html', 'kahve.html', 'tur.html'].map((n) => [n, FILMS[n]]));   // seriye girmeyen filmlerin menüsü
-const listOf = (name) => (FILMS[name].meta ? EPS25 : EPS);
+const listOf = (name) => (FILMS[name].meta || FILMS[name].gunluk ? EPS25 : EPS);
 const metaOf = (P, name, f) => f?.meta || P.meta[name] || P.meta[f?.metaKey || FILMS[name]?.metaKey];
 const nav = (name) => listOf(name).map(([n, f]) => { const m = metaOf(TR, n, f); return `<a href="${n}" title="${m.title}"${n === name ? ' aria-current="page"' : ''}>${m.role}</a>`; }).join('');
 const next = (name) => { const L = listOf(name), i = L.findIndex(([k]) => k === name), n = i < 0 ? null : L[i + 1]; return n ? `<a id="next" href="${n[0]}">${TR.ui.next}</a>` : ''; };

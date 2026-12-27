@@ -102,11 +102,17 @@ CN = O + 'candle.dmi'
 for i in range(0, 11, 2): im = G(CN, 'candle1_lit', 's', i); put(f'mum{i // 2}', im, glowing(im)); trim(f'mum{i // 2}')
 koy('mumS', CN, 'candle1')
 LT = O + 'lighting.dmi'
-for n, s in (('it_ampul', 'lbulb'), ('it_ampulY', 'lbulb-burned'), ('duyB', 'bulb-empty'), ('duyY', 'bulb-burned'), ('duyK', 'bulb-broken')): koy(n, LT, s, tr=0)
-im = G(LT, 'bulb'); put('duyA', im, im.getchannel('A'))
+koy('it_ampul', LT, 'ltube', tr=0); koy('it_ampulY', LT, 'ltube-burned', tr=0)
+KT = G(LT, 'tube').getbbox()                                # duvardaki uzun lamba: bütün hâller aynı kutudan kesilir
+for n, s in (('duyB', 'tube-empty'), ('duyY', 'tube-burned'), ('duyK', 'tube')): put(n, G(LT, s).crop(KT))
+im = G(LT, 'tube').crop(KT); bos = G(LT, 'tube-empty').crop(KT); q = im.load(); cam = Image.new('L', im.size, 0)
+for x in range(im.width):
+    for y in range(im.height):
+        if q[x, y][3] and not bos.getpixel((x, y))[3]: k = max(q[x, y][:3]); q[x, y] = (255, min(255, 150 + k), min(255, 105 + k), 255); cam.putpixel((x, y), 255)
+put('duyA', im, cam)
 koy('it_eldiven', O + 'clothing/gloves.dmi', 'yellow', tr=0)
 HV = O + 'service/hydroponics/harvest.dmi'; koy('it_muz', HV, 'banana', tr=0); koy('it_kabuk', HV, 'banana_peel', tr=0); koy('it_pasta', O + 'food/piecake.dmi', 'clowncake', tr=0)
-koy('it_seker', O + 'food/food.dmi', 'candy', tr=0); BU = O + 'service/bureaucracy.dmi'; koy('it_kagit', BU, 'paper_words', tr=0); koy('it_fis', BU, 'paperslip', tr=0)
+koy('it_seker', O + 'food/food.dmi', 'candy', tr=0); BU = O + 'service/bureaucracy.dmi'; koy('it_kagit', BU, 'paper_words', tr=0); koy('it_fis', BU, 'ticket', tr=0)
 im = G(BU, 'clipboard').copy(); [im.alpha_composite(G(BU, s)) for s in ('paper', 'paper_words', 'clipboard_over')]; put('it_defter', im)
 koy('it_kahve', O + 'drinks/coffee.dmi', 'coffee_full', tr=0); koy('it_paspas', O + 'service/janitor.dmi', 'mop', tr=0); koy('it_cop', O + 'weapons/baton.dmi', 'stunbaton_active', g=1, tr=0)
 koy('it_anahtar', O + 'tools.dmi', 'wrench', tr=0); koy('it_olcer', O + 'devices/scanner.dmi', 'health', tr=0)
@@ -120,13 +126,11 @@ def priz(d): d.rectangle([1, 1, 14, 12], fill='#c9ccd2', outline='#3a3c44'); d.r
 put('priz', ciz(16, 19, priz))
 def fis(d): d.rectangle([3, 0, 4, 3], fill='#d8dade'); d.rectangle([8, 0, 9, 3], fill='#d8dade'); d.rectangle([1, 4, 11, 9], fill='#22242a', outline='#0c0c10'); d.rectangle([4, 10, 8, 13], fill='#22242a')
 put('fis', ciz(13, 14, fis))
-def anahtar(d): d.rectangle([1, 1, 10, 14], fill='#dfe2e6', outline='#3a3c44'); d.rectangle([4, 4, 7, 11], fill='#a8acb4', outline='#3a3c44')
-def ayak(d): d.rectangle([4, 15, 7, 30], fill='#5a5e68', outline='#2a2c34'); d.rectangle([1, 30, 10, 32], fill='#3a3c44')   # ayaklı ışık anahtarı
-put('anh1', ciz(12, 33, lambda d: (ayak(d), anahtar(d), d.rectangle([5, 5, 6, 7], fill='#7fe07f')))); put('anh0', ciz(12, 33, lambda d: (ayak(d), anahtar(d), d.rectangle([5, 8, 6, 10], fill='#ff5a50'))))
-def biletmat(d): d.rectangle([1, 0, 13, 18], fill='#b02a30', outline='#2a1014'); d.rectangle([3, 3, 11, 8], fill='#efe6cf', outline='#2a1014'); d.rectangle([4, 12, 10, 14], fill='#22242a'); d.rectangle([5, 14, 9, 19], fill='#f4f2ea')
-put('biletM', ciz(15, 20, biletmat))
+WMF = O + 'machines/wallmounts.dmi'
+for n, a in (('anh1', 'on'), ('anh0', 'off')): im = G(WMF, 'light-' + a); put(n, im, G(WMF, 'light-emissive-' + a).getchannel('A')); trim(n)
+im = G(BU, 'ticketmachine'); put('biletM', im, glowing(im)); trim('biletM')   # HoP kuyruğundaki bilet makinesi
 # son sahnede uzayda sürüklenen istasyon parçaları: oyunun duvar, zemin ve ateş kareleri
-FI = 'icons/mob/effects/onfire.dmi' 
+FI = 'icons/effects/fire.dmi'                              # nesne ateşi (onfire.dmi insanlar içindir)
 WL = 'icons/turf/walls/reinforced_wall.dmi'; FL = 'icons/turf/floors.dmi'
 wst = [s for s in dmi(os.path.join(R, WL)).states if s.endswith('-0')] if os.path.exists(os.path.join(R, WL)) else []
 for k, (w, h, sd) in enumerate(((4, 3, 2), (3, 2, 5), (5, 3, 9), (2, 2, 4))):
@@ -142,7 +146,13 @@ for k, (w, h, sd) in enumerate(((4, 3, 2), (3, 2, 5), (5, 3, 9), (2, 2, 4))):
             e = min(x, y, w * 32 - 1 - x, h * 32 - 1 - y)
             if e < 9 and hash((x // 3, y // 3, sd)) % 10 > e: q[x, y] = (0, 0, 0, 0)
     put(f'enkaz{k}', o)
-for i in range(n_frames(FI, 'human_big_fire')): im = G(FI, 'human_big_fire', 's', i); put(f'ates{i}', im, im.getchannel('A'))
+    # ateş enkazın dolu karelerinin üstünde yanar; aynı boyda ayrı katman olduğu için parçayla birlikte döner
+    yer = [(x * 32 + random.randint(1, 15), y * 32 + random.randint(8, 24)) for y in range(h) for x in range(w) if o.getpixel((x * 32 + 16, y * 32 + 20))[3]]; random.shuffle(yer); nf = n_frames(FI, 'fire')
+    for i in range(4):
+        a = new(w * 32, h * 32 + 16)
+        for j, (x, y) in enumerate(sorted(yer[:max(2, len(yer) * 2 // 3)], key=lambda q: q[1])):
+            f = G(FI, 'fire', 's', (i * max(1, nf // 4) + j) % nf); f = f.crop(f.getbbox()); a.alpha_composite(f, (x, max(0, y + 16 - f.height)))
+        put(f'yangin{k}_{i}', a, a.getchannel('A'))
 DB = O + 'debris.dmi'; [koy(f'kirik{i}', DB, s) for i, s in enumerate(('medium', 'small', 'large', 'rubble'))]
 FXD = 'icons/effects/effects.dmi'
 for st, n in (('sparks', 8), ('splash', n_frames(FXD, 'splash')), ('smoke', 4), ('punch', n_frames(FXD, 'punch')), ('slash', n_frames(FXD, 'slash'))):
