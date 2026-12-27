@@ -74,6 +74,7 @@ footer a{color:#ff9d95}
 <script>
 (() => {
   const packs = [];
+  if (typeof TUR_ASSETS !== 'undefined' && TUR_ASSETS?.snd) packs.push({ id: 'tur', label: 'Asistanın Turu', snd: TUR_ASSETS.snd });
   if (typeof KHV_ASSETS !== 'undefined' && KHV_ASSETS?.snd) packs.push({ id: 'khv', label: 'Kahve Makinesi', snd: KHV_ASSETS.snd });
   if (typeof KAH_ASSETS !== 'undefined' && KAH_ASSETS?.snd) packs.push({ id: 'kah', label: 'Bizi Joseph Warton Kurtardı', snd: KAH_ASSETS.snd });
   if (typeof KUR_ASSETS !== 'undefined' && KUR_ASSETS?.snd) packs.push({ id: 'kur', label: 'Küratör ve Medbay', snd: KUR_ASSETS.snd });

@@ -117,6 +117,12 @@
       "role": "Coffee",
       "desc": "The geneticist's cloning machine is gone. Everyone calls it a coffee machine, so all of them get dismantled. In Turkish.",
       "intro": "The geneticist's cloning machine is gone. Everyone calls it a coffee machine, so all of them get dismantled. In Turkish."
+    },
+    "tur.html": {
+      "title": "The Assistant's Round",
+      "role": "Round",
+      "desc": "Cemal only has to change a light bulb. While he looks for gloves the whole station falls apart behind him. He never notices. In Turkish.",
+      "intro": "Cemal only has to change a light bulb. While he looks for gloves the whole station falls apart behind him. He never notices. In Turkish."
     }
   },
   "prefixes": {

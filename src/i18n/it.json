@@ -117,6 +117,12 @@
       "role": "Caffè",
       "desc": "Hanno rubato la macchina per clonare. Tutti la chiamano macchina del caffè, così vengono smontate tutte. In turco.",
       "intro": "Hanno rubato la macchina per clonare. Tutti la chiamano macchina del caffè, così vengono smontate tutte. In turco."
+    },
+    "tur.html": {
+      "title": "Il giro dell'assistente",
+      "role": "Giro",
+      "desc": "Cemal deve solo cambiare una lampadina. Mentre cerca dei guanti, la stazione crolla alle sue spalle. In turco.",
+      "intro": "Cemal deve solo cambiare una lampadina. Mentre cerca dei guanti, la stazione crolla alle sue spalle. In turco."
     }
   },
   "prefixes": {

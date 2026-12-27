@@ -117,6 +117,12 @@
       "role": "Kaffee",
       "desc": "Die Klonmaschine wurde gestohlen. Alle halten sie für eine Kaffeemaschine, also werden alle zerlegt. Auf Türkisch.",
       "intro": "Die Klonmaschine wurde gestohlen. Alle halten sie für eine Kaffeemaschine, also werden alle zerlegt. Auf Türkisch."
+    },
+    "tur.html": {
+      "title": "Die Runde des Assistenten",
+      "role": "Runde",
+      "desc": "Cemal soll nur eine Glühbirne wechseln. Während er Handschuhe sucht, zerfällt hinter ihm die Station. Auf Türkisch.",
+      "intro": "Cemal soll nur eine Glühbirne wechseln. Während er Handschuhe sucht, zerfällt hinter ihm die Station. Auf Türkisch."
     }
   },
   "prefixes": {

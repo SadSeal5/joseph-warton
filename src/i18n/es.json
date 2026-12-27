@@ -117,6 +117,12 @@
       "role": "Café",
       "desc": "Han robado la máquina de clonar. Todos dicen que era una cafetera, así que las desmontan todas. En turco.",
       "intro": "Han robado la máquina de clonar. Todos dicen que era una cafetera, así que las desmontan todas. En turco."
+    },
+    "tur.html": {
+      "title": "La ronda del asistente",
+      "role": "Ronda",
+      "desc": "Cemal solo tiene que cambiar una bombilla. Mientras busca guantes, la estación se derrumba a su espalda. En turco.",
+      "intro": "Cemal solo tiene que cambiar una bombilla. Mientras busca guantes, la estación se derrumba a su espalda. En turco."
     }
   },
   "prefixes": {

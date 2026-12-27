@@ -53,6 +53,8 @@ hair_img = tint(D_FACE.get('hair_quiff', 's', 0), '#5c402c')
 
 
 ---
+> **Hazır kadro:** Kullanıcının karakterleri (Nova Starlight, Mahsul Paşa, Caprisun CB, Del Amination, Mely Canny ve üç adsız karakter) `tools/kadro.py` içinde hazırdır. Liste ve atkıların hikâyesi: AGENTS.md madde 8.
+
 ## 3. Deri Renkleri ve Göz Renkleri
 
 ### Deri Renkleri (`code/modules/surgery/bodyparts/helpers.dm:289` — `skintone2hex`)

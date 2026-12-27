@@ -117,6 +117,12 @@
       "role": "Café",
       "desc": "La machine à cloner a été volée. Tout le monde parle d'une machine à café, alors on les démonte toutes. En turc.",
       "intro": "La machine à cloner a été volée. Tout le monde parle d'une machine à café, alors on les démonte toutes. En turc."
+    },
+    "tur.html": {
+      "title": "La tournée de l'assistant",
+      "role": "Tournée",
+      "desc": "Cemal doit seulement changer une ampoule. Pendant qu'il cherche des gants, la station s'écroule derrière lui. En turc.",
+      "intro": "Cemal doit seulement changer une ampoule. Pendant qu'il cherche des gants, la station s'écroule derrière lui. En turc."
     }
   },
   "prefixes": {

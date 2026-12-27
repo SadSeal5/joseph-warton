@@ -93,10 +93,12 @@ Kaynak kod: `code/game/objects/items.dm:21-25, 65-67`, `code/modules/mob/living/
   node tools/build_kahraman.mjs
   python3 tools/extract_kahve.py <PsychonautStationMy_dir>
   node tools/build_kahve.mjs
+  python3 tools/extract_tur.py <PsychonautStationMy_dir>
+  node tools/build_tur.mjs
   # yalnızca kitap kulesi/çığı değişecekse: npm i --prefix <geçici> @dimforge/rapier3d-compat && node tools/bake_kitap.mjs <geçici>
   ```
 - Dolap/vendor/smartfridge çizen her film (`src/kurator/film.js` vb.), [src/metastation/viewer.js](src/metastation/viewer.js) içindeki **`cabMap` + skorlamalı `cabinetFace`** ve **camlı kapı `isGlass` alfa geçişi** mantığını birebir kullanmalıdır.
-- Bütün filmler (seri bölümleri + Vardiya, Küratör, Kahraman, Kahve) **tek sayfa ve tek oynatıcı** kullanır: `src/joseph/page.html` + `src/joseph/player.js`. 2.5D film dosyası `FILM()` ile `{ dur, kapak, resize, render, overlay, ses }` verir, `src/film25/kopru.js` bunu oynatıcıya bağlar; film başına ayrı oynatıcı yazılmaz. Tanımlar `tools/build.mjs :: FILMS` içindedir.
+- Bütün filmler (seri bölümleri + Vardiya, Küratör, Kahraman, Kahve, Tur) **tek sayfa ve tek oynatıcı** kullanır: `src/joseph/page.html` + `src/joseph/player.js`. 2.5D film dosyası `FILM()` ile `{ dur, kapak, resize, render, overlay, ses }` verir, `src/film25/kopru.js` bunu oynatıcıya bağlar; film başına ayrı oynatıcı yazılmaz. Tanımlar `tools/build.mjs :: FILMS` içindedir.
 - **Ses dizaynı Final bölümünün dilindedir (kullanıcı kararı):** 2.5D filmler ayrı ses motoru yazmaz; `src/<film>/sound.js` efekt, ortam döngüsü ve **sahneye göre yazılmış müziği** verir, `src/joseph/synth.js` işler (`tools/build.mjs :: SES25`, kalıplar `src/film25/ses.js`: müzik kutusu, polka, sinsi yürüyüş, kalp, caz, marş). Her görünen hareketin kendi sesi olur, büyük anlar `riser` + `drop` ile gelir, duygulu anda müzik susar. Kalabalık alkışı `tools/alkis.py` ile üretilir; `clap*.ogg` kayıtları üst üste bindirilmez. Örnekler: `src/{vardiya,kurator,kahraman,kahve}/sound.js`; dövüş vuruşları film.js hamle listesiyle aynı anlarda yazılır.
 - Eski bir bölümden görüntü gerekiyorsa yeniden çekilmez: bölümün motoru ve sahneleri gömülüp canlı oynatılır (`tools/build.mjs :: KAPTAN`, `src/kahraman/film.js :: kayit`).
 - `PsychonautStationMy` deposu salt okunurdur; hiçbir script o klasöre yazmaz.
@@ -108,3 +110,17 @@ Kaynak kod: `code/game/objects/items.dm:21-25, 65-67`, `code/modules/mob/living/
 - Hangi repliğin kime ait olduğunun kolayca anlaşılması için **karakter bazlı farklı yazı renkleri** kullanılabilir (ör. Kaptan altın/kehribar, CMO turkuaz, Şef mercan/kırmızı, Botanik yeşil, Palyaço pembe/macenta, Borg cyan, AI alarm kırmızısı).
 - Üst başlık kartları, alt yazı şeridi veya anlatıcı bantları bu yasağın dışındadır; yasak özellikle **karakter üstü konuşma yazıları** içindir.
 
+## 8. Hazır Kadro (`tools/kadro.py`)
+Kullanıcının oyundaki karakterleri burada hazırdır; yeni filmde yeniden çizilmez, `from kadro import KADRO` ile alınır (`who('nova', KADRO['nova'])`). Önizleme: `python3 tools/kadro.py <PsychonautStationMy_dir> kadro.png`.
+
+| Anahtar | Ad | Görev / görünüş |
+|---|---|---|
+| `nova` | Nova Starlight | Mühendis; kızıl saç, kedi kulağı, sarı baret ve sarı eldiven |
+| `mahsul` | Mahsul Paşa | Paramedik; kedi kulağı, lacivert önlük, boynunda fotoğraf makinesi |
+| `caprisun` | Caprisun CB | Ethereal; **çalıntı kırmızı atkı** |
+| `del` | Del Amination | Mühendis; sarı baret, sakal, **çalıntı kırmızı atkı** |
+| `mely` | Mely Canny | Hademe; turuncu uzun saç, kedi kulağı |
+| `pembe`, `sigara`, `bereli` | *(adları bekleniyor)* | Pembe saçlı siyah etekli; beyaz şapkalı sigaralı önlüklü; bereli askılı üstü çıplak |
+
+- **Atkıların hikâyesi (kullanıcı kararı):** Kırmızı atkılı yan karakterler atkılarını ölü Joseph'lerden çalmıştır; atkı Joseph'inkiyle birebir aynıdır. Joseph karşılaşırsa tanır.
+- **Ortak motor:** Aynı vardiyada geçen üçleme (Asistanın Turu → Aynı Beş Dakika → Mekik Çağrıldı) `src/film25/motor.js` kullanır; film dosyası yalnız setleri, eşyaları ve sahneleri yazar. Örnek: `src/tur/film.js`. İlk filmde olup sonrakilere kalanlar: yerdeki muz kabuğu, palyaçonun taşıdığı pasta, mekiği kimin çağırdığı.

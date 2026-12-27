@@ -117,6 +117,12 @@
       "role": "Kahve",
       "desc": "Genetikçinin klonlama makinesi çalındı. Herkes ona kahve makinesi diyor. O da hepsini söküyor.",
       "intro": "Genetikçinin klonlama makinesi çalındı. Herkes ona kahve makinesi diyor. O da hepsini söküyor."
+    },
+    "tur.html": {
+      "title": "Asistanın Turu",
+      "role": "Tur",
+      "desc": "Cemal'in tek işi yatakhanedeki ampulü değiştirmek. Eldiven ararken arkasında bütün istasyon çöküyor; o fark etmiyor.",
+      "intro": "Cemal'in tek işi yatakhanedeki ampulü değiştirmek. Eldiven ararken arkasında bütün istasyon çöküyor; o fark etmiyor."
     }
   },
   "prefixes": {},
