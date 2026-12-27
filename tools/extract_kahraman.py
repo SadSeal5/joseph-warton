@@ -27,7 +27,7 @@ def who(name, fn, hat=None, over=None):                     # şapka ayrı katma
 sc = lambda i: (lambda d: src[f'sc{i}_{d}'][0])
 who('joe', CAST['joe'], over=sc(0))
 who('kap', CAST10['kap'], over=sc(4)); who('kab', CAST10['kab'], over=sc(4))
-who('det', dress([(SEC, 'detective'), (FEET, 'laceups'), (JAC, 'det_trenchcoat')], [(MASK, 'cigon')]), (HAT, 'detective'))
+who('det', dress([(SEC, 'detective'), (FEET, 'laceups'), (JAC, 'det_trenchcoat')], [(MASK, 'cigon')]), (HAT, 'detective'), over=sc(3))   # atkısı hafif kanlı (Dedektif bölümündeki gibi)
 who('pal', CAST10['pal'], (HAT, 'bowler'))
 who('kur', dress([(CIV, 'curator'), (FEET, 'laceups'), (JAC, 'curator'), (C + 'ears.dmi', 'srv_headset')], [(EYE, 'glasses_circle')], hr=face(0, 'combover', '#5c402c', 'handlebar'), skin='#e9c4a6'), (HAT, 'curator'))
 who('bart', dress([(CIV, 'purplebartender'), (FEET, 'laceups'), (UTI, 'apronchef')], hr=face(0, 'gelled', '#241a16', 'selleck'), skin='#d9a27c'))
@@ -53,7 +53,7 @@ for i in range(3):
 # ---------------------------------------------------------------- hikayenin eşyaları
 keep(*[f'hang{i}' for i in range(9)], *[f'podB{i}' for i in range(4)], 'nuke0', 'nuke1x', 'kap0', 'kap1', 'hat', 'hatW', 'kabuk', 'cam', 'chip', 'scarf8', 'bed', 'bridgeChair', 'comm', 'deskLamp', 'intercom', *[f'doorCmd{i}' for i in range(8)])
 for d in 'snew': put(f'sc8_{d}', src[f'sc8_{d}'][0])
-airlock('kapi', 'maintenance'); airlock('dkapi', 'security')
+airlock('kapi', 'public'); airlock('dkapi', 'security')
 for i in range(5, 9): put(f'hang{i}', src[f'hang{i}'][0]) if f'hang{i}' in src else None
 VM = O + 'machines/vending.dmi'; im = G(VM, 'coffee'); put('kahveM', im, ImageChops.multiply(mask(G(VM, 'coffee-light-mask'), 170), mask(im))); trim('kahveM')
 DP = O + 'pipes_n_cables/disposal.dmi'; im = stack(G(DP, 'disposal'), G(DP, 'dispover-handle'), G(DP, 'dispover-ready')); put('cop', im, glowing(im)); trim('cop')

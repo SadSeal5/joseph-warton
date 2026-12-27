@@ -2,7 +2,8 @@
 /* Bizi Joseph Warton Kurtardı (MetaStation 2.5D)
    Motor src/kurator/film.js ile aynıdır: haritadan kopyalanan film setleri, 22° lens, glide + 4 yön, 2B piksel eşyalar.
    Bu filme özel olan: çıkarılabilen şapkalar (person hat), gazete sayfaları (paper), güvenlik kaydı görüntüsü (rec),
-   haritada olmayan üç küçük set (Joseph'in odası, kayıt odası, kapsül). */
+   haritada olmayan iki küçük set (Joseph'in odası, kayıt odası).
+   Kaptan'ın kayıtları yeniden çekilmedi: tools/bake_kayit.mjs, Kaptan bölümünün kendi karelerini alır (kayit.js). */
 (async () => {
   const $ = (id) => document.getElementById(id);
   const stage = $('stage'), cv = $('gl'), ov = $('ov'), g = ov.getContext('2d');
@@ -161,13 +162,13 @@
     kutuphane: { rgn: [42, 62, 72, 94], cut: 84, hide: ['58,81', '58,82'], boost: [[53.4, 82.2, 6.5, '#ffbe86', 0.96]] },
     kopru: { rgn: [66, 92, 62, 84], cut: 75, hide: [73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83].flatMap((x) => [72, 73, 74].map((z) => `${x},${z}`)), boost: [[79.5, 71.9, 8.5, '#d8ebff', 0.95]] },
     // Haritada olmayan setler. '#' duvar, 'P' cam, 'D' film kapısı (dinamik çizilir), '.' zemin
-    oda: { rgn: [16, 36, 10, 24], cut: 19, empty: true, build: { x: 20, z: 14, floor: 's88', core: [21, 28, 15, 18, 's358'], props: [],
-      rows: ['##############', '#........#...#', '#........#...#', '#........#...#', '#........D...#', '##############'] }, boost: [[25.4, 17.0, 6, '#ffb49a', 1.1], [31.4, 17.4, 5, '#dfe8ff', 1.1]] },
-    kayit: { rgn: [16, 36, 10, 24], cut: 19, empty: true, build: { x: 20, z: 14, floor: 's88', core: [0, 0, 0, 0, 's88'], props: [],
-      rows: ['###############', '#.........#...#', '#.........#...#', '#.........#...#', '#.........D...#', '###############'] }, boost: [[25.5, 16.4, 5, '#6fe0b8', 0.8], [28.4, 17.6, 3.6, '#ffd9a8', 0.55], [32.4, 17.4, 4, '#dfe8ff', 0.8]] },
-    kapsul: { rgn: [16, 36, 10, 24], cut: 18, empty: true, build: { x: 21, z: 14, floor: 's88', core: [0, 0, 0, 0, 's88'], props: [], rows: ['##PPP##', '#.....#', '#.....#', '#.....#', '#######'] }, boost: [[24.5, 17, 4.5, '#cfe8ff', 0.95]] },
+    // Kapılar doğu–batı uzanan duvarda durur: yüzü kameraya, önü ve arkası geçilir. ghost: kesit için yarı saydam çizilen duvar sırası
+    oda: { rgn: [16, 36, 10, 26], cut: 21, empty: true, build: { x: 20, z: 14, floor: 's88', core: [21, 30, 15, 17, 's358'], props: [],
+      rows: ['############', '#..........#', '#..........#', '#..........#', '#####D######', '............', '............', '############'] }, boost: [[24.6, 16.6, 6, '#ffb49a', 1.15], [26, 20.2, 6, '#dfe8ff', 1.05]] },
+    kayit: { rgn: [16, 36, 8, 24], cut: 19, empty: true, build: { x: 20, z: 12, floor: 's88', core: [0, 0, 0, 0, 's88'], props: [],
+      rows: ['############', '#..........#', '########D###', '#..........#', '#..........#', '#..........#', '#..........#', '############'] }, boost: [[25.5, 16.4, 5, '#6fe0b8', 0.8], [28.2, 17.2, 3.6, '#ffd9a8', 0.55], [28.5, 13.5, 3, '#dfe8ff', 1.1]] },
   };
-  SETS.kayitLiman = SETS.liman;
+  SETS.odaKesit = { ...SETS.oda, ghost: 18 };
   function dress(set) {
     const [RX0, RX1, RZ0, RZ1] = set.rgn, cut = set.cut ?? Infinity, b = set.build, hide = new Set(set.hide || []);
     const inB = (x, z) => b && x >= b.x && x < b.x + b.rows[0].length && z >= b.z && z < b.z + b.rows.length;
@@ -300,12 +301,13 @@
   // Yüz, komşusu kendisinden alçaksa çizilir (alçak ön duvarın arkasındaki yüksek duvar açık kalmasın)
   for (const [x, z, ti, fi] of M.walls) {
     const topN = SPRN[ti], frN = SPRN[fi], h = hAt(x, z), s = POS[frN], crop = s ? [0, 0, s[2], s[3] * h / WH] : undefined;
-    const open = (nx, nz) => !isWall(nx, nz) || hAt(nx, nz) < h;
-    flat(0, topN, x, z, x + 1, z + 1, h, { tint: [1.18, 1.2, 1.26] });
-    if (open(x, z + 1)) faceZ(0, frN, x, x + 1, 0, h, z + 1, { n: SOUTH, crop });
-    if (open(x, z - 1)) sPush(0, frN, [[x + 1, h, z], [x, h, z], [x, 0, z], [x + 1, 0, z]], { n: NORTH, crop });
-    if (open(x + 1, z)) faceX(0, frN, z + 1, z, 0, h, x + 1, EAST, { crop });
-    if (open(x - 1, z)) faceX(0, frN, z, z + 1, 0, h, x, WEST, { crop });
+    const m = z === set.ghost ? 1 : 0, a = m ? 0.2 : 1;
+    const open = (nx, nz) => !isWall(nx, nz) || nz === set.ghost || hAt(nx, nz) < h;
+    flat(m, topN, x, z, x + 1, z + 1, h, { a, tint: [1.18, 1.2, 1.26] });
+    if (open(x, z + 1)) faceZ(m, frN, x, x + 1, 0, h, z + 1, { n: SOUTH, crop, a });
+    if (open(x, z - 1)) sPush(m, frN, [[x + 1, h, z], [x, h, z], [x, 0, z], [x + 1, 0, z]], { n: NORTH, crop, a });
+    if (open(x + 1, z)) faceX(m, frN, z + 1, z, 0, h, x + 1, EAST, { crop, a });
+    if (open(x - 1, z)) faceX(m, frN, z, z + 1, 0, h, x, WEST, { crop, a });
   }
   const winFrames = ['winFrame', 'winFrameR', 'winFrameP', 'winFrameS'];
   const winGlass = ['glass', 'glassR', 'glassP', 'glassS'];
@@ -657,6 +659,8 @@
   const steps = (a, b) => { const o = []; for (let i = 0, t = a; t < b; i++, t += 0.34) o.push([t, 'step' + (1 + i % 5), 0.24]); return o; };
 
   // Gazete: sayfa döne döne gelir. PAGES: bu karede çizilecek sayfalar
+  // Güvenlik kaydı: Kaptan bölümünün kareleri
+  const CLIP = Object.fromEntries(await Promise.all(Object.entries(KAYIT).map(async ([k, c]) => [k, { fps: c.fps, f: await Promise.all(c.f.map((b) => loadImg('data:image/webp;base64,' + b))) }])));
   let PAGES = [], REC = null;
   const paper = (lt, a, b, head, sub, who, o = {}) => { if (lt >= a && lt <= b) PAGES.push({ k: ss(a, a + (o.still ? 0.3 : 0.6), lt), out: 1 - ss(b - 0.25, b, lt), head, sub, who, x: 0.5, s: 1, r: -0.05, ...o }); };
   const rec = (label, o = {}) => { REC = { label, ...o }; };
@@ -667,7 +671,8 @@
     vBB('podB' + Math.floor(t * 5) % 4, 27.6, 15.75, { s: 1.15, e: 0.5 }); vGlow(27.6, 0.6, 15.9, 1.3, [0.3, 1, 0.55], 0.28 + Math.sin(t * 2.2) * 0.05);
     vBB('bed', 21.9, 16.7, { s: 1.05 }); vShadow(21.9, 16.7, 0.5);
   }
-  const kapi = (k) => vBB('kapi' + Math.round(clamp(k) * 7), 29.5, 18.82, { y: 0, s: 1.08 });
+  // Hava kilidi: duvar düzleminde, bir karo eninde, yüzü güneye. (x, z) kapının karosu, k 0 kapalı .. 1 açık
+  const airlock = (n, x, z, k) => { pushTo(vOp, VPOS, n + Math.round(clamp(k) * 7), [[x, 1.38, z + 0.85], [x + 1, 1.38, z + 0.85], [x + 1, 0, z + 0.85], [x, 0, z + 0.85]], { n: SOUTH, e: 0.1 }); };
 
   // --- Köprüdeki tören düzeni: koltuğun iki yanında on beşer kişi, hepsi koltuğa dönük ---
   const SEAT = [79.5, 71.75];
@@ -723,24 +728,24 @@
 
     // 2 — KAPI
     { id: 'kapi', dur: 27, mode: 'merak', mute: [[3.0, 4.6], [9.2, 10.6]], card: ['WARTON\'IN ODASI', 'KAHRAMAN EVDE YOK'], shots: [
-      [0, 'oda', [[0, 27.6, 0.6, 17.0, 10.6, 33, -4], [3.6, 28.6, 0.65, 17.6, 6.8, 29, 0]]],
-      [4.0, 'oda', [[0, 27.9, 0.72, 18.2, 4.4, 25, 5], [2.8, 27.9, 0.74, 18.2, 3.9, 24, 3]]],
-      [6.8, 'oda', [[0, 29.3, 0.7, 18.2, 5.6, 28, 0], [4.0, 29.3, 0.7, 18.2, 5.0, 27, 0]]],
-      [11.0, 'oda', [[0, 30.7, 0.74, 18.3, 4.2, 25, -5], [2.6, 30.7, 0.76, 18.3, 3.8, 24, -3]]],
-      [13.6, 'oda', [[0, 28.0, 0.8, 18.3, 3.6, 24, 4], [2.6, 28.0, 0.82, 18.3, 3.2, 23, 2]]],
-      [16.3, 'oda', [[0, 29.3, 0.7, 18.2, 5.4, 28, -2], [7.0, 29.3, 0.66, 18.2, 4.8, 27, 0]]],
+      [0, 'oda', [[0, 26.4, 0.7, 19.2, 8.4, 30, -4], [3.7, 25.9, 0.75, 19.0, 5.8, 27, 0]]],
+      [4.0, 'odaKesit', [[0, 24.4, 0.75, 17.4, 4.6, 27, 4], [2.8, 24.4, 0.78, 17.4, 4.0, 26, 2]]],
+      [6.8, 'odaKesit', [[0, 25.5, 0.7, 18.5, 6.0, 29, 0], [4.0, 25.5, 0.78, 18.4, 5.7, 28, 0]]],
+      [11.0, 'odaKesit', [[0, 26.5, 0.76, 19.1, 4.2, 25, -4], [2.6, 26.5, 0.78, 19.1, 3.8, 24, -2]]],
+      [13.6, 'odaKesit', [[0, 24.4, 0.82, 17.4, 3.8, 26, 3], [2.6, 24.4, 0.84, 17.4, 3.3, 25, 1]]],
+      [16.3, 'odaKesit', [[0, 25.5, 0.7, 18.5, 5.8, 29, -2], [7.0, 25.5, 0.8, 18.3, 5.8, 28, 0]]],
     ], sfx: [...steps(0.3, 2.4), [2.9, 'knock', 0.8], [3.2, 'knock', 0.8], [3.5, 'knock', 0.8], [16.6, 'page1', 0.4], [21.8, 'page2', 0.5], [23.3, 'page1', 0.6]],
       draw(lt, t, R) {
-        R.amb = [0.44, 0.42, 0.5]; room(t); kapi(0);
-        const s = glide(lt, [[0, 31.7, 16.2, 's'], [1.2, 31.7, 18.5, 's'], [2.3, 30.55, 18.5, 'w']]);
+        R.amb = [0.44, 0.42, 0.5]; room(t); airlock('kapi', 25, 18, 0);
+        const s = glide(lt, [[0, 30.4, 19.7, 'w'], [2.4, 25.5, 19.3, 'w'], [2.6, 25.5, 19.3, 'n'], [3.9, 25.5, 19.3, 'n'], [4.0, 26.75, 19.3, 'w']]);
         const kn = [2.9, 3.2, 3.5].reduce((a, k) => a + hit(lt, k, 14), 0);
-        selim(s.x - kn * 0.05, s.z, s.dir, t, { write: lt > 16.3 && lt < 18.4 });
-        const j = glide(lt, [[0, 25.6, 17.6, 'w'], [3.6, 25.6, 17.6, 'w'], [3.8, 27.9, 18.5, 'e']]);
-        person({ who: 'joe', x: lt < 3 ? 25.6 : j.x, z: j.z, dir: lt < 2.9 ? 'n' : lt < 3.6 ? 's' : lt > 13.6 && lt < 16.3 ? 's' : 'e', t, shake: 0.018 });
-        tell('B-burada kimse yok.', 27.9, 18.5, 4.3, 6.6, lt, C.joe); tell('Kimse yoksa kim konuşuyor?', 30.55, 18.5, 7.0, 9.2, lt, C.kur); tell('...K-kimse.', 27.9, 18.5, 9.5, 10.9, lt, C.joe);
-        tell('Bombayı siz mi taşıdınız?', 30.55, 18.5, 11.2, 13.4, lt, C.kur); tell('B-ben değildim...', 27.9, 18.5, 13.9, 16.1, lt, C.joe);
-        tell('"Alçakgönüllü."', 30.55, 18.5, 16.5, 18.4, lt, C.kur); tell('K-korkuyordum.', 27.9, 18.5, 18.7, 20.5, lt, C.joe); tell('"Esprili."', 30.55, 18.5, 20.7, 22.2, lt, C.kur);
-        const p = ss(21.8, 22.7, lt); if (p > 0) { const x = lerp(30.3, 28.5, p); vFlat('it_gazete', x - 0.4, 18.35, x + 0.4, 19.0, 0.06, { alpha: true, a: 1, e: 0.2 }); }
+        selim(s.x, s.z - kn * 0.05, lt > 16.4 && lt < 18.4 ? 's' : s.dir, t, { write: lt > 16.3 && lt < 18.4 });
+        const j = glide(lt, [[0, 23.4, 16.9, 'w'], [4.0, 23.4, 16.9, 'w'], [4.3, 24.3, 17.5, 'e']]);
+        person({ who: 'joe', x: j.x, z: j.z, dir: lt < 2.9 ? 'n' : lt < 3.6 ? 's' : lt > 13.6 && lt < 16.3 ? 's' : 'e', t, shake: 0.018 });
+        tell('B-burada kimse yok.', 24.3, 17.5, 4.3, 6.6, lt, C.joe); tell('Kimse yoksa kim konuşuyor?', 26.75, 19.3, 7.0, 9.2, lt, C.kur); tell('...K-kimse.', 24.3, 17.5, 9.5, 10.9, lt, C.joe);
+        tell('Bombayı siz mi taşıdınız?', 26.75, 19.3, 11.2, 13.4, lt, C.kur); tell('B-ben değildim...', 24.3, 17.5, 13.9, 16.1, lt, C.joe);
+        tell('"Alçakgönüllü."', 26.75, 19.3, 16.5, 18.4, lt, C.kur); tell('K-korkuyordum.', 24.3, 17.5, 18.7, 20.5, lt, C.joe); tell('"Esprili."', 26.75, 19.3, 20.7, 22.2, lt, C.kur);
+        const p = ss(21.8, 22.7, lt); if (p > 0) { const x = lerp(25.9, 24.95, p), z = lerp(19.4, 17.7, p); vFlat('it_gazete', x - 0.4, z - 0.35, x + 0.4, z + 0.35, 0.06, { alpha: true, a: 1, e: 0.2 }); }
         paper(lt, 23.2, 26.9, ['ÜÇ METRELİK', 'KAHRAMAN!'], 'Bombayı ısırdı. Alçakgönüllü. Esprili.', 'joe_s0');
       } },
 
@@ -816,9 +821,9 @@
       [0, 'kayit', [[0, 26.4, 0.7, 17.0, 8.6, 31, -5], [4.6, 26.4, 0.75, 17.0, 6.2, 28, -2]]],
       [4.8, 'kayit', [[0, 25.5, 0.86, 17.4, 3.4, 23, 3], [2.2, 25.5, 0.9, 17.4, 2.9, 22, 1]]],
       [7.0, 'kayit', [[0, 26.75, 0.78, 17.4, 5.0, 27, 0], [2.8, 26.75, 0.78, 17.4, 4.7, 26, 0]]],
-      [9.8, 'kayitLiman', [[0, 75.6, 0.7, 144.3, 6.0, 30, 0], [7.2, 75.4, 0.74, 144.4, 4.2, 26, 0]]],
+      [9.8, 'kayit', [[0, 26.6, 0.78, 17.4, 5.2, 27, 0]]],
       [17.0, 'kayit', [[0, 26.6, 0.78, 17.4, 5.2, 27, 0], [6.0, 26.6, 0.8, 17.4, 4.6, 25, 0]]],
-      [23.0, 'kapsul', [[0, 24.5, 0.72, 17.0, 5.0, 27, 0], [4.2, 24.5, 0.78, 17.2, 3.4, 24, 0], [5.6, 24.5, 0.78, 17.2, 3.4, 24, 0], [9.8, 24.5, 0.84, 17.2, 2.7, 23, 0]]],
+      [23.0, 'kayit', [[0, 26.6, 0.78, 17.4, 5.2, 27, 0]]],
       [32.8, 'kayit', [[0, 26.6, 0.78, 17.4, 5.2, 27, 0], [4.8, 26.6, 0.8, 17.4, 4.7, 26, 0]]],
       [37.6, 'kayit', [[0, 25.5, 0.88, 17.4, 3.4, 23, 2], [4.4, 25.5, 0.9, 17.4, 2.5, 22, 0]]],
       [42.2, 'kayit', [[0, 26.6, 0.78, 17.2, 5.0, 27, 0], [3.4, 26.6, 0.8, 17.0, 6.6, 29, 0]]],
@@ -826,28 +831,20 @@
       [22.9, 'play', 0.7], [23.2, 'hiss', 0.35], [25.2, 'hiss', 0.3], [24.0, 'heart', 0.6], [25.2, 'heart', 0.6], [26.4, 'heart', 0.6], [27.5, 'rew', 0.7], [28.6, 'play', 0.7], [28.8, 'hiss', 0.3], [30.8, 'hiss', 0.3], [29.4, 'heart', 0.6], [32.7, 'stop', 0.8], [38.9, 'beep', 0.25], [40.3, 'beep', 0.25], [41.7, 'beep', 0.25]],
       draw(lt, t, R) {
         const live = (lt >= 9.8 && lt < 17) ? 1 : (lt >= 23 && lt < 32.8) ? 2 : 0;
-        if (live === 1) {                                                       // kayıt 1: çip limanda düşüyor
-          const q = lt - 9.8; R.amb = [0.42, 0.5, 0.46]; R.tint = [0.62, 1.05, 0.8]; rec('KAMERA: LİMAN  00:0' + Math.max(0, 9 - Math.floor(q)));
-          vShadow(76.6, 144.3, 0.6); vBB('nuke1x', 76.6, 144.3, { s: 1.15, e: 0.35 }); vGlow(76.6, 0.7, 144.5, 0.8, [1, 0.2, 0.15], 0.25 + 0.2 * Math.sin(t * 9));
-          const slip = q > 1.7 && q < 2.8 ? ss(1.7, 2.0, q) * (1 - ss(2.45, 2.8, q)) : 0;
-          vBB('kabuk', 75.15, 144.95, { s: 0.9 });
-          person({ who: q > 2 ? 'kab' : 'kap', x: 75.4 - slip * 0.3, z: 144.5, dir: q < 1.7 ? 'e' : q < 4.2 ? 's' : 'e', t, rot: slip > 0.05 ? slip * 0.9 : 0, shake: q > 3.0 ? 0.03 : 0 });
-          person({ who: 'pal', x: 73.2, z: 144.5, dir: 'e', t, hat: null, shake: q > 2 ? 0.01 : 0 });
-          if (q > 2.1) { const k = clamp((q - 2.1) / 0.5), y = 0.8 * (1 - k * k) + 0.02; vBB('chip', 75.0 - k * 0.25, 144.95, { y, s: 0.36, rot: k < 1 ? k * 9 : 0, e: 0.6 }); burst(lt, 11.95, 75.3, 0.85, 144.6, 12, SPARK, { v: 2, e: 1.2, size: 0.26, life: 0.6 }); }
-        } else if (live === 2) {                                               // kayıt 2: kapsülün içi. İleri, geri sar, tekrar
-          let q = lt - 23; const rew = lt > 27.4 && lt < 28.6; if (rew) q = lerp(4.4, 2.6, (lt - 27.4) / 1.2); else if (lt >= 28.6) q = 2.6 + (lt - 28.6) * 0.5;
-          R.amb = [0.34, 0.42, 0.38]; R.tint = [0.62, 1.05, 0.8]; rec('KAMERA: KAPSÜL', { rew });
-          vShadow(25.6, 16.5, 0.6); vBB('nuke1x', 25.6, 16.5, { s: 1.15, e: 0.4 }); vGlow(25.6, 0.7, 16.7, 0.9, [1, 0.2, 0.15], 0.3 + 0.2 * Math.sin(q * 9));
-          person({ who: 'kab', x: 24.2, z: 17.15, dir: 's', t: rew ? t * 3 : t, shake: q > 2.9 ? 0.008 : 0.032 });
-          tell('K-korkuyorum.', 24.2, 17.15, 23.5, 25.5, lt, C.kap); tell('Olsun.', 24.2, 17.15, 26.0, 27.4, lt, C.kap); tell('Olsun.', 24.2, 17.15, 29.4, 32.3, lt, C.kap);
-          if (rew) R.shake += 0.03;
+        if (live === 1) {                                                       // kayıt 1: muz kabuğu, sonra boyundan düşen çip (Kaptan 21.0 ve 30.4)
+          const q = lt - 9.8; rec('KAMERA: LİMAN', q < 1.9 ? { clip: 'muz', at: q * 0.94 } : { clip: 'cip', at: (q - 1.9) * 0.66 });
+        } else if (live === 2) {                                               // kayıt 2: kapsülün içi (Kaptan 37.1). İleri, geri sar, tekrar
+          let q = lt - 23; const rew = lt > 27.4 && lt < 28.6; if (rew) q = lerp(4.4, 2.6, (lt - 27.4) / 1.2); else if (lt >= 28.6) q = 2.6 + (lt - 28.6) * 0.43;
+          rec('KAMERA: KAPSÜL', { rew, clip: 'kapsul', at: q * 0.42 });
+          const say = (s, a, b) => { if (lt >= a && lt <= b) sayList.push({ txt: s, sx: 0.43, sy: 0.3, col: C.kap, k: ss(a, a + 0.14, lt), a: 1 - ss(b - 0.18, b, lt) }); };
+          say('K-korkuyorum.', 23.5, 25.5); say('Olsun.', 26.0, 27.4); say('Olsun.', 29.4, 32.3);
         } else {
           R.amb = [0.13, 0.14, 0.2]; R.tint = [0.86, 0.98, 1.02];
           const fl = 0.8 + hash(Math.floor(t * 11)) * 0.2;
           vBB('ekran1', 25.5, 15.06, { y: 0.1, s: 1.0, e: 0.55 * fl }); vGlow(25.5, 0.8, 15.6, 2.4, [0.35, 1, 0.7], 0.22 * fl);
-          for (const x of [22.4, 23.35, 27.65, 28.6]) { vShadow(x, 15.75, 0.45); vBB('cam', x, 15.7, { s: 1.05, e: 0.4 }); vGlow(x, 0.7, 15.9, 0.7, [0.4, 0.8, 1], 0.22); }
-          const s = glide(lt, [[0, 32.4, 18.5, 'w'], [1.7, 32.4, 18.5, 'w'], [3.3, 28.9, 18.1, 'w'], [4.0, 27.75, 17.6, 'w']]);
-          vBB('dkapi' + Math.round(clamp(ss(1.4, 1.9, lt) - ss(3.6, 4.1, lt)) * 7), 30.5, 18.82, { s: 1.08 });
+          for (const x of [22.4, 23.35, 27.25, 30.1]) { vShadow(x, 15.75, 0.45); vBB('cam', x, 15.7, { s: 1.05, e: 0.4 }); vGlow(x, 0.7, 15.9, 0.7, [0.4, 0.8, 1], 0.22); }
+          const s = glide(lt, [[0, 28.5, 13.6, 's'], [1.9, 28.5, 13.6, 's'], [3.3, 28.5, 17.0, 's'], [4.0, 27.75, 17.6, 'w']]);
+          airlock('dkapi', 28, 14, ss(1.4, 1.9, lt) - ss(3.4, 3.9, lt));
           const dir = lt < 5.0 ? 'n' : lt < 7 ? 's' : lt < 9.2 ? 'e' : lt < 17.6 ? 'n' : lt < 23 ? 'n' : lt < 34.4 ? 'n' : lt < 37.6 ? 'e' : lt < 43.4 ? 's' : 'n';
           person({ who: 'det', x: 25.5, z: 17.45, dir, t, e: 0.24 });
           if (dir === 's') neck(25.5, 17.45, t);
@@ -1084,14 +1081,15 @@
     const u = H / 720, bar = Math.round(H * 0.072);
 
     const cardOn = CARDS.some(([a]) => t >= a && t <= a + 2.6), top = bar + (cardOn ? 128 : 66) * u;   // yazı, başlık kartının ve HUD'un altında kalmasın
+    if (REC) { const c = CLIP[REC.clip]; g.drawImage(c.f[clamp(Math.floor(REC.at * c.fps), 0, c.f.length - 1)], 0, 0, W, H); }
     for (const m of sayList) {
-      const P = [m.x, m.y, m.z, 1];
+      const P = [m.x || 0, m.y || 0, m.z || 0, 1];
       const cx = P[0] * vp[0] + P[1] * vp[4] + P[2] * vp[8] + vp[12];
       const cy = P[0] * vp[1] + P[1] * vp[5] + P[2] * vp[9] + vp[13];
       const cw = P[0] * vp[3] + P[1] * vp[7] + P[2] * vp[11] + vp[15];
-      if (cw <= 0.1) continue;
-      const sx = (cx / cw * 0.5 + 0.5) * W;
-      const sy = clamp((0.5 - cy / cw * 0.5) * H - 14 * u, top, H - bar - 84 * u);
+      if (cw <= 0.1 && !m.sx) continue;
+      const sx = m.sx ? m.sx * W : (cx / cw * 0.5 + 0.5) * W;
+      const sy = m.sy ? m.sy * H : clamp((0.5 - cy / cw * 0.5) * H - 14 * u, top, H - bar - 84 * u);
       const fs = Math.max(14, Math.round(22 * u));
       g.font = `700 ${fs}px Verdana,Geneva,sans-serif`;
       const tw = g.measureText(m.txt).width;
