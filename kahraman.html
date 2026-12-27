@@ -1593,7 +1593,7 @@ const FILM = async () => {
   }
   // Çip: takılıyken boyunda yanıp sönen kırmızı ışık (dedektif)
   const neck = (x, z, t, a = 1) => { const k = (t % 1.4) < 0.7 ? 1 : 0.12; vGlow(x + 0.06, 0.9, z + 0.07, 0.12 * a, [1, 0.12, 0.08], 0.95 * k); vBB('px', x + 0.06, z + 0.06, { y: 0.88, s: 0.24, tint: [1, 0.25, 0.2], e: 1.4 * k + 0.1 }); };
-  const claps = (a, b, rate, vol = 0.5) => { const o = []; for (let i = 0, t = a; t < b; i++, t += 1 / rate * (0.6 + hash(i, a) * 0.8)) o.push([t, 'clap' + (1 + i % 4), vol * (0.6 + hash(i, 9) * 0.5)]); return o; };
+  const claps = (a, b, kisi, vol = 0.5) => [[a, 'alkis', vol, b - a, kisi]];              // kalabalık alkışı: tek kayıt olarak alkisla() içinde üretilir
   const steps = (a, b) => { const o = []; for (let i = 0, t = a; t < b; i++, t += 0.34) o.push([t, 'step' + (1 + i % 5), 0.24]); return o; };
 
   // Gazete: sayfa döne döne gelir. PAGES: bu karede çizilecek sayfalar
@@ -1650,7 +1650,7 @@ const FILM = async () => {
       [9.2, 'liman', [[0, 77.4, 0.8, 145.1, 5.2, 27, -5], [5.2, 77.4, 0.82, 145.1, 4.4, 25, -3]]],
       [14.6, 'liman', [[0, 76.6, 0.86, 145.4, 4.0, 24, 2], [3.6, 76.6, 0.92, 145.4, 3.2, 23, 0]]],
       [18.2, 'liman', [[0, 75.6, 0.8, 144.4, 8.6, 30, 0], [7.3, 75.6, 0.8, 144.4, 7.6, 29, 0]]],
-    ], sfx: [...claps(0.2, 18.0, 9, 0.42), [0.6, 'laugh', 0.4], [3.1, 'honk', 0.35], [6.9, 'page1', 0.4], [12.7, 'page2', 0.4], [20.3, 'boing', 0.35]],
+    ], sfx: [...claps(0.2, 17.6, 60, 0.5), [0.6, 'laugh', 0.4], [3.1, 'honk', 0.35], [6.9, 'page1', 0.4], [12.7, 'page2', 0.4], [20.3, 'boing', 0.35]],
       draw(lt, t, R) {
         const hush = lt > 20.3; R.amb = [0.5, 0.5, 0.56];
         N30.forEach((i) => {
@@ -1676,7 +1676,7 @@ const FILM = async () => {
       [4.0, 'odaKesit', [[0, 24.4, 0.75, 17.4, 4.6, 27, 4], [2.8, 24.4, 0.78, 17.4, 4.0, 26, 2]]],
       [6.8, 'odaKesit', [[0, 25.5, 0.7, 18.5, 6.0, 29, 0], [4.0, 25.5, 0.78, 18.4, 5.7, 28, 0]]],
       [11.0, 'odaKesit', [[0, 26.5, 0.76, 19.1, 4.2, 25, -4], [2.6, 26.5, 0.78, 19.1, 3.8, 24, -2]]],
-      [13.6, 'odaKesit', [[0, 24.4, 0.82, 17.4, 3.8, 26, 3], [2.6, 24.4, 0.84, 17.4, 3.3, 25, 1]]],
+      [13.6, 'odaKesit', [[0, 24.4, 0.82, 17.4, 3.8, 60, 3], [2.6, 24.4, 0.84, 17.4, 3.3, 25, 1]]],
       [16.3, 'odaKesit', [[0, 25.5, 0.7, 18.5, 5.8, 29, -2], [7.0, 25.5, 0.8, 18.3, 5.8, 28, 0]]],
     ], sfx: [...steps(0.3, 2.4), [2.9, 'knock', 0.8], [3.2, 'knock', 0.8], [3.5, 'knock', 0.8], [16.6, 'page1', 0.4], [21.8, 'page2', 0.5], [23.3, 'page1', 0.6]],
       draw(lt, t, R) {
@@ -1702,7 +1702,7 @@ const FILM = async () => {
       [16.8, 'koridor', [[0, 73.6, 0.7, 92.9, 7.6, 31, 0], [6.4, 73.0, 0.7, 92.9, 5.6, 28, 0]]],
       [23.4, 'koridor', [[0, 72.6, 0.7, 92.8, 4.2, 26, 3], [1.9, 72.6, 0.7, 92.8, 3.8, 25, 2]]],
       [25.4, 'koridor', [[0, 73.0, 0.8, 93.0, 6.6, 30, 0], [4.6, 73.0, 0.8, 93.0, 8.0, 32, 0]]],
-    ], sfx: [...steps(0.2, 3.9), [1.0, 'cup', 0.2], [5.0, 'pop', 0.5], [11.4, 'vend', 0.6], [13.5, 'ding', 0.4], ...claps(14.0, 19.6, 9, 0.5), [15.3, 'flush', 0.7], [15.5, 'bonk', 0.5], ...claps(25.4, 29.8, 13, 0.6), [27.6, 'laugh', 0.3]],
+    ], sfx: [...steps(0.2, 3.9), [1.0, 'cup', 0.2], [5.0, 'pop', 0.5], [11.4, 'vend', 0.6], [13.5, 'ding', 0.4], ...claps(14.0, 19.0, 44, 0.5), [15.3, 'flush', 0.7], [15.5, 'bonk', 0.5], ...claps(25.4, 29.0, 52, 0.6), [27.6, 'laugh', 0.3]],
       draw(lt, t, R) {
         const JX = 72.6;
         if (lt < 4.2 || lt >= 9) {
@@ -1832,7 +1832,7 @@ const FILM = async () => {
       [28.4, 'kopru', [[0, 79.5, 0.75, 72.6, 9.6, 32, 0], [5.0, 79.5, 0.75, 72.6, 12.4, 34, 0]]],
       [33.4, 'kopru', [[0, 72.8, 0.86, 74.4, 4.2, 25, 5], [7.0, 72.8, 0.9, 74.4, 2.9, 23, 2]]],
       [40.4, 'kopru', [[0, 74.4, 0.8, 74.2, 9.4, 32, 0], [4.1, 74.8, 0.8, 74.4, 10.4, 32, 0]]],
-    ], sfx: [...claps(0.2, 4.6, 14, 0.55), ...steps(1.0, 3.4), [6.6, 'heart', 0.5], [8.0, 'heart', 0.5], [15.0, 'heart', 0.45], [17.6, 'heart', 0.5], [20.6, 'cloth', 0.35], [21.0, 'page2', 0.6], [21.4, 'cup', 0.4], [37.2, 'heart', 0.4], ...steps(40.6, 43.6)],
+    ], sfx: [...claps(0.2, 3.8, 26, 0.55), ...steps(1.0, 3.4), [6.6, 'heart', 0.5], [8.0, 'heart', 0.5], [15.0, 'heart', 0.45], [17.6, 'heart', 0.5], [20.6, 'cloth', 0.35], [21.0, 'page2', 0.6], [21.4, 'cup', 0.4], [37.2, 'heart', 0.4], ...steps(40.6, 43.6)],
       draw(lt, t, R) {
         R.amb = [0.4, 0.42, 0.52]; const cl = ss(20.8, 21.9, lt);
         throne(t, { cloth: cl, bare: lt > 20.7 });
@@ -1909,10 +1909,38 @@ const FILM = async () => {
 
   // --- Ses Motoru (DynamicsCompressor + per-SFX tepe normalizasyonu) ---
   // Sahne sesleri + dövüş hamlelerinden otomatik türeyen vuruş sesleri
-  const FX = SCENES.flatMap((s) => s.sfx.map(([a, k, v]) => [s.t0 + a, k, v]));
+  const FX = SCENES.flatMap((s) => s.sfx.map(([a, ...q]) => [s.t0 + a, ...q]));
 
   // Müzik + efektler sahne sahne ayrı bağlamlarda paralel işlenir (tek parça 204 sn çok bekletiyor), sonra birleştirilir
   const SR = 44100, TAIL = 2.2;
+  // Alkış: oyunun clap1..4 kayıtlarında art arda 6-8 vuruş var; bütün kayıtlar üst üste bindirilince patlama gibi duyuluyor.
+  // Burada kayıtlardan tek tek vuruşlar kesilir; her kişi kendi temposu, uzaklığı ve yönüyle çırpar, sonuç dolu ve yumuşak bir uğultudur.
+  const VURUS = [['clap1', 0.4], ['clap1', 0.82], ['clap1', 1.28], ['clap2', 0.33], ['clap2', 0.57], ['clap2', 0.84], ['clap3', 0.31], ['clap3', 0.81], ['clap3', 1.32], ['clap4', 0.55], ['clap4', 1.19], ['clap4', 1.76]];
+  function alkisla(dec, dur, kisi, seed) {
+    const n = Math.ceil((dur + 1.5) * SR), out = new AudioBuffer({ numberOfChannels: 2, length: n, sampleRate: SR }), L = out.getChannelData(0), Rr = out.getChannelData(1), len = Math.round(0.1 * SR);
+    for (let p = 0; p < kisi; p++) {
+      const h = (k) => hash(p + seed * 53, k), [key, at] = VURUS[Math.floor(h(1) * VURUS.length)], src = dec[key]; if (!src) continue;
+      const S = src.getChannelData(0), speed = 0.86 + h(2) * 0.3, far = h(3), lp = 0.62 - far * 0.32, pan = 0.2 + h(4) * 0.6, hizi = 1 / (2.8 + h(5) * 1.6);
+      const w = new Float32Array(len), o0 = Math.round((at - 0.015) * SR); let a = 0, b = 0, c = 0, pk = 0;
+      for (let i = 0; i < len; i++) {                                            // uzaktakiler daha boğuk; en alttaki gümbürtü süzülür
+        const q = o0 + i * speed, j = Math.floor(q), x = lerp(S[j] || 0, S[j + 1] || 0, q - j); a += lp * (x - a); b += lp * (a - b); c += 0.08 * (b - c);
+        w[i] = (b - c) * Math.min(1, i / 60) * (1 - i / len); pk = Math.max(pk, Math.abs(w[i]));
+      }
+      const g = (0.5 + 0.5 * (1 - far)) / (pk || 1), gl_ = Math.cos(pan * 1.57) * g, gr = Math.sin(pan * 1.57) * g, son = dur + h(6) * 1.2;
+      for (let t = h(7) * 0.9, i = 0; t < son; i++, t += hizi * (0.86 + hash(i, p + seed) * 0.28)) {
+        const s0 = Math.round(t * SR), v = (0.6 + hash(i, p + 90) * 0.4) * (t > dur ? 1 - (t - dur) / 1.3 : 1);
+        for (let k = 0; k < len && s0 + k < n; k++) { L[s0 + k] += w[k] * gl_ * v; Rr[s0 + k] += w[k] * gr * v; }
+      }
+    }
+    let e = 0; for (let i = 0; i < n; i++) e += L[i] * L[i] + Rr[i] * Rr[i]; e = Math.sqrt(e / n / 2) || 1;   // sesi tepeye göre değil, ortalamaya göre ayarla
+    for (let i = 0; i < n; i++) { L[i] = Math.tanh(L[i] / e / 3) * 0.33; Rr[i] = Math.tanh(Rr[i] / e / 3) * 0.33; }   // tek başına sivrilen vuruşlar yumuşatılır
+    return out;
+  }
+  const salon = (ac) => {                                                        // kısa oda yankısı: tek tek vuruşları birbirine bağlar
+    const n = Math.round(0.7 * SR), b = ac.createBuffer(2, n, SR);
+    for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); let y = 0; for (let i = 0; i < n; i++) { y += 0.4 * ((hash(i, ch + 3) * 2 - 1) - y); d[i] = y * Math.exp(-i / SR * 7); } }
+    const c = ac.createConvolver(); c.buffer = b; return c;
+  };
   async function buildAudio() {
     const dc = new OfflineAudioContext(2, 1, SR);
     const dec = {}, norm = {};
@@ -1986,8 +2014,13 @@ const FILM = async () => {
         if (sc.mode !== 'kayit') for (const [m, at] of M_) if (i % L === at) pluck(t, m + (maj ? 0 : 0), 0.13 * soft, 0.9);
       }
     }
-    for (const [at, k, v] of FX) {
+    for (const [at, k, v, sure, kisi] of FX) {
       const t = at - T0;
+      if (k === 'alkis') {
+        if (t < 0 || t >= sc.dur) continue;
+        const s = ac.createBufferSource(), kuru = ac.createGain(), yas = ac.createGain(), c = salon(ac); s.buffer = alkisla(dec, sure, kisi, Math.round(at));
+        kuru.gain.value = v * 0.75; yas.gain.value = v * 0.9; s.connect(kuru); kuru.connect(master); s.connect(yas); yas.connect(c); c.connect(master); s.start(t); continue;
+      }
       if (!dec[k] || t < 0 || t >= sc.dur) continue;
       const s = ac.createBufferSource(), g_ = ac.createGain();
       s.buffer = dec[k];
