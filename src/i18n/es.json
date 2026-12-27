@@ -123,6 +123,18 @@
       "role": "Ronda",
       "desc": "Cemal solo tiene que cambiar una bombilla. Mientras busca guantes, la estación se derrumba a su espalda. En turco.",
       "intro": "Cemal solo tiene que cambiar una bombilla. Mientras busca guantes, la estación se derrumba a su espalda. En turco."
+    },
+    "bes.html": {
+      "title": "Los mismos cinco minutos",
+      "role": "Cinco minutos",
+      "desc": "Los mismos cinco minutos, cuatro testigos. Tres vieron un asesinato. El cuarto llevaba la tarta. En turco.",
+      "intro": "Los mismos cinco minutos, cuatro testigos. Tres vieron un asesinato. El cuarto llevaba la tarta. En turco."
+    },
+    "mekik.html": {
+      "title": "Han llamado a la lanzadera",
+      "role": "Lanzadera",
+      "desc": "Una cáscara de plátano, un cubo, un tanque y una taza de café. Solo tú sabes quién llamó a la lanzadera. En turco.",
+      "intro": "Una cáscara de plátano, un cubo, un tanque y una taza de café. Solo tú sabes quién llamó a la lanzadera. En turco."
     }
   },
   "prefixes": {

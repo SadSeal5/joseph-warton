@@ -123,6 +123,18 @@
       "role": "Giro",
       "desc": "Cemal deve solo cambiare una lampadina. Mentre cerca dei guanti, la stazione crolla alle sue spalle. In turco.",
       "intro": "Cemal deve solo cambiare una lampadina. Mentre cerca dei guanti, la stazione crolla alle sue spalle. In turco."
+    },
+    "bes.html": {
+      "title": "Gli stessi cinque minuti",
+      "role": "Cinque minuti",
+      "desc": "Gli stessi cinque minuti, quattro testimoni. Tre hanno visto un omicidio. Il quarto portava la torta. In turco.",
+      "intro": "Gli stessi cinque minuti, quattro testimoni. Tre hanno visto un omicidio. Il quarto portava la torta. In turco."
+    },
+    "mekik.html": {
+      "title": "La navetta è stata chiamata",
+      "role": "Navetta",
+      "desc": "Una buccia di banana, un secchio, una bombola e una tazza di caffè. Solo tu sai chi ha chiamato la navetta. In turco.",
+      "intro": "Una buccia di banana, un secchio, una bombola e una tazza di caffè. Solo tu sai chi ha chiamato la navetta. In turco."
     }
   },
   "prefixes": {

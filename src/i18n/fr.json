@@ -123,6 +123,18 @@
       "role": "Tournée",
       "desc": "Cemal doit seulement changer une ampoule. Pendant qu'il cherche des gants, la station s'écroule derrière lui. En turc.",
       "intro": "Cemal doit seulement changer une ampoule. Pendant qu'il cherche des gants, la station s'écroule derrière lui. En turc."
+    },
+    "bes.html": {
+      "title": "Les mêmes cinq minutes",
+      "role": "Cinq minutes",
+      "desc": "Les mêmes cinq minutes, quatre témoins. Trois ont vu un meurtre. Le quatrième portait le gâteau. En turc.",
+      "intro": "Les mêmes cinq minutes, quatre témoins. Trois ont vu un meurtre. Le quatrième portait le gâteau. En turc."
+    },
+    "mekik.html": {
+      "title": "La navette a été appelée",
+      "role": "Navette",
+      "desc": "Une peau de banane, un seau, un réservoir et une tasse de café. Toi seul sais qui a appelé la navette. En turc.",
+      "intro": "Une peau de banane, un seau, un réservoir et une tasse de café. Toi seul sais qui a appelé la navette. En turc."
     }
   },
   "prefixes": {

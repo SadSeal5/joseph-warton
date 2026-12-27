@@ -123,6 +123,18 @@
       "role": "Tur",
       "desc": "Cemal'in tek işi yatakhanedeki ampulü değiştirmek. Eldiven ararken arkasında bütün istasyon çöküyor; o fark etmiyor.",
       "intro": "Cemal'in tek işi yatakhanedeki ampulü değiştirmek. Eldiven ararken arkasında bütün istasyon çöküyor; o fark etmiyor."
+    },
+    "bes.html": {
+      "title": "Aynı Beş Dakika",
+      "role": "Beş Dakika",
+      "desc": "Aynı beş dakika, dört tanık. Üçü bir cinayet gördü. Dördüncüsü pastayı taşıyordu.",
+      "intro": "Aynı beş dakika, dört tanık. Üçü bir cinayet gördü. Dördüncüsü pastayı taşıyordu."
+    },
+    "mekik.html": {
+      "title": "Mekik Çağrıldı",
+      "role": "Mekik",
+      "desc": "Bir muz kabuğu, bir kova, bir tank ve bir fincan kahve. Mekiği kimin çağırdığını yalnız sen biliyorsun.",
+      "intro": "Bir muz kabuğu, bir kova, bir tank ve bir fincan kahve. Mekiği kimin çağırdığını yalnız sen biliyorsun."
     }
   },
   "prefixes": {},

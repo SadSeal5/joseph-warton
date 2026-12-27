@@ -123,6 +123,18 @@
       "role": "Runde",
       "desc": "Cemal soll nur eine Glühbirne wechseln. Während er Handschuhe sucht, zerfällt hinter ihm die Station. Auf Türkisch.",
       "intro": "Cemal soll nur eine Glühbirne wechseln. Während er Handschuhe sucht, zerfällt hinter ihm die Station. Auf Türkisch."
+    },
+    "bes.html": {
+      "title": "Dieselben fünf Minuten",
+      "role": "Fünf Minuten",
+      "desc": "Dieselben fünf Minuten, vier Zeugen. Drei haben einen Mord gesehen. Der vierte trug die Torte. Auf Türkisch.",
+      "intro": "Dieselben fünf Minuten, vier Zeugen. Drei haben einen Mord gesehen. Der vierte trug die Torte. Auf Türkisch."
+    },
+    "mekik.html": {
+      "title": "Das Shuttle wurde gerufen",
+      "role": "Shuttle",
+      "desc": "Eine Bananenschale, ein Eimer, ein Tank und eine Tasse Kaffee. Nur du weißt, wer das Shuttle gerufen hat. Auf Türkisch.",
+      "intro": "Eine Bananenschale, ein Eimer, ein Tank und eine Tasse Kaffee. Nur du weißt, wer das Shuttle gerufen hat. Auf Türkisch."
     }
   },
   "prefixes": {

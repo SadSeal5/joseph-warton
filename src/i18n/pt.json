@@ -123,6 +123,18 @@
       "role": "Ronda",
       "desc": "Cemal só precisa trocar uma lâmpada. Enquanto procura luvas, a estação desmorona atrás dele. Em turco.",
       "intro": "Cemal só precisa trocar uma lâmpada. Enquanto procura luvas, a estação desmorona atrás dele. Em turco."
+    },
+    "bes.html": {
+      "title": "Os mesmos cinco minutos",
+      "role": "Cinco minutos",
+      "desc": "Os mesmos cinco minutos, quatro testemunhas. Três viram um assassinato. A quarta levava o bolo. Em turco.",
+      "intro": "Os mesmos cinco minutos, quatro testemunhas. Três viram um assassinato. A quarta levava o bolo. Em turco."
+    },
+    "mekik.html": {
+      "title": "A nave foi chamada",
+      "role": "Nave",
+      "desc": "Uma casca de banana, um balde, um tanque e uma xícara de café. Só você sabe quem chamou a nave. Em turco.",
+      "intro": "Uma casca de banana, um balde, um tanque e uma xícara de café. Só você sabe quem chamou a nave. Em turco."
     }
   },
   "prefixes": {

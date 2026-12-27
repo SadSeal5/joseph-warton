@@ -1,4 +1,4 @@
-"""Asistanın Turu: sprite ve sesleri PsychonautStationMy'dan okur, src/tur/assets.js üretir. Kadro: tools/kadro.py
+"""Üçleme (Asistanın Turu, Aynı Beş Dakika, Mekik Çağrıldı): sprite ve sesleri PsychonautStationMy'dan okur, src/tur/assets.js üretir. Kadro: tools/kadro.py
 Kullanım: python3 tools/extract_tur.py <PsychonautStationMy klasörü> [onizleme.png]   (kaynağa hiçbir şey yazmaz)"""
 from extract_kaptan import *
 from kadro import KADRO
@@ -157,6 +157,63 @@ DB = O + 'debris.dmi'; [koy(f'kirik{i}', DB, s) for i, s in enumerate(('medium',
 FXD = 'icons/effects/effects.dmi'
 for st, n in (('sparks', 8), ('splash', n_frames(FXD, 'splash')), ('smoke', 4), ('punch', n_frames(FXD, 'punch')), ('slash', n_frames(FXD, 'slash'))):
     for i in range(n): im = G(FXD, st, 's', i); put(f'fx_{st}{i}', im, im.getchannel('A').point(lambda a: int(a * .8)) if st != 'smoke' else None)
+# ================================================================ üçlemenin devamı: Aynı Beş Dakika, Mekik Çağrıldı
+for k_ in ('pembe', 'sigara', 'bereli'): who(k_, KADRO[k_])
+def sicra(baz, renk, n, sd, y0=6, y1=30):                   # verilen karakterin gövdesine sıçrayan sos / amip
+    def f(d):
+        m = baz(d)[0].getchannel('A'); o = new(); random.seed(sd + 'snew'.index(d))
+        for _ in range(n):
+            x, y, r = random.randint(8, 23), random.randint(y0, y1), random.choice((1, 1, 2)); c = random.choice(renk)
+            for a in range(-r, r + 1):
+                for b in range(-r, r + 1):
+                    if a * a + b * b <= r * r and 0 <= x + a < 32 and 0 <= y + b < 32 and m.getpixel((x + a, y + b)) > 200: o.putpixel((x + a, y + b), c)
+        return o
+    return f
+PAL = dress([(CIV, 'clown'), (FEET, 'clown')], [(MASK, 'clown')], skin='#f2ccb0')
+CIL = [(168, 14, 26, 255), (204, 30, 38, 255), (120, 8, 18, 255)]
+who('palK', PAL, over=sicra(PAL, CIL, 34, 4, 3)); who('mahB', KADRO['mahsul'], over=sicra(KADRO['mahsul'], BL, 16, 7)); who('capB', KADRO['caprisun'], over=sicra(KADRO['caprisun'], BL, 12, 11))
+who('novaI', KADRO['nova'], over=sicra(KADRO['nova'], IS_, 14, 3)); who('delI', KADRO['del'], over=sicra(KADRO['del'], IS_, 14, 5))
+[put(f'parti_{d}', G(C + 'head/costume.dmi', 'party_hat', d)) for d in 'snew']
+koy('torba', O + 'medical/bodybag.dmi', 'bodybag'); BB = O + 'medical/bodybag.dmi'; tb = G(BB, 'bodybag').copy(); tb.alpha_composite(G(BB, 'bodybag_open')); put('torbaA', tb); trim('torbaA');   # açık ağız bir kaplamadır, kapalı torbanın üstüne biner
+koy('it_torba', O + 'medical/bodybag.dmi', 'bodybag_folded', tr=0)
+KT_ = O + 'service/kitchen.dmi'; koy('it_bicak', KT_, 'knife', tr=0)
+im = G(KT_, 'knife').copy(); kn = im.load()
+for x in range(32):
+    for y in range(32):
+        r, g, b, a = kn[x, y]
+        if a and min(r, g, b) > 120 and (x * 3 + y * 5) % 7 < 5: kn[x, y] = (178 + (x + y) % 3 * 14, 20, 30, a)
+put('it_bicakK', im)
+koy('it_sos', O + 'food/containers.dmi', 'ketchup', tr=0); koy('it_kasik', O + 'medical/defib.dmi', 'defibpaddles1', tr=0); koy('sok', O + 'medical/defib.dmi', 'defibunit'); koy('it_kelep', O + 'weapons/restraints.dmi', 'handcuff', tr=0)
+BLN = O + 'toys/balloons.dmi'; [koy(f'balon{i}', BLN, 'balloon_' + c) for i, c in enumerate(('red', 'green', 'blue', 'yellow', 'purple', 'orange'))]
+[koy(f'hediye{i}', O + 'holiday/christmas.dmi', f'gift{i}') for i in (1, 2, 3)]; koy('it_duduk', O + 'clothing/masks.dmi', 'party_horn', tr=0)
+JN = O + 'service/janitor.dmi'; kv = G(JN, 'mopbucket').copy(); kv.alpha_composite(G(JN, 'mopbucket_water')); put('kova', kv); trim('kova'); koy('levha', O + 'clothing/suits/utility.dmi', 'caution')
+CN = O + 'pipes_n_cables/canisters.dmi'
+tk = ImageChops.multiply(tint(G(CN, 'base'), '#3f8ff0'), G(CN, 'multi_shader')); tk.putalpha(G(CN, 'base').getchannel('A'))
+for k in ('outline', 'double_stripe', 'can-3', 'lights'): tk.alpha_composite(G(CN, k))
+put('it_tank', tk); koy('mkoltuk', O + 'chairs.dmi', 'shuttle_chair'); koy('mkoltukA', O + 'chairs.dmi', 'shuttle_chair_down_behind'); koy('mkoltukO', O + 'chairs.dmi', 'shuttle_chair_down_front'); koy('ofis', O + 'chairs.dmi', 'officechair_white')
+def flama(d):                                               # doğum günü yazısı: ip, flamalar ve pano
+    R5 = ['#ff5a50', '#ffd86b', '#7fe07f', '#6fd8ff', '#ff7ad0']
+    d.line([0, 2, 191, 2], fill='#e8e4d8')
+    for i in range(24): d.polygon([(i * 8 + 1, 3), (i * 8 + 7, 3), (i * 8 + 4, 9)], fill=R5[i % 5])
+    d.rectangle([4, 11, 187, 31], fill='#f4ecd8', outline='#8a5a2c')
+from PIL import ImageFont
+fl = ciz(192, 33, flama); dr_ = ImageDraw.Draw(fl); dr_.fontmode = '1'
+FNT = next(f for f in ('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', '/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf', '/usr/share/fonts/truetype/freefont/FreeSansBold.ttf') if os.path.exists(f))
+dr_.text((96, 21), 'İYİ Kİ DOĞDUN KAPTAN', font=ImageFont.truetype(FNT, 13), fill='#c0202c', anchor='mm'); put('flama', fl)
+def dugme(d): d.rectangle([0, 0, 25, 13], fill='#3a3c44', outline='#15161c'); d.rectangle([2, 2, 23, 11], fill='#c8a020'); d.rectangle([5, 3, 20, 10], fill='#b01820', outline='#5a0810'); d.rectangle([7, 4, 18, 6], fill='#ff5a50')
+im = ciz(26, 14, dugme); put('dugme', im, mask(im, 90))
+for n, yan in (('odaA', 1), ('odaK', 0)):                   # Cemal'in odası, mekiğin penceresinden: uzayda tek başına
+    o = new(160, 112)
+    for x in range(5):
+        for y in range(2):
+            if (x, y) in ((0, 1),): continue
+            o.paste(G(FL, 'wood' if y else 'floor'), (x * 32, 48 + y * 32))
+        o.paste(Image.new('RGBA', (32, 40), (96, 100, 112, 255) if x % 2 else (90, 94, 106, 255)), (x * 32, 8)); ImageDraw.Draw(o).rectangle([x * 32, 8, x * 32 + 31, 13], fill='#6c7080')
+    L_ = OUT['duyA' if yan else 'duyK'][0]; o.alpha_composite(L_, (66, 24)); o.alpha_composite(OUT['bed'][0], (4, 52))
+    o.alpha_composite(OUT['cemE_s0'][0], (62, 50)); o.alpha_composite(OUT['cemEh_s'][0], (62, 50)); o.alpha_composite(OUT['joe_s0'][0], (94, 52)); o.alpha_composite(OUT['it_kabuk'][0].resize((20, 20), 0), (118, 88))
+    if not yan: o = tint(o, '#4a4e66') if False else Image.blend(o, Image.composite(Image.new('RGBA', o.size, (10, 12, 22, 255)), o, o.getchannel('A')), .74); 
+    put(n, o, mask(o, 120) if yan else None)
+
 put('px', Image.new('RGBA', (4, 4), (255, 255, 255, 255)))
 blob, halo = new(), new(); b, h = blob.load(), halo.load()
 for y in range(32):
@@ -174,6 +231,9 @@ SND = {**{f'step{i}': f'effects/footstep/floor{i}.ogg' for i in range(1, 6)},
     'cup': 'items/handling/tape_drop.ogg', 'creak': 'effects/creak/creak3.ogg', 'beep': 'machines/terminal/terminal_prompt_confirm.ogg', 'bip': 'machines/beep/twobeep_high.ogg', 'red': 'machines/beep/deniedbeep.ogg', 'buzz': 'machines/buzz/buzz-sigh.ogg', 'chime': 'machines/chime.ogg', 'ding': 'machines/ding.ogg', 'para': 'machines/coindrop.ogg', 'vend': 'machines/machine_vend.ogg', 'tslam': 'effects/tableslam.ogg', 'far': 'effects/explosion/explosionfar.ogg', 'expl': 'effects/explosion/explosion1.ogg', 'expl2': 'effects/explosion/explosion_distant.ogg',
     'click': 'machines/click.ogg', 'lever': 'machines/lever/lever_start.ogg', 'radio': 'items/radiostatic.ogg', 'isir': 'items/weapons/bite.ogg', 'cop': 'items/weapons/egloves.ogg', 'yumruk': 'items/weapons/punch1.ogg', 'vur': 'items/weapons/genhit1.ogg', 'sok': 'items/tools/crowbar_prying.ogg', 'sicrat': 'effects/meteorimpact.ogg',
     'nalarm': 'announcer/alarm/nuke_alarm.ogg', 'balarm': 'announcer/alarm/bloblarm.ogg', 'fisN': 'effects/fire_puff.ogg', 'mum': 'items/lighter/cig_snuff.ogg', 'blobA': 'effects/blob/attackblob.ogg', 'blobB': 'effects/blob/blobattack.ogg', 'sm': 'machines/sm/loops/calm.ogg', 'sm2': 'machines/sm/loops/delamming.ogg', 'karanlik': 'announcer/default/poweroff.ogg', 'mekik': 'announcer/default/shuttledock.ogg', 'cagri': 'announcer/default/shuttlecalled.ogg',
+    'zip': 'items/zip/zip.ogg', 'unzip': 'items/zip/un_zip.ogg', 'viyk': 'items/toy_squeak/toysqueak1.ogg', 'viyk2': 'items/toy_squeak/toysqueak2.ogg', 'korna': 'items/party_horn.ogg', 'mantar': 'items/champagne_pop.ogg', 'balon': 'items/balloon_pop.ogg', 'jingle': 'effects/jingle.ogg', 'boing': 'effects/boing.ogg', 'kutla': HM + 'laugh/womanlaugh.ogg', 'laugh': HM + 'laugh/manlaugh1.ogg',
+    'bicak': 'items/knife/knife_pickup1.ogg', 'cuffs': 'items/handcuff_finish.ogg', 'dsarj': 'machines/defib/defib_charge.ogg', 'dhazir': 'machines/defib/defib_ready.ogg', 'dzap': 'machines/defib/defib_zap.ogg', 'suru': 'effects/tank_treads.ogg', 'gaz': 'effects/gas_hissing.ogg', 'vana': 'effects/valve_opening.ogg', 'jet': 'items/jet_active.ogg', 'hava': 'effects/compressed_air/air_shoot.ogg', 'megafon': 'items/megaphone.ogg',
+    'kilit': 'machines/locktoggle.ogg', 'sonar': 'machines/sonar-ping.ogg', 'printer': 'machines/printer.ogg', 'buckle': 'machines/buckle/buckle1.ogg', 'motor': 'machines/engine_alert/engine_alert1.ogg', 'hiper': 'runtime/hyperspace/hyperspace_begin.ogg', 'bigs': 'effects/bigsplash.ogg', 'kahk': 'items/sitcom_laugh/SitcomLaugh1.ogg',
     'korku': 'ambience/holy/ambicha2.ogg', 'uzay': 'ambience/space/ambispace2.ogg', 'ates': 'effects/fireclip3.ogg', 'ic': 'items/drink.ogg', 'agir': 'machines/crate/crate_open.ogg', 'bant': 'machines/piston/piston_raise.ogg', 'phas': 'effects/magic/exit_blood.ogg', 'dagil': 'effects/magic/disintegrate.ogg', 'zap': 'effects/magic/lightningshock.ogg'}
 
 PAD, AWID = 2, 1024; x = y = rh = 0; pos = {}

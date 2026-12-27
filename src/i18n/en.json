@@ -123,6 +123,18 @@
       "role": "Round",
       "desc": "Cemal only has to change a light bulb. While he looks for gloves the whole station falls apart behind him. He never notices. In Turkish.",
       "intro": "Cemal only has to change a light bulb. While he looks for gloves the whole station falls apart behind him. He never notices. In Turkish."
+    },
+    "bes.html": {
+      "title": "The Same Five Minutes",
+      "role": "Five Minutes",
+      "desc": "The same five minutes, seen by four witnesses. Three of them saw a murder. The fourth was carrying the cake. In Turkish.",
+      "intro": "The same five minutes, seen by four witnesses. Three of them saw a murder. The fourth was carrying the cake. In Turkish."
+    },
+    "mekik.html": {
+      "title": "The Shuttle Was Called",
+      "role": "Shuttle",
+      "desc": "A banana peel, a bucket, a tank and a cup of coffee. Only you know who called the shuttle. In Turkish.",
+      "intro": "A banana peel, a bucket, a tank and a cup of coffee. Only you know who called the shuttle. In Turkish."
     }
   },
   "prefixes": {

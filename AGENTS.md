@@ -96,6 +96,8 @@ Kaynak kod: `code/game/objects/items.dm:21-25, 65-67`, `code/modules/mob/living/
   node tools/build_kahve.mjs
   python3 tools/extract_tur.py <PsychonautStationMy_dir>
   node tools/build_tur.mjs
+  node tools/build_bes.mjs      # sprite ve sesleri extract_tur.py ile ortak
+  node tools/build_mekik.mjs    # sprite ve sesleri extract_tur.py ile ortak
   # yalnızca kitap kulesi/çığı değişecekse: npm i --prefix <geçici> @dimforge/rapier3d-compat && node tools/bake_kitap.mjs <geçici>
   ```
 - Dolap/vendor/smartfridge çizen her film (`src/kurator/film.js` vb.), [src/metastation/viewer.js](src/metastation/viewer.js) içindeki **`cabMap` + skorlamalı `cabinetFace`** ve **camlı kapı `isGlass` alfa geçişi** mantığını birebir kullanmalıdır.
@@ -127,4 +129,5 @@ Kullanıcının oyundaki karakterleri burada hazırdır; yeni filmde yeniden çi
 | `pembe`, `sigara`, `bereli` | *(adları bekleniyor)* | Pembe saçlı siyah etekli; beyaz şapkalı sigaralı önlüklü; bereli askılı üstü çıplak |
 
 - **Atkıların hikâyesi (kullanıcı kararı):** Kırmızı atkılı yan karakterler atkılarını ölü Joseph'lerden çalmıştır; atkı Joseph'inkiyle birebir aynıdır. Joseph karşılaşırsa tanır.
-- **Ortak motor:** Aynı vardiyada geçen üçleme (Asistanın Turu → Aynı Beş Dakika → Mekik Çağrıldı) `src/film25/motor.js` kullanır; film dosyası yalnız setleri, eşyaları ve sahneleri yazar. Örnek: `src/tur/film.js`. İlk filmde olup sonrakilere kalanlar: yerdeki muz kabuğu, palyaçonun taşıdığı pasta, mekiği kimin çağırdığı.
+- **Ortak motor:** Aynı vardiyada geçen üçleme (Asistanın Turu → Aynı Beş Dakika → Mekik Çağrıldı) `src/film25/motor.js` kullanır; ortak setler, eşyalar ve yardımcılar `src/film25/ucleme.js` içindedir (`UC_SEC`, `UC_ITEMS`, `UCLEME(M)`), film dosyası yalnız sahneleri yazar. Üç film aynı sprite paketini (`src/tur/assets.js`) kullanır. Süreklilik: pasta kaptanın doğum günü içindir (bir gün erken), eldivenler hediyedir, amipi Del'in tankı patlatır, mekiği Joseph'in düğmenin üstüne koyduğu kahve fincanı çağırır, muz kabuğu hep aynı yerdedir.
+- **Kaplama sprite tek başına konmaz (kullanıcı kararı):** Oyunda başka bir ikonun üstüne binen state (`bodybag_open`, kapak, dolum, ışık) asıl nesneyle birleştirilir: açık ceset torbası = `bodybag` + `bodybag_open`; gaz tüpü = `canisters.dmi :: base` + `multi_shader` + `outline` + şerit.
