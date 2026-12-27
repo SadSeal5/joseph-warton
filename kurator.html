@@ -54,7 +54,7 @@ footer a{color:#ff9d95}
     <div id="ui">
       <button id="play">Oynat</button>
       <input id="bar" type="range" min="0" step="0.05" value="0" aria-label="Zaman">
-      <span id="time">0 / 209 sn</span>
+      <span id="time">0 / 213 sn</span>
       <button id="mute">Sesi kapat</button>
       <button id="full">Tam ekran</button>
     </div>
@@ -128,7 +128,7 @@ const KITAP = {"n":498,"frames":181,"fps":24,"top":2.764,"z":"7L2LkiQ5jiQImnlEVn
   const gl = cv.getContext('webgl2', { antialias: false, alpha: false, preserveDrawingBuffer: true });
   if (!gl) { $('msg').textContent = 'WebGL2 açılamadı. Güncel Chrome, Edge veya Firefox ile dene.'; return; }
 
-  const DUR = 209, BEAT = 0.5, WH = 1.4, YS = 1.2, MW = META.w, MH = META.h;
+  const DUR = 213, BEAT = 0.5, WH = 1.4, YS = 1.2, MW = META.w, MH = META.h;
 
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const lerp = (a, b, k) => a + (b - a) * k;
@@ -276,6 +276,7 @@ const KITAP = {"n":498,"frames":181,"fps":24,"top":2.764,"z":"7L2LkiQ5jiQImnlEVn
   const SETS = {
     medbay: { rgn: [63, 84, 88, 108], cut: 100, hide: ['77,98', '77,99'], boost: [[73.5, 98.8, 8.0, '#d8f4ff', 0.95]] },
     kutuphane: { rgn: [42, 62, 72, 94], cut: 84, hide: ['58,81', '58,82'], boost: [[52.8, 82.0, 7.5, '#ffbe86', 0.96]] },
+    cikis: { rgn: [46, 72, 74, 92], cut: 83, hide: ['58,81', '58,82'], boost: [[54, 82, 6, '#ffbe86', 0.9], [60.5, 83, 6, '#dfe8ff', 0.8]] },
     koridor: { rgn: [54, 84, 82, 99], cut: 95, boost: [[62, 93.2, 7.0, '#dfe8ff', 0.8], [71, 93.2, 7.0, '#dfe8ff', 0.9]] },
   };
   function dress(set) {
@@ -1029,19 +1030,28 @@ const KITAP = {"n":498,"frames":181,"fps":24,"top":2.764,"z":"7L2LkiQ5jiQImnlEVn
       } },
 
     // 4 — KORİDOR
-    { id: 'koridor', dur: 25.6, card: ['MERKEZ KORİDOR', 'TIBBİ ATIK'], shots: [
-      [0, 'koridor', [[0, 60.0, 0.7, 93.4, 9.0, 32, -5], [5.0, 66.4, 0.75, 93.4, 7.2, 30, 2]]],
-      [5.0, 'koridor', [[0, 71.6, 0.8, 93.5, 4.4, 26, 5], [1.5, 71.4, 0.8, 93.5, 4.0, 25, 3]]],
-      [6.5, 'koridor', [[0, 70.2, 0.8, 93.5, 4.8, 27, 0], [3.4, 70.3, 0.8, 93.5, 4.2, 26, 0]]],
-      [9.9, 'koridor', [[0, 70.5, 0.6, 93.6, 3.6, 27, -3], [2.0, 71.0, 0.6, 93.6, 3.4, 27, 0]]],
-      [11.9, 'koridor', [[0, 71.5, 0.8, 93.5, 3.6, 25, 0], [4.8, 71.5, 0.84, 93.5, 2.1, 21, 0]]],
-      [16.7, 'koridor', [[0, 70.6, 0.78, 93.5, 5.2, 28, -3], [3.4, 70.8, 0.78, 93.5, 4.8, 27, 0]]],
-      [20.1, 'koridor', [[0, 71.6, 0.75, 93.5, 6.2, 30, 3], [5.5, 72.6, 0.75, 93.5, 5.4, 29, 0]]],
-    ], sfx: [...[...Array(12)].map((_, i) => [0.3 + i * 0.4, 'step' + (1 + i % 3), 0.2]), [5.2, 'twobeep', 0.4], [10.3, 'miss', 0.3], [10.75, 'drop1', 0.7], [12.4, 'page1', 0.5], [13.2, 'heart', 0.6], [14.2, 'heart', 0.6], [14.9, 'page2', 0.5], [15.2, 'heart', 0.6], ...[...Array(8)].map((_, i) => [20.4 + i * 0.4, 'step' + (1 + i % 3), 0.2])],
-      draw(lt, t, R) {
-        const go = lt > 20, pos = (lag) => { const a = lerp(58.5, 70.3, ss(0, 5.0, lt)), b = ss(20, 25.6, lt) * 8.5; return Math.min(a, 70.3) - lag + b; };
+    { id: 'koridor', dur: 29.6, card: ['MERKEZ KORİDOR', 'TIBBİ ATIK'], shots: [
+      [0, 'cikis', [[0, 59.0, 0.6, 82.6, 7.4, 33, -5], [4.0, 59.6, 0.6, 83.8, 8.0, 33, 2]]],
+      [4, 'koridor', [[0, 60.8, 0.7, 92.6, 9.0, 34, -4], [5.0, 66.4, 0.75, 93.4, 7.2, 30, 2]]],
+      [9, 'koridor', [[0, 71.6, 0.8, 93.5, 4.4, 26, 5], [1.5, 71.4, 0.8, 93.5, 4.0, 25, 3]]],
+      [10.5, 'koridor', [[0, 70.2, 0.8, 93.5, 4.8, 27, 0], [3.4, 70.3, 0.8, 93.5, 4.2, 26, 0]]],
+      [13.9, 'koridor', [[0, 70.5, 0.6, 93.6, 3.6, 27, -3], [2.0, 71.0, 0.6, 93.6, 3.4, 27, 0]]],
+      [15.9, 'koridor', [[0, 71.5, 0.8, 93.5, 3.6, 25, 0], [4.8, 71.5, 0.84, 93.5, 2.1, 21, 0]]],
+      [20.7, 'koridor', [[0, 70.6, 0.78, 93.5, 5.2, 28, -3], [3.4, 70.8, 0.78, 93.5, 4.8, 27, 0]]],
+      [24.1, 'koridor', [[0, 71.6, 0.75, 93.5, 6.2, 30, 3], [5.5, 72.6, 0.75, 93.5, 5.4, 29, 0]]],
+    ], sfx: [...[...Array(9)].map((_, i) => [0.2 + i * 0.4, 'step' + (1 + i % 3), 0.2]), ...[...Array(12)].map((_, i) => [4.3 + i * 0.4, 'step' + (1 + i % 3), 0.2]), [9.2, 'twobeep', 0.4], [14.3, 'miss', 0.3], [14.75, 'drop1', 0.7], [16.4, 'page1', 0.5], [17.2, 'heart', 0.6], [18.2, 'heart', 0.6], [18.9, 'page2', 0.5], [19.2, 'heart', 0.6], ...[...Array(8)].map((_, i) => [24.4 + i * 0.4, 'step' + (1 + i % 3), 0.2])],
+      draw(lt0, t, R) {
+        // Yol haritadaki gerçek geçittir: kütüphane kapısı (58,82) → kuzey-güney koridoru (x 59-61) → merkez koridor (z 92-94)
+        const lt = lt0 - 4, CX_ = 60.2, load = [['dok2', 5.2, 8, 5], ['kur', 3.9, 7, 4], ['dok4', 2.6, 10, 3], ['dok3', 1.3, 14, 2]];
+        if (lt < 0) {                                                           // kapıdan çıkıp güneye döner
+          const at = (lag) => { const s = 56.6 + lt0 * 1.75 - lag; return s < CX_ ? [s, 82.4, 'e'] : [CX_, 82.4 + s - CX_, 's']; };
+          for (const [w, lag, n, sd] of [...load, ['dok1', 0, 12, 1]]) { const [x, z, d] = at(lag); carry(w, x, z, d, n, sd, t, -0.05); }
+          const [x, z] = at(0); tell('Sessiz olun. Kütüphanedeyiz.', x, z, 0.6, 2.8, lt0, C.dok1, 1.75);
+          hudList.push(['YÜK: 500 CİLT', '#9ad1ff']); return;
+        }
+        const go = lt > 20, pos = (lag) => { const a = lerp(61.6, 70.3, ss(0, 5.0, lt)), b = ss(20, 25.6, lt) * 8.5; return Math.min(a, 70.3) - lag + b; };
         const slip = clamp((lt - 10.2) / 0.55), n1 = lt > 10.2 ? 11 : 12;
-        [['dok2', 5.2, 8, 5], ['kur', 3.9, 7, 4], ['dok4', 2.6, 10, 3], ['dok3', 1.3, 14, 2]].forEach(([w, lag, n, sd]) => carry(w, pos(lag), 93.35 + (sd % 2) * 0.12, 'e', n, sd, t, go || lt < 5 ? -0.05 : 0));
+        load.forEach(([w, lag, n, sd]) => { const p = pos(lag), z = 93.35 + (sd % 2) * 0.12, up = p < CX_; carry(w, up ? CX_ : p, up ? z - (CX_ - p) : z, up ? 's' : 'e', n, sd, t, go || lt < 5 ? -0.05 : 0); });
         carry('dok1', pos(0), 93.5, 'e', n1, 1, t, lt < 10.2 ? 0.02 + 0.05 * ss(8.4, 10.2, lt) : 0);
         const sx = glide(lt, [[4.6, 73.2, 93.4, 'w'], [5.2, 71.9, 93.4, 'w'], [11.3, 71.9, 93.4, 'w'], [11.8, 71.5, 93.4, 'w'], [17.8, 71.5, 93.4, 's'], [19.6, 72.0, 92.7, 's']]);
         const read = lt > 12.4 && lt < 16.7, look = lt > 16.7 && lt < 18.2;
@@ -1319,8 +1329,8 @@ const KITAP = {"n":498,"frames":181,"fps":24,"top":2.764,"z":"7L2LkiQ5jiQImnlEVn
     for (let i = 0; i < DUR * 2; i++) {
       const t = i * BEAT - T0, lt = t;
       if (t < 0 || t >= sc.dur) continue;
-      if ((sc.id === 'siparis' && lt > 7.9 && lt < 11.2) || (sc.id === 'koridor' && lt > 10 && lt < 16.8) || (sc.id === 'cmo' && (lt < 5.2 || lt > 28.4)) || (sc.id === 'cig' && lt < 15) || (sc.id === 'cig' && lt > 17.6 && lt < 21)) continue; // sessizlik: şaka nefes alsın
-      const busy_ = sc.id === 'baski' && ((lt > 1.4 && lt < 5.2) || lt > 10.2) || sc.id === 'dag' || (sc.id === 'koridor' && (lt < 5 || lt > 20));
+      if ((sc.id === 'siparis' && lt > 7.9 && lt < 11.2) || (sc.id === 'koridor' && lt > 14 && lt < 20.8) || (sc.id === 'cmo' && (lt < 5.2 || lt > 28.4)) || (sc.id === 'cig' && lt < 15) || (sc.id === 'cig' && lt > 17.6 && lt < 21)) continue; // sessizlik: şaka nefes alsın
+      const busy_ = sc.id === 'baski' && ((lt > 1.4 && lt < 5.2) || lt > 10.2) || sc.id === 'dag' || (sc.id === 'koridor' && (lt < 9 || lt > 24));
       const brawl = sc.id === 'cmo' && lt > 19 && lt < 26.4, smCrisis = busy_, malf = false, lava = false;
       if (brawl || smCrisis || malf) kick(t, malf ? 0.26 : 0.22);
       else if (i % 2 === 0) kick(t, 0.12);
