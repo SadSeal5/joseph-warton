@@ -35,7 +35,7 @@ const TUR_SES = ({ calgi, kayFx, kayNota }) => {
     isik(add, steps) {
       add(.4, 'doorO', .4); steps(.8, 3.6, .34, .25); add(2.3, 'doorC', .35); add(6.2, 'cam', .3); add(6.5, 'click', .3, .8); add(8.8, 'sig', .2, 1.1); add(11.4, 'cam', .3, 1.2); add(11.9, 'click', .35); add(15.55, 'click', 1); add(15.62, 'flicker', .5, 1.3);
       add(15.7, 'expl', .4); add(16.1, 'cam1', .4); for (const [t, v, r] of [[18, .28, .9], [21.4, .2, 1.1], [25.3, .28, .8], [32.6, .2, 1], [39.9, .2, .9], [47.2, .18, 1.1]]) add(t, 'expl2', v, r); add(24.6, 'sicrat', .4); add(19.8, 'scream5', .22); add(22.8, 'honk', .28, .8); add(24.4, 'honk', .14, .6); add(34.4, 'scream1', .1, .9); add(17.2, 'isir', .3); add(23.2, 'creak', .3, .7); add(25, 'sig', .3); add(51.6, 'expl', .22, .8);
-      add(31.4, 'doorO', .4); steps(32, 33.4, .34, .2); add(37.6, 'ic', .45); steps(40, 41.2, .36, .2); add(45.4, 'radio', .15); add(45.5, 'mekik', .35); add(50.8, 'ic', .4); add(53.8, 'ic', .4, 1.1); for (const t of [54.7, 55.4, 55.9, 56.4, 56.8, 57.1]) add(t, 'flicker', .5, 1 + (t - 54) * .1); add(57.38, 'cam2', .6, 1.3); add(57.4, 'pop', .9, .8); add(59.35, 'gasp', .25);
+      add(31.4, 'doorO', .4); steps(32, 33.4, .34, .2); add(37.6, 'ic', .45); steps(40, 41.2, .36, .2); add(45.5, 'mekik', .35); add(50.8, 'ic', .4); add(53.8, 'ic', .4, 1.1); for (const t of [54.7, 55.4, 55.9, 56.4, 56.8, 57.1]) add(t, 'flicker', .5, 1 + (t - 54) * .1); add(57.38, 'cam2', .6, 1.3); add(57.4, 'pop', .9, .8); add(59.35, 'gasp', .25);
       for (let i = 0; i < 5; i++) add(64 + i * .9, i === 4 ? 'ding' : 'click', i === 4 ? .6 : .5, 1 + i * .06);
     },
   };

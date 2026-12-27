@@ -17,7 +17,7 @@ const KURATOR_SES = ({ calgi, kayFx, kayNota }) => {
       for (let i = 0; i < 26; i++) kitap(add, 10.8 + i * .25, i + 1, .3 + (i % 3) * .05); add(10.5, 'gasp', .3); add(17.2, 'ding', .4); add(17.3, 'hisirti', .3); add(18.1, 'ping', .4); add(19.5, 'kitap', .4, 1.1); add(20.8, 'islik', .3); add(21.2, 'laugh', .25);
     },
     koridor(add, steps) {
-      steps(.1, 3.9, .15, .22); add(.05, 'doorO', .35); for (const t of [1.1, 2.4, 5.4, 7]) add(t, 'hisirti', .22, 1.2); add(2.9, 'doorC', .25); steps(4.1, 9, .15, .22); add(9.2, 'duduk', .3); add(9.25, 'gasp', .3); add(10.1, 'radio', .2, 1.3); add(12.9, 'hisirti', .2); add(14.2, 'gasp2', .25); add(14.35, 'miss', .3); add(14.75, 'kitap', .9); add(15.4, 'hisirti', .3); add(15.8, 'defterK', .3, 1.3); add(16.4, 'page1', .6); add(17.6, 'page2', .4); add(18.9, 'page1', .5, 1.1); add(20.6, 'kapakS', .4); steps(21.8, 23.6, .34, .18); steps(24, 29.2, .15, .2); add(28.4, 'doorO', .25);
+      steps(.1, 3.9, .15, .22); add(.05, 'doorO', .35); for (const t of [1.1, 2.4, 5.4, 7]) add(t, 'hisirti', .22, 1.2); add(2.9, 'doorC', .25); steps(4.1, 9, .15, .22); add(9.2, 'duduk', .3); add(9.25, 'gasp', .3); add(12.9, 'hisirti', .2); add(14.2, 'gasp2', .25); add(14.35, 'miss', .3); add(14.75, 'kitap', .9); add(15.4, 'hisirti', .3); add(15.8, 'defterK', .3, 1.3); add(16.4, 'page1', .6); add(17.6, 'page2', .4); add(18.9, 'page1', .5, 1.1); add(20.6, 'kapakS', .4); steps(21.8, 23.6, .34, .18); steps(24, 29.2, .15, .2); add(28.4, 'doorO', .25);
     },
     dag(add, steps) {
       add(.2, 'doorO', .35); steps(.2, 1.3, .2, .2); for (let i = 0; i < 54; i++) kitap(add, 1.7 + i * .246, i, .3 + (i % 5) * .035); for (const t of [3.4, 7, 10.6, 13.4]) add(t, 'creak', .16, .9 + (t % 1) * .3); add(5, 'step3', .3); add(15.2, 'hisirti', .3); add(16.4, 'throw', .5); add(17.35, 'kitap', .8, 1.1); add(17.4, 'ping', .45); add(17.9, 'creak', .3, .8); add(18.5, 'parmak', .2); add(21.3, 'laugh', .25); add(22.2, 'creak', .3, .7);
@@ -32,7 +32,7 @@ const KURATOR_SES = ({ calgi, kayFx, kayNota }) => {
       add(10.9, 'sig', .2); add(15.3, 'tableslam', .3); add(17.9, 'kapakS', .4); add(18.3, 'page2', .6); add(20.2, 'page1', .6); add(23.3, 'kapakS', .5, .9); add(24.0, 'islik', .15);
     },
     final(add, steps) {
-      [[1, 1], [2.4, 2], [3.7, 1], [5.4, 2], [8.2, 1], [9.7, 2], [19.2, 1], [20.6, 2], [22.6, 1], [24.4, 2], [26, 1], [27.4, 2]].forEach(([t, k], i) => add(t, 'page' + k, .45, .9 + (i % 4) * .07)); add(4.6, 'agla', .12); add(10.9, 'radio', .25, 1.2); add(11, 'bip', .3); add(13, 'radio', .12, 1.5); add(14.2, 'doorO', .45); steps(14.3, 15.1, .24, .3); add(16.65, 'kapakS', .7); add(16.7, 'tisla', .35, 1.6); add(17.6, 'gasp', .2, 1.2); add(18.4, 'page2', .3); add(20.9, 'sig', .3);
+      [[1, 1], [2.4, 2], [3.7, 1], [5.4, 2], [8.2, 1], [9.7, 2], [19.2, 1], [20.6, 2], [22.6, 1], [24.4, 2], [26, 1], [27.4, 2]].forEach(([t, k], i) => add(t, 'page' + k, .45, .9 + (i % 4) * .07)); add(4.6, 'agla', .12); add(11, 'bip', .3); add(14.2, 'doorO', .45); steps(14.3, 15.1, .24, .3); add(16.65, 'kapakS', .7); add(16.7, 'tisla', .35, 1.6); add(17.6, 'gasp', .2, 1.2); add(18.4, 'page2', .3); add(20.9, 'sig', .3);
     },
   };
   const GUC = { page1: 2.2, page2: 2.4, denied: 1.6, kinS: 2, parmak: 1.8, tekme: .7, slashM: .7, woodhit: 1.5, treads: 1.6 };   // kayıt düzeylerini müzikle dengeler

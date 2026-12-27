@@ -22,7 +22,7 @@ const KAHVE_SES = ({ calgi, kayFx, kayNota }) => {
     },
     yoksun(add, steps) {
       for (let t = .4; t < 7.4; t += 1) add(t, 'bip', .12, .8); for (let i = 0; i < 12; i++) add(3 + i * .13, 'cam', .05, 1.9 + (i % 2) * .2); steps(8, 13.6, .42, .14); add(12.6, 'ohh', .3); add(13.9, 'gasp', .35);
-      add(14.8, 'horul1', .35); add(16.6, 'radio', .2); add(18.3, 'horul3', .35); add(19.4, 'mimi', .3); add(21.9, 'horul1', .25, .9); add(24.1, 'far', .45); add(24.15, 'duvar', .5, .7); add(24.4, 'flicker', .4); add(24.9, 'clang', .15, .6); add(26, 'horul3', .35); add(27.1, 'mimi', .3);
+      add(14.8, 'horul1', .35); add(16.6, 'bip', .16); add(18.3, 'horul3', .35); add(19.4, 'mimi', .3); add(21.9, 'horul1', .25, .9); add(24.1, 'far', .45); add(24.15, 'duvar', .5, .7); add(24.4, 'flicker', .4); add(24.9, 'clang', .15, .6); add(26, 'horul3', .35); add(27.1, 'mimi', .3);
       for (const t of [29.7, 29.95]) add(t, 'tokmak', .5); add(31.7, 'gasp', .2, 1.2); add(33.3, 'tslam', .3); add(35.6, 'tokmak', .4); add(36.2, 'gasp', .4); add(39.4, 'laugh2', .15); add(41.7, 'tokmak', .9); add(44.3, 'slip', .3, 1.4); add(44.8, 'cam1', .7); add(44.85, 'splash', .7); add(45.2, 'cam', .3, 1.3); add(45.05, 'gasp2', .4);
       add(46.4, 'ic', 1); add(47.6, 'ohh', .3, 1.2); add(49.9, 'tslam', .6); add(50.6, 'woodhit', .4); steps(49, 51, .3, .12);
     },

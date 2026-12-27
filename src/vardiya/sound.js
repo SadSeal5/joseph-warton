@@ -10,7 +10,7 @@ const VARDIYA_SES = ({ calgi, kayFx, kayNota }) => {
   const yum = (add, t, i = 0, v = 1) => { add(t - .1, 'miss', .3); add(t, 'punch' + (1 + i % 3), .6 * v, .95 + i * .05); add(t + .02, 'bonk', .2 * v, .8); };
   const EF = {
     kopru(add, steps) {
-      add(.3, 'bip', .2); add(2.1, 'dugme1', .25); add(4.4, 'dugme2', .25); for (const t of [5.9, 6.7, 7.5, 8.3]) add(t, 'kalem', .9, .92 + (t % 1) * .2); add(9.2, 'radio', .25, 1.3); add(9.4, 'bip', .3); add(11.9, 'radio', .15, 1.6); add(11.0, 'dugme1', .2); add(13.5, 'page1', .5); add(15.3, 'defterK', .4);
+      add(.3, 'bip', .2); add(2.1, 'dugme1', .25); add(4.4, 'dugme2', .25); for (const t of [5.9, 6.7, 7.5, 8.3]) add(t, 'kalem', .9, .92 + (t % 1) * .2); add(9.4, 'bip', .3); add(11.0, 'dugme1', .2); add(13.5, 'page1', .5); add(15.3, 'defterK', .4);
     },
     mutfak(add, steps) {
       steps(.3, 2.1, .3, .25); add(2.2, 'pop', .4); add(2.3, 'splat', .12, 1.6); add(2.7, 'tableslam', .3); add(7.3, 'kinS', .6); add(7.4, 'slice', .25, 1.3); add(8.9, 'kinS', .6, .8); add(9.0, 'clang', .1, 1.8); steps(9.6, 13, .22, .12);
@@ -24,7 +24,7 @@ const VARDIYA_SES = ({ calgi, kayFx, kayNota }) => {
     },
     kutuphane(add, steps) {
       add(.8, 'page1', .5); steps(2.6, 5.2, .28, .26); add(4.95, 'gasp', .3); add(5, 'throw', .3, 1.4); add(5.4, 'defterK', .5); for (let i = 0; i < 5; i++) { add(5.5 + i * .58, 'hisirti', .35, 1 + (i % 2) * .2); add(5.75 + i * .58, 'page' + (1 + i % 2), .35, 1.2); } add(7.9, 'kumas', .3, 1.5);
-      add(8.1, 'miss', .3); add(8.2, 'tekme', .3); add(8.22, 'punch2', .5); add(8.25, 'throw', .4); add(8.7, 'fall', .4); add(9.45, 'defterK', .4, 1.2); add(9.5, 'pop', .3); add(10.4, 'page1', .5); add(11.3, 'page2', .5); add(12, 'engalert', .4); add(12.1, 'radio', .25, 1.2); add(13.6, 'gasp2', .25); add(16.3, 'kapakS', .4); steps(17.6, 19.3, .2, .32);
+      add(8.1, 'miss', .3); add(8.2, 'tekme', .3); add(8.22, 'punch2', .5); add(8.25, 'throw', .4); add(8.7, 'fall', .4); add(9.45, 'defterK', .4, 1.2); add(9.5, 'pop', .3); add(10.4, 'page1', .5); add(11.3, 'page2', .5); add(12, 'engalert', .4); add(13.6, 'gasp2', .25); add(16.3, 'kapakS', .4); steps(17.6, 19.3, .2, .32);
     },
     reaktor(add, steps) {
       add(.1, 'engalert', .35); steps(0, 2.4, .25, .25); add(1.6, 'sm', .3); add(4.9, 'defterK', .3); add(5.2, 'bolt', .55); add(5.25, 'sparks', .4); add(5.6, 'clang', .15, .6); add(6.7, 'cup', .3); [7.9, 8.7, 9.5].forEach((t, i) => { add(t - .14, 'miss', .3); add(t, 'clang', .5, .85 + i * .07); add(t + .02, 'smash', .3); add(t + .06, 'sparks', .3); });
@@ -46,7 +46,7 @@ const VARDIYA_SES = ({ calgi, kayFx, kayNota }) => {
       add(21.45, 'slashM', .5); add(21.6, 'clang', .5); add(21.62, 'sparks', .5); add(21.65, 'curse', .2, 1.4); yum(add, 22.4, 1); add(22.45, 'honk', .3, .85); add(23.15, 'slashM', .5, .8); add(23.3, 'clang', .7, .8); add(23.35, 'boom', .75); add(23.4, 'smash', .5); for (const [t, r] of [[23.8, 1.4], [24.1, 1.7], [24.5, 1.5]]) add(t, 'clang', .14, r); steps(23.5, 24.4, .16, .3); add(24.6, 'bip', .2, .7); add(26.8, 'honk', .45);
     },
     final(add, steps) {
-      for (const t of [.6, 1.4, 2.2]) add(t, 'kalem', .9, .95 + t * .05); add(3.2, 'doorO', .5); steps(3.4, 4.4, .2, .35); add(4.3, 'gasp', .4); add(7, 'gasp2', .25, 1.1); add(9.2, 'page1', .5); add(9.8, 'kalem', .8); add(12.3, 'engalert', .5); add(12.35, 'flicker', .4); add(12.6, 'bolts', .6); add(12.9, 'radio', .2, .8);
+      for (const t of [.6, 1.4, 2.2]) add(t, 'kalem', .9, .95 + t * .05); add(3.2, 'doorO', .5); steps(3.4, 4.4, .2, .35); add(4.3, 'gasp', .4); add(7, 'gasp2', .25, 1.1); add(9.2, 'page1', .5); add(9.8, 'kalem', .8); add(12.3, 'engalert', .5); add(12.35, 'flicker', .4); add(12.6, 'bolts', .6); add(12.9, 'bip', .16, .8);
       add(15.85, 'kinS', .8); add(15.95, 'slashM', .5); add(16.05, 'kumas', .6); add(16.2, 'page2', .5, 1.3); add(16.3, 'ping', .3); for (const t of [16.7, 17.1, 17.5]) add(t, 'hisirti', .16, 1.4); add(19.3, 'siren', .1);
     },
   };

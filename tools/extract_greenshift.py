@@ -52,7 +52,7 @@ for z in ('1402', '1403', '1411', '1431', '1432', '1802'):
         if i == 1: [a.putpixel((X, Y + k), (90, 190, 255, 255)) for k in (1, 3)]; X += 2
     im.alpha_composite(a); put('saat' + z, im, mask(a, 230)); trim('saat' + z)
 
-SES = ('step1', 'step2', 'step3', 'step4', 'step5', 'gasp', 'gasp2', 'sig', 'ohh', 'honk', 'hisirti', 'cam', 'slosh', 'fall', 'splat', 'flicker', 'amb', 'cup', 'beep', 'bip', 'red', 'buzz', 'chime', 'ding', 'tslam', 'click', 'radio', 'cop', 'mantar', 'cuffs', 'dsarj', 'dhazir', 'dzap', 'megafon', 'printer', 'buckle', 'korna', 'laugh', 'laugh2', 'kutla', 'kilit', 'uzay', 'islik', 'ic', 'doorO', 'urk')
+SES = ('step1', 'step2', 'step3', 'step4', 'step5', 'gasp', 'gasp2', 'sig', 'ohh', 'honk', 'hisirti', 'cam', 'slosh', 'fall', 'splat', 'flicker', 'amb', 'cup', 'beep', 'bip', 'red', 'buzz', 'chime', 'ding', 'tslam', 'click', 'cop', 'mantar', 'cuffs', 'dsarj', 'dhazir', 'dzap', 'megafon', 'printer', 'buckle', 'korna', 'laugh', 'laugh2', 'kutla', 'kilit', 'uzay', 'islik', 'ic', 'doorO', 'urk')
 YENI = {'unzip': 'items/zip/un_zip.ogg', 'kur': 'items/weapons/gun/revolver/spin1.ogg', 'silah': 'items/weapons/gun/revolver/shot.ogg', 'tik': 'effects/clock_tick.ogg', 'para2': 'effects/kaching.ogg', 'polis': 'effects/families_police.ogg', 'kod': 'announcer/default/commandreport.ogg', 'attn': 'announcer/default/attention.ogg', 'piyano': 'effects/piano_hit.ogg'}
 snd = {k: TUR['snd'][k] for k in SES if k in TUR['snd']}; print('eksik ses', [k for k in SES if k not in snd])
 for k, f in YENI.items(): snd[k] = base64.b64encode(open(os.path.join(R, 'sound', f), 'rb').read()).decode()
