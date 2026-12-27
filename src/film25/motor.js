@@ -225,8 +225,9 @@ const MOTOR25 = async ({ assets: VARLIK, SETS, ITEMS, dur: DUR, isik: ISIK = fal
   // --- statik MetaStation geometrisi ---
   const F = 15, ORD = [0, 1, 2, 0, 2, 3], ONE = [1, 1, 1];
   const UP = [0, 1, 0], SOUTH = [0, 0, 1], NORTH = [0, 0, -1], EAST = [1, 0, 0], WEST = [-1, 0, 0];
+  const yokUyar = new Set(), yok = (n) => { if (!yokUyar.has(n)) { yokUyar.add(n); console.warn('sprite yok: ' + n); } };   // tools/kalite.mjs okur
   function pushTo(arr, posMap, name, p, o = {}) {
-    const s = posMap[name]; if (!s) return;
+    const s = posMap[name]; if (!s) return yok(name);
     const [sx, sy, sw, sh_] = s;
     let [x0, y0, x1, y1] = o.crop || [0, 0, sw, sh_];
     if (o.flip) [x0, x1] = [x1, x0];
@@ -659,7 +660,7 @@ const MOTOR25 = async ({ assets: VARLIK, SETS, ITEMS, dur: DUR, isik: ISIK = fal
   // --- dinamik sahne yardımcıları ---
   let vOp = [], vBk = [], vAl = [], sayList = [], hudList = [];
   const vBB = (n, x, z, o = {}) => {
-    const s = VPOS[n]; if (!s) return;
+    const s = VPOS[n]; if (!s) return yok(n);
     const sc = (o.s || 1), y = o.y || 0, w = s[2] / 32 * sc, h = s[3] / 32 * sc * YS;
     const dx0 = -w / 2, dx1 = w / 2, dy0 = 0, dy1 = h;
     const alphaPass = (o.a ?? 1) < 0.99 || o.alpha;
@@ -775,7 +776,7 @@ const MOTOR25 = async ({ assets: VARLIK, SETS, ITEMS, dur: DUR, isik: ISIK = fal
   // Sahneler: { id, dur, card: [üst, ana], radio, shots: [[başlangıç, set, [[t, x, y, z, mesafe, eğim, yan]...]]...], draw(lt, t, R) }
   function bitir(SCENES, { kapak = 0, nota, kart } = {}) {
   { let a = 0; for (const s of SCENES) { s.t0 = a; a += s.dur; } if (Math.abs(a - DUR) > 0.01) console.error('DUR ' + a); }
-  const CARDS = SCENES.map((s) => [s.t0 + 0.2, ...s.card]);
+  const CARDS = SCENES.filter((s) => s.card[0] || s.card[1]).map((s) => [s.t0 + 0.2, ...s.card]);
   const RADIOS = SCENES.flatMap((s) => (s.radio || []).map(([a, b, who, txt, col]) => [s.t0 + a, s.t0 + b, who, txt, col]));
 
   function buildScene(t) {

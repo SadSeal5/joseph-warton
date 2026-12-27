@@ -155,6 +155,18 @@
       "desc": "Güvenlik Şefi gece yarısına doğru morga bir sedyeyle gelir. Galen'in ona bir iyilik borcu vardır.",
       "intro": "Güvenlik Şefi gece yarısına doğru morga bir sedyeyle gelir. Galen'in ona bir iyilik borcu vardır."
     },
+    "fener.html": {
+      "title": "Fener",
+      "role": "Fener",
+      "desc": "Elektriği kesik bir oda, bir ceset ve tek bir fener. Hayatta kalan Dedektif Warton duvardaki gölgeleri sayıyor.",
+      "intro": "Elektriği kesik bir oda, bir ceset ve tek bir fener. Hayatta kalan Dedektif Warton duvardaki gölgeleri sayıyor."
+    },
+    "perde.html": {
+      "title": "Perde",
+      "role": "Perde",
+      "desc": "Buzlu camın arkasında bir gölge oyunu, üç anlatım, tek gece. Dedektif Warton lambanın yerini arıyor.",
+      "intro": "Buzlu camın arkasında bir gölge oyunu, üç anlatım, tek gece. Dedektif Warton lambanın yerini arıyor."
+    },
     "sorgu.html": {
       "title": "Sorgu (deneme)",
       "role": "Işık denemesi",

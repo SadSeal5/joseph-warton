@@ -55,6 +55,10 @@ const FILMS = {
     search: "Space Station 13 sprite'larıyla yapılmış 2.5D drift komedisi. V8 motorlu golf arabası, altmış saniyelik bir teslimat ve kargocuyu en büyük tehdit sayan bir yapay zekâ. Tarayıcıda oynar." },
   'baba.html': { page: 'joseph/page.html', ep: 'baba', gunluk: true, path: 'baba.html', image: 'onizleme-baba.png', diller: ['tr'], foot: FOOT25, js: [...HARITA, 'baba/assets', SES25, 'baba/sound', 'film25/motor', 'film25/ucleme', 'baba/film', ...OYNAT25],
     search: "Space Station 13 sprite'larıyla yapılmış kısa 2.5D film. Morgda bir sedye, bir iyilik borcu ve bir baba. Tarayıcıda oynar." },
+  'fener.html': { page: 'joseph/page.html', ep: 'fener', gunluk: true, path: 'fener.html', image: 'onizleme-fener.png', diller: ['tr'], foot: FOOT25, js: [...HARITA, 'dava/assets', SES25, 'fener/sound', 'film25/motor', 'film25/ucleme', 'fener/film', ...OYNAT25],
+    search: "Space Station 13 sprite'larıyla yapılmış kısa 2.5D dedektif filmi. Elektriği kesik bir oda, bir ceset ve tek bir fener. Dedektif Warton duvardaki gölgeleri sayar. Tarayıcıda oynar." },
+  'perde.html': { page: 'joseph/page.html', ep: 'perde', gunluk: true, path: 'perde.html', image: 'onizleme-perde.png', diller: ['tr'], foot: FOOT25, js: [...HARITA, 'dava/assets', SES25, 'perde/sound', 'film25/motor', 'film25/ucleme', 'perde/film', ...OYNAT25],
+    search: "Space Station 13 sprite'larıyla yapılmış kısa 2.5D dedektif filmi. Buzlu camın arkasında bir gölge oyunu. Lamba yer değiştirdikçe suçlu da değişir. Tarayıcıda oynar." },
   // Sorgu: yönlü ışık denemesi. Yayımlanmaz: sayfası .gitignore içindedir, yalnız yerelde kurulur
   'sorgu.html': { page: 'joseph/page.html', ep: 'sorgu', gunluk: true, path: 'sorgu.html', image: 'onizleme-sorgu.png', diller: ['tr'], foot: FOOT25, js: [...HARITA, 'sorgu/assets', SES25, 'sorgu/sound', 'film25/motor', 'film25/ucleme', 'sorgu/film', ...OYNAT25],
     search: "Space Station 13 sprite'larıyla yapılmış 2.5D sorgu odası denemesi. Tarayıcıda oynar." },
@@ -78,7 +82,7 @@ const LANG_LIST = ACTIVE_LANGS.map((c) => [c, PACKS[c].name]);
 const TR = PACKS.tr;
 
 const EPS = Object.entries(FILMS).filter(([, f]) => f.ep && !f.taslak && !f.gunluk);
-const EPS25 = Object.entries(FILMS).filter(([, f]) => f.meta && !f.gunluk).concat(['kahraman.html', 'kahve.html', 'tur.html', 'bes.html', 'mekik.html', 'greenshift.html', 'tokyo.html', 'baba.html'].map((n) => [n, FILMS[n]]));   // seriye girmeyen filmlerin menüsü
+const EPS25 = Object.entries(FILMS).filter(([, f]) => f.meta && !f.gunluk).concat(['kahraman.html', 'kahve.html', 'tur.html', 'bes.html', 'mekik.html', 'greenshift.html', 'tokyo.html', 'baba.html', 'fener.html', 'perde.html'].map((n) => [n, FILMS[n]]));   // seriye girmeyen filmlerin menüsü
 const listOf = (name) => (FILMS[name].meta || FILMS[name].gunluk ? EPS25 : EPS);
 const metaOf = (P, name, f) => f?.meta || P.meta[name] || P.meta[f?.metaKey || FILMS[name]?.metaKey];
 const nav = (name) => listOf(name).map(([n, f]) => { const m = metaOf(TR, n, f); return `<a href="${n}" title="${m.title}"${n === name ? ' aria-current="page"' : ''}>${m.role}</a>`; }).join('');
