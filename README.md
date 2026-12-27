@@ -64,6 +64,11 @@ node tools/build.mjs                                          # bütün bölüml
 
 Film çekimi ve harita modelleme kuralları için [AGENTS.md](AGENTS.md) ve [docs/ss13_25d_principles.md](docs/ss13_25d_principles.md) belgelerine bak.
 
+Yeni film ve ses araçları:
+- [vardiya.html](vardiya.html) — *2556, 13 Aralık — 13. Uzay İstasyonu, 11454. Vardiya Günlük Raporu* (`node tools/build_vardiya.mjs`)
+- [ses-test.html](ses-test.html) — Ses Dinleme ve Denetim İstasyonu (`node tools/build_ses_test.mjs`)
+- [tools/audio_audit.py](tools/audio_audit.py) — CLI ses/WAV/dB/clip denetim aracı (`python3 tools/audio_audit.py <film.html>`)
+
 ## Kaynak ve lisans
 
 - Sprite'lar, uzay arka planı ve ses efektleri: [PsychonautStation](https://github.com/psychonaut-station/PsychonautStation) ve [tgstation](https://github.com/tgstation/tgstation) katkıcıları, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Birleştirildi, renklendirildi ve canlandırıldı.

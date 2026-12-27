@@ -889,30 +889,38 @@
     return { cam, amb, warm, flash, fade, ddCount: ddOpArr.length / F, ddAlCount: ddAlArr.length / F, kOpCount: kOp.length / F, kAlCount: kAl.length / F };
   }
 
-  // --- Ses Motoru (kodla üretilen komik sneaky-synth + gerçek PsychonautStationMy SFX) ---
+  // --- Ses Motoru (kodla üretilen komik sneaky-synth + normalize edilmiş PsychonautStationMy SFX) ---
   const FX = [
-    [8.0, 'doorO', 0.45], [10.4, 'doorC', 0.35],
+    [8.0, 'doorO', 0.42], [10.4, 'doorC', 0.34],
     [12.3, 'piano', 0.72], // "Cuckold Hikayesi."
-    [14.4, 'page1', 0.55], [15.4, 'twobeep', 0.35],
-    [17.1, 'beep', 0.45], [17.8, 'page2', 0.45], [18.5, 'pop', 0.42], [19.4, 'beep', 0.4],
-    [20.2, 'page3', 0.45], [21.1, 'pop', 0.4], [22.0, 'kaching', 0.4], [23.1, 'page1', 0.45],
-    [24.0, 'pop', 0.45], [25.0, 'beep', 0.42], [26.2, 'ping', 0.55],
-    [28.0, 'doorO', 0.5], [30.6, 'doorC', 0.4],
-    [38.0, 'doorO', 0.42],
-    [39.0, 'drop1', 0.42], [40.4, 'drop2', 0.45], [41.8, 'drop1', 0.46], [43.2, 'drop2', 0.48],
-    [44.6, 'drop1', 0.5], [46.0, 'drop2', 0.55], [47.6, 'ping', 0.62], [48.2, 'honk', 0.35],
-    [50.1, 'doorO', 0.55], [52.2, 'piano', 0.8], // CMO şok!
-    [56.2, 'page2', 0.6], [58.0, 'twobeep', 0.4],
-    [61.9, 'boing', 0.55], [62.2, 'dump', 0.85], [62.5, 'drop2', 0.9], [62.75, 'bonk', 0.72],
-    [63.1, 'drop1', 0.7], [63.5, 'page3', 0.5], [65.2, 'honk', 0.38],
+    [14.4, 'page1', 0.50], [15.4, 'twobeep', 0.32],
+    [17.1, 'beep', 0.34], [17.8, 'page2', 0.45], [18.5, 'pop', 0.40], [19.4, 'beep', 0.32],
+    [20.2, 'page3', 0.44], [21.1, 'pop', 0.38], [22.0, 'kaching', 0.38], [23.1, 'page1', 0.42],
+    [24.0, 'pop', 0.40], [25.0, 'beep', 0.32], [26.2, 'ping', 0.38],
+    [28.0, 'doorO', 0.42], [30.6, 'doorC', 0.34],
+    [38.0, 'doorO', 0.38],
+    [39.0, 'drop1', 0.42], [40.4, 'drop2', 0.44], [41.8, 'drop1', 0.44], [43.2, 'drop2', 0.46],
+    [44.6, 'drop1', 0.46], [46.0, 'drop2', 0.48], [47.6, 'ping', 0.42], [48.2, 'honk', 0.36],
+    [50.1, 'doorO', 0.44], [52.2, 'piano', 0.80], // CMO şok!
+    [56.2, 'page2', 0.52], [58.0, 'twobeep', 0.34],
+    [61.9, 'boing', 0.55], [62.15, 'tableslam', 0.72], [62.42, 'drop2', 0.65],
+    [62.65, 'woodhit', 0.62], [62.88, 'bonk', 0.58], [63.15, 'drop1', 0.55],
+    [63.45, 'hitkick', 0.50], [63.75, 'page3', 0.48], [65.2, 'honk', 0.36],
   ];
-  for (let tt = 28.4; tt < 37.5; tt += 0.46) FX.push([tt, 'step' + (1 + Math.floor(hash(tt, 1) * 5)), 0.22]);
+  for (let tt = 28.4; tt < 37.5; tt += 0.46) FX.push([tt, 'step' + (1 + Math.floor(hash(tt, 1) * 5)), 0.19]);
 
   let trackPromise = null, trackBuf = null;
   async function buildAudio() {
     const SR = 44100, N = Math.ceil(DUR * SR);
     const ac = new OfflineAudioContext(2, N, SR);
-    const master = ac.createGain(); master.gain.value = 0.78; master.connect(ac.destination);
+    const comp = ac.createDynamicsCompressor();
+    comp.threshold.value = -10;
+    comp.knee.value = 12;
+    comp.ratio.value = 8;
+    comp.attack.value = 0.003;
+    comp.release.value = 0.14;
+    const master = ac.createGain(); master.gain.value = 0.72;
+    master.connect(comp); comp.connect(ac.destination);
     const hz = (m) => 440 * 2 ** ((m - 69) / 12);
     const pluck = (t, m, v, len = 0.19) => {
       if (t >= DUR) return;
@@ -940,27 +948,43 @@
     const motif = [60, 63, 67, 65, 63, 62, 60, 67];
     for (let i = 0; i < DUR * 2; i++) {
       const t = i * BEAT;
-      // Şok anlarında müziği sustur (12.2-13.8, 52.0-53.5, 61.9-63.4)
-      if ((t >= 12.1 && t <= 13.7) || (t >= 52.0 && t <= 53.5) || (t >= 61.8 && t <= 63.6)) continue;
+      // Şok anlarında müziği sustur (12.1-13.7, 52.0-53.5, 61.8-63.8)
+      if ((t >= 12.1 && t <= 13.7) || (t >= 52.0 && t <= 53.5) || (t >= 61.8 && t <= 63.8)) continue;
       const energetic = (t >= 17 && t < 50);
-      if (energetic || t >= 69) kick(t, energetic ? 0.26 : 0.14);
-      if (i % 2 === 0) bass(t, [36, 36, 39, 43, 41, 41, 43, 38][(i >> 1) % 8], energetic ? 0.22 : 0.13, 0.34);
-      pluck(t, motif[i % motif.length] + (energetic && (i % 8 === 7) ? 12 : 0), energetic ? 0.11 : 0.065, 0.18);
-      if (energetic && i % 2 === 1) pluck(t + 0.25, motif[(i + 2) % motif.length] + 12, 0.055, 0.12);
+      if (energetic || t >= 69) kick(t, energetic ? 0.28 : 0.18);
+      if (i % 2 === 0) bass(t, [36, 36, 39, 43, 41, 41, 43, 38][(i >> 1) % 8], energetic ? 0.26 : 0.18, 0.34);
+      pluck(t, motif[i % motif.length] + (energetic && (i % 8 === 7) ? 12 : 0), energetic ? 0.14 : 0.10, 0.18);
+      if (energetic && i % 2 === 1) pluck(t + 0.25, motif[(i + 2) % motif.length] + 12, 0.075, 0.12);
     }
-    // Gerçek PsychonautStationMy OGG seslerini çöz ve yerleştir
-    const dec = {};
+    // Gerçek PsychonautStationMy OGG seslerini çöz, tepe değerine göre normalize et ve yerleştir
+    const dec = {}, norm = {};
     await Promise.all(Object.entries(KUR_ASSETS.snd || {}).map(async ([k, b64]) => {
       try {
         const bin = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)).buffer;
-        dec[k] = await ac.decodeAudioData(bin);
-      } catch { /* ses çözülemezse atla */ }
+        const buf = await ac.decodeAudioData(bin);
+        let pk = 0.001;
+        for (let ch = 0; ch < buf.numberOfChannels; ch++) {
+          const d = buf.getChannelData(ch);
+          for (let i = 0; i < d.length; i++) { const av = Math.abs(d[i]); if (Number.isFinite(av) && av > pk) pk = av; }
+        }
+        dec[k] = buf;
+        // Her SFX'i ~0.78 tepe seviyesine dengeler (aşırı sessiz/kırpılan kaynakları düzeltir)
+        norm[k] = clamp(0.78 / pk, 0.35, 3.8);
+      } catch (e) { console.warn('Ses çözülemedi:', k, e); }
     }));
     for (const [t, k, v] of FX) {
       if (!dec[k] || t >= DUR) continue;
       const s = ac.createBufferSource(), g_ = ac.createGain();
-      s.buffer = dec[k]; g_.gain.value = v;
-      s.connect(g_); g_.connect(master); s.start(t);
+      s.buffer = dec[k];
+      g_.gain.value = v * (norm[k] || 1);
+      // Çok uzun SFX'leri (ör. ping 2.8s) taşmaması için 1.6s ile sınırla + kısa fade-out
+      const maxDur = Math.min(dec[k].duration, k === 'ping' ? 1.4 : 2.2);
+      if (maxDur < dec[k].duration) {
+        g_.gain.setValueAtTime(g_.gain.value, t);
+        g_.gain.setValueAtTime(g_.gain.value, t + maxDur - 0.18);
+        g_.gain.exponentialRampToValueAtTime(0.0001, t + maxDur);
+      }
+      s.connect(g_); g_.connect(master); s.start(t); s.stop(t + maxDur + 0.02);
     }
     return ac.startRendering();
   }
@@ -970,7 +994,7 @@
     g.clearRect(0, 0, W, H);
     const u = H / 720, bar = Math.round(H * 0.072);
 
-    // Kafa üstü konuşma balonları
+    // Kafa üstü konuşma yazıları (AGENTS.md Kural 7: arka plan kutusu YOK, kişiye özel renk + koyu kontur)
     for (const m of sayList) {
       const P = [m.x, m.y, m.z, 1];
       const cx = P[0] * vp[0] + P[1] * vp[4] + P[2] * vp[8] + vp[12];
@@ -979,22 +1003,21 @@
       if (cw <= 0.1) continue;
       const sx = (cx / cw * 0.5 + 0.5) * W;
       const sy = clamp((0.5 - cy / cw * 0.5) * H - 14 * u, bar + 26 * u, H - bar - 84 * u);
-      const fs = Math.max(13, Math.round(18 * u));
+      const fs = Math.max(14, Math.round(19 * u));
       g.font = `700 ${fs}px Verdana,Geneva,sans-serif`;
-      const tw = g.measureText(m.txt).width, padX = 12 * u, bh = fs + 13 * u, bw = tw + padX * 2;
-      const bx = clamp(sx - bw / 2, 12 * u, W - bw - 12 * u);
-      const by = sy - bh - (1 - m.k) * 10 * u;
+      const tw = g.measureText(m.txt).width;
+      const tx = clamp(sx, tw / 2 + 16 * u, W - tw / 2 - 16 * u);
+      const ty = sy - fs * 0.6 - (1 - m.k) * 10 * u;
       g.save();
       g.globalAlpha = clamp(m.k * m.a);
-      g.fillStyle = '#0b0b12e8';
-      g.fillRect(bx, by, bw, bh);
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.lineJoin = 'round'; g.miterLimit = 2;
+      g.lineWidth = Math.max(3.5, 4.8 * u);
+      g.strokeStyle = '#07070df0';
+      g.strokeText(m.txt, tx, ty + 1.5 * u);
+      g.strokeText(m.txt, tx, ty);
       g.fillStyle = m.col;
-      g.fillRect(bx, by, 4 * u, bh);
-      g.strokeStyle = '#ffffff26'; g.lineWidth = Math.max(1, u);
-      g.strokeRect(bx, by, bw, bh);
-      g.textAlign = 'left'; g.textBaseline = 'middle';
-      g.fillStyle = m.col;
-      g.fillText(m.txt, bx + padX + 2 * u, by + bh / 2 + 0.5);
+      g.fillText(m.txt, tx, ty);
       g.restore();
     }
 

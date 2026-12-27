@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>11454. Vardiya Günlük Raporu — 13. Uzay İstasyonu</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='2' fill='%238c1018'/><text x='8' y='11.5' text-anchor='middle' font-size='7' font-family='monospace' font-weight='bold' fill='%23ffd86b'>13</text></svg>">
+<meta name="description" content="2556, 13 Aralık — Kaptan Seoron Therius önderliğinde 11454. vardiya: kavgalar, kitap çılgınlığı, Supermadde faciası, uzaylılarla Irish beer, Lavaland palyaçosu ve Malf AI.">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#07070d;color:#e9e6e4;font:15px/1.4 Verdana,Geneva,sans-serif;overflow-x:clip}
+#wrap{width:min(100vw,177.78vh);background:#07070d;display:grid;align-content:center}
+#stage{position:relative;aspect-ratio:16/9;overflow:hidden;container-type:size;background:#07070d}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#ov{pointer-events:auto;cursor:pointer}
+#ui{position:absolute;inset:auto 0 0;z-index:3;display:flex;gap:10px;align-items:center;padding:6px 12px;background:#0b0b12e0;border-top:1px solid #2b2535;transition:opacity .25s}
+#eps{position:absolute;inset:0 0 auto;z-index:3;display:flex;gap:4px;justify-content:safe center;overflow-x:auto;scrollbar-width:none;padding:5px 10px;background:#0b0b12d9;border-bottom:1px solid #2b2535;transition:opacity .25s}
+#eps a{flex:none;display:grid;place-items:center;min-height:32px;padding:0 11px;color:#d6d0d3;font-size:13px;text-decoration:none;border-bottom:2px solid transparent}
+#eps a:hover{background:#34303f;color:#fff}
+#eps a[aria-current]{color:#fff;border-color:#e0262b;background:#2a1a20}
+.idle:not(.paused) :is(#ui,#eps):not(:focus-within){opacity:0}
+.idle:not(.paused) #eps:not(:focus-within){pointer-events:none}
+.idle:not(.paused){cursor:none}
+button{min-height:34px;padding:0 13px;border:1px solid #57525f;background:#1d1b25;color:#f2efed;font:inherit;font-size:13px;cursor:pointer}
+button:hover{background:#34303f}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #ff8f86;outline-offset:2px}
+#bar{flex:1;accent-color:#d91414;height:32px}
+#time{font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums;color:#d9d2d8}
+#intro{position:absolute;inset:0;z-index:4;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:18px;background:radial-gradient(circle at 50% 45%,#1e0d12b8 0%,#07070de0 80%)}
+#intro .eyebrow{font-size:12px;letter-spacing:2.4px;text-transform:uppercase;color:#ffd86b;font-weight:700}
+h1{margin:0;font-size:clamp(26px,7.6cqh,66px);line-height:1.05;color:#fff;text-shadow:0 3px 0 #a50f14,0 10px 28px #000}
+#intro p{margin:0;max-width:56ch;text-shadow:0 1px 3px #000;color:#e6dee2}
+#start,#again,#mapbtn{min-height:46px;padding:0 24px;font-size:16px;font-weight:700;background:#c01218;border:1px solid #ff6a5e;color:#fff;text-decoration:none;display:inline-grid;place-items:center}
+#start:hover,#again:hover,#mapbtn:hover{background:#dd1b22}
+#again:not(:last-child){background:#1d1b25;border-color:#57525f}
+#again:not(:last-child):hover{background:#34303f}
+#end{position:absolute;left:50%;top:76%;z-index:4;transform:translate(-50%,-50%);display:flex;gap:12px;width:max-content}
+footer{padding:9px 14px;font-size:12.5px;color:#a9a3a8}
+footer a{color:#ff9d95}
+:fullscreen footer{display:none}
+@media(max-width:700px){
+  #ui{position:static;flex-wrap:wrap}
+  #eps{position:static;flex-wrap:wrap;justify-content:center}
+}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="stage" class="paused">
+    <canvas id="gl"></canvas>
+    <canvas id="ov" aria-label="11454. Vardiya Günlük Raporu animasyonu"></canvas>
+    <div id="ui">
+      <button id="play">Oynat</button>
+      <input id="bar" type="range" min="0" step="0.05" value="0" aria-label="Zaman">
+      <span id="time">0 / 84 sn</span>
+      <button id="mute">Sesi kapat</button>
+      <button id="full">Tam ekran</button>
+    </div>
+    <nav id="eps" aria-label="Sayfalar">
+      <a href="index.html">Joseph Warton</a>
+      <a href="metastation.html">MetaStation 2.5D</a>
+      <a href="lavaland.html">Lavaland 2.5D</a>
+      <a href="kurator.html">Küratör ve Medbay</a>
+      <a href="vardiya.html" aria-current="page">11454. Vardiya</a>
+      <a href="ses-test.html">Ses Test</a>
+    </nav>
+    <div id="intro">
+      <div class="eyebrow">2556 · 13 Aralık · 13. Uzay İstasyonu</div>
+      <h1>11454. Vardiya Raporu</h1>
+      <p id="msg">Kaptan Seoron Therius'un sakin başlayan vardiyası: bıçaklı mutfak kavgası, bar arbedesi, kütüphane çılgınlığı, Supermadde faciası, 3 uzaylıya Irish beer, Lavaland'de kurban rünü ve Malf AI.</p>
+      <button id="start" disabled>İzle</button>
+    </div>
+    <div id="end" hidden>
+      <button id="again">Baştan izle</button>
+      <a id="mapbtn" href="ses-test.html">Sesleri Dinle</a>
+    </div>
+  </div>
+  <footer>
+    Harita ve sprite'lar: <a href="https://github.com/SadSeal5/PsychonautStationMy">PsychonautStationMy</a> (CC BY-SA 3.0). MetaStation 2.5D motoru üzerinde koşar. Müzik kodla üretildi, SFX normalize edildi.
+  </footer>
+</div>
+/*SCRIPTS*/
+</body>
+</html>

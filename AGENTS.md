@@ -91,3 +91,10 @@ Kaynak kod: `code/game/objects/items.dm:21-25, 65-67`, `code/modules/mob/living/
   ```
 - Dolap/vendor/smartfridge çizen her film (`src/kurator/film.js` vb.), [src/metastation/viewer.js](src/metastation/viewer.js) içindeki **`cabMap` + skorlamalı `cabinetFace`** ve **camlı kapı `isGlass` alfa geçişi** mantığını birebir kullanmalıdır.
 - `PsychonautStationMy` deposu salt okunurdur; hiçbir script o klasöre yazmaz.
+
+## 7. Karakter Üstü Konuşma Yazıları — Arka Plan YOK
+- Karakterin üzerinde beliren konuşma/diyalog yazılarının arkasında **asla** arka plan kutusu, şerit, kart veya baloncuk dolgusu (`fillRect`, opak/yarı saydam dikdörtgen vb.) **bulunmaz**.
+- Yazılar şeffaf zemin üzerinde doğrudan çizilir; sahne ışığı ve arka plan üzerinde okunabilirlik yalnızca ince koyu dış kontur (`strokeText`) veya sert gölge (`shadow` / 1–2 px offset) ile sağlanır.
+- Hangi repliğin kime ait olduğunun kolayca anlaşılması için **karakter bazlı farklı yazı renkleri** kullanılabilir (ör. Kaptan altın/kehribar, CMO turkuaz, Şef mercan/kırmızı, Botanik yeşil, Palyaço pembe/macenta, Borg cyan, AI alarm kırmızısı).
+- Üst başlık kartları, alt yazı şeridi veya anlatıcı bantları bu yasağın dışındadır; yasak özellikle **karakter üstü konuşma yazıları** içindir.
+

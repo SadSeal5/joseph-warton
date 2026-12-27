@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Ses Dinleme ve Denetim İstasyonu — SS13 2.5D</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;padding:20px;background:#0b0b12;color:#eae6ee;font:14px/1.45 Verdana,Geneva,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;padding:14px 18px;background:#151420;border:1px solid #2e2940;border-left:6px solid #e0262b;margin-bottom:16px}
+h1{margin:0;font-size:20px}
+.sub{color:#b6aec4;font-size:12.5px}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button,select,a.btn{min-height:36px;padding:0 14px;background:#201d2e;color:#f3eff7;border:1px solid #4c4564;font:inherit;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+button:hover,a.btn:hover{background:#312c46}
+button.primary{background:#b81920;border-color:#ff6a5e}
+button.primary:hover{background:#d8222a}
+input[type=range]{accent-color:#e0262b}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.tabs button.active{background:#2d1a22;border-color:#e0262b;color:#fff}
+.summary{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px;font-size:13px;color:#d6d0df}
+.pill{padding:5px 10px;border-radius:4px;background:#181724;border:1px solid #2f2a42}
+.pill.bad{border-color:#ff5c5c;color:#ff9b9b}
+.pill.warn{border-color:#f0b84b;color:#ffe09b}
+.pill.ok{border-color:#4cd480;color:#9ef2bc}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+.card{background:#141320;border:1px solid #2d283f;padding:12px;display:grid;gap:8px}
+.card.playing{border-color:#68d89b;box-shadow:0 0 0 1px #68d89b55}
+.card.clip{border-color:#ff5c5c88}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.name{font:700 14px monospace;color:#fff}
+.meta{font:12px monospace;color:#b8b0c7;display:flex;flex-wrap:wrap;gap:8px}
+.badge{padding:1px 6px;border-radius:3px;font-size:11px;font-weight:700}
+.b-ok{background:#193d2a;color:#8ef0b0}
+.b-warn{background:#423215;color:#ffd980}
+.b-clip{background:#4a181c;color:#ff9b9b}
+canvas{width:100%;height:68px;background:#0c0c14;border:1px solid #252136;display:block}
+.actions{display:flex;gap:8px;align-items:center}
+.actions button{min-height:30px;padding:0 11px;font-size:12.5px}
+.norm-lbl{margin-left:auto;font-size:11.5px;color:#b6aec4;display:flex;gap:5px;align-items:center}
+footer{margin-top:20px;font-size:12px;color:#9990aa}
+footer a{color:#ff9d95}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Ses Dinleme ve Denetim İstasyonu</h1>
+    <div class="sub">SS13 2.5D filmlerindeki gömülü OGG efektlerini dalga formu, tepe/RMS ve kırpılma analiziyle tek tıkla dinle.</div>
+  </div>
+  <div class="controls">
+    <label class="sub">Ses: <input id="vol" type="range" min="0" max="1" step="0.02" value="0.75"></label>
+    <label class="sub"><input id="norm" type="checkbox" checked> Normalize (0.78 peak)</label>
+    <button id="playAll" class="primary">Tümünü sırayla çal</button>
+    <button id="stopAll">Durdur</button>
+    <a class="btn" href="kurator.html">Küratör</a>
+    <a class="btn" id="vardiyaLink" href="vardiya.html" hidden>11454 Vardiya</a>
+  </div>
+</header>
+
+<div class="tabs" id="tabs"></div>
+<div class="summary" id="summary">Ses paketleri çözülüyor…</div>
+<div class="grid" id="grid"></div>
+
+<footer>
+  Not: CLI denetimi ve WAV/PNG raporu için: <code>python3 tools/audio_audit.py &lt;film.html&gt; [cikti_oneki]</code>.
+  Kaynak sesler: <a href="https://github.com/SadSeal5/PsychonautStationMy">PsychonautStationMy</a> (salt okunur).
+</footer>
+
+/*SCRIPTS*/
+<script>
+(() => {
+  const packs = [];
+  if (typeof KUR_ASSETS !== 'undefined' && KUR_ASSETS?.snd) packs.push({ id: 'kur', label: 'Küratör ve Medbay', snd: KUR_ASSETS.snd });
+  if (typeof VARDIYA_ASSETS !== 'undefined' && VARDIYA_ASSETS?.snd) {
+    packs.push({ id: 'vardiya', label: '11454. Vardiya Raporu', snd: VARDIYA_ASSETS.snd });
+    document.getElementById('vardiyaLink').hidden = false;
+  }
+
+  let ac = null, activeSrc = null, activeCard = null, seqTimer = null, seqIdx = 0;
+  let curPack = packs[0] || null;
+  const decoded = new Map();
+  const db = (v) => v <= 1e-5 ? '-∞' : (20 * Math.log10(v)).toFixed(1);
+  const ensureAC = () => ac || (ac = new (window.AudioContext || window.webkitAudioContext)());
+
+  function stopPlayback() {
+    clearTimeout(seqTimer); seqTimer = null;
+    if (activeSrc) { try { activeSrc.stop(); } catch {} activeSrc = null; }
+    if (activeCard) { activeCard.classList.remove('playing'); activeCard = null; }
+  }
+
+  async function decodePack(pack) {
+    if (decoded.has(pack.id)) return decoded.get(pack.id);
+    const ctx = ensureAC();
+    const list = [];
+    for (const [k, b64] of Object.entries(pack.snd)) {
+      try {
+        const bin = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)).buffer;
+        const buf = await ctx.decodeAudioData(bin);
+        let peak = 0, sumSq = 0, n = 0, clips = 0, nans = 0;
+        for (let ch = 0; ch < buf.numberOfChannels; ch++) {
+          const d = buf.getChannelData(ch);
+          for (let i = 0; i < d.length; i++) {
+            const v = d[i];
+            if (!Number.isFinite(v)) { nans++; continue; }
+            const av = Math.abs(v);
+            if (av > peak) peak = av;
+            if (av >= 0.999) clips++;
+            sumSq += v * v; n++;
+          }
+        }
+        const rms = Math.sqrt(sumSq / Math.max(1, n));
+        list.push({ k, ok: true, buf, dur: buf.duration, ch: buf.numberOfChannels, sr: buf.sampleRate, peak, rms, clips, nans });
+      } catch (e) {
+        list.push({ k, ok: false, err: String(e) });
+      }
+    }
+    list.sort((a, b) => a.k.localeCompare(b.k));
+    decoded.set(pack.id, list);
+    return list;
+  }
+
+  function drawWave(cv, item) {
+    const g = cv.getContext('2d'), W = cv.width, H = cv.height;
+    g.clearRect(0, 0, W, H);
+    g.strokeStyle = '#2c2740'; g.beginPath(); g.moveTo(0, H / 2); g.lineTo(W, H / 2); g.stroke();
+    if (!item.ok) return;
+    const d = item.buf.getChannelData(0), step = Math.max(1, Math.floor(d.length / W));
+    for (let x = 0; x < W; x++) {
+      let lo = 1, hi = -1, clip = false;
+      for (let i = 0; i < step; i++) {
+        const idx = x * step + i;
+        if (idx >= d.length) break;
+        const v = d[idx];
+        if (v < lo) lo = v;
+        if (v > hi) hi = v;
+        if (Math.abs(v) >= 0.999) clip = true;
+      }
+      const scale = Math.max(1, item.peak);
+      const y1 = H / 2 - (hi / scale) * (H * 0.44);
+      const y2 = H / 2 - (lo / scale) * (H * 0.44);
+      g.strokeStyle = clip ? '#ff5c5c' : (item.peak < 0.12 ? '#f0b84b' : '#68d89b');
+      g.beginPath(); g.moveTo(x + 0.5, y1); g.lineTo(x + 0.5, Math.max(y1 + 1, y2)); g.stroke();
+    }
+  }
+
+  function playItem(item, card, onDone) {
+    if (!item.ok) { onDone?.(); return; }
+    stopPlayback();
+    const ctx = ensureAC();
+    ctx.resume?.();
+    const src = ctx.createBufferSource();
+    src.buffer = item.buf;
+    const gain = ctx.createGain();
+    const vol = +document.getElementById('vol').value;
+    const useNorm = document.getElementById('norm').checked;
+    const normScale = useNorm ? Math.min(3.8, Math.max(0.35, 0.78 / Math.max(0.001, item.peak))) : 1;
+    gain.gain.value = vol * normScale;
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -10; comp.ratio.value = 8; comp.attack.value = 0.003; comp.release.value = 0.12;
+    src.connect(gain); gain.connect(comp); comp.connect(ctx.destination);
+    activeSrc = src; activeCard = card;
+    card?.classList.add('playing');
+    src.onended = () => {
+      if (activeSrc === src) { activeSrc = null; card?.classList.remove('playing'); activeCard = null; }
+      onDone?.();
+    };
+    src.start();
+  }
+
+  async function renderPack(pack) {
+    stopPlayback();
+    curPack = pack;
+    document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('active', b.dataset.id === pack.id));
+    document.getElementById('summary').textContent = `${pack.label} sesleri çözülüyor…`;
+    const list = await decodePack(pack);
+    const clips = list.filter((i) => i.ok && i.clips > 0).length;
+    const longs = list.filter((i) => i.ok && i.dur > 4.0).length;
+    const quiets = list.filter((i) => i.ok && i.peak < 0.12).length;
+    const fails = list.filter((i) => !i.ok).length;
+    document.getElementById('summary').innerHTML =
+      `<span class="pill ok">Toplam: ${list.length} ses</span>` +
+      `<span class="pill ${clips ? 'bad' : 'ok'}">Clip: ${clips}</span>` +
+      `<span class="pill ${longs ? 'warn' : 'ok'}">Uzun (&gt;4s): ${longs}</span>` +
+      `<span class="pill ${quiets ? 'warn' : 'ok'}">Çok kısık (&lt;0.12): ${quiets}</span>` +
+      (fails ? `<span class="pill bad">Çözülemeyen: ${fails}</span>` : '');
+
+    const grid = document.getElementById('grid');
+    grid.innerHTML = '';
+    for (const item of list) {
+      const card = document.createElement('div');
+      card.className = 'card' + (item.clips > 0 ? ' clip' : '');
+      const badges = [];
+      if (!item.ok) badges.push('<span class="badge b-clip">HATA</span>');
+      else {
+        if (item.clips > 0) badges.push(`<span class="badge b-clip">CLIP:${item.clips}</span>`);
+        if (item.dur > 4.0) badges.push('<span class="badge b-warn">UZUN</span>');
+        if (item.peak < 0.12) badges.push('<span class="badge b-warn">KISIK</span>');
+        if (!badges.length) badges.push('<span class="badge b-ok">OK</span>');
+      }
+      card.innerHTML = `
+        <div class="top"><span class="name">${item.k}</span><span>${badges.join(' ')}</span></div>
+        <div class="meta">${item.ok ? `<span>${item.dur.toFixed(2)}s</span><span>${item.ch}ch</span><span>${item.sr}Hz</span><span>pk:${item.peak.toFixed(2)} (${db(item.peak)}dB)</span><span>rms:${item.rms.toFixed(3)}</span>` : item.err}</div>
+        <canvas width="360" height="68"></canvas>
+        <div class="actions"><button>Çal</button><span class="norm-lbl">${item.ok ? `norm ×${Math.min(3.8, Math.max(0.35, 0.78 / Math.max(0.001, item.peak))).toFixed(2)}` : ''}</span></div>`;
+      const cv = card.querySelector('canvas');
+      drawWave(cv, item);
+      card.querySelector('button').onclick = () => playItem(item, card);
+      card._item = item;
+      grid.appendChild(card);
+    }
+  }
+
+  const tabs = document.getElementById('tabs');
+  packs.forEach((p) => {
+    const b = document.createElement('button');
+    b.textContent = p.label; b.dataset.id = p.id;
+    b.onclick = () => renderPack(p);
+    tabs.appendChild(b);
+  });
+
+  document.getElementById('stopAll').onclick = stopPlayback;
+  document.getElementById('playAll').onclick = () => {
+    stopPlayback();
+    const cards = [...document.querySelectorAll('#grid .card')];
+    seqIdx = 0;
+    const next = () => {
+      if (seqIdx >= cards.length) return;
+      const c = cards[seqIdx++];
+      playItem(c._item, c, () => { seqTimer = setTimeout(next, 220); });
+    };
+    next();
+  };
+
+  if (curPack) renderPack(curPack);
+})();
+</script>
+</body>
+</html>
