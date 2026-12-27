@@ -8,6 +8,7 @@
     "prep": "오디오 준비 중",
     "mute": "음소거",
     "unmute": "음소거 해제",
+    "volLabel": "음량",
     "full": "전체 화면",
     "watch": "보기",
     "again": "다시 보기",

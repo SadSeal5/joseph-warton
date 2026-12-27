@@ -31,7 +31,7 @@ a:focus-visible{outline:2px solid #ff8f86;outline-offset:-2px}
 .idle:not(.paused) :is(#ui,#eps):not(:focus-within){opacity:0}.idle:not(.paused) #eps:not(:focus-within){pointer-events:none}.idle:not(.paused){cursor:none}
 button{min-height:36px;padding:0 14px;border:1px solid #57525f;background:#1d1b25;color:#f2efed;font:inherit;font-size:13px;cursor:pointer}
 button:hover{background:#34303f}button:focus-visible,input:focus-visible{outline:2px solid #ff8f86;outline-offset:2px}
-#bar{flex:1;accent-color:#d91414;height:36px}#time{font-size:13px;white-space:nowrap}
+#bar{flex:1;accent-color:#d91414;height:36px}#vol{flex:none;width:96px;height:36px;accent-color:#d91414}#time{font-size:13px;white-space:nowrap}
 #intro{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:16px;background:#07070d73}
 h1{margin:0;font-size:clamp(28px,8cqh,72px);line-height:1.05;text-shadow:0 3px 0 #a50f14}
 #intro p{margin:0;max-width:46ch;text-shadow:0 1px 3px #000}
@@ -42,7 +42,7 @@ h1{margin:0;font-size:clamp(28px,8cqh,72px);line-height:1.05;text-shadow:0 3px 0
 #lang:hover{background:#34303f}#lang:focus-visible{outline:2px solid #ff8f86;outline-offset:2px}
 footer{padding:10px 14px;font-size:13px;color:#a9a3a8}footer a{color:#ff9d95}
 :fullscreen footer{display:none}
-@media(max-width:700px){#ui{position:static;flex-wrap:wrap;margin-top:56.25vw}#stage{aspect-ratio:auto;overflow:visible;container-type:inline-size}#gl,#ov{aspect-ratio:16/9;height:auto}#intro{inset:0 0 auto;height:56.25vw}#intro{gap:8px;padding:8px}h1{font-size:26px}#intro p{font-size:13px;line-height:1.3}#end{top:44vw;gap:8px}#again,#next{min-height:44px;padding:0 14px;font-size:14px}#eps{position:static;flex-direction:column;padding:4px 8px 10px;background:none}#eplist{flex-wrap:wrap;justify-content:center}#eps a{min-height:40px;background:#1d1b25}#lang{min-height:36px;padding:0 10px}.idle:not(.paused) :is(#ui,#eps):not(:focus-within){opacity:1;pointer-events:auto}}
+@media(max-width:700px){#bar{min-width:45%}#vol{flex:1}#ui{position:static;flex-wrap:wrap;margin-top:56.25vw}#stage{aspect-ratio:auto;overflow:visible;container-type:inline-size}#gl,#ov{aspect-ratio:16/9;height:auto}#intro{inset:0 0 auto;height:56.25vw}#intro{gap:8px;padding:8px}h1{font-size:26px}#intro p{font-size:13px;line-height:1.3}#end{top:44vw;gap:8px}#again,#next{min-height:44px;padding:0 14px;font-size:14px}#eps{position:static;flex-direction:column;padding:4px 8px 10px;background:none}#eplist{flex-wrap:wrap;justify-content:center}#eps a{min-height:40px;background:#1d1b25}#lang{min-height:36px;padding:0 10px}.idle:not(.paused) :is(#ui,#eps):not(:focus-within){opacity:1;pointer-events:auto}}
 </style>
 </head>
 <body>
@@ -50,7 +50,7 @@ footer{padding:10px 14px;font-size:13px;color:#a9a3a8}footer a{color:#ff9d95}
 <div id="stage" class="paused">
   <canvas id="gl"></canvas>
   <canvas id="ov" aria-label="Animasyon"></canvas>
-  <div id="ui"><button id="play">Oynat</button><input id="bar" type="range" min="0" step="0.05" value="0" aria-label="Zaman"><span id="time"></span><button id="mute">Sesi kapat</button><button id="full">Tam ekran</button></div>
+  <div id="ui"><button id="play">Oynat</button><input id="bar" type="range" min="0" step="0.05" value="0" aria-label="Zaman"><span id="time"></span><button id="mute">Sesi kapat</button><input id="vol" type="range" min="0" max="100" step="1" value="100" aria-label="Ses düzeyi"><button id="full">Tam ekran</button></div>
   <nav id="eps" aria-label="Bölümler"><div id="eplist"><a href="joseph.html" title="Joseph Warton">Giriş</a><a href="hain.html" title="Klon 5: Hain">Hain</a><a href="anomali.html" title="Klon 6: Araştırma Direktörü">Araştırma Direktörü</a><a href="muhendis.html" title="Klon 7: Mühendis">Mühendis</a><a href="madenci.html" title="Klon 8: Madenci">Madenci</a><a href="rahip.html" title="Klon 9: Rahip">Rahip</a><a href="kaptan.html" title="Klon 10: Kaptan">Kaptan</a><a href="temizlikci.html" title="Klon 11: Temizlikçi">Temizlikçi</a><a href="dedektif.html" title="Klon 12: Dedektif">Dedektif</a><a href="asistan.html" title="Kaçan Klon: Asistan">Asistan</a><a href="barmen.html" title="Kaçan Klon: Barmen">Barmen</a><a href="mahkum.html" title="Kaçan Klon: Mahkum">Mahkum</a><a href="doktor.html" title="Kaçan Klon: Doktor">Doktor</a><a href="final.html" title="Son Kopya">Final</a><a href="kahraman.html" title="Bizi Joseph Warton Kurtardı" aria-current="page">Kahraman</a><a href="kahve.html" title="Kahve Makinesi">Kahve</a></div><select id="lang" aria-label="Language"></select><a class="home-btn" href="index.html">← Ana Menüye Geri Dön</a></nav>
   <div id="intro"><h1>Bizi Joseph Warton Kurtardı</h1><p id="msg">Bombayı kim taşıdı? Küratör Selim, üç metrelik bir kahramanın peşinde aynı yüze üç kez rastlar.</p><button id="start" disabled>İzle</button></div>
   <div id="end"><button id="again" hidden>Baştan izle</button><a id="next" href="kahve.html">Sonraki bölüm</a></div>
@@ -2303,7 +2303,7 @@ const FILM = async () => {
 };
 </script>
 <script>
-const HAS_SNEEZE = false, LANG_LIST = [["tr","Türkçe"]], I18N_DATA = {"tr":{"dir":"ltr","ui":{"play":"Oynat","pause":"Duraklat","prep":"Ses hazırlanıyor","mute":"Sesi kapat","unmute":"Sesi aç","full":"Tam ekran","watch":"İzle","again":"Baştan izle","next":"Sonraki bölüm","sec":"sn","ovLabel":"Animasyon","barLabel":"Zaman","navLabel":"Bölümler","langLabel":"Dil","webglErr":"Bu tarayıcı WebGL2 açamadı. Güncel Chrome, Edge veya Firefox ile dene.","foot":"Harita ve sprite'lar: <a href=\"https://github.com/SadSeal5/PsychonautStationMy\">PsychonautStationMy</a> (CC BY-SA 3.0). MetaStation 2.5D motoru üzerinde koşar. Müzik bu hikâye için kodla üretildi.","sneeze":"Hapşırma sesi: InspectorJ, <a href=\"https://freesound.org/s/352177/\">CC BY 4.0</a>."},"meta":{"title":"Bizi Joseph Warton Kurtardı","role":"Kahraman","desc":"Bombayı kim taşıdı? Küratör Selim gerçeği ararken aynı yüze üç kez rastlar.","intro":"Bombayı kim taşıdı? Küratör Selim, üç metrelik bir kahramanın peşinde aynı yüze üç kez rastlar."},"nav":{"joseph.html":["Joseph Warton","Giriş"],"hain.html":["Klon 5: Hain","Hain"],"anomali.html":["Klon 6: Araştırma Direktörü","Araştırma Direktörü"],"muhendis.html":["Klon 7: Mühendis","Mühendis"],"madenci.html":["Klon 8: Madenci","Madenci"],"rahip.html":["Klon 9: Rahip","Rahip"],"kaptan.html":["Klon 10: Kaptan","Kaptan"],"temizlikci.html":["Klon 11: Temizlikçi","Temizlikçi"],"dedektif.html":["Klon 12: Dedektif","Dedektif"],"asistan.html":["Kaçan Klon: Asistan","Asistan"],"barmen.html":["Kaçan Klon: Barmen","Barmen"],"mahkum.html":["Kaçan Klon: Mahkum","Mahkum"],"doktor.html":["Kaçan Klon: Doktor","Doktor"],"final.html":["Son Kopya","Final"],"kahraman.html":["Bizi Joseph Warton Kurtardı","Kahraman"],"kahve.html":["Kahve Makinesi","Kahve"]}}};
+const HAS_SNEEZE = false, LANG_LIST = [["tr","Türkçe"]], I18N_DATA = {"tr":{"dir":"ltr","ui":{"play":"Oynat","pause":"Duraklat","prep":"Ses hazırlanıyor","mute":"Sesi kapat","unmute":"Sesi aç","volLabel":"Ses düzeyi","full":"Tam ekran","watch":"İzle","again":"Baştan izle","next":"Sonraki bölüm","sec":"sn","ovLabel":"Animasyon","barLabel":"Zaman","navLabel":"Bölümler","langLabel":"Dil","webglErr":"Bu tarayıcı WebGL2 açamadı. Güncel Chrome, Edge veya Firefox ile dene.","foot":"Harita ve sprite'lar: <a href=\"https://github.com/SadSeal5/PsychonautStationMy\">PsychonautStationMy</a> (CC BY-SA 3.0). MetaStation 2.5D motoru üzerinde koşar. Müzik bu hikâye için kodla üretildi.","sneeze":"Hapşırma sesi: InspectorJ, <a href=\"https://freesound.org/s/352177/\">CC BY 4.0</a>."},"meta":{"title":"Bizi Joseph Warton Kurtardı","role":"Kahraman","desc":"Bombayı kim taşıdı? Küratör Selim gerçeği ararken aynı yüze üç kez rastlar.","intro":"Bombayı kim taşıdı? Küratör Selim, üç metrelik bir kahramanın peşinde aynı yüze üç kez rastlar."},"nav":{"joseph.html":["Joseph Warton","Giriş"],"hain.html":["Klon 5: Hain","Hain"],"anomali.html":["Klon 6: Araştırma Direktörü","Araştırma Direktörü"],"muhendis.html":["Klon 7: Mühendis","Mühendis"],"madenci.html":["Klon 8: Madenci","Madenci"],"rahip.html":["Klon 9: Rahip","Rahip"],"kaptan.html":["Klon 10: Kaptan","Kaptan"],"temizlikci.html":["Klon 11: Temizlikçi","Temizlikçi"],"dedektif.html":["Klon 12: Dedektif","Dedektif"],"asistan.html":["Kaçan Klon: Asistan","Asistan"],"barmen.html":["Kaçan Klon: Barmen","Barmen"],"mahkum.html":["Kaçan Klon: Mahkum","Mahkum"],"doktor.html":["Kaçan Klon: Doktor","Doktor"],"final.html":["Son Kopya","Final"],"kahraman.html":["Bizi Joseph Warton Kurtardı","Kahraman"],"kahve.html":["Kahve Makinesi","Kahve"]}}};
 </script>
 <script>
 'use strict';
@@ -2326,7 +2326,7 @@ const buildScene = (E, t) => t, drawOverlay = (g, W, H, t) => film25.overlay(t),
     langSel.innerHTML = LANG_LIST.map(([code, name]) => `<option value="${code}">${name}</option>`).join(''); langSel.hidden = LANG_LIST.length < 2;
   }
   const uiOf = (l) => (typeof I18N_DATA !== 'undefined' && I18N_DATA[l] ? I18N_DATA[l].ui : {
-    play: 'Play', pause: 'Pause', prep: 'Preparing audio', mute: 'Mute', unmute: 'Unmute',
+    play: 'Play', pause: 'Pause', prep: 'Preparing audio', mute: 'Mute', unmute: 'Unmute', volLabel: 'Volume',
     full: 'Fullscreen', watch: 'Watch', again: 'Watch again', next: 'Next episode', sec: 's',
     ovLabel: 'Animation', barLabel: 'Time', navLabel: 'Episodes', langLabel: 'Language',
     webglErr: 'This browser could not start WebGL2. Try a current Chrome, Edge, or Firefox.',
@@ -2334,6 +2334,10 @@ const buildScene = (E, t) => t, drawOverlay = (g, W, H, t) => film25.overlay(t),
     sneeze: '',
   });
   let webglFailed = false, playing = false, started = false, muted = false, busy = false;
+  /* Ses düzeyi: 0..1, bölümler arasında hatırlanır; kulağa eşit adımlarla gelsin diye karesi uygulanır */
+  let duzey = 1; try { const d = parseFloat(localStorage.getItem('jw-ses')); if (d > 0 && d <= 1) duzey = d; } catch { /* kayıt kapalıysa tam ses */ }
+  const kazancim = () => (muted ? 0 : duzey * duzey);
+  const sesYaz = () => { const U = uiOf(LANG), s = $('vol'), y = muted ? 0 : Math.round(duzey * 100); $('mute').textContent = muted ? U.unmute : U.mute; $('mute').title = `${muted ? U.unmute : U.mute} (M)`; s.value = y; s.setAttribute('aria-label', U.volLabel); s.setAttribute('aria-valuetext', `${y}%`); s.title = `${U.volLabel}: ${y}% (↑ / ↓)`; };
   const setLinks = () => {
     const q = LANG_EXPLICIT ? `?lang=${LANG}` : '';
     for (const a of document.querySelectorAll('#eps a, #next')) { const base = a.getAttribute('href').split('?')[0]; a.setAttribute('href', base + q); }
@@ -2344,10 +2348,9 @@ const buildScene = (E, t) => t, drawOverlay = (g, W, H, t) => film25.overlay(t),
     const intro = $('intro'), foot = $('foot');
     if (intro) intro.dir = dir; if (foot) foot.dir = dir;
     ov.setAttribute('aria-label', U.ovLabel); bar.setAttribute('aria-label', U.barLabel); $('eps').setAttribute('aria-label', U.navLabel);
-    $('full').textContent = U.full; $('again').textContent = U.again; $('mute').textContent = muted ? U.unmute : U.mute;
+    $('full').textContent = U.full; $('again').textContent = U.again; sesYaz();
     const nxt = $('next'); if (nxt) nxt.textContent = U.next;
     bar.title = '← / →'; $('full').title = `${U.full} (F)`;
-    $('mute').title = `${muted ? U.unmute : U.mute} (M)`;
     if (langSel) { langSel.value = LANG; langSel.setAttribute('aria-label', U.langLabel); langSel.title = U.langLabel; }
     if (busy) { $('start').textContent = $('play').textContent = U.prep; }
     else { $('start').textContent = U.watch; $('play').textContent = playing ? U.pause : U.play; $('play').title = `${playing ? U.pause : U.play} (Space)`; }
@@ -2407,7 +2410,7 @@ const buildScene = (E, t) => t, drawOverlay = (g, W, H, t) => film25.overlay(t),
   async function begin(from = 0) {
     if (busy) return; busy = true;
     $('again').hidden = true; $('start').disabled = true; $('start').textContent = $('play').textContent = uiOf(LANG).prep;
-    try { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); vol = ac.createGain(); vol.gain.value = muted ? 0 : 1; vol.connect(ac.destination); } t = from; await hazirla(); await ac.resume(); } catch (e) { console.error(e); }
+    try { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); vol = ac.createGain(); vol.gain.value = kazancim(); vol.connect(ac.destination); } t = from; await hazirla(); await ac.resume(); } catch (e) { console.error(e); }
     $('intro').hidden = true; started = true; busy = false; t = from; setPlay(true);
   }
   function setLanguage(l) {
@@ -2417,21 +2420,24 @@ const buildScene = (E, t) => t, drawOverlay = (g, W, H, t) => film25.overlay(t),
     try { const u = new URL(location.href); u.searchParams.set('lang', LANG); history.replaceState(null, '', u); } catch {}
     clearTextCache(); applyUI(); draw();
   }
-  const toggleMute = () => { muted = !muted; if (vol) vol.gain.value = muted ? 0 : 1; $('mute').textContent = muted ? uiOf(LANG).unmute : uiOf(LANG).mute; $('mute').title = `${muted ? uiOf(LANG).unmute : uiOf(LANG).mute} (M)`; };
+  const sesUygula = () => { if (vol) vol.gain.setTargetAtTime(kazancim(), ac.currentTime, .015); sesYaz(); };
+  const sesAyarla = (v) => { v = clamp(v, 0, 1); muted = v < .005; if (!muted) { duzey = v; try { localStorage.setItem('jw-ses', v.toFixed(2)); } catch { /* kaydedilmez */ } } sesUygula(); };
+  const toggleMute = () => { muted = !muted; sesUygula(); };
   const toggleFull = () => { const p = document.fullscreenElement ? document.exitFullscreen() : $('wrap').requestFullscreen?.(); p?.catch?.(() => {}); };
   const seekTo = (s, syncBar) => { if (busy) return; const p = playing; started = true; $('intro').hidden = true; t = clamp(s, 0, DUR); if (syncBar) bar.value = t; $('again').hidden = t < DUR - .02; if (p && t >= DUR - .02) { t = DUR; setPlay(false); } else if (p) setPlay(true); draw(); };
   const toggle = () => { if (busy) return; if (!ac) return begin(started && t < DUR ? t : 0); if (t >= DUR) return begin(); setPlay(!playing); };
   $('start').onclick = $('again').onclick = () => begin(); $('play').onclick = toggle; ov.onclick = () => started && toggle();
-  $('mute').onclick = toggleMute; $('full').onclick = toggleFull;
+  $('mute').onclick = toggleMute; $('vol').oninput = () => sesAyarla($('vol').value / 100); $('full').onclick = toggleFull;
   if (langSel) langSel.onchange = () => setLanguage(langSel.value);
   bar.max = DUR; bar.oninput = () => seekTo(+bar.value);
   addEventListener('keydown', (e) => {
     const tag = e.target.tagName;
-    if (e.ctrlKey || e.metaKey || e.altKey || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (e.ctrlKey || e.metaKey || e.altKey || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target.id === 'vol' && /^(Arrow|Home|End|Page)/.test(e.code))) return;   // ses kaydırıcısı kendi oklarını kullanır
     if (e.code === 'Space') { if (tag === 'BUTTON') return; e.preventDefault(); toggle(); }
     else if (e.code === 'KeyK') { e.preventDefault(); toggle(); }
     else if (e.code === 'ArrowLeft' || e.code === 'KeyJ') { e.preventDefault(); seekTo(t - 5, 1); wake(); }
     else if (e.code === 'ArrowRight' || e.code === 'KeyL') { e.preventDefault(); seekTo(t + 5, 1); wake(); }
+    else if (e.code === 'ArrowUp' || e.code === 'ArrowDown') { e.preventDefault(); sesAyarla((muted ? 0 : duzey) + (e.code === 'ArrowUp' ? .05 : -.05)); wake(); }
     else if (e.code === 'KeyM') { e.preventDefault(); toggleMute(); wake(); }
     else if (e.code === 'KeyF') { e.preventDefault(); toggleFull(); wake(); }
     else if (e.code === 'Home') { e.preventDefault(); seekTo(0, 1); wake(); }

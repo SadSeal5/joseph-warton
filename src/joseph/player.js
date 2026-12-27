@@ -6,7 +6,7 @@
     langSel.innerHTML = LANG_LIST.map(([code, name]) => `<option value="${code}">${name}</option>`).join(''); langSel.hidden = LANG_LIST.length < 2;
   }
   const uiOf = (l) => (typeof I18N_DATA !== 'undefined' && I18N_DATA[l] ? I18N_DATA[l].ui : {
-    play: 'Play', pause: 'Pause', prep: 'Preparing audio', mute: 'Mute', unmute: 'Unmute',
+    play: 'Play', pause: 'Pause', prep: 'Preparing audio', mute: 'Mute', unmute: 'Unmute', volLabel: 'Volume',
     full: 'Fullscreen', watch: 'Watch', again: 'Watch again', next: 'Next episode', sec: 's',
     ovLabel: 'Animation', barLabel: 'Time', navLabel: 'Episodes', langLabel: 'Language',
     webglErr: 'This browser could not start WebGL2. Try a current Chrome, Edge, or Firefox.',
@@ -14,6 +14,10 @@
     sneeze: '',
   });
   let webglFailed = false, playing = false, started = false, muted = false, busy = false;
+  /* Ses düzeyi: 0..1, bölümler arasında hatırlanır; kulağa eşit adımlarla gelsin diye karesi uygulanır */
+  let duzey = 1; try { const d = parseFloat(localStorage.getItem('jw-ses')); if (d > 0 && d <= 1) duzey = d; } catch { /* kayıt kapalıysa tam ses */ }
+  const kazancim = () => (muted ? 0 : duzey * duzey);
+  const sesYaz = () => { const U = uiOf(LANG), s = $('vol'), y = muted ? 0 : Math.round(duzey * 100); $('mute').textContent = muted ? U.unmute : U.mute; $('mute').title = `${muted ? U.unmute : U.mute} (M)`; s.value = y; s.setAttribute('aria-label', U.volLabel); s.setAttribute('aria-valuetext', `${y}%`); s.title = `${U.volLabel}: ${y}% (↑ / ↓)`; };
   const setLinks = () => {
     const q = LANG_EXPLICIT ? `?lang=${LANG}` : '';
     for (const a of document.querySelectorAll('#eps a, #next')) { const base = a.getAttribute('href').split('?')[0]; a.setAttribute('href', base + q); }
@@ -24,10 +28,9 @@
     const intro = $('intro'), foot = $('foot');
     if (intro) intro.dir = dir; if (foot) foot.dir = dir;
     ov.setAttribute('aria-label', U.ovLabel); bar.setAttribute('aria-label', U.barLabel); $('eps').setAttribute('aria-label', U.navLabel);
-    $('full').textContent = U.full; $('again').textContent = U.again; $('mute').textContent = muted ? U.unmute : U.mute;
+    $('full').textContent = U.full; $('again').textContent = U.again; sesYaz();
     const nxt = $('next'); if (nxt) nxt.textContent = U.next;
     bar.title = '← / →'; $('full').title = `${U.full} (F)`;
-    $('mute').title = `${muted ? U.unmute : U.mute} (M)`;
     if (langSel) { langSel.value = LANG; langSel.setAttribute('aria-label', U.langLabel); langSel.title = U.langLabel; }
     if (busy) { $('start').textContent = $('play').textContent = U.prep; }
     else { $('start').textContent = U.watch; $('play').textContent = playing ? U.pause : U.play; $('play').title = `${playing ? U.pause : U.play} (Space)`; }
@@ -87,7 +90,7 @@
   async function begin(from = 0) {
     if (busy) return; busy = true;
     $('again').hidden = true; $('start').disabled = true; $('start').textContent = $('play').textContent = uiOf(LANG).prep;
-    try { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); vol = ac.createGain(); vol.gain.value = muted ? 0 : 1; vol.connect(ac.destination); } t = from; await hazirla(); await ac.resume(); } catch (e) { console.error(e); }
+    try { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); vol = ac.createGain(); vol.gain.value = kazancim(); vol.connect(ac.destination); } t = from; await hazirla(); await ac.resume(); } catch (e) { console.error(e); }
     $('intro').hidden = true; started = true; busy = false; t = from; setPlay(true);
   }
   function setLanguage(l) {
@@ -97,21 +100,24 @@
     try { const u = new URL(location.href); u.searchParams.set('lang', LANG); history.replaceState(null, '', u); } catch {}
     clearTextCache(); applyUI(); draw();
   }
-  const toggleMute = () => { muted = !muted; if (vol) vol.gain.value = muted ? 0 : 1; $('mute').textContent = muted ? uiOf(LANG).unmute : uiOf(LANG).mute; $('mute').title = `${muted ? uiOf(LANG).unmute : uiOf(LANG).mute} (M)`; };
+  const sesUygula = () => { if (vol) vol.gain.setTargetAtTime(kazancim(), ac.currentTime, .015); sesYaz(); };
+  const sesAyarla = (v) => { v = clamp(v, 0, 1); muted = v < .005; if (!muted) { duzey = v; try { localStorage.setItem('jw-ses', v.toFixed(2)); } catch { /* kaydedilmez */ } } sesUygula(); };
+  const toggleMute = () => { muted = !muted; sesUygula(); };
   const toggleFull = () => { const p = document.fullscreenElement ? document.exitFullscreen() : $('wrap').requestFullscreen?.(); p?.catch?.(() => {}); };
   const seekTo = (s, syncBar) => { if (busy) return; const p = playing; started = true; $('intro').hidden = true; t = clamp(s, 0, DUR); if (syncBar) bar.value = t; $('again').hidden = t < DUR - .02; if (p && t >= DUR - .02) { t = DUR; setPlay(false); } else if (p) setPlay(true); draw(); };
   const toggle = () => { if (busy) return; if (!ac) return begin(started && t < DUR ? t : 0); if (t >= DUR) return begin(); setPlay(!playing); };
   $('start').onclick = $('again').onclick = () => begin(); $('play').onclick = toggle; ov.onclick = () => started && toggle();
-  $('mute').onclick = toggleMute; $('full').onclick = toggleFull;
+  $('mute').onclick = toggleMute; $('vol').oninput = () => sesAyarla($('vol').value / 100); $('full').onclick = toggleFull;
   if (langSel) langSel.onchange = () => setLanguage(langSel.value);
   bar.max = DUR; bar.oninput = () => seekTo(+bar.value);
   addEventListener('keydown', (e) => {
     const tag = e.target.tagName;
-    if (e.ctrlKey || e.metaKey || e.altKey || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (e.ctrlKey || e.metaKey || e.altKey || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target.id === 'vol' && /^(Arrow|Home|End|Page)/.test(e.code))) return;   // ses kaydırıcısı kendi oklarını kullanır
     if (e.code === 'Space') { if (tag === 'BUTTON') return; e.preventDefault(); toggle(); }
     else if (e.code === 'KeyK') { e.preventDefault(); toggle(); }
     else if (e.code === 'ArrowLeft' || e.code === 'KeyJ') { e.preventDefault(); seekTo(t - 5, 1); wake(); }
     else if (e.code === 'ArrowRight' || e.code === 'KeyL') { e.preventDefault(); seekTo(t + 5, 1); wake(); }
+    else if (e.code === 'ArrowUp' || e.code === 'ArrowDown') { e.preventDefault(); sesAyarla((muted ? 0 : duzey) + (e.code === 'ArrowUp' ? .05 : -.05)); wake(); }
     else if (e.code === 'KeyM') { e.preventDefault(); toggleMute(); wake(); }
     else if (e.code === 'KeyF') { e.preventDefault(); toggleFull(); wake(); }
     else if (e.code === 'Home') { e.preventDefault(); seekTo(0, 1); wake(); }

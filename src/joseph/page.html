@@ -31,7 +31,7 @@ a:focus-visible{outline:2px solid #ff8f86;outline-offset:-2px}
 .idle:not(.paused) :is(#ui,#eps):not(:focus-within){opacity:0}.idle:not(.paused) #eps:not(:focus-within){pointer-events:none}.idle:not(.paused){cursor:none}
 button{min-height:36px;padding:0 14px;border:1px solid #57525f;background:#1d1b25;color:#f2efed;font:inherit;font-size:13px;cursor:pointer}
 button:hover{background:#34303f}button:focus-visible,input:focus-visible{outline:2px solid #ff8f86;outline-offset:2px}
-#bar{flex:1;accent-color:#d91414;height:36px}#time{font-size:13px;white-space:nowrap}
+#bar{flex:1;accent-color:#d91414;height:36px}#vol{flex:none;width:96px;height:36px;accent-color:#d91414}#time{font-size:13px;white-space:nowrap}
 #intro{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:16px;background:#07070d73}
 h1{margin:0;font-size:clamp(28px,8cqh,72px);line-height:1.05;text-shadow:0 3px 0 #a50f14}
 #intro p{margin:0;max-width:46ch;text-shadow:0 1px 3px #000}
@@ -42,7 +42,7 @@ h1{margin:0;font-size:clamp(28px,8cqh,72px);line-height:1.05;text-shadow:0 3px 0
 #lang:hover{background:#34303f}#lang:focus-visible{outline:2px solid #ff8f86;outline-offset:2px}
 footer{padding:10px 14px;font-size:13px;color:#a9a3a8}footer a{color:#ff9d95}
 :fullscreen footer{display:none}
-@media(max-width:700px){#ui{position:static;flex-wrap:wrap;margin-top:56.25vw}#stage{aspect-ratio:auto;overflow:visible;container-type:inline-size}#gl,#ov{aspect-ratio:16/9;height:auto}#intro{inset:0 0 auto;height:56.25vw}#intro{gap:8px;padding:8px}h1{font-size:26px}#intro p{font-size:13px;line-height:1.3}#end{top:44vw;gap:8px}#again,#next{min-height:44px;padding:0 14px;font-size:14px}#eps{position:static;flex-direction:column;padding:4px 8px 10px;background:none}#eplist{flex-wrap:wrap;justify-content:center}#eps a{min-height:40px;background:#1d1b25}#lang{min-height:36px;padding:0 10px}.idle:not(.paused) :is(#ui,#eps):not(:focus-within){opacity:1;pointer-events:auto}}
+@media(max-width:700px){#bar{min-width:45%}#vol{flex:1}#ui{position:static;flex-wrap:wrap;margin-top:56.25vw}#stage{aspect-ratio:auto;overflow:visible;container-type:inline-size}#gl,#ov{aspect-ratio:16/9;height:auto}#intro{inset:0 0 auto;height:56.25vw}#intro{gap:8px;padding:8px}h1{font-size:26px}#intro p{font-size:13px;line-height:1.3}#end{top:44vw;gap:8px}#again,#next{min-height:44px;padding:0 14px;font-size:14px}#eps{position:static;flex-direction:column;padding:4px 8px 10px;background:none}#eplist{flex-wrap:wrap;justify-content:center}#eps a{min-height:40px;background:#1d1b25}#lang{min-height:36px;padding:0 10px}.idle:not(.paused) :is(#ui,#eps):not(:focus-within){opacity:1;pointer-events:auto}}
 </style>
 </head>
 <body>
@@ -50,7 +50,7 @@ footer{padding:10px 14px;font-size:13px;color:#a9a3a8}footer a{color:#ff9d95}
 <div id="stage" class="paused">
   <canvas id="gl"></canvas>
   <canvas id="ov" aria-label="Animasyon"></canvas>
-  <div id="ui"><button id="play">Oynat</button><input id="bar" type="range" min="0" step="0.05" value="0" aria-label="Zaman"><span id="time"></span><button id="mute">Sesi kapat</button><button id="full">Tam ekran</button></div>
+  <div id="ui"><button id="play">Oynat</button><input id="bar" type="range" min="0" step="0.05" value="0" aria-label="Zaman"><span id="time"></span><button id="mute">Sesi kapat</button><input id="vol" type="range" min="0" max="100" step="1" value="100" aria-label="Ses düzeyi"><button id="full">Tam ekran</button></div>
   <nav id="eps" aria-label="Bölümler"><div id="eplist">{{nav}}</div><select id="lang" aria-label="Language"></select><a class="home-btn" href="index.html">← Ana Menüye Geri Dön</a></nav>
   <div id="intro"><h1>{{title}}</h1><p id="msg">{{intro}}</p><button id="start" disabled>İzle</button></div>
   <div id="end"><button id="again" hidden>Baştan izle</button>{{next}}</div>

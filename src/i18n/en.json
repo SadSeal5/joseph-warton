@@ -8,6 +8,7 @@
     "prep": "Preparing audio",
     "mute": "Mute",
     "unmute": "Unmute",
+    "volLabel": "Volume",
     "full": "Fullscreen",
     "watch": "Watch",
     "again": "Watch again",

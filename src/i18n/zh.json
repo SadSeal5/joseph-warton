@@ -8,6 +8,7 @@
     "prep": "正在准备音频",
     "mute": "静音",
     "unmute": "取消静音",
+    "volLabel": "音量",
     "full": "全屏",
     "watch": "观看",
     "again": "重播",
