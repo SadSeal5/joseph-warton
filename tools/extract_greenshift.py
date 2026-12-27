@@ -36,6 +36,7 @@ koy('tabure', O + 'chairs.dmi', 'bar')
 for n, f, s in (('ic_vek', DR, 'wineglass'), ('ic_galen', DR, 'whiskeyglass'), ('ic_pal', MX, 'bananahonkglass'), ('ic_c7', MX, 'screwdriverglass'), ('ic_c4', DR, 'martiniglass'), ('ic_kar', DR, 'beerglass'), ('ic_guv', DR, 'glass_empty'), ('ic_kpt', DR, 'cognacglass'), ('ic_sam', DR, 'champagne_glass'),
                 ('si0', BO, 'whiskeybottle'), ('si1', BO, 'vodkabottle'), ('si2', BO, 'rumbottle'), ('si3', BO, 'ginbottle')): koy(n, f, s)
 koy('it_tab', O + 'weapons/guns/ballistic.dmi', 'c38', 0); koy('it_sam', BO, 'champagne_bottle', 0); koy('it_samA', BO, 'champagne_bottle_popped', 0); koy('it_korna', O + 'art/horn.dmi', 'bike_horn', 0); koy('it_kutu', O + 'storage/toolbox.dmi', 'yellow', 0); koy('it_kalkan', O + 'weapons/shields.dmi', 'riot', 0); print()
+for n, s in (('kan0', 'floor5'), ('kan1', 'splatter2'), ('kan2', 'floor7'), ('kan3', 'gibbl1')): put(n, tint(G('icons/effects/blood.dmi', s), '#7a0810'))   # oyunun kan lekeleri renksizdir, tür rengiyle boyanır
 koy('ickiM', O + 'machines/vending.dmi', 'boozeomat')
 BS = O + 'machines/barsigns.dmi'; koy('tabela', BS, 'theharmbaton', 1, 'theharmbaton-light-mask')
 HS = 'icons/effects/holosigns.dmi'; hs = next(s for s in dmi(os.path.join(R, HS)).states if 'sec' in s); im = G(HS, hs); put('holo', im, mask(im, 40)); trim('holo')
@@ -51,7 +52,7 @@ for z in ('1402', '1403', '1411', '1431', '1432', '1802'):
         if i == 1: [a.putpixel((X, Y + k), (90, 190, 255, 255)) for k in (1, 3)]; X += 2
     im.alpha_composite(a); put('saat' + z, im, mask(a, 230)); trim('saat' + z)
 
-SES = ('step1', 'step2', 'step3', 'step4', 'step5', 'gasp', 'gasp2', 'sig', 'ohh', 'honk', 'hisirti', 'cam', 'slosh', 'fall', 'flicker', 'amb', 'cup', 'beep', 'bip', 'red', 'buzz', 'chime', 'ding', 'tslam', 'click', 'radio', 'cop', 'mantar', 'cuffs', 'dsarj', 'dhazir', 'dzap', 'megafon', 'printer', 'buckle', 'korna', 'laugh', 'laugh2', 'kutla', 'kilit', 'uzay', 'islik', 'ic', 'doorO', 'urk')
+SES = ('step1', 'step2', 'step3', 'step4', 'step5', 'gasp', 'gasp2', 'sig', 'ohh', 'honk', 'hisirti', 'cam', 'slosh', 'fall', 'splat', 'flicker', 'amb', 'cup', 'beep', 'bip', 'red', 'buzz', 'chime', 'ding', 'tslam', 'click', 'radio', 'cop', 'mantar', 'cuffs', 'dsarj', 'dhazir', 'dzap', 'megafon', 'printer', 'buckle', 'korna', 'laugh', 'laugh2', 'kutla', 'kilit', 'uzay', 'islik', 'ic', 'doorO', 'urk')
 YENI = {'unzip': 'items/zip/un_zip.ogg', 'kur': 'items/weapons/gun/revolver/spin1.ogg', 'silah': 'items/weapons/gun/revolver/shot.ogg', 'tik': 'effects/clock_tick.ogg', 'para2': 'effects/kaching.ogg', 'polis': 'effects/families_police.ogg', 'kod': 'announcer/default/commandreport.ogg', 'attn': 'announcer/default/attention.ogg', 'piyano': 'effects/piano_hit.ogg'}
 snd = {k: TUR['snd'][k] for k in SES if k in TUR['snd']}; print('eksik ses', [k for k in SES if k not in snd])
 for k, f in YENI.items(): snd[k] = base64.b64encode(open(os.path.join(R, 'sound', f), 'rb').read()).decode()
