@@ -62,7 +62,7 @@ python tools/extract_joseph.py <PsychonautStation klasörü>   # isteğe bağlı
 node tools/build.mjs                                          # bütün bölümlerin HTML dosyalarını üretir
 ```
 
-Film çekimi ve harita modelleme kuralları için [AGENTS.md](AGENTS.md) ve [docs/ss13_25d_principles.md](docs/ss13_25d_principles.md) belgelerine bak.
+Film çekimi, karakter/asset inşası ve harita modelleme kuralları için [AGENTS.md](AGENTS.md), [prop.md](prop.md) (`sprites/`) ve [docs/ss13_25d_principles.md](docs/ss13_25d_principles.md) belgelerine bak.
 
 Yeni film ve ses araçları:
 - [vardiya.html](vardiya.html) — *2556, 13 Aralık — 13. Uzay İstasyonu, 11454. Vardiya Günlük Raporu* (`node tools/build_vardiya.mjs`)

@@ -2,7 +2,7 @@
 
 Bu depo (`SadSeal5/joseph-warton`), `SadSeal5/PsychonautStationMy` sprite'larını ve haritalarını WebGL2 2.5D sanat tarzıyla birleştirerek kısa filmler ve keşfedilebilir haritalar üretir.
 
-Harita modelleme ve çıkarma kurallarının tamamı için ayrıca [docs/ss13_25d_principles.md](docs/ss13_25d_principles.md) belgesine bak.
+Harita modelleme ve çıkarma kurallarının tamamı için ayrıca [docs/ss13_25d_principles.md](docs/ss13_25d_principles.md), karakter inşası / saç / deri / göz / meslek kıyafetleri / 2D vendor varyasyonları ve geçici set düzenleme rehberi için [prop.md](prop.md) (`sprites/` diziniyle birlikte) belgesine bak.
 
 ---
 

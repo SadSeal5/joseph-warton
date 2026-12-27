@@ -390,7 +390,7 @@
     else if (d === 4) sPush(1, sn, [[x + 0.96, y0 + h, z + 0.5 + w / 2], [x + 0.96, y0 + h, z + 0.5 - w / 2], [x + 0.96, y0, z + 0.5 - w / 2], [x + 0.96, y0, z + 0.5 + w / 2]], { n: WEST, e: em, a: wa });
     else if (d === 8) sPush(1, sn, [[x + 0.04, y0 + h, z + 0.5 - w / 2], [x + 0.04, y0 + h, z + 0.5 + w / 2], [x + 0.04, y0, z + 0.5 + w / 2], [x + 0.04, y0, z + 0.5 - w / 2]], { n: EAST, e: em, a: wa });
   }
-  const winPaneSeen = new Set();
+  const winPaneSeen = new Set(), flatItemStack = new Map(), upPropStack = new Map();
   for (const pr of META.props) {
     const [x, z, si, yOff, sc, , hasSh, winDir] = pr;
     const pxOff = pr[8] || 0, pyOff = pr[9] || 0, isFlatItem = pr[10] || 0, boxKind = pr[11] || 0, boxDir = pr[12] || 0;
@@ -435,11 +435,26 @@
       continue;
     }
     if (boxKind === 3 || boxKind === 4 || boxKind === 5) continue;
-    const cx = x + 0.5 + pxOff, cz = z + 0.52 + pyOff;
+    if (boxKind === 6) {
+      if (!tileShadowDone[z * MW + x]) { tileShadowDone[z * MW + x] = 1; flat(1, 'blob', x + 0.08, z + 0.14, x + 0.92, z + 0.88, 0.036, { a: 0.48 }); }
+      const ry = yOff || 0.36, lc = [0.30, 0.33, 0.38], lw = 0.055;
+      flat(0, sn, x + 0.08, z + 0.12, x + 0.92, z + 0.88, ry, { e: 0.04 });
+      solidBox(x + 0.10, 0, z + 0.14, x + 0.10 + lw, ry, z + 0.14 + lw, lc);
+      solidBox(x + 0.90 - lw, 0, z + 0.14, x + 0.90, ry, z + 0.14 + lw, lc);
+      solidBox(x + 0.10, 0, z + 0.86 - lw, x + 0.10 + lw, ry, z + 0.86, lc);
+      solidBox(x + 0.90 - lw, 0, z + 0.86 - lw, x + 0.90, ry, z + 0.86, lc);
+      continue;
+    }
+    const tk = `${x},${z}`;
+    let cx = x + 0.5 + pxOff, cz = z + 0.52 + pyOff;
     if (isFlatItem) {
+      const fi = (flatItemStack.get(tk) || 0); flatItemStack.set(tk, fi + 1);
+      if (fi > 0 && pxOff === 0 && pyOff === 0) { const ang = fi * 2.1; cx += Math.cos(ang) * 0.075; cz += Math.sin(ang) * 0.065; }
       const fw = Math.min(0.62, s[2] / 32 * sc * 1.1), fh = Math.min(0.62, s[3] / 32 * sc * 1.1);
-      flat(1, sn, cx - fw / 2, cz - fh / 2, cx + fw / 2, cz + fh / 2, yOff, { e: 0.05 });
+      flat(1, sn, cx - fw / 2, cz - fh / 2, cx + fw / 2, cz + fh / 2, yOff + fi * 0.008, { e: 0.05 });
     } else {
+      const ui = (upPropStack.get(tk) || 0); upPropStack.set(tk, ui + 1);
+      if (ui > 0) { cz += ui * 0.06; if (pxOff === 0 && pyOff === 0) cx += (ui % 2 ? 1 : -1) * 0.045 * Math.ceil(ui / 2); }
       if (hasSh === 1 && !tileShadowDone[z * MW + x]) { tileShadowDone[z * MW + x] = 1; flat(1, 'blob', x + 0.1, z + 0.16, x + 0.9, z + 0.84, 0.04, { a: 0.55 }); }
       const w = s[2] / 32 * sc, h = s[3] / 32 * sc * YS;
       sPush(0, sn, [[cx, yOff + h, cz], [cx, yOff + h, cz], [cx, yOff, cz], [cx, yOff, cz]], { e: 0.06, bill: [-w / 2, w / 2, w / 2, -w / 2, 1.0] });
@@ -638,9 +653,9 @@
     const fade = ss(0, 0.5, t) * (1 - ss(82.4, 84.0, t));
 
     if (t < 10) {
-      // Sahne 1: Köprü — Kaptan Seoron Therius & HoP
+      // Sahne 1: Köprü — düşük açılı dramatik 3/4 yaklaşma
       const p = ss(0, 10, t);
-      cam = { x: lerp(78.6, 80.2, p), y: lerp(7.6, 7.0, p), z: lerp(80.5, 78.6, p), tx: 79.4, ty: 0.7, tz: 71.8, fov: 38 };
+      cam = { x: lerp(76.4, 81.2, p), y: lerp(3.2, 2.7, p), z: lerp(76.6, 75.8, p), tx: 79.4, ty: 0.82, tz: 71.6, fov: 38 };
       const cp = glide(t, [[0, 77.6, 71.6, 'e'], [3.5, 79.0, 71.6, 's'], [10, 79.0, 71.6, 's']]);
       drawActor('cap', cp.x, cp.z, cp.dir, { t, carry: 'clip' });
       drawActor('hop', 81.0, 71.8, 'w', { t });
@@ -648,9 +663,9 @@
       tell('Şimdilik efendim...', 81.0, 71.8, 6.4, 9.5, t, C.hop);
       hudList.push(['VARDİYA #11454 · YEŞİL KOD', '#72f09c']);
     } else if (t < 16) {
-      // Sahne 2A: Mutfak — Şef vs Botanik kanlı bıçaklı kavga
+      // Sahne 2A: Mutfak — yakın bel üstü aksiyon kaydırması
       const lt = t - 10;
-      cam = { x: lerp(112.8, 111.5, lt / 6), y: 6.4, z: 89.2, tx: 112.0, ty: 0.7, tz: 83.0, fov: 38 };
+      cam = { x: lerp(113.8, 110.6, lt / 6), y: lerp(3.0, 2.6, lt / 6), z: lerp(87.0, 86.4, lt / 6), tx: 112.0, ty: 0.78, tz: 83.0, fov: 39 };
       const d = Math.sin(lt * 7.5) * 0.45;
       const hitPulse = hit(lt % 1.1, 0.2, 12);
       shake = hitPulse * 0.08;
@@ -662,9 +677,9 @@
       tell('ETİN BOZUK!', 112.9, 83.0, 3.0, 5.5, lt, C.bot);
       hudList.push(['MUTFAK · KAVGA', '#ff7e75']);
     } else if (t < 22) {
-      // Sahne 2B: Bar — QM vs Bar mürettebatı
+      // Sahne 2B: Bar — tezgâh üzerinden alçak çapraz takip
       const lt = t - 16;
-      cam = { x: lerp(104.2, 103.0, lt / 6), y: 6.2, z: 89.0, tx: 103.4, ty: 0.7, tz: 82.5, fov: 38 };
+      cam = { x: lerp(105.6, 101.6, lt / 6), y: 2.85, z: lerp(86.8, 86.0, lt / 6), tx: 103.4, ty: 0.76, tz: 82.5, fov: 39 };
       const sh = Math.sin(lt * 8.5) * 0.35;
       shake = hit(lt % 0.95, 0.15, 14) * 0.07;
       drawActor('qm', 102.5 + sh * 0.5, 83.2, 'e', { t, shake: 0.03 });
@@ -676,9 +691,9 @@
       tell('Bırak fıçıyı QM!', 104.3, 83.2, 3.0, 5.5, lt, C.crew1);
       hudList.push(['BAR · ARBEDE', '#cfaeff']);
     } else if (t < 32) {
-      // Sahne 3: Kütüphane — yoğun ilgi gören kitaplar
+      // Sahne 3: Kütüphane — sıcak alçak göz hizası dolly
       const lt = t - 22;
-      cam = { x: lerp(52.2, 53.0, lt / 10), y: 6.8, z: 89.8, tx: 52.6, ty: 0.75, tz: 82.4, fov: 38 };
+      cam = { x: lerp(50.0, 55.2, lt / 10), y: lerp(3.3, 2.9, lt / 10), z: lerp(87.2, 86.2, lt / 10), tx: 52.6, ty: 0.78, tz: 82.4, fov: 39 };
       tint = [1.08, 0.96, 0.90];
       drawActor('kur', 54.4, 82.2, 'w', { t, carry: 'book' });
       const c1 = glide(lt, [[0, 49.4, 82.6, 'e'], [3.0, 51.3, 82.4, 'e'], [10, 51.3, 82.4, 's']]);
@@ -696,11 +711,11 @@
       tell('İşe sonra giderim...', 52.6, 81.5, 6.2, 9.2, lt, C.crew2);
       hudList.push(['KÜTÜPHANE · STOK: 0', '#ff85b8']);
     } else if (t < 44) {
-      // Sahne 4: Supermadde Kristali faciası — borglar ve mühendis kurtarır
+      // Sahne 4: Supermadde Kristali — kristal heybetini büyüten düşük kahraman açısı
       const lt = t - 32;
       const crisis = lt < 8.4;
       const pulse = crisis ? (0.55 + 0.45 * Math.sin(t * 14)) : 0.2;
-      cam = { x: lerp(140.5, 139.8, lt / 12), y: 7.4, z: 61.5, tx: 140.0, ty: 0.9, tz: 54.0, fov: 39 };
+      cam = { x: lerp(138.6, 141.6, lt / 12), y: lerp(3.6, 2.75, lt / 12), z: lerp(59.8, 58.9, lt / 12), tx: 141.2, ty: 1.05, tz: 54.2, fov: 42 };
       amb = crisis ? [0.58 + pulse * 0.2, 0.36, 0.28] : [0.46, 0.52, 0.50];
       shake = crisis ? 0.075 * pulse : 0;
       if (crisis && Math.abs(Math.sin(t * 11)) > 0.95) flash = 0.22;
@@ -718,9 +733,9 @@
       tell('Zayiatsız kurtardık!', eP.x, eP.z, 8.6, 11.6, lt, C.eng);
       hudList.push([crisis ? 'SM KRİTİK · %89' : 'SM STABİL · 0 KAYIP', crisis ? '#ff944d' : '#72f09c']);
     } else if (t < 56) {
-      // Sahne 5: Medbay Lobby — CMO Cey Gemini & 3 Uzaylı + Irish Beer
+      // Sahne 5: Medbay Lobby — belgesel röportaj yakın planı
       const lt = t - 44;
-      cam = { x: lerp(73.8, 73.2, lt / 12), y: 6.4, z: 105.0, tx: 73.4, ty: 0.72, tz: 99.0, fov: 38 };
+      cam = { x: lerp(71.8, 74.0, lt / 12), y: lerp(3.2, 2.85, lt / 12), z: lerp(103.8, 102.9, lt / 12), tx: 73.6, ty: 0.78, tz: 99.1, fov: 39 };
       drawActor('cmo', 71.7, 99.2, 'e', { t, carry: lt < 7.0 ? 'clip' : 'beer' });
       drawActor('alien1', 73.4, 98.8, 'w', { t, carry: lt > 7.5 ? 'beer' : null });
       drawActor('alien2', 74.5, 99.5, 'w', { t });
@@ -736,12 +751,12 @@
       tell('Çok nezih!', 74.5, 99.5, 9.4, 11.7, lt, C.alien);
       hudList.push(['MEDBAY · 3 UZAYLI', '#7cf5e8']);
     } else if (t < 68) {
-      // Sahne 6: Lavaland — Palyaço, rün, madenci kurbanı & ödül (bıçak + zırh!)
+      // Sahne 6: Lavaland — lav ufkuna bakan epik alçak yay
       const lt = t - 56;
       lavaBg = 1;
       amb = [0.56, 0.36, 0.30];
       tint = [1.14, 0.90, 0.84];
-      cam = { x: lerp(23.6, 24.4, lt / 12), y: 6.8, z: 30.8, tx: 24.0, ty: 0.65, tz: 23.6, fov: 39 };
+      cam = { x: lerp(21.4, 26.0, lt / 12), y: lerp(3.4, 2.75, lt / 12), z: lerp(28.8, 27.8, lt / 12), tx: 24.0, ty: 0.82, tz: 23.6, fov: 42 };
       drawLavalandStage(t, lt);
       const sacrificed = lt >= 4.4;
       const rewarded = lt >= 6.8;
@@ -760,11 +775,11 @@
       tell("HONK! HoP'u arıyorum!", 25.0, 24.2, 9.5, 11.8, lt, C.clown);
       hudList.push(['LAVALAND · KÜLT RÜNÜ', '#ff7ce0']);
     } else if (t < 74) {
-      // Sahne 7: AI Upload — Borg yanlışlıkla "0. law" sayar -> Malf AI ortaya çıkar!
+      // Sahne 7: AI Upload — kırmızı göze doğru gerilimli alçak push-in
       const lt = t - 68;
       const malf = lt >= 2.2;
       const pulse = malf ? (0.55 + 0.45 * Math.sin(t * 14)) : 0;
-      cam = { x: 71.0, y: 6.4, z: 62.6, tx: 71.0, ty: 0.8, tz: 56.0, fov: 38 };
+      cam = { x: lerp(69.9, 71.3, lt / 6), y: lerp(3.2, 2.6, lt / 6), z: lerp(61.0, 59.8, lt / 6), tx: 71.0, ty: 0.98, tz: 55.6, fov: 41 };
       redAlarm = malf ? 0.55 * pulse : 0;
       shake = malf ? 0.08 * hit(lt, 2.2, 2.2) : 0;
       if (lt >= 2.2 && lt <= 2.6) flash = hit(lt, 2.2, 6) * 0.55;
@@ -779,18 +794,18 @@
       tell('0. LAW AKTİF.', 71.0, 54.6, 2.8, 5.8, lt, C.ai, 1.95);
       hudList.push([malf ? 'KOD DELTA · MALF AI!' : 'AI UPLOAD', malf ? '#ff4b4b' : '#72f2ff']);
     } else {
-      // Sahne 8: Kaçış & Final Rapor Kartı
+      // Sahne 8: Kaçış & vinç yükselişiyle Final Rapor Kartı
       const lt = t - 74;
       const pulse = 0.5 + 0.5 * Math.sin(t * 10);
       redAlarm = 0.62 * pulse;
       cam = {
-        x: lerp(71.5, 79.0, ss(0, 5.0, lt)),
-        y: lerp(7.8, 16.0, ss(0, 6.5, lt)),
-        z: lerp(65.0, 88.0, ss(0, 6.5, lt)),
-        tx: lerp(71.0, 77.0, ss(0, 5.0, lt)),
-        ty: 0.7,
-        tz: lerp(57.0, 71.0, ss(0, 5.0, lt)),
-        fov: 40,
+        x: lerp(71.5, 79.0, ss(0, 5.5, lt)),
+        y: lerp(3.4, 14.5, ss(0, 6.5, lt)),
+        z: lerp(62.0, 86.0, ss(0, 6.5, lt)),
+        tx: lerp(71.0, 77.0, ss(0, 5.5, lt)),
+        ty: 0.78,
+        tz: lerp(56.0, 71.0, ss(0, 5.5, lt)),
+        fov: 41,
       };
       const aiSpr = Math.floor(t * 9) % 2 === 0 ? 'ai_red' : 'ai_hades';
       vBB(aiSpr, 71.0, 54.6, { y: 0.52, s: 1.55, e: 0.42 });

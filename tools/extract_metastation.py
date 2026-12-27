@@ -1388,6 +1388,10 @@ for cy in range(GH):
                             else:
                                 kind = 0
                             wallm.append([cx, cy, sid(sn), d, kind, 1])
+            # Solid plating underneath every wall so transparent/cutaway walls never reveal raw space
+            pl_sn = ensure_sprite('icons/turf/floors.dmi', 'plating', 2, glow_mode='none')
+            if pl_sn:
+                floors.append([cx, cy, sid(pl_sn)])
             continue
 
         # 2) FULL-TILE WINDOW
@@ -1395,7 +1399,8 @@ for cy in range(GH):
         if is_full_win:
             wins.append([cx, cy, WIN_CODES[win_grid[(cx, cy)]]])
 
-        # 3) FLOOR (unless pure space)
+        # 3) FLOOR (unless pure space with no window/door)
+        has_door_on_tile = any(p.startswith('/obj/machinery/door') for p, _ in items)
         if not turf_p.startswith('/turf/open/space'):
             base_t = resolve(turf_p)
             t_icon = parse_str(turf_pr.get('icon') or base_t.get('icon'))
@@ -1452,9 +1457,14 @@ for cy in range(GH):
                 else:
                     missing_spr[(t_icon, t_state)] += 1
                     floors.append([cx, cy, sid(ensure_sprite('icons/turf/floors.dmi', 'plating', 2, glow_mode='none'))])
+        elif is_full_win or has_door_on_tile:
+            pl_sn = ensure_sprite('icons/turf/floors.dmi', 'plating', 2, glow_mode='none')
+            if pl_sn:
+                floors.append([cx, cy, sid(pl_sn)])
 
         # 4) OBJECTS ON TILE
         has_table = (cx, cy) in table_grid
+        has_rack = any(p.startswith('/obj/structure/rack') for p, _ in items)
         has_closed_closet = any(
             p.startswith('/obj/structure/closet/') and 'open' not in p and parse_int(pr.get('opened'), 0) != 1
             for p, pr in items
@@ -1992,6 +2002,11 @@ for cy in range(GH):
                 d = 2
                 box_kind = 0
 
+            # Racks: 3D horizontal shelf (box_kind=6) so items sit physically on top without billboard Z-fighting!
+            elif p.startswith('/obj/structure/rack'):
+                box_kind = 6
+                gm = 'none'
+
             # Beds: add grey/white sheet!
             elif p.startswith('/obj/structure/bed') and 'roller' not in p:
                 if 'sheet' not in p:
@@ -2001,15 +2016,16 @@ for cy in range(GH):
             if has_closed_closet and p.startswith('/obj/item/'):
                 continue
 
-            # Items & tabletop machinery sitting on table vs floor (respect real pixel_x/pixel_y + flat vs upright!)
+            # Items & tabletop machinery sitting on table vs rack vs floor (respect real pixel_x/pixel_y + flat vs upright!)
             is_item = p.startswith('/obj/item/')
-            is_tabletop_mach = has_table and any(kw in p for kw in (
+            is_tabletop_mach = (has_table or has_rack) and any(kw in p for kw in (
                 '/machinery/fax', '/machinery/recharger', '/machinery/cell_charger',
                 '/machinery/microwave', '/machinery/reagentgrinder', '/machinery/processor',
                 '/machinery/icecream_vat', '/laptop', '/modular_computer',
                 '/computer/security/wooden_tv', '/structure/secure_safe',
             ))
             on_table_top = has_table and (is_item or is_tabletop_mach)
+            on_rack_top = (not has_table) and has_rack and (is_item or is_tabletop_mach)
             px_raw = parse_num(pr.get('pixel_x'), 0.0)
             py_raw = parse_num(pr.get('pixel_y'), 0.0)
             px_off = max(-0.34, min(0.34, px_raw / 32.0))
@@ -2023,10 +2039,21 @@ for cy in range(GH):
                 '/scalpel', '/hemostat', '/retractor', '/circular_saw', '/bone_gel', '/cautery',
                 '/bone_setter', '/surgical', '/gauze', '/ointment', '/brute', '/burn', '/bandaid',
             )
-            is_flat_item = 1 if (is_item and has_table and any(kw in p for kw in FLAT_ITEM_KW)) else 0
-            y_off = 0.516 if is_flat_item else (0.506 if on_table_top else (0.02 if is_item else 0.0))
+            is_flat_item = 1 if (is_item and (has_table or has_rack) and any(kw in p for kw in FLAT_ITEM_KW)) else 0
+            if box_kind == 6:
+                y_off = 0.36
+            elif on_rack_top:
+                y_off = 0.395 if is_flat_item else 0.385
+            elif is_flat_item:
+                y_off = 0.516
+            elif on_table_top:
+                y_off = 0.506
+            elif is_item:
+                y_off = 0.02
+            else:
+                y_off = 0.0
             scale = 0.62 if is_flat_item else (0.68 if is_item else (0.86 if is_tabletop_mach else (1.08 if p.startswith('/obj/machinery/vending') else 1.0)))
-            has_sh = 0 if (is_item and is_flat_item) else (2 if on_table_top else (0 if is_item else 1))
+            has_sh = 0 if (is_item and is_flat_item) else (2 if (on_table_top or on_rack_top) else (0 if is_item else 1))
             if p.startswith('/obj/machinery/iv_drip') or p.startswith('/obj/machinery/cryo'):
                 gm = 'soft'
             # Skip non-visible helper objects / random dust / etc.

@@ -553,6 +553,19 @@
     }
     if (boxKind === 3) { drawStairs3D(x, z, boxDir); continue; }
     if (boxKind === 4 || boxKind === 5) { drawRailing3D(x, z, boxDir, boxKind === 5); continue; }
+    if (boxKind === 6) {
+      if (!tileShadowDone[z * MW + x]) {
+        tileShadowDone[z * MW + x] = 1;
+        flat(1, 'blob', x + 0.08, z + 0.14, x + 0.92, z + 0.88, 0.036, { a: 0.48 });
+      }
+      const ry = yOff || 0.36, lc = [0.30, 0.33, 0.38], lw = 0.055;
+      flat(0, sn, x + 0.08, z + 0.12, x + 0.92, z + 0.88, ry, { e: 0.04 });
+      solidBox(x + 0.10, 0, z + 0.14, x + 0.10 + lw, ry, z + 0.14 + lw, lc);
+      solidBox(x + 0.90 - lw, 0, z + 0.14, x + 0.90, ry, z + 0.14 + lw, lc);
+      solidBox(x + 0.10, 0, z + 0.86 - lw, x + 0.10 + lw, ry, z + 0.86, lc);
+      solidBox(x + 0.90 - lw, 0, z + 0.86 - lw, x + 0.90, ry, z + 0.86, lc);
+      continue;
+    }
     if (boxKind === 1 || boxKind === 2) {
       if (!tileShadowDone[z * MW + x]) {
         tileShadowDone[z * MW + x] = 1;
