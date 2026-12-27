@@ -1291,7 +1291,7 @@ const FILM = async () => {
         vurus(lt, 4.35, YDUY - 0.3, 0.85, 14.16, 0.5, [1, 0.8, 0.4]); vurus(lt, 9.55, YDUY - 0.3, 0.85, 14.16, 0.5, [1, 0.8, 0.4]);
         if (lt > 20.6) { const k = clamp((lt - 20.6) / 0.6); if (k < 1) drawItem('kabuk', lerp(26.35, 27.7, k), 0.55 + Math.sin(k * Math.PI) * 0.3 - 0.45 * k, 15.8 - 0.3 * k, k * 300); else kabuk(27.7, 15.5); }
         const ka = ss(23.8, 24.2, lt) - ss(25.4, 25.8, lt) + ss(28.4, 28.8, lt) - ss(36.6, 37.0, lt); airlock('kapi', 28, 13, ka);
-        if (lt > 28.2) { const q = glide(lt, [[28.2, 28.5, 12.4, 's'], [28.8, 28.5, 12.4, 's'], [30.0, 28.5, 14.35, 's'], [35.6, 28.5, 14.35, 's'], [36.6, 28.5, 12.4, 'n']]); person({ who: 'pal', x: q.x, z: q.z, dir: lt > 30.4 && lt < 35.4 ? 'w' : q.dir, t, shake: lt > 33.6 && lt < 35.4 ? 0.012 : 0 }); }
+        if (lt > 28.2) { const q = glide(lt, [[28.2, 28.5, 12.4, 's'], [28.8, 28.5, 12.4, 's'], [30.0, 28.5, 14.35, 's'], [35.6, 28.5, 14.35, 's'], [36.6, 28.5, 12.4, 'n']]); person({ who: 'palK', x: q.x, z: q.z, dir: lt > 30.4 && lt < 35.4 ? 'w' : q.dir, t, shake: lt > 33.6 && lt < 35.4 ? 0.012 : 0 }); }
         if (lt > 33 && lt < 35.4) for (let i = 0; i < 2; i++) { const u = ((lt - 33) * 0.8 + i * 0.5) % 1; vBB('px', 28.36 - u * 0.05, 14.45, { y: 0.98 - u * 0.5, s: 0.3, tint: [0.6, 0.85, 1.3], e: 0.4, a: 1 - u, alpha: true }); }
         tell('Ampul gitmiş.', p.x, p.z, 2.4, 4.1, lt, C.cem); tell('Ah.', p.x, p.z, 4.5, 5.7, lt, C.cem); tell('Sıcak.', p.x, p.z, 6.3, 8.0, lt, C.cem); tell('Ah.', p.x, p.z, 9.7, 10.8, lt, C.cem); tell('Hâlâ sıcak.', p.x, p.z, 11.1, 12.9, lt, C.cem);
         tell('Eldiven lazım.', p.x, p.z, 19.6, 22.0, lt, C.cem);
@@ -1494,7 +1494,7 @@ const FILM = async () => {
         const sur = (a, v, x0) => x0 + (lt - a) * v;
         [[17.0, 1.1, 18.5, 10.2, 0.9, 0], [19.4, 1.3, 18.0, 8.6, 1.5, 2], [30, 1.0, 19, 9.6, 1.1, 1], [44, 1.2, 18.5, 10.4, 0.7, 3]].forEach(([a, v, x0, z, y, ph]) => { const x = sur(a, v, x0); if (lt > a && x < 33) balik(x, z, 'e', t, { y, ph, uzay: 1 }); });
         if (lt > 19.6) person({ who: 'guv', x: 27.4 - (lt - 19.6) * 0.3, z: 9.4, dir: 's', t, y: 0.2 + Math.sin(t * 0.7) * 0.2, rot: (lt - 19.6) * 0.45, noShadow: true });
-        if (lt > 22.6) person({ who: 'pal', x: 19.6 + (lt - 22.6) * 0.32, z: 10.0, dir: 's', t, y: -0.1 + Math.sin(t * 0.8) * 0.15, rot: -(lt - 22.6) * 0.5, noShadow: true });
+        if (lt > 22.6) person({ who: 'palK', x: 19.6 + (lt - 22.6) * 0.32, z: 10.0, dir: 's', t, y: -0.1 + Math.sin(t * 0.8) * 0.15, rot: -(lt - 22.6) * 0.5, noShadow: true });
         if (lt > 21) vBB('it_pasta', 20.6 + (lt - 21) * 0.36, 10.1, { y: 0.9 + Math.sin(t * 0.9) * 0.12, s: 0.8, rot: (lt - 21) * 0.4 });
         if (lt > 34) person({ who: 'kar', x: 18.6 + (lt - 34) * 0.4, z: 8.4, dir: 's', t, y: 0.5, rot: (lt - 34) * 0.35, noShadow: true });
         [[21.6, 14.35, 0.95], [22.5, 14.2, 0.7]].forEach(([x, z, s], i) => amip('amip', x, z + 0.0, t, s * ss(20 + i * 8, 26 + i * 8, lt), i * 3));
