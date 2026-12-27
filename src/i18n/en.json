@@ -111,6 +111,12 @@
       "role": "Hero",
       "desc": "Who carried the bomb? Curator Selim meets the same face three times. In Turkish.",
       "intro": "Who carried the bomb? Curator Selim meets the same face three times. In Turkish."
+    },
+    "kahve.html": {
+      "title": "The Coffee Machine",
+      "role": "Coffee",
+      "desc": "The geneticist's cloning machine is gone. Everyone calls it a coffee machine, so all of them get dismantled. In Turkish.",
+      "intro": "The geneticist's cloning machine is gone. Everyone calls it a coffee machine, so all of them get dismantled. In Turkish."
     }
   },
   "prefixes": {

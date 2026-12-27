@@ -91,10 +91,12 @@ Kaynak kod: `code/game/objects/items.dm:21-25, 65-67`, `code/modules/mob/living/
   node tools/build_kurator.mjs
   python3 tools/extract_kahraman.py <PsychonautStationMy_dir>
   node tools/build_kahraman.mjs
+  python3 tools/extract_kahve.py <PsychonautStationMy_dir>
+  node tools/build_kahve.mjs
   # yalnızca kitap kulesi/çığı değişecekse: npm i --prefix <geçici> @dimforge/rapier3d-compat && node tools/bake_kitap.mjs <geçici>
   ```
 - Dolap/vendor/smartfridge çizen her film (`src/kurator/film.js` vb.), [src/metastation/viewer.js](src/metastation/viewer.js) içindeki **`cabMap` + skorlamalı `cabinetFace`** ve **camlı kapı `isGlass` alfa geçişi** mantığını birebir kullanmalıdır.
-- Bütün filmler (seri bölümleri + Vardiya, Küratör, Kahraman) **tek sayfa ve tek oynatıcı** kullanır: `src/joseph/page.html` + `src/joseph/player.js`. 2.5D film dosyası `FILM()` ile `{ dur, kapak, resize, render, overlay, ses }` verir, `src/film25/kopru.js` bunu oynatıcıya bağlar; film başına ayrı oynatıcı yazılmaz. Tanımlar `tools/build.mjs :: FILMS` içindedir.
+- Bütün filmler (seri bölümleri + Vardiya, Küratör, Kahraman, Kahve) **tek sayfa ve tek oynatıcı** kullanır: `src/joseph/page.html` + `src/joseph/player.js`. 2.5D film dosyası `FILM()` ile `{ dur, kapak, resize, render, overlay, ses }` verir, `src/film25/kopru.js` bunu oynatıcıya bağlar; film başına ayrı oynatıcı yazılmaz. Tanımlar `tools/build.mjs :: FILMS` içindedir.
 - Eski bir bölümden görüntü gerekiyorsa yeniden çekilmez: bölümün motoru ve sahneleri gömülüp canlı oynatılır (`tools/build.mjs :: KAPTAN`, `src/kahraman/film.js :: kayit`).
 - `PsychonautStationMy` deposu salt okunurdur; hiçbir script o klasöre yazmaz.
 - **Eşyalar 2B piksel sprite kalır (kullanıcı kararı):** Kitap gibi eşyalar 3B kutu/model olarak çizilmez; oyunun `icons/obj` diliyle 32 px = 1 karo yoğunluğunda sprite kullanılır. Fizik (`src/kurator/fizik.js`) yalnızca her kitabın **yerini ve yönünü** verir; `src/kurator/film.js :: book / pile` bunu 4 çizilmiş yön + 15° adımla sprite'a çevirir ve yıkılan her cilt ayrı ayrı görünür.

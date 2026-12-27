@@ -111,6 +111,12 @@
       "role": "Held",
       "desc": "Wer trug die Bombe? Kurator Selim begegnet dreimal demselben Gesicht. Auf Türkisch.",
       "intro": "Wer trug die Bombe? Kurator Selim begegnet dreimal demselben Gesicht. Auf Türkisch."
+    },
+    "kahve.html": {
+      "title": "Die Kaffeemaschine",
+      "role": "Kaffee",
+      "desc": "Die Klonmaschine wurde gestohlen. Alle halten sie für eine Kaffeemaschine, also werden alle zerlegt. Auf Türkisch.",
+      "intro": "Die Klonmaschine wurde gestohlen. Alle halten sie für eine Kaffeemaschine, also werden alle zerlegt. Auf Türkisch."
     }
   },
   "prefixes": {

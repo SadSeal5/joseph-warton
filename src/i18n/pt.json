@@ -111,6 +111,12 @@
       "role": "Herói",
       "desc": "Quem carregou a bomba? O curador Selim encontra o mesmo rosto três vezes. Em turco.",
       "intro": "Quem carregou a bomba? O curador Selim encontra o mesmo rosto três vezes. Em turco."
+    },
+    "kahve.html": {
+      "title": "A máquina de café",
+      "role": "Café",
+      "desc": "Roubaram a máquina de clonagem. Todos dizem que era uma máquina de café, então todas são desmontadas. Em turco.",
+      "intro": "Roubaram a máquina de clonagem. Todos dizem que era uma máquina de café, então todas são desmontadas. Em turco."
     }
   },
   "prefixes": {

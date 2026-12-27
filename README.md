@@ -65,6 +65,7 @@ node tools/build.mjs                                          # bütün bölüml
 Film çekimi, karakter/asset inşası ve harita modelleme kuralları için [AGENTS.md](AGENTS.md), [prop.md](prop.md) (`sprites/`) ve [docs/ss13_25d_principles.md](docs/ss13_25d_principles.md) belgelerine bak.
 
 Yeni film ve ses araçları:
+- [kahve.html](kahve.html) — *Kahve Makinesi*: klonlama makinesi çalınan genetikçi bütün kahve makinelerini söküyor, komedi (342 sn) (`python3 tools/extract_kahve.py <PsychonautStationMy>` + `node tools/build_kahve.mjs`)
 - [kahraman.html](kahraman.html) — *Bizi Joseph Warton Kurtardı*: Kaptan bölümünden sonra, küratör Selim gerçek kahramanı arıyor (273 sn) (`python3 tools/extract_kahraman.py <PsychonautStationMy>` + `node tools/build_kahraman.mjs`)
 - [vardiya.html](vardiya.html) — *2556, 13 Aralık — 13. Uzay İstasyonu, 11454. Vardiya* (204 sn) (`node tools/build_vardiya.mjs`)
 - [ses-test.html](ses-test.html) — Ses Dinleme ve Denetim İstasyonu (`node tools/build_ses_test.mjs`)

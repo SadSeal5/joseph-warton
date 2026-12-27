@@ -111,6 +111,12 @@
       "role": "Kahraman",
       "desc": "Bombayı kim taşıdı? Küratör Selim gerçeği ararken aynı yüze üç kez rastlar.",
       "intro": "Bombayı kim taşıdı? Küratör Selim, üç metrelik bir kahramanın peşinde aynı yüze üç kez rastlar."
+    },
+    "kahve.html": {
+      "title": "Kahve Makinesi",
+      "role": "Kahve",
+      "desc": "Genetikçinin klonlama makinesi çalındı. Herkes ona kahve makinesi diyor. O da hepsini söküyor.",
+      "intro": "Genetikçinin klonlama makinesi çalındı. Herkes ona kahve makinesi diyor. O da hepsini söküyor."
     }
   },
   "prefixes": {},

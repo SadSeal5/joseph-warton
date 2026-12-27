@@ -111,6 +111,12 @@
       "role": "Héroe",
       "desc": "¿Quién llevó la bomba? El conservador Selim se cruza tres veces con la misma cara. En turco.",
       "intro": "¿Quién llevó la bomba? El conservador Selim se cruza tres veces con la misma cara. En turco."
+    },
+    "kahve.html": {
+      "title": "La máquina de café",
+      "role": "Café",
+      "desc": "Han robado la máquina de clonar. Todos dicen que era una cafetera, así que las desmontan todas. En turco.",
+      "intro": "Han robado la máquina de clonar. Todos dicen que era una cafetera, así que las desmontan todas. En turco."
     }
   },
   "prefixes": {

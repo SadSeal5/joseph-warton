@@ -111,6 +111,12 @@
       "role": "Eroe",
       "desc": "Chi ha portato la bomba? Il curatore Selim incontra tre volte lo stesso volto. In turco.",
       "intro": "Chi ha portato la bomba? Il curatore Selim incontra tre volte lo stesso volto. In turco."
+    },
+    "kahve.html": {
+      "title": "La macchina del caffè",
+      "role": "Caffè",
+      "desc": "Hanno rubato la macchina per clonare. Tutti la chiamano macchina del caffè, così vengono smontate tutte. In turco.",
+      "intro": "Hanno rubato la macchina per clonare. Tutti la chiamano macchina del caffè, così vengono smontate tutte. In turco."
     }
   },
   "prefixes": {
