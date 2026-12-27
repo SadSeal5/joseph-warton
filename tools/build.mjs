@@ -55,7 +55,7 @@ const FILMS = {
     search: "Space Station 13 sprite'larıyla yapılmış 2.5D drift komedisi. V8 motorlu golf arabası, altmış saniyelik bir teslimat ve kargocuyu en büyük tehdit sayan bir yapay zekâ. Tarayıcıda oynar." },
   'baba.html': { page: 'joseph/page.html', ep: 'baba', gunluk: true, path: 'baba.html', image: 'onizleme-baba.png', diller: ['tr'], foot: FOOT25, js: [...HARITA, 'baba/assets', SES25, 'baba/sound', 'film25/motor', 'film25/ucleme', 'baba/film', ...OYNAT25],
     search: "Space Station 13 sprite'larıyla yapılmış kısa 2.5D film. Morgda bir sedye, bir iyilik borcu ve bir baba. Tarayıcıda oynar." },
-  // Sorgu: yönlü ışık denemesi. Ana sayfada kartı ve menüde yeri yoktur
+  // Sorgu: yönlü ışık denemesi. Yayımlanmaz: sayfası .gitignore içindedir, yalnız yerelde kurulur
   'sorgu.html': { page: 'joseph/page.html', ep: 'sorgu', gunluk: true, path: 'sorgu.html', image: 'onizleme-sorgu.png', diller: ['tr'], foot: FOOT25, js: [...HARITA, 'sorgu/assets', SES25, 'sorgu/sound', 'film25/motor', 'film25/ucleme', 'sorgu/film', ...OYNAT25],
     search: "Space Station 13 sprite'larıyla yapılmış 2.5D sorgu odası denemesi. Tarayıcıda oynar." },
   'vardiya.html': { page: 'joseph/page.html', path: 'vardiya.html', image: 'onizleme-vardiya.png', diller: ['tr'], foot: FOOT25, js: [...HARITA, 'vardiya/assets', SES25, 'vardiya/sound', 'vardiya/film', ...OYNAT25],
