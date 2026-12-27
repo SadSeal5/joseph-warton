@@ -2,6 +2,7 @@
 Kullanıcının oyundaki ekran görüntülerinden piksel piksel eşleştirildi; giysiler oyunun kendi ikonlarıdır.
 Bir çıkarıcıda:  from kadro import KADRO  ->  who('nova', KADRO['nova'])   (extract_kahve.py :: who)
 Önizleme:        python3 tools/kadro.py <PsychonautStationMy klasörü> onizleme.png   (kaynağa hiçbir şey yazmaz)"""
+import base64, io
 from extract_joseph import *
 
 _ENG = C + 'under/engineering.dmi'; _CAT = HU + 'cat_features.dmi'; _HUT = C + 'head/utility.dmi'; _FACE = HU + 'human_face.dmi'
@@ -68,6 +69,23 @@ def _bereli(d):
     if d != 'n': o.alpha_composite(tint(G(EYE, 'cold', d), '#8cf0c8'))
     o.alpha_composite(bere(d)); return o, None
 
+# Beyaz üniforması bu depoda olmayan bir giysi: önden görünüş kullanıcının ekran görüntüsünden piksel piksel alındı,
+# öbür yönler aynı parçalardan (yer boyu saç, omuzdan çapraz mor çanta, ters göz bandı, siyah bere) kurulur
+_MOR_ON = 'iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAE+ElEQVR42uWXf0zUZRzHX98vdxyK/DJUAoHuLlATUZeYpJY408lCbGlSZqZY5mZ/WMaU5ZZL7ddcbVmsllrgLxrNsZw1I00Th3jL44YLT+8ufp8Kgggdx/fu+/QH3QmthDhqaz3bs+/3+X7fz/N5P8/n836ezwP/9yINpZNerxe+d5fLBYDT6ZT+FQIGg0HodDoAhOjl4Xa76e7uprm5WfrHCERGRomxY8cQFBSEoih0dnaiqmo/TE9PD+3t7X+LhGawwJAQHYqioCgKLpeLBOcUvHg41/AJt1paWDLtDWQ0hDBSyEAZJYMiIg+WgNH5AC6XC5fLRa3pDBI9yChMmf84M5bk4MWF4FegG5keFpItho1AFtlCg8ok52TOH9rPwvEvIqNQ2fklVqsVRVEoOZmPQhdu2tEhOEGpNCwuWEaWUPEi40GHzJWKcqCHHxo+p66yCneDFafVxpod7zESLVpkdMMVA0+xSKi48aAwAhkPbt7OL2PbrgUAxCQbAbhSUU7ISQ+gQQKC8Q6awF+6IEmKF0F4KeGEFEUwQXgJjbyPrtARrMs/jdNq89d1+adpCw1iZfEWNKh00cFqFolhk+EyHhYAkdGptHpus3j3EqzVl9n3xR7Wrt5IcsoEpk+biFEfzzffVXB0xQ4ASjg34PhBAwFymCXqQ0NIiJgMwA7TNiQZwqKiuTd6PNNnzeDHl87i/MrOmMxYSp4+iE1qZ7SiUE3D9oCDcP7eTRgNsegT4yg7daF3K06Mw2a/wIpnsyl4pJAn5qRy9KyFi+Ya8ivzcNQ2YrM3cSR3xfDI0GfcYjLjqG0EYEFGWj/jK48txWIyU3bqAvrEuMCDEGDPx4XCaIj1GwWw2Ztw1DaSY9jM+PAwv3GbvcmPcdQ2YjTE8uneYhEQgeqLFr/RqtxdiILjAGzNeJ+UUD3fNvca9xVRcJyq3F1+MhaTOXAX2OxNWExmtKhIGzL5LLeYlFA91V0OZm6Y4MdZTGakDZloUbGYzP1WZMgyrDl+VOhTJ7Mz7RCjNiVQknfMb/ytU5uw2ZswGmL9RAHmRbjQjR5HTLIRp9VG4vzF0pBV4G67zs60KtJS9UQ8NJGa0EtUdzlIjR7L4eUHmflOBoeXHwSg1XObezRhGF6JJmnWOG61tOC+eS2wFXhyTrpYvvF1an6+zI3CUqTMDJ5fm83oqAgAiopKWbUqG4Cbbbew/9IEhUd48IUs2ltaeXffAYrPlEsB7YRnTp8XlY8+A8D3i9LZvGV9v/jwucDXbs3dihaJzdgCywdmS+FCJ2tFxflLgBctaj9f3y1YfdjDJA9dhuWiQ3pTjWFU3nZGIhB4MRri+5HwyawvKQ0qAi8fkCDacAcmwzzqJYEHgQctXtLnzcViMvtlNqmg0D9zi8lM+ry5aPH6q8DDR8SJIavgQ2KEhjuJZ/L9cSx+7DVsjnqKD5SShIq1+jKr1+Vg1Mdjc9TzUx/8egbOku9K4GXu5Pr7GSesV3u3ZN8z+Hdjfb8Ho7KGa4POjAc8DYsYIwCek2/yaoXpD53vzNZ6tZGLFSZ2y60Uqb19VnFDCmgf6FumJWUJgA5nHeExCXQ467DfrpIMYVOFrx0ekwCA+crX0rCchv7bUNhUoU/RoE/RcL2rjg5nHbOXpvbKdWkqHc46rnfV4cMYwqaKwRIYFNNRctSfDtiptkl3+/efuB3/BuMqNf57zNrNAAAAAElFTkSuQmCC'
+def _mor(d):
+    if d == 's': return Image.open(io.BytesIO(base64.b64decode(_MOR_ON))).convert('RGBA'), None
+    ten = '#ffe0d1'; o = wear(body(d, ten, '#161616'), d, [(JUMP, 'jumpsuit', '#d2d4da'), (FEET, 'sneakers_back', '#33264e'), (FEET, 'sneakers_front', '#5a5a60')], ten)
+    a = G(JUMP, 'jumpsuit', d).load()
+    for x in range(32):                                     # beldeki ince mor kuşak
+        if a[x, 19][3] > 200 and 11 <= x <= 20: o.putpixel((x, 19), (86, 14, 98, 255))
+    wear(o, d, [(C + 'back/backpack.dmi', 'satchel-science')])
+    if d != 'n': o.alpha_composite(G(EYE, 'eyepatch_flipped', d))
+    h = _gecisli('floorlength_bedhead', d, '#3d0068', '#d00018', 'long_fade_up'); b = new(); b.alpha_composite(tint(G('icons/obj/clothing/head/beret.dmi', 'beret_worn', d), '#2c2c2c'), (0, 1)); m = b.load()
+    for x in range(32):                                     # bere saçı bastırır: üstünden tel çıkmaz
+        ust = next((y for y in range(32) if m[x, y][3]), 6)
+        for y in range(ust): h.putpixel((x, y), (0, 0, 0, 0))
+    o.alpha_composite(h); o.alpha_composite(b); return o, None
+
 KADRO = {
     'nova': _nova,                                          # Mühendis Nova Starlight
     'mahsul': giyin('#ffe0d1', '#00ccff', [(C + 'under/medical.dmi', 'paramedic_skirt'), (FEET, 'cowboy_brown'), (_EAR, 'med_headset'), (LC, 'labcoat_paramedic'), (_BELT, 'chembag'), (_NECK, 'camera')],
@@ -79,9 +97,10 @@ KADRO = {
                   sac=('drillhairextended', '#ff9900'), kulaklar=('cat', '#ff9900')),   # Hademe Mely Canny
     'pembe': _pembe,                                        # adı henüz verilmedi: pembe saçlı, siyah etekli
     'sigara': _sakalli,                                     # adı henüz verilmedi: beyaz şapkalı, sigaralı, önlüklü
+    'mor': _mor,                                            # adı henüz verilmedi: mor-kızıl yer boyu saçlı, siyah bereli, göz bantlı, beyaz üniformalı
     'bereli': _bereli,                                      # adı henüz verilmedi: bereli, askılı, üstü çıplak
 }
-KADRO_AD = {'nova': 'Nova Starlight', 'mahsul': 'Mahsul Paşa', 'caprisun': 'Caprisun CB', 'del': 'Del Amination', 'mely': 'Mely Canny', 'pembe': '?', 'sigara': '?', 'bereli': '?'}
+KADRO_AD = {'nova': 'Nova Starlight', 'mahsul': 'Mahsul Paşa', 'caprisun': 'Caprisun CB', 'del': 'Del Amination', 'mely': 'Mely Canny', 'pembe': '?', 'sigara': '?', 'bereli': '?', 'mor': '?'}
 
 if __name__ == '__main__' and len(sys.argv) > 2:
     from PIL import ImageDraw
