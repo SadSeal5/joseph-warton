@@ -1,5 +1,6 @@
 """Dedektif Warton dosyaları (Fener, Perde): iki filmin ortak sprite ve ses paketi. Ortak olanları Kahraman, Greenshift ve üçleme paketlerinden seçer, gerisini oyundan alır; src/dava/assets.js yazar.
 Kullanım (önce extract_kahraman.py, extract_tur.py, extract_greenshift.py): python3 tools/extract_dava.py <PsychonautStationMy klasörü> [onizleme.png]   (kaynağa hiçbir şey yazmaz)"""
+from PIL import ImageDraw
 from extract_kaptan import *
 
 OUT.clear()
@@ -38,6 +39,18 @@ for n, s in (('cam0', 'large'), ('cam1', 'medium'), ('cam2', 'small')): put(n, G
 put('sandD', G('icons/obj/chairs.dmi', 'wooden_chair_toppled'), None); trim('sandD'); put('kahve', G('icons/obj/drinks/coffee.dmi', 'coffee_full'), None); trim('kahve')
 # Camın arkasındaki gölge oyuncusu: Galen'in sırt çantasız, sigarasız hâli
 for d in 'ew': put(f'gol_{d}0', dress([(C + 'under/suits.dmi', 'waiter'), (FEET, 'laceups'), (LC, 'labcoat')], [(HAT, 'mimesoft')], skin='#f5d6be')(d)[0])
+# Gölge oyunu pozları: kollar ve eller piksel piksel eklenir; gol_bas öne eğilmiş, iki eli üst üste göğse basar; gol_cek geri çekilirken uzanır; guv_tut kavrar
+def poz(kaynak, egim, bel, kol, eller):                     # egim: satır başına öne kayma, bel: eğilmenin başladığı satır; kol: [(x, y), …] eklem noktaları
+    s = OUT[kaynak][0]; m = Image.new('RGBA', (48, 32))
+    for y in range(32): m.alpha_composite(s.crop((0, y, 32, y + 1)), (8 + round(max(0, bel - y) * egim), y))
+    d = ImageDraw.Draw(m)
+    for (x0, y0), (x1, y1) in zip(kol, kol[1:]):
+        for w, c in ((4, (150, 156, 170, 255)), (2, (226, 230, 238, 255))): d.line((x0, y0, x1, y1), fill=c, width=w)
+    for x, y in eller: d.point((x, y), fill=(245, 214, 190, 255))
+    return m
+put('gol_bas', poz('gol_e0', .5, 21, [(30, 13), (34, 18), (36, 23)], [(x, y) for y, r in ((23, (34, 39)), (24, (34, 41)), (25, (35, 42))) for x in range(*r)]))
+put('gol_cek', poz('gol_e0', .2, 22, [(26, 14), (31, 14), (36, 12)], [(37, 10), (38, 10), (37, 11), (38, 11), (39, 11), (37, 12), (38, 12), (39, 12), (40, 12), (37, 13), (38, 13), (39, 14), (40, 9), (39, 10)]))
+put('guv_tut', poz('guv_e0', .18, 22, [(26, 14), (31, 15), (36, 14)], [(x, y) for y in range(12, 17) for x in range(37, 40)] + [(40, 12), (40, 16)]))
 # Atkı: oyunun kırmızı atkısının renkleri. atkiG iki el arasında gerili, atki yerde duran eşya
 OUT['atki'] = OUT.pop('scarf8'); print('atkı renkleri', sorted(OUT['atki'][0].getcolors(), reverse=True)[:6])
 g = Image.new('RGBA', (22, 4))

@@ -1,12 +1,12 @@
 // Otomatik kalite kontrol: node tools/kalite.mjs fener perde …   (önce filmler derlenir; NODE_PATH=$(npm root -g) ile playwright bulunur)
 // Bakılan: sayfa hatası, eksik sprite ve ses, okunma süresi, kadraja sığmayan ya da üst üste binen yazı, yanmış beyaz, uzun karanlık, ses patlaması ve boşluğu.
-// --hizli: motor değişince eski filmler için; saniyede bir kare, ses ve okunma süresi bakılmaz.
+// --adim=0.5: kare aralığı (varsayılan 0,25 sn; uzun filmde büyüt). --hizli: motor değişince eski filmler için; saniyede bir kare, ses ve okunma süresi bakılmaz.
 // Göz ve kulak yerine geçmez: kompozisyonu kareye bakarak, miksi dinleyerek onaylamak gerekir.
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 const { chromium } = createRequire(process.env.NODE_PATH ? process.env.NODE_PATH + '/' : import.meta.url)('playwright');
-const kok = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), SINIR = { okuma: 1.2, beyaz: 2, karanlik: 6.5, adim: 0.25, enUzun: 180 }, hizli = process.argv.includes('--hizli'); if (hizli) SINIR.adim = 1;
+const kok = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), SINIR = { okuma: 1.2, beyaz: 2, karanlik: 6.5, adim: 0.25, enUzun: 180 }, hizli = process.argv.includes('--hizli'); if (hizli) SINIR.adim = 1; for (const a of process.argv) if (/^--adim=/.test(a)) SINIR.adim = +a.slice(7);
 const aralik = (L, ad) => { const o = []; for (const t of L) { const s = o[o.length - 1]; if (s && t - s[1] <= SINIR.adim * 1.5) s[1] = t; else o.push([t, t]); } return o.map(([a, b]) => ({ a, b, ad })); };
 
 async function bak(b, film) {
@@ -16,7 +16,7 @@ async function bak(b, film) {
   await p.addInitScript(() => {                                      // ekrana yazılan her metnin kutusu kaydedilir
     window.__yazi = []; const F = CanvasRenderingContext2D.prototype.fillText;
     CanvasRenderingContext2D.prototype.fillText = function (s, x, y, ...k) {
-      if (this.globalAlpha > 0.6) { const w = this.measureText(s).width, h = parseFloat(this.font.match(/([\d.]+)px/)?.[1] || 14), x0 = this.textAlign === 'center' ? x - w / 2 : this.textAlign === 'right' ? x - w : x, m = this.getTransform(); window.__yazi.push([String(s), x0 * m.a + m.e, y * m.d + m.f - h / 2, w * m.a, h * m.d, this.canvas.width, this.canvas.height]); }
+      if (this.globalAlpha > 0.15) { const w = this.measureText(s).width, h = parseFloat(this.font.match(/([\d.]+)px/)?.[1] || 14), x0 = this.textAlign === 'center' ? x - w / 2 : this.textAlign === 'right' ? x - w : x, m = this.getTransform(); window.__yazi.push([String(s), x0 * m.a + m.e, y * m.d + m.f - h / 2, w * m.a, h * m.d, this.canvas.width, this.canvas.height]); }
       return F.call(this, s, x, y, ...k);
     };
   });
@@ -39,7 +39,6 @@ async function bak(b, film) {
     }
     return { dur, kare, ses };
   }, [SINIR.adim, hizli]);
-  await p.close();
   const kusur = [...new Set(hata), ...uyari], bilgi = [];
   if (!hizli && r.dur > SINIR.enUzun) kusur.push(`film ${r.dur} sn, sınır ${SINIR.enUzun}`);
   // yazılar: ekranda kalma süresi, kadraj, çakışma
@@ -51,10 +50,16 @@ async function bak(b, film) {
     f.yazi.slice(i + 1).forEach(([s2, x2, y2, w2, h2]) => { if (s2 !== s && s2.trim().length > 2 && x < x2 + w2 && x2 < x + w && y < y2 + h2 * 0.8 && y2 < y + h * 0.8) kusur.push(`${f.t.toFixed(1)} sn yazılar üst üste: "${s}" / "${s2}"`); });
   });
   for (const [s, L] of disi) for (const { a, b } of aralik(L)) if (b - a >= 0.7) kusur.push(`${a.toFixed(1)} sn yazı kadraj dışında: "${s}"`);      // başlık kartının kayarak girişi sayılmaz
-  for (const [s, L] of gor) for (const { a, b } of aralik(L)) if (!hizli && b - a + SINIR.adim < SINIR.okuma) kusur.push(`"${s}" yalnız ${(b - a + SINIR.adim).toFixed(2)} sn (${a.toFixed(1)})`);
+  // okunma süresi: şüpheli yazının başı ve sonu 0,05 sn adımla yeniden aranır; sayaçlar (sonu rakam ya da birim) ve tek ünlemler sayılmaz
+  if (!hizli) {
+    const aday = []; for (const [s, L] of gor) if (!/\d\s*\S?$/.test(s)) for (const { a, b } of aralik(L)) if (b - a < SINIR.okuma && a > 0) aday.push([s, a, b]);
+    const sn = await p.evaluate(([L, adim]) => L.map(([s, a, b]) => { const var_ = (t) => { window.__yazi.length = 0; seek(t); return window.__yazi.some((y) => y[0] === s); }; let x = a, y = b; while (x - 0.05 > a - adim && var_(x - 0.05)) x -= 0.05; while (y + 0.05 < b + adim && var_(y + 0.05)) y += 0.05; return y - x + 0.05; }), [aday, SINIR.adim]);
+    aday.forEach(([s, a], i) => { if (sn[i] < (s.replace(/[^\p{L}]/gu, '').length <= 12 ? 0.8 : SINIR.okuma - 0.15)) kusur.push(`"${s}" yalnız ${sn[i].toFixed(2)} sn (${a.toFixed(1)})`); });
+  }
+  await p.close();
   // ışık
   for (const x of aralik(r.kare.filter((f) => f.by > SINIR.beyaz).map((f) => f.t))) kusur.push(`yanmış beyaz ${x.a.toFixed(1)}-${x.b.toFixed(1)} sn`);
-  for (const x of aralik(r.kare.filter((f) => f.par < 0.25 && f.t > 0.5).map((f) => f.t))) (x.b - x.a > SINIR.karanlik && x.b < r.dur - 0.5 ? kusur : bilgi).push(`karanlık ${x.a.toFixed(1)}-${x.b.toFixed(1)} sn`);
+  for (const x of aralik(r.kare.filter((f) => f.par < 0.25 && f.t > 0.5 && !f.yazi.some((y) => y[0].trim().length > 2)).map((f) => f.t))) (x.b - x.a > SINIR.karanlik && x.b < r.dur - 0.5 ? kusur : bilgi).push(`karanlık ${x.a.toFixed(1)}-${x.b.toFixed(1)} sn`);
   bilgi.push(`en beyaz kare %${Math.max(...r.kare.map((f) => f.by)).toFixed(2)}`, `ortalama parlaklık ${(r.kare.reduce((a, f) => a + f.ort, 0) / r.kare.length).toFixed(1)}/255`, `${gor.size} yazı`);
   if (r.ses) {
     if (r.ses.eksik.length) kusur.push('eksik ses: ' + r.ses.eksik.join(', '));

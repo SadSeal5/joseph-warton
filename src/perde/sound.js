@@ -10,7 +10,7 @@ const PR_SES = ({ calgi }) => ({
     add(38.1, 'fenerS', .7); add(39.6, 'camK', .3, .8); steps(41.4, 42.4, .5, .22); add(43.2, 'teker', .5, .7); add(44.6, 'teker', .45, .68); add(45.9, 'click', .5, .7); add(46.4, 'salter', .7, .95); add(46.5, 'flicker', .5);
     // gerçek (50): her basışta kalp
     for (let t = 50.1; t < 57.4; t += R / .86) { add(t, 'kalpS', .75, .95); add(t + .1, 'kumas', .16, .7); }
-    add(54.6, 'gasp', .3, .7); steps(55.8, 57.4, .3, .4); add(57.7, 'hisirti', .7, .9); add(58, 'kumas', .7, .9); add(58.2, 'kalpS', .5, .8); add(59.1, 'kalpS', .3, .7); add(61.35, 'fall', .3, 1.2); add(61.45, 'duz', .16, .8);
+    add(54.6, 'gasp', .3, .7); steps(55.8, 57.4, .3, .4); add(57.7, 'hisirti', .7, .9); add(58, 'kumas', .7, .9); add(58.2, 'kalpS', .5, .8); add(59.1, 'kalpS', .3, .7); for (const [t, g] of [[54.3, .14], [55.4, .18], [56.4, .2], [59.1, .24], [59.6, .2], [60.1, .14], [60.6, .08]]) add(t, 'hisirti', g, 1.5);      // titreyen sedye
     add(69.4, 'ic', .2, .9); add(75, 'bip', .35, .7); add(81.4, 'salter', .75, .85);
   },
   score: (I) => {

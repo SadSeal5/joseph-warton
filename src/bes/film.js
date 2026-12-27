@@ -29,7 +29,7 @@ const FILM = async () => {
     const kir = u > PATLA; masada('it_pasta', 104.35, 82.45, 0.78, { e: 0.25 });
     person({ who: kir ? 'palK' : 'pal', x: 103.5, z: 81.35, dir: 's', t, item: u < PATLA + 0.4 ? 'sos' : 'bicak', ang: u < PATLA + 0.4 ? -150 * ss(1.2, 1.8, u) : 8, lift: 0.22, shake: u > 2.0 && u < PATLA + 1.2 ? 0.02 : 0 });
     burst(u, PATLA, 103.3, 0.95, 81.6, 60, SOS, { v: 4.2, up: 2.6, size: 0.7, life: 1.2 }); R.punch = Math.max(R.punch, hit(u, PATLA, 5) * 0.08);
-    if (kir) { const k = ss(PATLA, PATLA + 0.2, u); [[-0.9, 0.35, 0.6], [0.5, 0.62, 0.45], [1.7, 0.2, 0.36], [-0.2, 0.75, 0.3]].forEach(([a, b, r]) => vFlat('leke0', 103.4 + a - r * k, 82.0 + b * 0.6 - r * 0.45 * k, 103.4 + a + r * k, 82.0 + b * 0.6 + r * 0.45 * k, 0.6, { alpha: true, a: 0.9, tint: [0.75, 0.1, 0.12] })); }
+    if (kir) { const k = ss(PATLA, PATLA + 0.2, u); [[103.5, 82.32, 0.36, 0.504], [103.8, 82.74, 0.28, 0.507], [102.25, 82.35, 0.55, 0.034], [105.6, 82.15, 0.42, 0.034]].forEach(([x, z, r, y]) => vFlat('leke0', x - r * k, z - r * 0.7 * k, x + r * k, z + r * 0.7 * k, y, { alpha: true, a: 0.95, tint: [1, 0.8, 0.85] })); }   // ikisi masada, ikisi yerde
     tell('AAAH!', 103.5, 81.35, PATLA + 0.2, PATLA + 1.5, u, C.pal, 1.55);
   };
   // --- 08.03 KORİDOR: torba (sağdan sola)
@@ -106,7 +106,7 @@ const FILM = async () => {
         R.tint = [0.78, 1.02, 0.98]; const dk = lt < 5.2 ? 0 : lt < 9.8 ? 1 : lt < 14.6 ? 0 : lt < 18.4 ? 3 : lt < 22.2 ? 4 : 5; saat(dk); hud('TEHDİT  %' + [2, 31, 64, 78, 0, 0][[0, 5.2, 9.8, 14.6, 18.4, 22.2].findLastIndex((a) => lt >= a)], lt >= 18.4 ? '#7fe07f' : lt > 5.2 ? '#ff5a50' : '#7fe07f');
         if (lt < 5.2) { esya(`ai${Math.floor(t * 5) % 5}`, 77.4, 71.4, 1.15, { e: 0.5, y: 0.1 }); person({ who: 'kpt', x: 79.5, z: 72.55, dir: lt > 1 ? 'w' : 's', t }); tell('Bugün herkes benden kaçıyor.', 79.5, 72.55, 0.7, 2.8, lt, C.kpt); }
         else if (lt < 9.8) bar(lt - 5.2 + 1.6, t, R);
-        else if (lt < 14.6) doktor(lt - 9.8 + 7.8, t);
+        else if (lt < 14.6) doktor(Math.min(12.45, lt - 9.8 + 7.8), t);   // sonraki replik kesimden hemen önce parlamasın
         else if (lt < 18.4) { person({ who: 'guv', x: 74, z: 93.35, dir: 'e', t, item: 'defter', ang: 4 }); torba(lt - 14.6 + 1.4, t); }
         else if (lt < 22.2) { R.amb = [0.12, 0.14, 0.2]; davetliler(t, { dir: 's' }); pal(1, { x: 25.1, z: 13.3, dir: 's' }, t, { item: 'bicak', ang: 6 }); masa(); DAVET.concat([['palK', 25.1, 13.3]]).forEach(([who, x, z], i) => { if (Math.sin(t * 1.7 + i * 2.3) > -0.93) gozler(who, x, z); }); }
         else kapiOnu(lt - 22.2 + 4.4, t, R, 0);

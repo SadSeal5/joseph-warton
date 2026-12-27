@@ -154,6 +154,7 @@ for k, (w, h, sd) in enumerate(((4, 3, 2), (3, 2, 5), (5, 3, 9), (2, 2, 4))):
             f = G(FI, 'fire', 's', (i * max(1, nf // 4) + j) % nf); f = f.crop(f.getbbox()); a.alpha_composite(f, (x, max(0, y + 16 - f.height)))
         put(f'yangin{k}_{i}', a, a.getchannel('A'))
 DB = O + 'debris.dmi'; [koy(f'kirik{i}', DB, s) for i, s in enumerate(('medium', 'small', 'large', 'rubble'))]
+koy('leke0', 'icons/effects/tomatodecal.dmi', 'tomato_floor1')   # Aynı Beş Dakika: masaya sıçrayan çilek sosu
 FXD = 'icons/effects/effects.dmi'
 for st, n in (('sparks', 8), ('splash', n_frames(FXD, 'splash')), ('smoke', 4), ('punch', n_frames(FXD, 'punch')), ('slash', n_frames(FXD, 'slash'))):
     for i in range(n): im = G(FXD, st, 's', i); put(f'fx_{st}{i}', im, im.getchannel('A').point(lambda a: int(a * .8)) if st != 'smoke' else None)
