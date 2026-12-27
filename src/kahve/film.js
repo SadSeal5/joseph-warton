@@ -64,6 +64,7 @@ const FILM = async () => {
     uniform sampler2D uT, uG, uLM;
     uniform vec2 uAtlasSize, uMapSize;
     uniform vec3 uAmb, uTint;
+    uniform float uKis;
     uniform int uMode;
     void main(){
       vec2 px = vUV, seam = floor(px + .5), w = max(fwidth(px), 1e-4);
@@ -81,7 +82,7 @@ const FILM = async () => {
       L = L / (1.0 + max(max(L.r, L.g), L.b) * 0.22);
       L *= uTint;
       vec3 c = alb * (L + vE);
-      c = mix(c, alb * 1.22, g);
+      c = mix(c, alb * 1.22, g) * uKis;
       if (uMode == 1) { o = vec4(c, t.a * vC.a); return; }
       o = vec4(c, g * .82);
     }`);
@@ -108,8 +109,8 @@ const FILM = async () => {
     void main(){ if(uFirst==1){ vec4 s=vec4(0.); for(int y=0;y<2;y++)for(int x=0;x<2;x++){ vec4 t=texture(uT,v+(vec2(x,y)-.5)*uD); s.rgb+=t.rgb*t.a+max(t.rgb-.96,0.)*.5; } o=s*.25; return; }
       vec4 c=texture(uT,v)*.227; float w[4]=float[](.194,.121,.054,.016);
       for(int i=1;i<5;i++) c+=(texture(uT,v+uD*float(i))+texture(uT,v-uD*float(i)))*w[i-1]; o=c; }`);
-  const comp = prog(FSV, `in vec2 v; out vec4 o; uniform sampler2D uT, uB, uB2; uniform float uFade, uFlash, uRedAlarm;
-    void main(){ vec3 c=texture(uT,v).rgb + texture(uB,v).rgb*.72 + texture(uB2,v).rgb*.58;
+  const comp = prog(FSV, `in vec2 v; out vec4 o; uniform sampler2D uT, uB, uB2; uniform float uFade, uFlash, uRedAlarm, uHale;
+    void main(){ vec3 c=texture(uT,v).rgb + (texture(uB,v).rgb*.72 + texture(uB2,v).rgb*.58)*uHale;
       vec2 q=v-.5; float vig = 1.-dot(q,q)*(.44 + uRedAlarm*.25);
       c *= vig; c += vec3(uFlash*.36); c = mix(c, c + vec3(.32,.02,.03), uRedAlarm*.65);
       c *= uFade; o=vec4(c,1.); }`);
@@ -493,6 +494,8 @@ const FILM = async () => {
 
   return { statOp: makeVao(opArr), statAl: makeVao(alArr), tLM };
   }
+  // Pozlama [kis: genel parlaklık, hale: ışık taşması]: aydınlık setler beyazlamasın
+  Object.entries({ liman: [0.8, 0.42], koridor: [0.78, 0.45], bar: [0.78, 0.42], kopru: [0.84, 0.45], oda: [1, 0.6], odaKesit: [1, 0.6], odaIc: [1, 0.6], gen: [0.76, 0.42], amel: [0.82, 0.45] }).forEach(([k, [kis, hale]]) => Object.assign(SETS[k], { kis, hale }));
   const STAGES = Object.fromEntries(Object.entries(SETS).map(([id, set]) => [id, buildStage(set)]));
   const dynGeo = () => {
     const vao = gl.createVertexArray(), vbo = gl.createBuffer();
@@ -983,7 +986,7 @@ const FILM = async () => {
     cam.tx += Math.sin(t * 29) * shake; cam.ty += Math.cos(t * 33) * shake * 0.6;
     const ct = Math.cos(cam.tilt) * cam.dist;
     cam.x = cam.tx + Math.sin(cam.yaw) * ct; cam.y = cam.ty + Math.sin(cam.tilt) * cam.dist; cam.z = cam.tz + Math.cos(cam.yaw) * ct;
-    return { cam, stage: STAGES[sh[1]], amb: R.amb, tint: R.tint, flash: R.flash, fade, redAlarm: R.red, lavaBg: R.lava, vOpCount: vOp.length / F, vBkCount: vBk.length / F, vAlCount: vAl.length / F };
+    return { cam, stage: STAGES[sh[1]], amb: R.amb, tint: R.tint, kis: SETS[sh[1]].kis ?? 1, hale: SETS[sh[1]].hale ?? 1, flash: R.flash, fade, redAlarm: R.red, lavaBg: R.lava, vOpCount: vOp.length / F, vBkCount: vBk.length / F, vAlCount: vAl.length / F };
   }
 
   // --- Overlay (AGENTS.md Kural 7: konuşma yazılarında ASLA arka plan kutusu yok!) ---
@@ -1104,7 +1107,7 @@ const FILM = async () => {
     gl.uniform3fv(u.uCamRight, look.right);
     gl.uniform2f(u.uMapSize, MW, MH);
     gl.uniform3fv(u.uAmb, S.amb);
-    gl.uniform3fv(u.uTint, S.tint);
+    gl.uniform3fv(u.uTint, S.tint); gl.uniform1f(u.uKis, S.kis);
     bind(u.uLM, tLM, 2);
 
     // 1) Opak geçiş
@@ -1139,7 +1142,7 @@ const FILM = async () => {
     const pass = (s, d, dx, dy, first) => fs(blur, d.f, d.w, d.h, (q) => { bind(q.uT, s.t, 0); gl.uniform2f(q.uD, dx, dy); gl.uniform1i(q.uFirst, first ? 1 : 0); });
     pass(T.main, T.a, 2 / W, 2 / H, true); pass(T.a, T.b, 1 / T.a.w, 0); pass(T.b, T.a, 0, 1 / T.a.h);
     pass(T.a, T.c, 1 / T.a.w, 0); pass(T.c, T.d, 1 / T.c.w, 0); pass(T.d, T.c, 0, 1 / T.c.h);
-    fs(comp, null, W, H, (q) => { bind(q.uT, T.main.t, 0); bind(q.uB, T.a.t, 1); bind(q.uB2, T.c.t, 2); gl.uniform1f(q.uFade, S.fade); gl.uniform1f(q.uFlash, S.flash); gl.uniform1f(q.uRedAlarm, S.redAlarm); });
+    fs(comp, null, W, H, (q) => { bind(q.uT, T.main.t, 0); bind(q.uB, T.a.t, 1); bind(q.uB2, T.c.t, 2); gl.uniform1f(q.uFade, S.fade); gl.uniform1f(q.uHale, S.hale); gl.uniform1f(q.uFlash, S.flash); gl.uniform1f(q.uRedAlarm, S.redAlarm); });
 
   }
 
