@@ -135,6 +135,12 @@
       "role": "Mekik",
       "desc": "Bir muz kabuğu, bir kova, bir tank ve bir fincan kahve. Mekiği kimin çağırdığını yalnız sen biliyorsun.",
       "intro": "Bir muz kabuğu, bir kova, bir tank ve bir fincan kahve. Mekiği kimin çağırdığını yalnız sen biliyorsun."
+    },
+    "greenshift.html": {
+      "title": "Greenshift",
+      "role": "Greenshift",
+      "desc": "Bilinen tehdit yok. Güvenlik koşmayı, kornayı ve alet çantasını yasaklıyor. Barda altı kişi bardağına bakıyor. Saat hâlâ 14.02.",
+      "intro": "Bilinen tehdit yok. Güvenlik koşmayı, kornayı ve alet çantasını yasaklıyor. Barda altı kişi bardağına bakıyor. Saat hâlâ 14.02."
     }
   },
   "prefixes": {},
