@@ -370,6 +370,10 @@ for key, f, st in [
     im = G(f, st)
     put(key, im, glowing(im, 110, 200) if 'cult' in key else None)
 
+clip = G(O + 'service/bureaucracy.dmi', 'clipboard').copy()
+for st in ('paper', 'paper_words', 'clipboard_over'):
+    clip.alpha_composite(G(O + 'service/bureaucracy.dmi', st))
+put('it_clip', clip)
 CAN = O + 'pipes_n_cables/canisters.dmi'
 can = tint(G(CAN, 'multi_shader'), '#58c8f0')
 for st in ('double_stripe_shader', 'outline'):

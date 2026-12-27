@@ -562,7 +562,7 @@
       return;
     }
     pushTo(alphaPass ? vAl : vOp, VPOS, n, [[x, y + dy1, z], [x, y + dy1, z], [x, y + dy0, z], [x, y + dy0, z]], {
-      tint: o.tint || ONE, a: o.a ?? 1, e: o.e ?? 0.14, bill: [dx0, dx1, dx1, dx0, 1.0],
+      tint: o.tint || ONE, a: o.a ?? 1, e: o.e ?? 0.14, flip: o.flip, bill: [dx0, dx1, dx1, dx0, 1.0],
     });
   };
   const vFlat = (n, x0, z0, x1, z1, y, o = {}) => pushTo(o.alpha ? vAl : vOp, VPOS, n, [[x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1]], { n: UP, ...o });
@@ -622,14 +622,15 @@
     cmo: '#7cf5e8', alien: '#a6ff8a', clown: '#ff7ce0', ai: '#ff4b4b',
   };
 
-  // --- Eldeki gerçek eşya ikonları (icons/obj): tutuş pikseli g, sapın ucundan başa giden açı ax (0 = yukarı, saat yönü +) ---
+  // --- Eldeki gerçek eşya ikonları (icons/obj): tutuş pikseli g, sapın ucundan başa giden açı ax (0 = yukarı, saat yönü +),
+  // fl: ikonda keskin ağız sırt tarafında; sapın ekseninde aynala ki ağız hep rakibe (öne) baksın ---
   const ITEMS = {
-    hatchet: { n: 'it_hatchet', g: [23, 21], ax: -58, s: 0.95 },
-    knife: { n: 'it_knife', g: [15, 26], ax: 0, s: 0.72 },
+    hatchet: { n: 'it_hatchet', fl: 1, g: [23, 21], ax: -58, s: 0.95 },
+    knife: { n: 'it_knife', fl: 1, g: [15, 26], ax: 0, s: 0.72 },
     bottle: { n: 'it_bottle', g: [15, 9], ax: 180, s: 0.8 },
-    wrench: { n: 'it_wrench', g: [23, 25], ax: -37, s: 0.72 },
+    wrench: { n: 'it_wrench', fl: 1, g: [23, 25], ax: -37, s: 0.72 },
     pickaxe: { n: 'it_pickaxe', g: [8, 25], ax: 41, s: 0.95 },
-    cultblade: { n: 'it_cultblade', g: [5, 26], ax: 43, s: 1.15, e: 0.35 },
+    cultblade: { n: 'it_cultblade', fl: 1, g: [5, 26], ax: 43, s: 1.15, e: 0.35 },
     sabre: { n: 'it_sabre', g: [8, 25], ax: 43, s: 1.0 },
     stool: { n: 'it_stool', g: [16, 16], ax: 0, s: 1.0 },
     ext: { n: 'it_ext', g: [16, 14], ax: 0, s: 0.8 },
@@ -642,20 +643,22 @@
   // Eşyayı tutuş noktasından döndürerek çizer. ang: ucun açısı (0 = yukarı, + öne), m: 1 sağa, -1 sola bakış (aynalı)
   function drawItem(id, x, y, z, ang, m = 1, o = {}) {
     const it = ITEMS[id], s = VPOS[it.n]; if (!s) return;
-    const th = (ang - it.ax) * Math.PI / 180, c = Math.cos(th), sn = Math.sin(th), k = it.s * (o.s || 1) / 32;
-    const pts = [[0, 0], [s[2], 0], [s[2], s[3]], [0, s[3]]].map(([px, py]) => {
+    const r = Math.PI / 180, ca = Math.cos(it.ax * r), sa = Math.sin(it.ax * r), c = Math.cos(ang * r), sn = Math.sin(ang * r), k = it.s * (o.s || 1) / 32;
+    const y0 = o.cut || 0;                                                     // cut: ucun gömülü (çizilmeyen) piksel satırları
+    const pts = [[0, y0], [s[2], y0], [s[2], s[3]], [0, s[3]]].map(([px, py]) => {
       const dx = (px - it.g[0]) * k, dy = (py - it.g[1]) * k;
-      return [(dx * c - dy * sn) * m + (o.dx || 0), -(dx * sn + dy * c) * YS];
+      const lx = (dx * ca + dy * sa) * (it.fl ? -1 : 1), ly = -dx * sa + dy * ca; // sap dik, ağız öne
+      return [(lx * c - ly * sn) * m + (o.dx || 0), -(lx * sn + ly * c) * YS];
     });
     const a = o.a ?? 1;
-    pushTo(a < 0.99 ? vAl : vOp, VPOS, it.n, pts.map((p) => [x, y + p[1], z]), { a, e: o.e ?? it.e ?? 0.2, tint: o.tint, bill: [...pts.map((p) => p[0]), 1.0] });
+    pushTo(a < 0.99 ? vAl : vOp, VPOS, it.n, pts.map((p) => [x, y + p[1], z]), { crop: [0, y0, s[2], s[3]], a, e: o.e ?? it.e ?? 0.2, tint: o.tint, bill: [...pts.map((p) => p[0]), 1.0] });
   }
   // Oyunun kare kare efekti: t0'dan başlar, biter
   const FXN = { slash: 6, smash: 3, punch: 5, kick: 4, sparks: 8, electricity: 8, explosion: 9, impact_laser: 4, shield_flash: 8, bloodsparkles: 6 };
   function fx(n, lt, t0, x, y, z, o = {}) {
     const fr = Math.floor((lt - t0) * (o.fps || 16)); if (lt < t0 || (!o.loop && fr >= FXN[n])) return;
     const s = o.s || 1.1;
-    vBB(`fx_${n}${fr % FXN[n]}`, x, z + 0.12, { y: y - s * YS / 2, s, e: o.e ?? 0.8, a: o.a ?? 0.96, alpha: true, tint: o.tint, rot: o.rot || 0 });
+    vBB(`fx_${n}${fr % FXN[n]}`, x, z + 0.12, { y: y - s * YS / 2, s, e: o.e ?? 0.8, a: o.a ?? 0.96, alpha: true, tint: o.tint, rot: o.rot || 0, flip: o.flip });
   }
   // İki nokta arasında ışın (yıldırım, lazer, sıvı): ekran düzleminde w kalınlığında şerit
   function beam(n, ax, ay, az, bx, by, bz, w, o = {}) {
@@ -715,8 +718,8 @@
       const hx = mv.block ? (A.x + A.m * reach + D.x) / 2 : D.x, hy = mv.block ? 0.85 : 0.72, z = Math.max(A.z, D.z), p = Math.exp(-Math.max(0, q) * 8);
       if (mv.miss) return;
       R.shake += 0.075 * p * (mv.big ? 1.8 : 1); R.punch += 0.055 * p * (mv.big ? 1.9 : 1);
-      if (mv.block) { fx('sparks', lt, mv.t, hx, hy, z, { s: 1.3 }); fx('shield_flash', lt, mv.t, hx, hy, z, { s: 1.0, a: 0.7 }); burst(lt, mv.t, hx, hy, z, 16, SPARK, { v: 3.6, seed: i, e: 1.2, size: 0.3, life: 0.6 }); vGlow(hx, hy, z + 0.14, 0.9, [1, 0.8, 0.4], 0.5 * p); return; }
-      fx(K.fx, lt, mv.t, hx, hy, z, { s: K.a ? 1.15 : mv.big ? 1.6 : 1.25, a: K.a, fps: 18 });
+      if (mv.block) { fx('sparks', lt, mv.t, hx, hy, z, { s: 1.3 }); fx('shield_flash', lt, mv.t, hx, hy, z, { s: 1.0, a: 0.7, flip: A.m < 0 }); burst(lt, mv.t, hx, hy, z, 16, SPARK, { v: 3.6, seed: i, e: 1.2, size: 0.3, life: 0.6 }); vGlow(hx, hy, z + 0.14, 0.9, [1, 0.8, 0.4], 0.5 * p); return; }
+      fx(K.fx, lt, mv.t, hx, hy, z, { s: K.a ? 1.15 : mv.big ? 1.6 : 1.25, a: K.a, fps: 18, flip: A.m < 0 });
       if (mv.sparks) { fx('sparks', lt, mv.t, hx, hy, z, { s: 1.4 }); burst(lt, mv.t, hx, hy, z, 22, SPARK, { v: 3.8, dir: A.m * 0.5, seed: i, e: 1.2, size: 0.32 }); }
       else if (K.blood) { burst(lt, mv.t, hx, hy, z, mv.big ? 30 : 18, BLOOD, { dir: A.m * 0.7, v: 2.8, seed: i }); stain('bl_' + (i % 2 ? 'floor3' : 'floor1'), lt, mv.t + 0.35, hx + A.m * (0.35 + hash(i) * 0.4), z + 0.15 + hash(i, 2) * 0.3, 0.42); }
       else burst(lt, mv.t, hx, hy + 0.1, z, 9, [[1, 1, 0.9]], { v: 3.2, seed: i, e: 1, size: 0.26, life: 0.35, g: 1 });
@@ -732,7 +735,7 @@
     const tint = p.white ? [1.75, 1.6, 1.5] : p.tint;
     vBB(`${who}_${dir}0`, x + sh, z, { y: y0, s: sc, rot: p.rot || (p.lean ? -p.lean * m : 0), e: p.white ? 0.5 : p.e ?? 0.18, tint });
     if (!item || p.rot) return;
-    const hx = side ? m * (0.15 + (p.thrust || 0)) : dir === 's' ? -0.27 : 0.27, hy = y0 + 0.5 + (p.lift || 0), hz = z + (dir === 'n' ? -0.02 : 0.035), ang = p.ang ?? 28, hm = side ? m : dir === 's' ? -1 : 1;
+    const hx = side ? m * (0.15 + (p.thrust || 0)) : dir === 's' ? -0.27 - (p.thrust || 0) : 0.27, hy = y0 + 0.5 + (p.lift || 0), hz = z + (dir === 'n' ? -0.02 : 0.035), ang = p.ang ?? 28, hm = side ? m : dir === 's' ? -1 : 1;
     if (p.trail) for (let i = 4; i > 0; i--) drawItem(item, x + sh, hy, hz - 0.004 * i, lerp(p.trail.from, ang, 1 - i * 0.16), hm, { dx: hx, a: 0.34 - i * 0.06, e: 0.7 });
     drawItem(item, x + sh, hy, hz, ang, hm, { dx: hx, tint: p.itint, e: p.ie });
   }
@@ -805,67 +808,67 @@
     // 2 — MUTFAK
     { id: 'mutfak', dur: 19.4, card: ['MUTFAK', 'SON ÜÇ DOMATES'], cut: 1, shots: [
       [0, 'mutfak', [[0, 110.6, 0.7, 82.6, 7.4, 33, -6], [2.4, 110.4, 0.75, 82.8, 5.6, 30, -3]]],
-      [2.5, 'mutfak', [[0, 111.3, 0.78, 83.0, 4.3, 27, 5], [1.9, 111.3, 0.8, 83.0, 3.9, 26, 3]]],
-      [4.4, 'mutfak', [[0, 109.8, 0.78, 83.0, 4.3, 27, -5], [2.0, 109.8, 0.8, 83.0, 3.9, 26, -3]]],
-      [6.4, 'mutfak', [[0, 111.3, 0.8, 83.0, 4.0, 26, 4], [1.9, 111.3, 0.84, 83.0, 3.2, 24, 2]]],
-      [8.3, 'mutfak', [[0, 109.8, 0.8, 83.0, 4.0, 26, -4], [1.4, 109.8, 0.84, 83.0, 3.1, 24, -2]]],
-      [9.7, 'mutfak', [[0, 110.6, 0.76, 83.0, 5.2, 29, 0], [3.6, 110.4, 0.76, 83.0, 4.6, 27, 4]]],
-      [13.3, 'mutfak', [[0, 110.6, 0.8, 83.0, 5.0, 28, -4], [0.6, 111.3, 0.84, 83.0, 3.6, 25, 0], [1.6, 111.3, 0.84, 83.0, 3.6, 25, 0]]],
-      [14.9, 'mutfak', [[0, 110.7, 0.78, 83.0, 5.0, 28, 4], [1.7, 110.8, 0.84, 83.0, 3.9, 25, 0]]],
+      [2.5, 'mutfak', [[0, 111.3, 0.78, 83.4, 4.3, 27, 5], [1.9, 111.3, 0.8, 83.4, 3.9, 26, 3]]],
+      [4.4, 'mutfak', [[0, 109.8, 0.78, 83.4, 4.3, 27, -5], [2.0, 109.8, 0.8, 83.4, 3.9, 26, -3]]],
+      [6.4, 'mutfak', [[0, 111.3, 0.8, 83.4, 4.0, 26, 4], [1.9, 111.3, 0.84, 83.4, 3.2, 24, 2]]],
+      [8.3, 'mutfak', [[0, 109.8, 0.8, 83.4, 4.0, 26, -4], [1.4, 109.8, 0.84, 83.4, 3.1, 24, -2]]],
+      [9.7, 'mutfak', [[0, 110.6, 0.76, 83.4, 5.2, 29, 0], [3.6, 110.4, 0.76, 83.4, 4.6, 27, 4]]],
+      [13.3, 'mutfak', [[0, 110.6, 0.8, 83.4, 5.0, 28, -4], [0.6, 111.3, 0.84, 83.4, 3.6, 25, 0], [1.6, 111.3, 0.84, 83.4, 3.6, 25, 0]]],
+      [14.9, 'mutfak', [[0, 110.7, 0.78, 83.4, 5.0, 28, 4], [1.7, 110.8, 0.84, 83.4, 3.9, 25, 0]]],
       [16.7, 'mutfak', [[0, 110.6, 0.95, 82.6, 4.6, 26, 0], [1.3, 107.6, 0.9, 82.2, 5.0, 28, -4], [2.0, 105.7, 0.7, 82.5, 4.2, 26, 0], [2.7, 105.7, 0.7, 82.5, 3.8, 26, 0]]],
     ], sfx: [[0.6, 'step1', 0.2], [1.1, 'step2', 0.2], [1.6, 'step1', 0.2], [2.2, 'pop', 0.4], [7.3, 'slice', 0.4], [8.9, 'parry', 0.35], [9.75, 'heart', 0.5], [13.3, 'throw', 0.5], [13.62, 'splat', 0.75], [16.7, 'throw', 0.5], [18.35, 'wood', 0.8]],
       moves: KITCHEN,
       draw(lt, t, R) {
-        const enter = glide(lt, [[0.2, 108.9, 81.7, 's'], [1.0, 109.2, 83.0, 's'], [1.9, 109.7, 83.0, 'e'], [2.2, 109.7, 83.0, 'e']]);
+        const enter = glide(lt, [[0.2, 108.9, 81.7, 's'], [1.0, 109.2, 83.4, 's'], [1.9, 109.7, 83.4, 'e'], [2.2, 109.7, 83.4, 'e']]);
         const armedC = lt > 7.3 && lt < 16.4, armedB = lt > 8.9;
         [[110.3, 82.35], [110.62, 82.45], [110.45, 82.2]].forEach(([x, z], i) => { if (i > 0 || lt < 2.2) drawItem('tomato', x, 0.62, z, 0); });
         const blind = lt > 13.62, holdT = lt > 2.2 && lt < 8.7;
         const P = fight(lt, {
-          chef: { who: 'chef', x: 111.5, z: 83.0, dir: lt < 2.6 ? 'n' : 'w', item: armedC ? 'knife' : null, t, shake: lt > 13.7 && lt < 15 ? 0.03 : 0 },
+          chef: { who: 'chef', x: 111.5, z: 83.4, dir: lt < 2.6 ? 'n' : 'w', item: armedC ? 'knife' : null, t, shake: lt > 13.7 && lt < 15 ? 0.03 : 0 },
           bot: { who: 'bot', x: enter.x, z: enter.z, dir: lt < 2.2 ? enter.dir : 'e', item: armedB ? 'hatchet' : holdT ? 'tomato' : null, lift: holdT ? 0.1 : 0, t },
         }, KITCHEN, R);
-        glint(lt, 7.4, 111.25, 1.0, 83.0); glint(lt, 9.0, 109.95, 1.0, 83.0);
+        glint(lt, 7.4, 111.25, 1.0, 83.4); glint(lt, 9.0, 109.95, 1.0, 83.4);
         // Domates şefin yüzünde patlar
-        toss('tomato', lt, 13.3, 13.62, [P.bot.x + 0.2, 0.8, 83.05], [P.chef.x - 0.08, 1.12, 83.06], 0.2, 500);
-        if (blind) { vBB('tomato_splat1', P.chef.x - 0.04, 83.06, { y: 0.78, s: 0.62, e: 0.25 }); burst(lt, 13.62, P.chef.x, 1.1, 83.0, 24, [[0.95, 0.2, 0.12], [0.8, 0.1, 0.06]], { dir: 0.5, v: 2.6 }); stain('tomato_splat2', lt, 13.9, 111.9, 83.4, 0.4); R.shake += 0.05 * hit(lt, 13.62, 8); }
+        toss('tomato', lt, 13.3, 13.62, [P.bot.x + 0.2, 0.8, 83.45], [P.chef.x - 0.08, 1.12, 83.46], 0.2, 500);
+        if (blind) { vBB('tomato_splat1', P.chef.x - 0.04, 83.46, { y: 0.78, s: 0.62, e: 0.25 }); burst(lt, 13.62, P.chef.x, 1.1, 83.4, 24, [[0.95, 0.2, 0.12], [0.8, 0.1, 0.06]], { dir: 0.5, v: 2.6 }); stain('tomato_splat2', lt, 13.9, 111.9, 83.4, 0.4); R.shake += 0.05 * hit(lt, 13.62, 8); }
         // Son balta darbesi bıçağı kapıdan bara savurur
-        const legs = [[16.45, 17.3, [111.0, 0.95, 83.0], [107.5, 1.0, 81.55], 0.35], [17.3, 18.35, [107.5, 1.0, 81.55], [105.75, 0.62, 82.62], 0.12]];
+        const legs = [[16.45, 17.3, [111.0, 0.95, 83.4], [107.5, 1.0, 81.55], 0.35], [17.3, 18.35, [107.5, 1.0, 81.55], [105.75, 0.62, 82.62], 0.12]];
         for (const [a, b, p, q, h] of legs) toss('knife', lt, a, b, p, q, h, 1300, { e: 0.5 });
         drawBarrel(lt - 18.35, lt > 18.35);
         if (lt > 18.3) { const k = hit(lt, 18.35, 7); R.shake += 0.1 * k; R.punch += 0.08 * k; burst(lt, 18.35, 105.7, 0.6, 82.6, 14, [[0.6, 0.38, 0.18], [0.8, 0.55, 0.3]], { v: 2.6 }); }
-        if (lt > 16.7) person({ who: 'qm', x: 104.2, z: 83.0, dir: 'e', t });
-        tell('O DOMATESİ BIRAK.', P.chef.x, 83, 2.7, 4.3, lt, C.chef);
-        tell('Onu serada ben büyüttüm!', P.bot.x, 83, 4.5, 6.3, lt, C.bot);
-        tell('Tezgâhıma giren benimdir!', P.chef.x, 83, 6.5, 8.2, lt, C.chef);
-        tell('Öyle mi?', P.bot.x, 83, 8.4, 9.6, lt, C.bot);
-        tell('GÖZÜM!', P.chef.x, 83, 13.8, 15.1, lt, C.chef);
+        if (lt > 16.7) person({ who: 'qm', x: 104.2, z: 83.4, dir: 'e', t });
+        tell('O DOMATESİ BIRAK.', P.chef.x, 83.4, 2.7, 4.3, lt, C.chef);
+        tell('Onu serada ben büyüttüm!', P.bot.x, 83.4, 4.5, 6.3, lt, C.bot);
+        tell('Tezgâhıma giren benimdir!', P.chef.x, 83.4, 6.5, 8.2, lt, C.chef);
+        tell('Öyle mi?', P.bot.x, 83.4, 8.4, 9.6, lt, C.bot);
+        tell('GÖZÜM!', P.chef.x, 83.4, 13.8, 15.1, lt, C.chef);
       } },
 
     // 3 — BAR
     { id: 'bar', dur: 22.6, card: ['BAR', 'DELİK FIÇI'], cut: 1, shots: [
       [0, 'mutfak', [[0, 105.7, 0.7, 82.6, 3.8, 26, 0], [1.2, 105.4, 0.75, 82.7, 4.6, 27, 2]]],
-      [1.2, 'mutfak', [[0, 104.0, 0.78, 82.9, 4.6, 27, -4], [1.7, 104.2, 0.8, 82.9, 4.0, 26, -2]]],
+      [1.2, 'mutfak', [[0, 104.0, 0.78, 83.25, 4.6, 27, -4], [1.7, 104.2, 0.8, 83.25, 4.0, 26, -2]]],
       [2.9, 'mutfak', [[0, 103.4, 0.95, 81.8, 4.3, 26, 4], [1.9, 103.4, 0.95, 81.8, 3.9, 25, 3]]],
-      [4.8, 'mutfak', [[0, 104.6, 0.7, 82.8, 5.2, 29, 5], [2.7, 104.4, 0.76, 82.9, 4.6, 28, 2]]],
-      [7.5, 'mutfak', [[0, 104.1, 0.78, 83.0, 4.8, 27, 0], [3.2, 104.1, 0.8, 83.0, 4.3, 26, -5]]],
-      [10.8, 'mutfak', [[0, 104.2, 0.86, 82.9, 4.4, 26, 5], [1.5, 104.1, 0.9, 82.9, 3.7, 25, 2], [2.2, 104.0, 0.8, 82.9, 4.6, 27, 0]]],
+      [4.8, 'mutfak', [[0, 104.6, 0.7, 83.1, 5.2, 29, 5], [2.7, 104.4, 0.76, 83.25, 4.6, 28, 2]]],
+      [7.5, 'mutfak', [[0, 104.1, 0.78, 83.4, 4.8, 27, 0], [3.2, 104.1, 0.8, 83.4, 4.3, 26, -5]]],
+      [10.8, 'mutfak', [[0, 104.2, 0.86, 83.25, 4.4, 26, 5], [1.5, 104.1, 0.9, 83.25, 3.7, 25, 2], [2.2, 104.0, 0.8, 83.25, 4.6, 27, 0]]],
       [13.0, 'mutfak', [[0, 102.6, 0.8, 82.4, 5.6, 29, -5], [1.5, 103.0, 0.8, 82.2, 5.0, 28, -2]]],
       [14.6, 'mutfak', [[0, 103.4, 0.86, 82.0, 4.6, 27, 3], [1.0, 103.6, 0.76, 82.5, 6.4, 31, 0], [3.4, 103.6, 0.76, 82.6, 6.8, 32, -2]]],
-      [18.0, 'mutfak', [[0, 104.0, 0.76, 82.9, 5.2, 29, 0], [4.6, 104.0, 0.8, 83.0, 4.3, 27, 0]]],
+      [18.0, 'mutfak', [[0, 104.0, 0.76, 83.25, 5.2, 29, 0], [4.6, 104.0, 0.8, 83.4, 4.3, 27, 0]]],
     ], sfx: [[0.2, 'spray', 0.4], [5.6, 'drink', 0.5], [11.0, 'clink', 0.5], [12.2, 'glass', 0.85], [13.3, 'throw', 0.5], [13.75, 'tableslam', 0.7], [13.9, 'body', 0.6], [15.3, 'ext', 0.8], [16.6, 'ext', 0.6], [19.2, 'pop', 0.3]],
       moves: BAR,
       draw(lt, t, R) {
         drawBarrel(lt + 1.05, true);
         const foam = ss(15.4, 17.2, lt), ft = foam > 0 ? [1 + foam * 0.22, 1 + foam * 0.25, 1 + foam * 0.3] : undefined, ko = lt > 13.75 && lt < 14.5;
-        const c1 = glide(lt, [[4.4, 106.6, 83.3, 'w'], [5.4, 104.95, 83.05, 'w']]);
+        const c1 = glide(lt, [[4.4, 106.6, 83.6, 'w'], [5.4, 104.95, 83.45, 'w']]);
         const calm = lt > 17.8, drinking = lt > 5.2 && lt < 7.8, b = lt > 11.0 && lt < 12.22;
-        person({ who: 'bart', x: 103.4, z: 81.35, dir: 's', item: lt > 14.7 && lt < 17.9 ? 'ext' : null, lift: 0.22, ang: 70, y: ko ? -0.3 : 0, rot: ko ? 1.3 : 0, t, tint: ft });
+        person({ who: 'bart', x: 103.4, z: 81.35, dir: 's', item: lt > 14.7 && lt < 17.9 ? 'ext' : null, lift: 0.2, ang: 14, y: ko ? -0.3 : 0, rot: ko ? 1.3 : 0, t, tint: ft });
         const P = fight(lt, {
-          qm: { who: 'qm', x: 103.9, z: 83.0, dir: calm && lt > 19.8 ? 's' : 'e', t, tint: ft, shake: lt > 12.3 && lt < 13.4 ? 0.04 : 0 },
-          crew1: { who: 'crew1', x: lt < 4.4 ? 108.4 : c1.x, z: c1.z, dir: drinking ? 'e' : calm && lt < 20 ? 's' : 'w', item: b ? 'bottle' : drinking ? 'beerglass' : null, ang: b ? 20 : drinking ? 15 + 30 * Math.max(0, Math.sin(lt * 5)) : 20, lift: drinking ? 0.12 : 0, t, tint: ft },
+          qm: { who: 'qm', x: 103.9, z: 83.4, dir: calm && lt > 19.8 ? 's' : 'e', t, tint: ft, shake: lt > 12.3 && lt < 13.4 ? 0.04 : 0 },
+          crew1: { who: 'crew1', x: lt < 4.4 ? 108.4 : c1.x, z: c1.z, dir: drinking ? 'e' : calm && lt < 20 ? 's' : 'w', item: b ? 'bottle' : drinking ? 'beerglass' : null, ang: b ? 20 : drinking ? -10 - 35 * Math.max(0, Math.sin(lt * 5)) : 20, lift: drinking ? 0.24 : 0, thrust: drinking ? 0.14 : 0, t, tint: ft },
         }, BAR, R);
         if (lt < 11) drawItem('bottle', 103.8, 0.84, 82.45, 180);
-        if (lt > 12.2) { burst(lt, 12.2, P.qm.x, 1.15, 83.0, 40, GLASS, { v: 3.4, e: 0.9, size: 0.36, up: 2.6 }); burst(lt, 12.2, P.qm.x, 1.15, 83.0, 20, BEER, { v: 2.4, seed: 5, dir: -0.4 }); stain('fx_smoke1', lt, 12.6, 103.7, 83.4, 0.5, 0.35); if (lt < 14.6) for (let i = 0; i < 4; i++) { const a = lt * 6 + i * 1.57; vBB('px', P.qm.x + Math.cos(a) * 0.32, 83.04 + Math.sin(a) * 0.1, { y: 1.42 + Math.sin(a * 2) * 0.03, s: 0.6, tint: [1, 0.9, 0.3], e: 1.2 }); } }
+        if (lt > 12.2) { burst(lt, 12.2, P.qm.x, 1.15, 83.4, 40, GLASS, { v: 3.4, e: 0.9, size: 0.36, up: 2.6 }); burst(lt, 12.2, P.qm.x, 1.15, 83.4, 20, BEER, { v: 2.4, seed: 5, dir: -0.4 }); stain('fx_smoke1', lt, 12.6, 103.7, 83.4, 0.5, 0.35); if (lt < 14.6) for (let i = 0; i < 4; i++) { const a = lt * 6 + i * 1.57; vBB('px', P.qm.x + Math.cos(a) * 0.32, 83.44 + Math.sin(a) * 0.1, { y: 1.42 + Math.sin(a * 2) * 0.03, s: 0.6, tint: [1, 0.9, 0.3], e: 1.2 }); } }
         // Tabure uçar, kimseyi değil barmeni bulur
         const c2 = glide(lt, [[0, 101.7, 82.9, 'e'], [6, 101.7, 82.9, 'e']]);
         person({ who: 'crew2', x: c2.x, z: c2.z, dir: calm ? 's' : 'e', item: lt > 12.6 && lt < 13.3 ? 'stool' : null, lift: 0.62, ang: -20 * ss(12.8, 13.1, lt), t, tint: ft });
@@ -873,14 +876,14 @@
         if (lt < 12.6) drawItem('stool', 101.2, 0.42, 82.2, 0);
         if (lt > 13.75) { fx('smash', lt, 13.75, 103.4, 0.9, 81.5, { s: 1.1, a: 0.75 }); const k = hit(lt, 13.75, 7); R.shake += 0.12 * k; R.punch += 0.08 * k; drawItem('stool', 102.6, 0.3, 82.0 + 1.35, 95); burst(lt, 13.75, 103.4, 0.9, 81.5, 14, [[0.8, 0.2, 0.15], [0.7, 0.7, 0.75]], { v: 2.8 }); }
         if (lt > 15.3 && lt < 19.4) { smoke(lt, 15.3, 17.3, 103.0, 82.6, { n: 16, dir: -1, far: 1.4, s: 1.5, a: 0.85, rise: 0.4 }); smoke(lt, 15.4, 17.4, 104.0, 82.7, { n: 16, dir: 1, far: 1.3, s: 1.5, a: 0.85, rise: 0.4 }); }
-        tell('KARGONUN FIÇISI!', P.qm.x, 83, 1.2, 2.8, lt, C.qm);
+        tell('KARGONUN FIÇISI!', P.qm.x, 83.4, 1.2, 2.8, lt, C.qm);
         tell('Onun parasını ben ödedim!', 103.4, 81.35, 3.0, 4.7, lt, C.bart);
-        tell('Boşa akmasın bari...', P.crew1.x, 83, 5.3, 6.6, lt, C.crew1);
-        tell('ÇEK AĞZINI!', P.qm.x, 83, 6.7, 7.9, lt, C.qm);
-        tell('Şerefe.', P.crew1.x, 83, 10.9, 11.9, lt, C.crew1);
+        tell('Boşa akmasın bari...', P.crew1.x, 83.4, 5.3, 6.6, lt, C.crew1);
+        tell('ÇEK AĞZINI!', P.qm.x, 83.4, 6.7, 7.9, lt, C.qm);
+        tell('Şerefe.', P.crew1.x, 83.4, 10.9, 11.9, lt, C.crew1);
         tell('BAR KAPANDI!', 103.4, 81.35, 15.0, 17.2, lt, C.bart);
-        tell('Kütüphane açık mı?', P.crew1.x, 83, 18.3, 20.1, lt, C.crew1);
-        tell('Yeni kitap gelmiş diyorlar.', P.qm.x, 83, 20.2, 22.3, lt, C.qm);
+        tell('Kütüphane açık mı?', P.crew1.x, 83.4, 18.3, 20.1, lt, C.crew1);
+        tell('Yeni kitap gelmiş diyorlar.', P.qm.x, 83.4, 20.2, 22.3, lt, C.qm);
       } },
 
     // 4 — KÜTÜPHANE
@@ -991,9 +994,9 @@
         const al = [['alien1', 77.4, 99.3, 74.5, 99.35, 2.2], ['alien2', 78.6, 98.6, 74.0, 98.2, 2.5], ['alien3', 79.4, 98.9, 75.5, 98.5, 2.8]], served = (i) => lt > 13.1 + i * 0.4, drunk = lt > 14.6, sip = lt > 14.6 && lt < 15.6;
         if (lt > 1.9 && lt < 8.8) R.amb = [0.4, 0.42, 0.5];
         al.forEach(([w, x0, z0, x1, z1, t0], i) => { const p = glide(lt, [[t0, x0, z0, 'w'], [t0 + 2.1, x1, z1, 'w']]);
-          person({ who: w, x: p.x, z: p.z, dir: 'w', item: drunk ? ['beerglass', 'irish', 'beerglass'][i] : null, lift: sip ? 0.42 : 0.16, ang: sip ? 60 : 12, lean: drunk && !sip ? Math.sin(lt * 2.2 + i * 2) * 0.12 : 0, t }); });
+          person({ who: w, x: p.x, z: p.z, dir: 'w', item: drunk ? ['beerglass', 'irish', 'beerglass'][i] : null, lift: sip ? 0.24 : 0.12, thrust: sip ? 0.32 : 0.12, ang: sip ? -62 : 8, lean: drunk && !sip ? Math.sin(lt * 2.2 + i * 2) * 0.12 : 0, t }); });
         const cd = lt < 2.4 ? 's' : lt < 17.2 ? 'e' : 's', cs = lt > 17.4 && lt < 18.4;
-        person({ who: 'cmo', x: 72.0, z: 99.4, dir: cd, item: lt < 12.9 ? 'clip' : lt > 17.2 ? 'irish' : null, lift: cs ? 0.4 : 0.05, ang: cs ? 50 : 8, shake: lt > 4.6 && lt < 6.8 ? 0.012 : 0, t });
+        person({ who: 'cmo', x: 72.0, z: 99.4, dir: cd, item: lt < 12.9 ? 'clip' : lt > 17.2 ? 'irish' : null, lift: cs ? 0.2 : 0.05, thrust: cs ? 0.08 : 0, ang: cs ? -55 : 8, shake: lt > 4.6 && lt < 6.8 ? 0.012 : 0, t });
         if (!drunk) [['irishcarbomb', 73.15, 99.5], ['beerglass', 73.5, 99.35], ['greenbeerglass', 73.8, 99.6]].forEach(([n, x, z], i) => { if (served(i)) { vBB(n, x, z, { y: 0.505, s: 0.8, e: 0.22 }); burst(lt, 13.1 + i * 0.4, x, 0.95, z, 7, [[1, 1, 0.95]], { v: 1.2, up: 1.4, size: 0.26, life: 0.5 }); } });
         if (drunk) for (let i = 0; i < 8; i++) { const k = (lt * 0.6 + hash(i, 3)) % 1; vBB('px', 73.7 + hash(i, 1) * 2.0, 98.9 + hash(i, 2) * 0.6, { y: 1.1 + k * 0.7, s: 0.3 + k * 0.3, tint: [1, 0.95, 0.6], e: 0.6, a: 0.7 * (1 - k), alpha: true }); }
         tell('Oh, bugün kimse gelmedi.', 72.0, 99.4, 0.5, 2.0, lt, C.cmo);
@@ -1068,7 +1071,7 @@
         // Lazer: AI gözünden HoP'a
         const hp = glide(lt, [[0, 72.9, 57.1, 'w'], [13.5, 72.9, 57.1, 'n'], [13.85, 73.5, 57.1, 'n'], [14.6, 73.5, 57.1, 'n'], [15.3, 72.7, 57.3, 'n'], [15.6, 72.7, 57.3, 's'], [20.9, 72.7, 57.3, 'w'], [21.5, 72.9, 57.9, 's'], [23.4, 72.9, 57.9, 's'], [24.4, 72.2, 60.6, 's']]);
         [[13.9, 72.8, 0.05, 57.3, 0], [14.8, 73.45, 0.8, 57.12, 1], [15.5, 73.6, 0.05, 57.4, 2]].forEach(([t0, x, y, z, i]) => { const d = lt - t0; if (d < 0) return; if (d < 0.22) { beam('px', 71.5, 1.28, 54.75, x, y, z, 0.05, { tint: [1, 0.1, 0.1], a: 1 - d / 0.3, e: 1.6 }); beam('px', 71.5, 1.28, 54.77, x, y, z + 0.01, 0.018, { tint: [1, 0.9, 0.85], a: 1 - d / 0.3, e: 1.8 }); vGlow(71.5, 1.28, 54.8, 0.8, [1, 0.2, 0.2], 0.7); } fx('impact_laser', lt, t0, x, Math.max(0.2, y), z, { s: 1.5, fps: 12 }); burst(lt, t0, x, y + 0.1, z, 18, SPARK, { v: 2.8, seed: i + 20, e: 1.2, size: 0.3 }); R.shake += 0.08 * hit(lt, t0, 9); smoke(lt, t0, t0 + 0.6, x, z, { n: 5, s: 0.5, w: 0.2, a: 0.5, tint: [0.4, 0.4, 0.45] }); });
-        const ck = glide(lt, [[17.2, 68.4, 59.8, 'n'], [18.2, 69.4, 58.0, 'e'], [20.7, 69.4, 58.0, 'e'], [21.3, 69.75, 57.7, 'e'], [28, 69.75, 57.7, 'e']]);
+        const ck = glide(lt, [[17.2, 71.3, 60.4, 'n'], [18.2, 69.4, 58.0, 'e'], [20.7, 69.4, 58.0, 'e'], [21.3, 69.75, 57.7, 'e'], [28, 69.75, 57.7, 'e']]);
         const cast = {}; if (lt > 17.2) cast.clown = { who: 'clown_cult', x: ck.x, z: ck.z, dir: lt > 26.4 ? 's' : 'e', item: 'cultblade', rest: 30, e: 0.34, t };
         const bp = glide(lt, [[15.9, 70.1, 57.1, 's'], [17.0, 71.3, 57.2, 'e'], [20.8, 71.3, 57.2, 'e']]);
         const bd = lt < 1.0 ? 'e' : lt < 7.4 ? 's' : lt < 15.9 ? 'n' : lt < 20.9 ? 'e' : 'w';
@@ -1105,7 +1108,7 @@
       radio: [[12.7, 15.6, 'AI', 'Yorulma Kaptan. Raporu ben yazarım.', AIC]],
       draw(lt, t, R) {
         const al = lt > 12.3; if (al) { R.red = 0.22 + 0.2 * (0.5 + 0.5 * Math.sin(lt * 6)); R.amb = [0.42, 0.3, 0.34]; R.flash = hit(lt, 12.3, 6) * 0.3; R.shake += 0.06 * hit(lt, 12.3, 5); }
-        const h = glide(lt, [[3.3, 85.4, 71.7, 'w'], [4.4, 80.9, 71.7, 'w']]), sword = lt > 15.9;
+        const h = glide(lt, [[3.3, 85.4, 72.7, 'w'], [4.4, 80.9, 71.7, 'w']]), sword = lt > 15.9;
         person({ who: 'cap', x: 79.0, z: 71.6, dir: lt < 4.2 ? 's' : lt < 8.9 ? 'e' : lt < 10.9 ? 's' : lt < 12.3 ? 'e' : sword ? 's' : 'n', item: sword ? 'sabre' : 'clip', ang: sword ? lerp(120, 6, ss(15.9, 16.25, lt)) : lt < 3.2 ? 12 + Math.sin(lt * 9) * 4 : 6, lift: sword ? 0.26 : lt < 3.4 || (lt > 8.9 && lt < 10.9) ? 0.16 : 0.02, trail: lt > 15.95 && lt < 16.3 ? { from: 120 } : null, t });
         if (lt > 3.3) person({ who: 'hop', x: h.x, z: h.z, dir: al ? 'n' : 'w', t, tint: [0.72, 0.66, 0.64], shake: lt < 12 ? 0.014 : 0 });
         if (lt > 3.3 && lt < 11) smoke(lt, 3.6, 10, h.x, h.z, { n: 12, w: 0.4, y: 0.9, s: 0.45, a: 0.4, tint: [0.45, 0.45, 0.5] });
@@ -1126,7 +1129,7 @@
     const x = 105.75, z = 82.5, j = stuck ? Math.sin(d * 60) * 0.03 * Math.exp(-Math.max(0, d) * 6) : 0;
     vShadow(x, z, 0.5); vBB('barrel', x + j, z, { y: 0, s: 1.15 });
     if (!stuck) return;
-    drawItem('knife', x + 0.16 + j, 0.72, z + 0.06, -115, 1, { dx: 0.1 });
+    drawItem('knife', x + 0.16 + j, 0.72, z + 0.06, -115, 1, { dx: 0.1, cut: 13 });
     // Bira fışkırması + büyüyen birikinti
     for (let i = 0; i < 26; i++) { const k = (d * 1.5 + i / 26) % 1; if (d < k * 0.66) continue; vBB('px', x - 0.12 - k * 0.62, z + 0.12 + hash(i, 5) * 0.06, { y: 0.55 + k * 0.32 - k * k * 0.85, s: 0.34 + hash(i, 6) * 0.3, tint: BEER[i % 3], e: 0.4 }); }
     const r = Math.min(0.95, 0.2 + d * 0.07); vFlat('halo', x - 0.7 - r, z + 0.45 - r * 0.6, x - 0.7 + r, z + 0.45 + r * 0.6, 0.033, { alpha: true, a: 0.95, tint: [1, 0.7, 0.2], e: 0.12 });
