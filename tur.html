@@ -1142,6 +1142,9 @@ Object.assign(UC_SETS, {
 });
 UC_SETS.parti = { ...UC_SETS.disKapi, cut: 16, boost: [[25.5, 13.8, 7, '#ffe2b4', 1.2], [25.5, 18.2, 5, '#dfe8ff', 0.5]] };
 UC_SETS.partiKor = { ...UC_SETS.disKapi, cut: 16, boost: [[25.5, 18.6, 4, '#dfe8ff', 0.7]] };
+// Pozlama [kis, hale]: aydınlık setler beyazlamasın. Karanlık çeşitler (…Kor) kısılmaz; film isterse kendi setinde ezer
+Object.entries({ koridor: [0.78, 0.45], revir: [0.66, 0.4], kopru: [0.8, 0.5], yatak: [1, 0.6], yatakAcik: [1, 0.6], kargo: [0.8, 0.45], muh: [0.82, 0.45], sapel: [0.8, 0.45], bar: [0.76, 0.4], liman: [0.82, 0.45], disKapi: [0.94, 0.5], parti: [0.8, 0.45], mekik: [0.88, 0.5] })
+  .forEach(([k, [kis, hale]]) => Object.assign(UC_SETS[k], { kis, hale }));
 Object.assign(UC_ITEMS, {
   bicak: { n: 'it_bicakK', g: [16, 26], ax: 0, s: 0.8 }, bicakT: { n: 'it_bicak', g: [16, 26], ax: 0, s: 0.8 }, sos: { n: 'it_sos', g: [16, 20], ax: 0, s: 0.7 }, kasik: { n: 'it_kasik', g: [15, 21], ax: 0, s: 0.6 }, duduk: { n: 'it_duduk', g: [18, 17], ax: 90, s: 0.8 }, kelep: { n: 'it_kelep', g: [16, 16], ax: 0, s: 0.6 }, tank: { n: 'it_tank', g: [16, 16], ax: 0, s: 0.8 },
 });

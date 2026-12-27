@@ -8,7 +8,7 @@ const FILM = async () => {
     rows: ['###########PPPP#####', '#..................#', '#..................#', '#..................#', '#..................#', '#..................#', '####################'] },
     table: [22, 23, 24, 25, 26, 27, 28, 29].map((x) => [x, TZ, `tb_reinf_${x === 22 ? 4 : x === 29 ? 8 : 12}`]), boost: [[23.6, 13.4, 5.5, '#ffc48c', 0.75], [28.2, 13.4, 5.5, '#ffc48c', 0.75], [34.2, 14, 5.5, '#ffd9b0', 0.7], [26, 16, 5, '#cfe0ff', 0.3]] };
   const SETS = { ...UC_SEC('koridor', 'revir', 'kopru'), bar };
-  for (const [k, kis, hale] of [['koridor', 0.78, 0.45], ['revir', 0.66, 0.4], ['kopru', 0.8, 0.5], ['bar', 0.93, 0.45]]) SETS[k] = { ...SETS[k], kis, hale };   // beyazlamasın
+  Object.assign(bar, { kis: 0.93, hale: 0.45 });   // beyazlamasın; ortak setlerin pozlaması ucleme.js'te
   const ITEMS = { ...UC_ITEMS, korna: { n: 'it_korna', g: [25, 25], ax: -45, s: 0.8 }, kutu: { n: 'it_kutu', g: [15.5, 12], ax: 0, s: 0.62 }, sam: { n: 'it_sam', g: [16.5, 14], ax: 0, s: 0.72 }, tab: { n: 'it_tab', g: [9.5, 20], ax: 90, fl: 1, s: 0.62 }, samA: { n: 'it_samA', g: [16.5, 14], ax: 0, s: 0.72 }, kalkan: { n: 'it_kalkan', g: [16, 16], ax: 0, s: 1.15 } };
   for (const k of ['vek', 'galen', 'pal', 'c7', 'c4', 'kar', 'sam', 'kpt']) ITEMS['b_' + k] = { n: 'ic_' + k, g: [5, 9], ax: 0, s: 0.62 };
   const M = await MOTOR25({ assets: GS_ASSETS, SETS, ITEMS, dur: DUR });
