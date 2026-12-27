@@ -89,6 +89,8 @@ Kaynak kod: `code/game/objects/items.dm:21-25, 65-67`, `code/modules/mob/living/
   node tools/build_metastation.mjs
   python3 tools/extract_kurator.py <PsychonautStationMy_dir>
   node tools/build_kurator.mjs
+  python3 tools/extract_kahraman.py <PsychonautStationMy_dir>
+  node tools/build_kahraman.mjs
   # yalnızca kitap kulesi/çığı değişecekse: npm i --prefix <geçici> @dimforge/rapier3d-compat && node tools/bake_kitap.mjs <geçici>
   ```
 - Dolap/vendor/smartfridge çizen her film (`src/kurator/film.js` vb.), [src/metastation/viewer.js](src/metastation/viewer.js) içindeki **`cabMap` + skorlamalı `cabinetFace`** ve **camlı kapı `isGlass` alfa geçişi** mantığını birebir kullanmalıdır.
