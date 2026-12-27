@@ -297,7 +297,8 @@ if has_state(SM_DMI, 'pedestal'):
 # Kült rünü (Lavaland)
 RUNE_DMI = O + 'antags/cult/rune.dmi'
 if has_state(RUNE_DMI, 'main1'):
-    rn = G(RUNE_DMI, 'main1')
+    rn = G(RUNE_DMI, 'main1')                       # oyunda koddan boyanır; burada kan kırmızısına çevrilir
+    rn_a = rn.getchannel('A'); rn = Image.new('RGBA', rn.size, (214, 24, 34, 255)); rn.putalpha(rn_a)
     put('cult_rune', rn, rn.getchannel('A').point(lambda a: int(a * 0.92)))
 
 # Lavaland zemin, lav ve kaya
@@ -351,6 +352,48 @@ for (cx, cy, rx, ry, col) in [
     bd_.ellipse([cx - rx, cy - ry, cx + rx, cy + ry], fill=col)
 put('blood_pool', blood)
 
+# ---------------------------------------------------------------- elde tutulan gerçek eşya ikonları (film.js ITEMS)
+for key, f, st in [
+    ('it_hatchet', O + 'service/hydroponics/equipment.dmi', 'hatchet'),
+    ('it_knife', O + 'service/kitchen.dmi', 'knife'),
+    ('it_tomato', O + 'service/hydroponics/harvest.dmi', 'tomato'),
+    ('it_bottle', O + 'drinks/bottles.dmi', 'beer'),
+    ('it_stool', O + 'chairs.dmi', 'bar'),
+    ('it_wrench', O + 'tools.dmi', 'wrench'),
+    ('it_ext', O + 'tools.dmi', 'fire_extinguisher0'),
+    ('it_pickaxe', O + 'mining.dmi', 'pickaxe'),
+    ('it_cultblade', O + 'weapons/sword.dmi', 'cultblade'),
+    ('it_sabre', O + 'weapons/sword.dmi', 'sabre'),
+    ('it_clip', O + 'service/bureaucracy.dmi', 'clipboard'),
+    ('barrel', O + 'structures.dmi', 'barrel'),
+]:
+    im = G(f, st)
+    put(key, im, glowing(im, 110, 200) if 'cult' in key else None)
+
+CAN = O + 'pipes_n_cables/canisters.dmi'
+can = tint(G(CAN, 'multi_shader'), '#58c8f0')
+for st in ('double_stripe_shader', 'outline'):
+    can.alpha_composite(G(CAN, st))
+put('canister', can)
+
+# ---------------------------------------------------------------- oyunun kendi vuruş/patlama efektleri (kare kare)
+FXD = 'icons/effects/effects.dmi'
+for st, n in (('slash', 6), ('smash', 3), ('punch', 5), ('kick', 4), ('sparks', 8), ('smoke', 4), ('electricity', 8), ('explosion', 9), ('impact_laser', 4), ('shield-flash', 8)):
+    for i in range(n):
+        im = G(FXD, st, 's', i)
+        put(f"fx_{st.replace('-', '_')}{i}", im, im.getchannel('A').point(lambda a: int(a * .8)) if st != 'smoke' else None)
+for i in range(6):
+    im = G('icons/effects/cult.dmi', 'bloodsparkles', 's', i)
+    put(f'fx_bloodsparkles{i}', im, im.getchannel('A'))
+for st in ('lightning1', 'lightning5', 'lightning9'):
+    im = G('icons/effects/beam.dmi', st)
+    put('fx_' + st, im, im.getchannel('A'))
+for st in ('floor1', 'floor2', 'floor3', 'splatter1', 'splatter4'):
+    put('bl_' + st, tint(G('icons/effects/blood.dmi', st), '#a3141c'))
+for i in (1, 2):
+    put(f'tomato_splat{i}', G('icons/effects/tomatodecal.dmi', f'tomato_floor{i}'))
+put('px', Image.new('RGBA', (4, 4), (255, 255, 255, 255)))
+
 # Gölge, halo ve kıvılcım
 blob = new(32, 32); bd = blob.load()
 for y in range(32):
@@ -394,6 +437,29 @@ SOUNDS = {
     'ping': 'effects/ping_hit.ogg',
     'step1': 'effects/footstep/floor1.ogg',
     'step2': 'effects/footstep/floor3.ogg',
+    'miss': 'items/weapons/punchmiss.ogg',
+    'slashmiss': 'items/weapons/slashmiss.ogg',
+    'parry': 'items/weapons/parry.ogg',
+    'smash': 'items/weapons/smash.ogg',
+    'genhit': 'items/weapons/genhit1.ogg',
+    'throw': 'items/weapons/throw.ogg',
+    'glass': 'effects/glass/glassbr1.ogg',
+    'splat': 'effects/splat.ogg',
+    'wood': 'effects/woodhit.ogg',
+    'ext': 'effects/extinguish.ogg',
+    'spray': 'effects/spray.ogg',
+    'hiss1': 'mobs/non-humanoids/hiss/hiss1.ogg',
+    'hiss2': 'mobs/non-humanoids/hiss/lowHiss2.ogg',
+    'bolt': 'effects/magic/lightningbolt.ogg',
+    'spark': 'effects/sparks/sparks1.ogg',
+    'clang': 'effects/clang.ogg',
+    'laser': 'items/weapons/laser.ogg',
+    'sear': 'items/weapons/sear.ogg',
+    'boom': 'effects/explosion/explosion1.ogg',
+    'curse': 'effects/curse/curse1.ogg',
+    'body': 'effects/bodyfall/bodyfall1.ogg',
+    'bolts': 'machines/airlock/boltsdown.ogg',
+    'heart': 'effects/heart_beat.ogg',
 }
 
 # ---------------------------------------------------------------- atlas paketle

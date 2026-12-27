@@ -3,8 +3,7 @@
    AGENTS.md kurallarına tam uyumlu:
    - Set serbestisi: her sahne haritadan kopyalanan bir film setinde çekilir; ön duvar alçak (LOW), önündeki eşya yok
    - Yürüme/zıplama animasyonu YOK (bob = 0, yalnız glide + 4 yön)
-   - Oturma yalnız SEAT_Z yükseltileriyle
-   - Silah ve elde taşınan eşyalar varsayılan olarak inhand sprite
+   - Eldeki silah ve eşyalar gerçek icons/obj ikonları (ITEMS): tutuş noktasından döner, dövüşte savrulur
    - Karakter üstü konuşma yazılarında ASLA arka plan kutusu yok; kişiye özel renk + koyu kontur */
 (async () => {
   const $ = (id) => document.getElementById(id);
@@ -12,7 +11,7 @@
   const gl = cv.getContext('webgl2', { antialias: false, alpha: false, preserveDrawingBuffer: true });
   if (!gl) { $('msg').textContent = 'WebGL2 açılamadı. Güncel Chrome, Edge veya Firefox ile dene.'; return; }
 
-  const DUR = 84, BEAT = 0.5, WH = 1.4, YS = 1.2, MW = META.w, MH = META.h;
+  const DUR = 204, BEAT = 0.5, WH = 1.4, YS = 1.2, MW = META.w, MH = META.h;
 
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const lerp = (a, b, k) => a + (b - a) * k;
@@ -159,7 +158,7 @@
   const SPRI = (n) => META.spr.indexOf(n);
   const SETS = {
     kopru: { rgn: [70, 89, 62, 84], cut: 72, boost: [[79.5, 71.4, 8.5, '#d8ebff', 0.92]] },
-    mutfak: { rgn: [96, 119, 72, 92], cut: 84, boost: [[112.0, 82.8, 6.5, '#ffcca0', 0.95], [103.5, 82.4, 6.2, '#e2b8ff', 0.85]] },
+    mutfak: { rgn: [96, 119, 72, 92], cut: 84, hide: ['107,81', '101,83', '102,83', '101,83:prop', '102,83:prop'], boost: [[112.0, 82.8, 6.5, '#ffcca0', 0.95], [103.5, 82.4, 6.2, '#e2b8ff', 0.85]] },
     kutuphane: { rgn: [42, 62, 72, 94], cut: 84, boost: [[52.8, 82.0, 7.5, '#ffbe86', 0.96]] },
     reaktor: {
       rgn: [132, 151, 50, 64], cut: 60,
@@ -171,7 +170,7 @@
         props: [['s915', 138, 52], ['s915', 144, 52], ['s916', 137, 54], ['s916', 145, 54], ['can_nitrogen', 135, 51], ['can_nitrogen', 136, 51], ['can_plasma', 147, 51], ['can_empty', 146, 51]] },
       boost: [[141.5, 55.0, 10.0, '#ffb347', 1.25], [141.5, 57.5, 7.0, '#ffd9a0', 0.55]],
     },
-    medbay: { rgn: [63, 84, 88, 108], cut: 100, table: [[73, 99, 'tb_iron_0']], boost: [[73.5, 98.8, 8.0, '#d8f4ff', 0.95]] },
+    medbay: { rgn: [63, 84, 88, 108], cut: 100, hide: ['77,98', '77,99'], table: [[73, 99, 'tb_iron_0']], boost: [[73.5, 98.8, 8.0, '#d8f4ff', 0.95]] },
     upload: { rgn: [62, 81, 48, 68], cut: 59, hide: ['71,56', '70,57', '72,57', '71,54:prop'], boost: [[71.5, 56.5, 7.5, '#92c8ff', 0.95]] },
     lavaland: { rgn: [14, 34, 10, 34], empty: true, boost: [[23.2, 25.4, 7.0, '#ffb070', 1.0]] },
     istasyon: { rgn: [40, 118, 40, 100], boost: [[79.5, 71.4, 8.5, '#d8ebff', 0.92]] },
@@ -570,21 +569,6 @@
   const vShadow = (x, z, r = 0.36, a = 0.62) => vFlat('blob', x - r, z - r * 0.65, x + r, z + r * 0.65, 0.042, { alpha: true, a });
   const vGlow = (x, y, z, r, col, a) => pushTo(vAl, VPOS, 'halo', [[x, y + r, z], [x, y + r, z], [x, y - r, z], [x, y - r, z]], { tint: col, a, e: 0.45, bill: [-r, r, r, -r, 1.0] });
 
-  // SS13 oturma yükseltileri (AGENTS.md Kural 4)
-  const SEAT_Z = { chair: 0, plastic: 2 / 32 * YS, stool: 4 / 32 * YS, mime: 5 / 32 * YS, bar: 7 / 32 * YS };
-  // Karakter çizimi: yürüme/zıplama animasyonu YOK (AGENTS.md Kural 3), silah/eşyalar inhand (Kural 5)
-  function drawActor(who, x, z, dir, o = {}) {
-    const seatY = o.seat ? (SEAT_Z[o.seat] ?? 0) : 0;
-    const baseY = (o.y || 0) + seatY;
-    const shX = o.shake ? Math.sin(o.t * 48 + (o.phase || 0)) * o.shake : 0;
-    const sc = o.s || 1.12;
-    if (!o.noShadow) vShadow(x, z, 0.36);
-    vBB(`${who}_${dir}0`, x + shX, z, { y: baseY, s: sc, rot: o.rot || 0, e: o.e ?? 0.18, tint: o.tint });
-    if (o.carry && VPOS[`inhand_${o.carry}_r_${dir}`]) {
-      const zOff = dir === 'n' ? -0.025 : 0.03;
-      vBB(`inhand_${o.carry}_r_${dir}`, x + shX, z + zOff, { y: baseY, s: sc, e: o.carry === 'cultblade' || o.carry === 'welder' ? 0.32 : 0.2 });
-    }
-  }
   const tell = (txt, x, z, a, b, t, col = '#ffffff', y = 1.48) => {
     if (t >= a && t <= b) sayList.push({ txt, x, y, z, col, k: ss(a, a + 0.14, t), a: 1 - ss(b - 0.18, b, t) });
   };
@@ -603,7 +587,7 @@
   };
 
   // --- Lavaland volkanik sahnesi (uzak ada: x=14..34, z=10..30) ---
-  function drawLavalandStage(t, lt) {
+  function drawLavalandStage(t, lt, runeK, rite) {
     for (let z = 10; z <= 30; z++) {
       for (let x = 14; x <= 34; x++) {
         const dist = Math.hypot(x - 24, z - 24);
@@ -623,11 +607,10 @@
       pushTo(vOp, VPOS, 'basalt1', [[rx, 1.35, rz], [rx, 1.35, rz + 1], [rx, 0, rz + 1], [rx, 0, rz]], { n: WEST, e: 0.04, tint: [0.58, 0.48, 0.46] });
     });
     // Kült rünü çizilişi ve nabız parlaması
-    const runeK = ss(1.0, 3.2, lt);
     if (runeK > 0.02) {
       const rp = 0.65 + 0.35 * Math.sin(t * 6.5);
-      vFlat('cult_rune', 22.9, 22.9, 25.1, 25.1, 0.032, { alpha: true, a: runeK, e: 0.95 + 0.35 * rp, tint: [1.5, 0.25, 0.32] });
-      vGlow(24.0, 0.45, 24.0, 1.8 * runeK, [1.0, 0.14, 0.2], 0.28 * rp * runeK);
+      vFlat('cult_rune', 22.9, 22.9, 25.1, 25.1, 0.032, { alpha: true, a: runeK, e: 0.25 + 0.3 * rp + rite * 0.5 });
+      vGlow(24.0, 0.45, 24.0, 1.8 * runeK, [1.0, 0.14, 0.2], (0.16 + rite * 0.2) * rp * runeK);
     }
   }
 
@@ -639,30 +622,132 @@
     cmo: '#7cf5e8', alien: '#a6ff8a', clown: '#ff7ce0', ai: '#ff4b4b',
   };
 
-  // --- Alt yazılar ve sahne kartları ---
-  const CAPS = [
-    [0.4, 9.4, '2556, 13 Aralık — 13. Uzay İstasyonu, 11454. Vardiya Günlük Raporu.'],
-    [10.2, 15.8, 'İstasyon işliyordu ama şeflerle botanikler kanlı bıçaklı kavgadaydı.'],
-    [16.0, 21.6, 'QM ile bardaki mürettebat ise bira fıçısı yüzünden birbirine girdi.'],
-    [22.4, 31.4, 'Vardiyanın başında cinsel içerikli kitaplar kütüphanede kapış kapış gitti.'],
-    [32.4, 43.4, 'Supermadde Kristalinde facia yaşandı; borglar ve ekip zayiatsız kurtardı.'],
-    [44.4, 55.4, 'CMO Cey Gemini: "3 uzaylıyı tedavi ettik, sohbet edip Irish beer ısmarladık."'],
-    [56.4, 67.4, 'Palyaço: "Madenciyi ründe adadım, bıçak ve zırh aldım. Şimdi HoP\'u arıyorum."'],
-    [68.4, 73.8, 'Bir borg yanlışlıkla "0. law" saydı ve AI\'ın malf olduğu ortaya çıktı!'],
-    [74.4, 83.2, 'Malf AI\'ın bizi öldürme tehlikesi yüzünden rapor burada bitiriliyor.'],
-  ];
-  const CARDS = [
-    [0.3, '13 ARALIK 2556 · 11454. VARDİYA', 'KAPTAN SEORON THERİUS'],
-    [10.2, 'MUTFAK & BAR', 'MÜRETTEBAT ARASI KAVGALAR'],
-    [22.3, 'KÜTÜPHANE', 'YOĞUN İLGİ GÖREN BASKILAR'],
-    [32.3, 'MÜHENDİSLİK ACİL DURUM', 'SUPERMADDE KRİSTALİ'],
-    [44.3, 'MEDİKAL RÖPORTAJ', 'CMO CEY GEMİNİ'],
-    [56.3, 'LAVALAND RÖPORTAJI', 'PALYAÇO VE KURBAN RÜNÜ'],
-    [68.3, 'AI UPLOAD ODASI', '0. LAW · MALF AI!'],
-  ];
+  // --- Eldeki gerçek eşya ikonları (icons/obj): tutuş pikseli g, sapın ucundan başa giden açı ax (0 = yukarı, saat yönü +) ---
+  const ITEMS = {
+    hatchet: { n: 'it_hatchet', g: [23, 21], ax: -58, s: 0.95 },
+    knife: { n: 'it_knife', g: [15, 26], ax: 0, s: 0.72 },
+    bottle: { n: 'it_bottle', g: [15, 9], ax: 180, s: 0.8 },
+    wrench: { n: 'it_wrench', g: [23, 25], ax: -37, s: 0.72 },
+    pickaxe: { n: 'it_pickaxe', g: [8, 25], ax: 41, s: 0.95 },
+    cultblade: { n: 'it_cultblade', g: [5, 26], ax: 43, s: 1.15, e: 0.35 },
+    sabre: { n: 'it_sabre', g: [8, 25], ax: 43, s: 1.0 },
+    stool: { n: 'it_stool', g: [16, 16], ax: 0, s: 1.0 },
+    ext: { n: 'it_ext', g: [16, 14], ax: 0, s: 0.8 },
+    clip: { n: 'it_clip', g: [16, 22], ax: 0, s: 0.62 },
+    tomato: { n: 'it_tomato', g: [16, 16], ax: 0, s: 0.7 },
+    book: { n: 'book_spicy', g: [6, 12], ax: 0, s: 0.85, e: 0.3 },
+    beerglass: { n: 'beerglass', g: [4, 12], ax: 0, s: 0.75 },
+    irish: { n: 'irishcarbomb', g: [4, 12], ax: 0, s: 0.75 },
+  };
+  // Eşyayı tutuş noktasından döndürerek çizer. ang: ucun açısı (0 = yukarı, + öne), m: 1 sağa, -1 sola bakış (aynalı)
+  function drawItem(id, x, y, z, ang, m = 1, o = {}) {
+    const it = ITEMS[id], s = VPOS[it.n]; if (!s) return;
+    const th = (ang - it.ax) * Math.PI / 180, c = Math.cos(th), sn = Math.sin(th), k = it.s * (o.s || 1) / 32;
+    const pts = [[0, 0], [s[2], 0], [s[2], s[3]], [0, s[3]]].map(([px, py]) => {
+      const dx = (px - it.g[0]) * k, dy = (py - it.g[1]) * k;
+      return [(dx * c - dy * sn) * m + (o.dx || 0), -(dx * sn + dy * c) * YS];
+    });
+    const a = o.a ?? 1;
+    pushTo(a < 0.99 ? vAl : vOp, VPOS, it.n, pts.map((p) => [x, y + p[1], z]), { a, e: o.e ?? it.e ?? 0.2, tint: o.tint, bill: [...pts.map((p) => p[0]), 1.0] });
+  }
+  // Oyunun kare kare efekti: t0'dan başlar, biter
+  const FXN = { slash: 6, smash: 3, punch: 5, kick: 4, sparks: 8, electricity: 8, explosion: 9, impact_laser: 4, shield_flash: 8, bloodsparkles: 6 };
+  function fx(n, lt, t0, x, y, z, o = {}) {
+    const fr = Math.floor((lt - t0) * (o.fps || 16)); if (lt < t0 || (!o.loop && fr >= FXN[n])) return;
+    const s = o.s || 1.1;
+    vBB(`fx_${n}${fr % FXN[n]}`, x, z + 0.12, { y: y - s * YS / 2, s, e: o.e ?? 0.8, a: o.a ?? 0.96, alpha: true, tint: o.tint, rot: o.rot || 0 });
+  }
+  // İki nokta arasında ışın (yıldırım, lazer, sıvı): ekran düzleminde w kalınlığında şerit
+  function beam(n, ax, ay, az, bx, by, bz, w, o = {}) {
+    const dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy) || 1, nx = -dy / L * w, ny = dx / L * w;
+    pushTo(vAl, VPOS, n, [[ax - nx, ay - ny, az], [ax + nx, ay + ny, az], [bx + nx, by + ny, bz], [bx - nx, by - ny, bz]], { a: o.a ?? 1, e: o.e ?? 1.2, tint: o.tint });
+  }
+  // Yerçekimli parçacık: kan, cam, bira, kıvılcım. dir -1..1 saçılma yönü
+  function burst(lt, t0, x, y, z, n, cols, o = {}) {
+    const d = lt - t0, life = o.life || 0.9; if (d < 0 || d > life) return;
+    for (let i = 0; i < n; i++) {
+      const sd = i + (o.seed || 0) * 41, v = (o.v || 2.2) * (0.35 + hash(sd, 1) * 0.65), a = hash(sd, 2) * 6.283;
+      const px = x + (Math.cos(a) * v * 0.55 + (o.dir || 0) * v * 0.8) * d, pz = z + 0.08 + Math.sin(a) * v * 0.22 * d;
+      const py = y + ((o.up ?? 1.9) * (0.3 + hash(sd, 3) * 0.9)) * d - (o.g ?? 6.5) * d * d;
+      if (py < 0.03) continue;
+      vBB('px', px, pz, { y: py, s: (o.size || 0.42) * (0.6 + hash(sd, 4) * 0.7), tint: cols[i % cols.length], e: o.e ?? 0.35, a: 1 - ss(life * 0.6, life, d), alpha: true });
+    }
+  }
+  const BLOOD = [[0.72, 0.06, 0.08], [0.55, 0.03, 0.06], [0.86, 0.12, 0.12]], SPARK = [[1, 0.9, 0.4], [1, 0.65, 0.2], [1, 1, 0.85]], GLASS = [[0.75, 0.95, 0.9], [0.45, 0.75, 0.6], [1, 1, 1]], BEER = [[1, 0.72, 0.16], [1, 0.85, 0.42], [1, 0.97, 0.85]];
+  const stain = (n, lt, t0, x, z, r = 0.45, a = 0.9) => { const k = ss(t0, t0 + 0.25, lt); if (k > 0) vFlat(n, x - r * k, z - r * 0.8 * k, x + r * k, z + r * 0.8 * k, 0.034 + (hash(x, z) * 0.006), { alpha: true, a, e: 0.05 }); };
+  function smoke(lt, t0, t1, x, z, o = {}) {                                     // ardışık bulutlar
+    for (let i = 0; i < (o.n || 10); i++) {
+      const s0 = t0 + (t1 - t0) * i / (o.n || 10), d = lt - s0, life = o.life || 1.6; if (d < 0 || d > life) continue;
+      const k = d / life, px = x + (o.dir || 0) * (1 - (1 - k) ** 2) * (o.far || 1.6) + (hash(i, 7) - 0.5) * (o.w || 0.7) * (0.4 + k);
+      vBB(`fx_smoke${i % 4}`, px, z + 0.16 + (hash(i, 8) - 0.5) * 0.4, { y: (o.y || 0.1) + k * (o.rise ?? 0.7), s: (o.s || 0.9) * (0.5 + k), a: (o.a || 0.75) * (1 - k), alpha: true, tint: o.tint || [1.3, 1.35, 1.4], e: o.e ?? 0.25 });
+    }
+  }
 
-  // --- Kamera: Joseph Warton dili (22° dar açı, 24-38° eğim, en çok ±10° yan dönüş) ---
-  // Anahtar kare: [t, x, y, z, mesafe, eğim, yan dönüş]. x/y/z bakılan nokta, süre planın başından sayılır.
+  // --- Dövüş: hamle listesi. t = temas anı, a = vuran, d = hedef ---
+  // kind: slash/chop/smash (kavis), stab (saplama), punch/kick (silahsız). miss = ıskalar, block = silahla karşılanır, kb = kalıcı geri itme
+  const KIND = {
+    slash: { fx: 'slash', from: -65, to: 120, blood: 1 }, chop: { fx: 'slash', from: -95, to: 135, blood: 1 },
+    stab: { fx: 'slash', from: 88, to: 92, blood: 1, thrust: 0.32 }, smash: { fx: 'smash', a: 0.75, from: -100, to: 125 },
+    punch: { fx: 'punch' }, kick: { fx: 'kick' },
+  };
+  const ACC = (u) => u * u * (3 - 2 * u);
+  function fight(lt, cast, moves, R) {
+    const P = {};
+    for (const [id, c] of Object.entries(cast)) P[id] = { ...c, m: c.dir === 'w' ? -1 : 1, dx: 0, thrust: 0, ang: c.rest ?? 28, white: 0 };
+    for (const mv of moves) { const d = P[mv.d]; if (d && mv.kb) d.x -= d.m * mv.kb * ss(mv.t, mv.t + 0.22, lt); }
+    moves.forEach((mv, i) => {
+      const A = P[mv.a], D = P[mv.d], K = KIND[mv.kind], q = lt - mv.t; if (!A || !D) return;
+      const reach = clamp(Math.abs(D.x - A.x) - (mv.gap ?? 0.72), 0.12, 1.1);
+      if (q > -0.34 && q < 0.36) {                                              // geril → atıl → toparlan
+        const w = ACC(clamp((q + 0.34) / 0.22)), s = ACC(clamp((q + 0.12) / 0.14)), b = ACC(clamp((q - 0.1) / 0.26));
+        A.dx += A.m * (-0.14 * w * (1 - s) + reach * s * (1 - b));
+        if (K.from !== undefined) A.ang = lerp(lerp(lerp(A.ang, K.from, w), K.to, s), A.ang, b);
+        A.thrust = (K.thrust || 0.16) * s * (1 - b); A.lean = -0.1 * w * (1 - s) + 0.2 * s * (1 - b);
+        A.trail = K.from !== undefined && q > -0.12 && q < 0.1 ? { from: K.from, s } : null;
+      }
+      if (mv.miss) { const e = ss(-0.2, -0.02, q) * (1 - ss(0.12, 0.42, q)); D.dx -= D.m * 0.42 * e; D.lean = -0.18 * e; }
+      else if (q >= 0) {
+        const k = Math.exp(-q * 9); D.dx -= D.m * (mv.block ? 0.12 : 0.26) * k * ss(0, 0.04, q); D.lean = (D.lean || 0) - (mv.block ? 0.05 : 0.22) * k;
+        if (!mv.block) D.white = Math.max(D.white, q < 0.09 ? 1 : 0);
+        if (mv.block) D.ang = lerp(-15, D.ang, ss(0.1, 0.4, q));
+      } else if (mv.block && q > -0.25) D.ang = lerp(D.ang, -15, ss(-0.25, -0.05, q));
+      if (q < -0.02) return;
+      const hx = mv.block ? (A.x + A.m * reach + D.x) / 2 : D.x, hy = mv.block ? 0.85 : 0.72, z = Math.max(A.z, D.z), p = Math.exp(-Math.max(0, q) * 8);
+      if (mv.miss) return;
+      R.shake += 0.075 * p * (mv.big ? 1.8 : 1); R.punch += 0.055 * p * (mv.big ? 1.9 : 1);
+      if (mv.block) { fx('sparks', lt, mv.t, hx, hy, z, { s: 1.3 }); fx('shield_flash', lt, mv.t, hx, hy, z, { s: 1.0, a: 0.7 }); burst(lt, mv.t, hx, hy, z, 16, SPARK, { v: 3.6, seed: i, e: 1.2, size: 0.3, life: 0.6 }); vGlow(hx, hy, z + 0.14, 0.9, [1, 0.8, 0.4], 0.5 * p); return; }
+      fx(K.fx, lt, mv.t, hx, hy, z, { s: K.a ? 1.15 : mv.big ? 1.6 : 1.25, a: K.a, fps: 18 });
+      if (mv.sparks) { fx('sparks', lt, mv.t, hx, hy, z, { s: 1.4 }); burst(lt, mv.t, hx, hy, z, 22, SPARK, { v: 3.8, dir: A.m * 0.5, seed: i, e: 1.2, size: 0.32 }); }
+      else if (K.blood) { burst(lt, mv.t, hx, hy, z, mv.big ? 30 : 18, BLOOD, { dir: A.m * 0.7, v: 2.8, seed: i }); stain('bl_' + (i % 2 ? 'floor3' : 'floor1'), lt, mv.t + 0.35, hx + A.m * (0.35 + hash(i) * 0.4), z + 0.15 + hash(i, 2) * 0.3, 0.42); }
+      else burst(lt, mv.t, hx, hy + 0.1, z, 9, [[1, 1, 0.9]], { v: 3.2, seed: i, e: 1, size: 0.26, life: 0.35, g: 1 });
+    });
+    for (const p of Object.values(P)) { p.x += p.dx; person(p); }
+    return P;
+  }
+  // Karakter + elindeki eşya. El konumu yöne göre; s/n bakışta eşya sağ elde
+  function person(p) {
+    const { who, x, z, dir, item } = p, m = dir === 'w' ? -1 : 1, side = dir === 'e' || dir === 'w', sc = 1.12, y0 = p.y || 0;
+    const sh = p.shake ? Math.sin(p.t * 48 + (p.ph || 0)) * p.shake : 0;
+    if (!p.noShadow) vShadow(x, z, 0.36);
+    const tint = p.white ? [1.75, 1.6, 1.5] : p.tint;
+    vBB(`${who}_${dir}0`, x + sh, z, { y: y0, s: sc, rot: p.rot || (p.lean ? -p.lean * m : 0), e: p.white ? 0.5 : p.e ?? 0.18, tint });
+    if (!item || p.rot) return;
+    const hx = side ? m * (0.15 + (p.thrust || 0)) : dir === 's' ? -0.27 : 0.27, hy = y0 + 0.5 + (p.lift || 0), hz = z + (dir === 'n' ? -0.02 : 0.035), ang = p.ang ?? 28, hm = side ? m : dir === 's' ? -1 : 1;
+    if (p.trail) for (let i = 4; i > 0; i--) drawItem(item, x + sh, hy, hz - 0.004 * i, lerp(p.trail.from, ang, 1 - i * 0.16), hm, { dx: hx, a: 0.34 - i * 0.06, e: 0.7 });
+    drawItem(item, x + sh, hy, hz, ang, hm, { dx: hx, tint: p.itint, e: p.ie });
+  }
+  const glint = (lt, t0, x, y, z) => { const k = hit(lt, t0, 5) * ss(t0, t0 + 0.06, lt); if (k > 0.02) { vGlow(x, y, z + 0.1, 0.5 * k + 0.1, [1, 1, 0.92], 0.9 * k); beam('px', x - 0.42 * k, y, z + 0.12, x + 0.42 * k, y, z + 0.12, 0.012, { a: k }); beam('px', x, y - 0.42 * k, z + 0.12, x, y + 0.42 * k, z + 0.12, 0.012, { a: k }); } };
+  // Yerden ele / elden hedefe atılan eşya: a→b yay çizer, döner
+  function toss(id, lt, t0, t1, a, b, h, spin, o = {}) {
+    if (lt < t0 || lt >= t1) return null;
+    const k = (lt - t0) / (t1 - t0), x = lerp(a[0], b[0], k), y = lerp(a[1], b[1], k) + Math.sin(k * Math.PI) * h, z = lerp(a[2], b[2], k);
+    for (let i = 3; i > 0; i--) { const q = Math.max(0, k - i * 0.05); drawItem(id, lerp(a[0], b[0], q), lerp(a[1], b[1], q) + Math.sin(q * Math.PI) * h, lerp(a[2], b[2], q) - 0.01, spin * q * (t1 - t0), 1, { a: 0.3 - i * 0.07, ...o }); }
+    drawItem(id, x, y, z, spin * k * (t1 - t0), 1, o);
+    return { x, y, z };
+  }
+
+  // --- Sahneler: her sahne kendi saatinde (lt) çalışır. shots: [başlangıç, set, kamera anahtarları] ---
+  // Kamera (Joseph Warton dili): 22° lens, [t, x, y, z, mesafe, eğim, yan dönüş]
   const FOV = 22;
   function camAt(K, t) {
     let i = 0; while (i < K.length - 2 && K[i + 1][0] <= t) i++;
@@ -670,283 +755,434 @@
     const [tx, ty, tz, d, tilt, yaw] = [1, 2, 3, 4, 5, 6].map((n) => lerp(a[n], b[n], k));
     return { tx, ty, tz, dist: d * 1.378, tilt: tilt * Math.PI / 180, yaw: yaw * Math.PI / 180, fov: FOV };
   }
-  // Plan listesi: [başlangıç sn, set, kamera]. Her sahne: genel plan → konuşana yakın plan → tepki.
-  const SHOTS = [
-    // Köprü
-    [0, 'kopru', [[0, 79.6, 0.8, 71.0, 9.6, 34, 6], [3.4, 79.4, 0.85, 71.3, 7.0, 31, 1]]],
-    [3.4, 'kopru', [[0, 79.0, 0.78, 71.6, 4.6, 27, -4], [2.9, 79.0, 0.8, 71.6, 4.1, 26, -2]]],
-    [6.3, 'kopru', [[0, 80.7, 0.78, 71.7, 4.3, 27, 5], [1.7, 80.5, 0.78, 71.7, 4.5, 27, 3], [3.7, 79.9, 0.85, 71.5, 6.4, 31, 0]]],
-    // Mutfak
-    [10, 'mutfak', [[0, 112.0, 0.7, 82.6, 7.6, 34, -7], [1.1, 112.0, 0.8, 82.9, 5.6, 30, -3]]],
-    [11.1, 'mutfak', [[0, 111.5, 0.78, 83.0, 4.2, 26, -6], [2.0, 111.5, 0.8, 83.0, 3.8, 25, -3]]],
-    [13.1, 'mutfak', [[0, 112.6, 0.78, 83.0, 4.2, 26, 6], [1.4, 112.6, 0.8, 83.0, 3.8, 25, 4]]],
-    [14.5, 'mutfak', [[0, 112.0, 0.8, 83.0, 5.0, 30, 0], [1.5, 112.0, 0.75, 82.9, 6.0, 32, 3]]],
-    // Bar
-    [16, 'mutfak', [[0, 103.4, 0.7, 82.2, 7.2, 33, 7], [1.0, 103.4, 0.8, 82.4, 5.8, 30, 3]]],
-    [17.0, 'mutfak', [[0, 102.8, 0.78, 83.1, 4.2, 26, -5], [2.1, 102.8, 0.8, 83.1, 3.8, 25, -3]]],
-    [19.1, 'mutfak', [[0, 104.0, 0.78, 83.1, 4.2, 26, 5], [1.5, 104.0, 0.8, 83.1, 3.8, 25, 3]]],
-    [20.6, 'mutfak', [[0, 103.5, 0.85, 82.3, 5.0, 29, 0], [1.4, 103.4, 0.75, 82.4, 6.4, 32, -3]]],
-    // Kütüphane
-    [22, 'kutuphane', [[0, 52.4, 0.65, 82.0, 9.0, 35, -7], [1.7, 52.6, 0.75, 82.2, 7.2, 32, -3]]],
-    [23.7, 'kutuphane', [[0, 54.0, 0.78, 82.2, 4.4, 27, 5], [2.0, 54.0, 0.8, 82.2, 4.0, 26, 3]]],
-    [25.7, 'kutuphane', [[0, 51.4, 0.78, 82.5, 4.8, 28, -5], [2.4, 51.6, 0.78, 82.5, 4.4, 27, -2]]],
-    [28.1, 'kutuphane', [[0, 52.7, 0.78, 81.6, 4.3, 27, 4], [1.9, 52.7, 0.76, 81.7, 4.6, 28, 2], [3.9, 52.6, 0.75, 82.2, 7.4, 33, 0]]],
-    // Supermadde
-    [32, 'reaktor', [[0, 141.5, 1.0, 54.8, 11.6, 33, -8], [2.4, 141.5, 1.05, 55.0, 9.2, 30, -2]]],
-    [34.4, 'reaktor', [[0, 139.9, 0.8, 55.9, 4.8, 27, 6], [2.1, 139.8, 0.8, 55.9, 4.2, 26, 4]]],
-    [36.5, 'reaktor', [[0, 143.0, 0.85, 55.4, 6.4, 28, -6], [3.2, 143.4, 0.8, 55.5, 5.4, 27, -3]]],
-    [39.7, 'reaktor', [[0, 141.5, 1.3, 54.6, 7.4, 26, 0], [1.6, 141.2, 0.95, 55.2, 8.4, 29, 2], [4.3, 140.2, 0.8, 55.8, 5.2, 28, 4]]],
-    // Medbay
-    [44, 'medbay', [[0, 73.4, 0.65, 98.8, 9.0, 34, 7], [2.2, 73.4, 0.8, 99.0, 6.6, 31, 3]]],
-    [46.2, 'medbay', [[0, 72.0, 0.78, 99.3, 4.7, 27, -4], [4.6, 72.0, 0.82, 99.3, 3.9, 25, -1]]],
-    [50.8, 'medbay', [[0, 74.3, 0.78, 99.1, 4.6, 27, 5], [2.0, 74.3, 0.8, 99.1, 4.2, 26, 3]]],
-    [52.8, 'medbay', [[0, 73.3, 0.76, 99.1, 5.2, 28, 0], [3.2, 73.4, 0.75, 99.0, 6.8, 31, -3]]],
-    // Lavaland
-    [56, 'lavaland', [[0, 24.0, 0.6, 23.4, 11.5, 32, 8], [2.6, 23.4, 0.75, 23.9, 6.6, 29, 3]]],
-    [58.6, 'lavaland', [[0, 23.3, 0.85, 24.0, 4.8, 27, -5], [1.7, 23.4, 0.85, 24.0, 4.2, 26, -3], [1.9, 23.6, 0.5, 24.0, 5.6, 36, 0], [3.4, 23.6, 0.5, 24.0, 5.2, 37, 0]]],
-    [62.0, 'lavaland', [[0, 22.7, 0.76, 24.6, 5.0, 26, 5], [0.7, 22.7, 0.8, 24.6, 3.9, 24, 3], [3.2, 22.7, 0.82, 24.6, 3.6, 24, 1]]],
-    [65.2, 'lavaland', [[0, 23.6, 0.8, 24.6, 5.4, 28, 0], [2.8, 26.0, 0.76, 24.6, 4.4, 27, -4]]],
-    // AI Upload
-    [68, 'upload', [[0, 71.5, 0.8, 55.6, 9.0, 32, -7], [2.2, 71.5, 1.0, 55.8, 7.0, 30, -2]]],
-    [70.2, 'upload', [[0, 71.5, 1.3, 54.8, 5.2, 21, 0], [1.2, 71.5, 1.35, 54.8, 4.4, 20, 0]]],
-    [71.4, 'upload', [[0, 72.9, 0.78, 57.1, 4.4, 27, 5], [1.5, 72.8, 0.8, 57.1, 4.0, 26, 3]]],
-    [72.9, 'upload', [[0, 71.5, 1.35, 54.8, 4.4, 20, 0], [1.1, 71.5, 1.4, 54.8, 3.2, 18, 0]]],
-    [74, 'upload', [[0, 71.5, 1.2, 55.0, 5.4, 24, 2], [2.0, 71.5, 1.0, 55.6, 7.8, 30, 6]]],
-    // Rapor kesiliyor, istasyon üstüne vinç çıkışı
-    [76, 'kopru', [[0, 79.0, 0.78, 71.6, 4.4, 27, -4], [2.3, 78.7, 0.8, 71.6, 3.8, 26, -1]]],
-    [78.3, 'istasyon', [[0, 79.0, 0.6, 71.0, 13.0, 38, -3], [5.2, 77.5, 0.6, 70.0, 36.0, 52, 4], [5.7, 77.5, 0.6, 70.0, 37.0, 52, 4]]],
+  const RADIO = '#9fe3ff', AIC = '#ff5a5a';
+
+  const KITCHEN = [
+    { t: 10.2, a: 'chef', d: 'bot', kind: 'slash', miss: 1 }, { t: 11.0, a: 'bot', d: 'chef', kind: 'chop', block: 1 },
+    { t: 11.8, a: 'chef', d: 'bot', kind: 'slash', kb: 0.12 }, { t: 12.6, a: 'chef', d: 'bot', kind: 'stab', miss: 1 },
+    { t: 15.3, a: 'bot', d: 'chef', kind: 'kick', kb: 0.3 }, { t: 16.4, a: 'bot', d: 'chef', kind: 'chop', block: 1, big: 1 },
+  ];
+  const BAR = [
+    { t: 8.1, a: 'qm', d: 'crew1', kind: 'punch', kb: 0.1 }, { t: 8.9, a: 'crew1', d: 'qm', kind: 'punch', kb: 0.1 },
+    { t: 9.5, a: 'crew1', d: 'qm', kind: 'punch', miss: 1 }, { t: 10.2, a: 'qm', d: 'crew1', kind: 'punch', kb: 0.12, big: 1 },
+    { t: 12.2, a: 'crew1', d: 'qm', kind: 'smash', big: 1 },
+  ];
+  const LIB = [{ t: 8.2, a: 'crew1', d: 'crew3', kind: 'kick', kb: 0.35 }];
+  const LAVA = [
+    { t: 8.7, a: 'miner', d: 'clown', kind: 'chop', miss: 1 }, { t: 9.5, a: 'miner', d: 'clown', kind: 'slash', block: 1 },
+    { t: 10.3, a: 'clown', d: 'miner', kind: 'slash' }, { t: 11.2, a: 'miner', d: 'clown', kind: 'kick', kb: 0.25 },
+    { t: 12.1, a: 'clown', d: 'miner', kind: 'slash', miss: 1 }, { t: 13.0, a: 'clown', d: 'miner', kind: 'stab', big: 1 },
+  ];
+  const AIF = [
+    { t: 21.6, a: 'clown', d: 'borg1', kind: 'chop', sparks: 1, gap: 0.6 }, { t: 22.4, a: 'borg1', d: 'clown', kind: 'punch', kb: 0.15 },
+    { t: 23.3, a: 'clown', d: 'borg1', kind: 'chop', sparks: 1, big: 1, gap: 0.6 },
   ];
 
-  // --- Sahne yönetmeni (84 sn) ---
+  const SCENES = [
+    // 1 — KÖPRÜ
+    { id: 'kopru', dur: 16.2, card: ['13 ARALIK 2556 · KÖPRÜ', 'KAPTAN SEORON THERİUS'], shots: [
+      [0, 'kopru', [[0, 79.6, 0.8, 70.6, 10.2, 34, 6], [3.2, 79.5, 0.8, 71.2, 6.8, 31, 2]]],
+      [3.2, 'kopru', [[0, 80.7, 0.78, 71.7, 4.4, 27, 5], [2.3, 80.7, 0.8, 71.7, 4.0, 26, 3]]],
+      [5.5, 'kopru', [[0, 79.0, 0.78, 71.6, 4.5, 27, -4], [3.7, 79.0, 0.82, 71.6, 3.7, 25, -1]]],
+      [9.2, 'kopru', [[0, 79.9, 0.78, 71.5, 6.4, 30, 0], [2.4, 79.9, 0.8, 71.6, 5.8, 29, 0]]],
+      [11.6, 'kopru', [[0, 80.6, 0.78, 71.7, 4.4, 27, 5], [1.9, 80.6, 0.8, 71.7, 4.1, 26, 4]]],
+      [13.5, 'kopru', [[0, 79.0, 0.78, 71.6, 4.2, 26, -4], [2.7, 79.0, 0.82, 71.6, 3.6, 25, -2]]],
+    ], sfx: [[0.3, 'twobeep', 0.24], [6.2, 'page1', 0.4], [7.4, 'page2', 0.36], [9.3, 'twobeep', 0.36], [13.5, 'page1', 0.3]],
+      radio: [[9.5, 12.0, 'TELSİZ · MUTFAK', 'Biri domateslerimi çalıyor!', RADIO]],
+      draw(lt, t, R) {
+        const write = lt > 5.6 && lt < 9.2;
+        const cd = lt < 3.2 ? 'e' : lt < 9.2 ? 's' : 'e', hd = lt < 9.2 ? 'w' : lt < 11.4 ? 's' : 'w';
+        person({ who: 'cap', x: 79.0, z: 71.6, dir: lt >= 13.4 ? 's' : cd, item: 'clip', ang: write ? 12 + Math.sin(lt * 9) * 4 : 4, lift: write ? 0.16 : 0.02, t });
+        person({ who: 'hop', x: 80.8, z: 71.7, dir: hd, t });
+        tell('On gündür tek olay yok, HoP.', 79.0, 71.6, 0.8, 3.1, lt, C.cap);
+        tell('Nazar değdireceksiniz efendim.', 80.8, 71.7, 3.3, 5.4, lt, C.hop);
+        tell('Yazıyorum: "Sakin bir vardiya."', 79.0, 71.6, 5.8, 9.0, lt, C.cap);
+        tell('Domates de olay sayılır mı?', 80.8, 71.7, 11.7, 13.4, lt, C.hop);
+        tell('Domatesten kimse ölmez.', 79.0, 71.6, 13.6, 16.0, lt, C.cap);
+        hudList.push(['YEŞİL KOD', '#72f09c']);
+      } },
+
+    // 2 — MUTFAK
+    { id: 'mutfak', dur: 19.4, card: ['MUTFAK', 'SON ÜÇ DOMATES'], cut: 1, shots: [
+      [0, 'mutfak', [[0, 110.6, 0.7, 82.6, 7.4, 33, -6], [2.4, 110.4, 0.75, 82.8, 5.6, 30, -3]]],
+      [2.5, 'mutfak', [[0, 111.3, 0.78, 83.0, 4.3, 27, 5], [1.9, 111.3, 0.8, 83.0, 3.9, 26, 3]]],
+      [4.4, 'mutfak', [[0, 109.8, 0.78, 83.0, 4.3, 27, -5], [2.0, 109.8, 0.8, 83.0, 3.9, 26, -3]]],
+      [6.4, 'mutfak', [[0, 111.3, 0.8, 83.0, 4.0, 26, 4], [1.9, 111.3, 0.84, 83.0, 3.2, 24, 2]]],
+      [8.3, 'mutfak', [[0, 109.8, 0.8, 83.0, 4.0, 26, -4], [1.4, 109.8, 0.84, 83.0, 3.1, 24, -2]]],
+      [9.7, 'mutfak', [[0, 110.6, 0.76, 83.0, 5.2, 29, 0], [3.6, 110.4, 0.76, 83.0, 4.6, 27, 4]]],
+      [13.3, 'mutfak', [[0, 110.6, 0.8, 83.0, 5.0, 28, -4], [0.6, 111.3, 0.84, 83.0, 3.6, 25, 0], [1.6, 111.3, 0.84, 83.0, 3.6, 25, 0]]],
+      [14.9, 'mutfak', [[0, 110.7, 0.78, 83.0, 5.0, 28, 4], [1.7, 110.8, 0.84, 83.0, 3.9, 25, 0]]],
+      [16.7, 'mutfak', [[0, 110.6, 0.95, 82.6, 4.6, 26, 0], [1.3, 107.6, 0.9, 82.2, 5.0, 28, -4], [2.0, 105.7, 0.7, 82.5, 4.2, 26, 0], [2.7, 105.7, 0.7, 82.5, 3.8, 26, 0]]],
+    ], sfx: [[0.6, 'step1', 0.2], [1.1, 'step2', 0.2], [1.6, 'step1', 0.2], [2.2, 'pop', 0.4], [7.3, 'slice', 0.4], [8.9, 'parry', 0.35], [9.75, 'heart', 0.5], [13.3, 'throw', 0.5], [13.62, 'splat', 0.75], [16.7, 'throw', 0.5], [18.35, 'wood', 0.8]],
+      moves: KITCHEN,
+      draw(lt, t, R) {
+        const enter = glide(lt, [[0.2, 108.9, 81.7, 's'], [1.0, 109.2, 83.0, 's'], [1.9, 109.7, 83.0, 'e'], [2.2, 109.7, 83.0, 'e']]);
+        const armedC = lt > 7.3 && lt < 16.4, armedB = lt > 8.9;
+        [[110.3, 82.35], [110.62, 82.45], [110.45, 82.2]].forEach(([x, z], i) => { if (i > 0 || lt < 2.2) drawItem('tomato', x, 0.62, z, 0); });
+        const blind = lt > 13.62, holdT = lt > 2.2 && lt < 8.7;
+        const P = fight(lt, {
+          chef: { who: 'chef', x: 111.5, z: 83.0, dir: lt < 2.6 ? 'n' : 'w', item: armedC ? 'knife' : null, t, shake: lt > 13.7 && lt < 15 ? 0.03 : 0 },
+          bot: { who: 'bot', x: enter.x, z: enter.z, dir: lt < 2.2 ? enter.dir : 'e', item: armedB ? 'hatchet' : holdT ? 'tomato' : null, lift: holdT ? 0.1 : 0, t },
+        }, KITCHEN, R);
+        glint(lt, 7.4, 111.25, 1.0, 83.0); glint(lt, 9.0, 109.95, 1.0, 83.0);
+        // Domates şefin yüzünde patlar
+        toss('tomato', lt, 13.3, 13.62, [P.bot.x + 0.2, 0.8, 83.05], [P.chef.x - 0.08, 1.12, 83.06], 0.2, 500);
+        if (blind) { vBB('tomato_splat1', P.chef.x - 0.04, 83.06, { y: 0.78, s: 0.62, e: 0.25 }); burst(lt, 13.62, P.chef.x, 1.1, 83.0, 24, [[0.95, 0.2, 0.12], [0.8, 0.1, 0.06]], { dir: 0.5, v: 2.6 }); stain('tomato_splat2', lt, 13.9, 111.9, 83.4, 0.4); R.shake += 0.05 * hit(lt, 13.62, 8); }
+        // Son balta darbesi bıçağı kapıdan bara savurur
+        const legs = [[16.45, 17.3, [111.0, 0.95, 83.0], [107.5, 1.0, 81.55], 0.35], [17.3, 18.35, [107.5, 1.0, 81.55], [105.75, 0.62, 82.62], 0.12]];
+        for (const [a, b, p, q, h] of legs) toss('knife', lt, a, b, p, q, h, 1300, { e: 0.5 });
+        drawBarrel(lt - 18.35, lt > 18.35);
+        if (lt > 18.3) { const k = hit(lt, 18.35, 7); R.shake += 0.1 * k; R.punch += 0.08 * k; burst(lt, 18.35, 105.7, 0.6, 82.6, 14, [[0.6, 0.38, 0.18], [0.8, 0.55, 0.3]], { v: 2.6 }); }
+        if (lt > 16.7) person({ who: 'qm', x: 104.2, z: 83.0, dir: 'e', t });
+        tell('O DOMATESİ BIRAK.', P.chef.x, 83, 2.7, 4.3, lt, C.chef);
+        tell('Onu serada ben büyüttüm!', P.bot.x, 83, 4.5, 6.3, lt, C.bot);
+        tell('Tezgâhıma giren benimdir!', P.chef.x, 83, 6.5, 8.2, lt, C.chef);
+        tell('Öyle mi?', P.bot.x, 83, 8.4, 9.6, lt, C.bot);
+        tell('GÖZÜM!', P.chef.x, 83, 13.8, 15.1, lt, C.chef);
+      } },
+
+    // 3 — BAR
+    { id: 'bar', dur: 22.6, card: ['BAR', 'DELİK FIÇI'], cut: 1, shots: [
+      [0, 'mutfak', [[0, 105.7, 0.7, 82.6, 3.8, 26, 0], [1.2, 105.4, 0.75, 82.7, 4.6, 27, 2]]],
+      [1.2, 'mutfak', [[0, 104.0, 0.78, 82.9, 4.6, 27, -4], [1.7, 104.2, 0.8, 82.9, 4.0, 26, -2]]],
+      [2.9, 'mutfak', [[0, 103.4, 0.95, 81.8, 4.3, 26, 4], [1.9, 103.4, 0.95, 81.8, 3.9, 25, 3]]],
+      [4.8, 'mutfak', [[0, 104.6, 0.7, 82.8, 5.2, 29, 5], [2.7, 104.4, 0.76, 82.9, 4.6, 28, 2]]],
+      [7.5, 'mutfak', [[0, 104.1, 0.78, 83.0, 4.8, 27, 0], [3.2, 104.1, 0.8, 83.0, 4.3, 26, -5]]],
+      [10.8, 'mutfak', [[0, 104.2, 0.86, 82.9, 4.4, 26, 5], [1.5, 104.1, 0.9, 82.9, 3.7, 25, 2], [2.2, 104.0, 0.8, 82.9, 4.6, 27, 0]]],
+      [13.0, 'mutfak', [[0, 102.6, 0.8, 82.4, 5.6, 29, -5], [1.5, 103.0, 0.8, 82.2, 5.0, 28, -2]]],
+      [14.6, 'mutfak', [[0, 103.4, 0.86, 82.0, 4.6, 27, 3], [1.0, 103.6, 0.76, 82.5, 6.4, 31, 0], [3.4, 103.6, 0.76, 82.6, 6.8, 32, -2]]],
+      [18.0, 'mutfak', [[0, 104.0, 0.76, 82.9, 5.2, 29, 0], [4.6, 104.0, 0.8, 83.0, 4.3, 27, 0]]],
+    ], sfx: [[0.2, 'spray', 0.4], [5.6, 'drink', 0.5], [11.0, 'clink', 0.5], [12.2, 'glass', 0.85], [13.3, 'throw', 0.5], [13.75, 'tableslam', 0.7], [13.9, 'body', 0.6], [15.3, 'ext', 0.8], [16.6, 'ext', 0.6], [19.2, 'pop', 0.3]],
+      moves: BAR,
+      draw(lt, t, R) {
+        drawBarrel(lt + 1.05, true);
+        const foam = ss(15.4, 17.2, lt), ft = foam > 0 ? [1 + foam * 0.22, 1 + foam * 0.25, 1 + foam * 0.3] : undefined, ko = lt > 13.75 && lt < 14.5;
+        const c1 = glide(lt, [[4.4, 106.6, 83.3, 'w'], [5.4, 104.95, 83.05, 'w']]);
+        const calm = lt > 17.8, drinking = lt > 5.2 && lt < 7.8, b = lt > 11.0 && lt < 12.22;
+        person({ who: 'bart', x: 103.4, z: 81.35, dir: 's', item: lt > 14.7 && lt < 17.9 ? 'ext' : null, lift: 0.22, ang: 70, y: ko ? -0.3 : 0, rot: ko ? 1.3 : 0, t, tint: ft });
+        const P = fight(lt, {
+          qm: { who: 'qm', x: 103.9, z: 83.0, dir: calm && lt > 19.8 ? 's' : 'e', t, tint: ft, shake: lt > 12.3 && lt < 13.4 ? 0.04 : 0 },
+          crew1: { who: 'crew1', x: lt < 4.4 ? 108.4 : c1.x, z: c1.z, dir: drinking ? 'e' : calm && lt < 20 ? 's' : 'w', item: b ? 'bottle' : drinking ? 'beerglass' : null, ang: b ? 20 : drinking ? 15 + 30 * Math.max(0, Math.sin(lt * 5)) : 20, lift: drinking ? 0.12 : 0, t, tint: ft },
+        }, BAR, R);
+        if (lt < 11) drawItem('bottle', 103.8, 0.84, 82.45, 180);
+        if (lt > 12.2) { burst(lt, 12.2, P.qm.x, 1.15, 83.0, 40, GLASS, { v: 3.4, e: 0.9, size: 0.36, up: 2.6 }); burst(lt, 12.2, P.qm.x, 1.15, 83.0, 20, BEER, { v: 2.4, seed: 5, dir: -0.4 }); stain('fx_smoke1', lt, 12.6, 103.7, 83.4, 0.5, 0.35); if (lt < 14.6) for (let i = 0; i < 4; i++) { const a = lt * 6 + i * 1.57; vBB('px', P.qm.x + Math.cos(a) * 0.32, 83.04 + Math.sin(a) * 0.1, { y: 1.42 + Math.sin(a * 2) * 0.03, s: 0.6, tint: [1, 0.9, 0.3], e: 1.2 }); } }
+        // Tabure uçar, kimseyi değil barmeni bulur
+        const c2 = glide(lt, [[0, 101.7, 82.9, 'e'], [6, 101.7, 82.9, 'e']]);
+        person({ who: 'crew2', x: c2.x, z: c2.z, dir: calm ? 's' : 'e', item: lt > 12.6 && lt < 13.3 ? 'stool' : null, lift: 0.62, ang: -20 * ss(12.8, 13.1, lt), t, tint: ft });
+        toss('stool', lt, 13.3, 13.75, [101.9, 1.2, 82.9], [103.35, 1.0, 81.5], 0.35, 700);
+        if (lt < 12.6) drawItem('stool', 101.2, 0.42, 82.2, 0);
+        if (lt > 13.75) { fx('smash', lt, 13.75, 103.4, 0.9, 81.5, { s: 1.1, a: 0.75 }); const k = hit(lt, 13.75, 7); R.shake += 0.12 * k; R.punch += 0.08 * k; drawItem('stool', 102.6, 0.3, 82.0 + 1.35, 95); burst(lt, 13.75, 103.4, 0.9, 81.5, 14, [[0.8, 0.2, 0.15], [0.7, 0.7, 0.75]], { v: 2.8 }); }
+        if (lt > 15.3 && lt < 19.4) { smoke(lt, 15.3, 17.3, 103.0, 82.6, { n: 16, dir: -1, far: 1.4, s: 1.5, a: 0.85, rise: 0.4 }); smoke(lt, 15.4, 17.4, 104.0, 82.7, { n: 16, dir: 1, far: 1.3, s: 1.5, a: 0.85, rise: 0.4 }); }
+        tell('KARGONUN FIÇISI!', P.qm.x, 83, 1.2, 2.8, lt, C.qm);
+        tell('Onun parasını ben ödedim!', 103.4, 81.35, 3.0, 4.7, lt, C.bart);
+        tell('Boşa akmasın bari...', P.crew1.x, 83, 5.3, 6.6, lt, C.crew1);
+        tell('ÇEK AĞZINI!', P.qm.x, 83, 6.7, 7.9, lt, C.qm);
+        tell('Şerefe.', P.crew1.x, 83, 10.9, 11.9, lt, C.crew1);
+        tell('BAR KAPANDI!', 103.4, 81.35, 15.0, 17.2, lt, C.bart);
+        tell('Kütüphane açık mı?', P.crew1.x, 83, 18.3, 20.1, lt, C.crew1);
+        tell('Yeni kitap gelmiş diyorlar.', P.qm.x, 83, 20.2, 22.3, lt, C.qm);
+      } },
+
+    // 4 — KÜTÜPHANE
+    { id: 'kutuphane', dur: 19.4, card: ['KÜTÜPHANE', 'SON KOPYA'], shots: [
+      [0, 'kutuphane', [[0, 52.4, 0.65, 82.0, 8.4, 34, -7], [2.0, 52.8, 0.75, 82.2, 6.2, 31, -2]]],
+      [2.6, 'kutuphane', [[0, 52.2, 0.78, 82.3, 5.8, 29, 4], [2.8, 52.6, 0.8, 82.4, 5.0, 28, 2]]],
+      [5.4, 'kutuphane', [[0, 52.3, 0.8, 82.5, 4.6, 27, -4], [2.8, 52.3, 0.84, 82.5, 3.8, 25, 0]]],
+      [8.3, 'kutuphane', [[0, 51.6, 1.1, 82.3, 5.4, 27, 0], [1.2, 50.2, 0.84, 82.6, 4.4, 26, -3]]],
+      [9.6, 'kutuphane', [[0, 49.6, 0.8, 82.8, 4.2, 26, -4], [2.4, 49.6, 0.84, 82.8, 3.4, 24, -1]]],
+      [12.0, 'kutuphane', [[0, 52.4, 0.75, 82.2, 6.6, 31, 3], [2.4, 52.4, 0.75, 82.3, 6.0, 30, 0]]],
+      [14.6, 'kutuphane', [[0, 53.8, 0.78, 82.2, 4.6, 27, 4], [1.6, 53.8, 0.8, 82.2, 4.3, 26, 3]]],
+      [16.2, 'kutuphane', [[0, 49.7, 0.8, 82.8, 3.7, 25, 0], [1.4, 49.7, 0.84, 82.8, 3.2, 24, 0], [1.6, 50.0, 0.75, 82.6, 6.4, 31, -3], [3.2, 50.0, 0.75, 82.6, 6.8, 31, -3]]],
+    ], sfx: [[1.0, 'page1', 0.4], [5.6, 'page2', 0.5], [6.6, 'page1', 0.5], [7.4, 'page2', 0.5], [8.4, 'throw', 0.5], [9.4, 'pop', 0.4], [10.4, 'page1', 0.4], [11.3, 'page2', 0.4], [12.0, 'engalert', 0.6], [17.7, 'step1', 0.3], [17.95, 'step2', 0.3], [18.2, 'step1', 0.3]],
+      moves: LIB, radio: [[12.2, 14.5, 'TELSİZ · MÜHENDİSLİK', 'Supermadde\'nin başında kim var?', RADIO]],
+      draw(lt, t, R) {
+        R.tint = [1.08, 0.96, 0.90];
+        const tug = lt > 5.4 && lt < 8.2, pull = tug ? Math.sin((lt - 5.4) * 5.2) * 0.16 : 0, alarm = lt > 12;
+        if (alarm) R.red = 0.28 * (0.5 + 0.5 * Math.sin(lt * 5));
+        const bx = 52.35 + pull;
+        const a = glide(lt, [[2.6, 50.6, 82.6, 'e'], [5.2, 51.65, 82.6, 'e']]), b = glide(lt, [[2.8, 53.0, 81.4, 's'], [5.2, 53.05, 82.6, 'w']]);
+        const kd = alarm ? 'w' : lt < 5 ? 's' : 'w';
+        person({ who: 'kur', x: 54.3, z: 82.1, dir: kd, item: lt < 5.0 ? 'book' : null, lift: 0.72, ang: Math.sin(lt * 3) * 6, t });
+        if (lt < 5) vGlow(54.0, 1.35, 82.15, 0.6, [1, 0.5, 0.75], 0.3);
+        const P = fight(lt, {
+          crew1: { who: 'crew1', x: a.x + pull, z: a.z, dir: alarm ? 'w' : 'e', lean: tug ? -0.16 : 0, t },
+          crew3: { who: 'crew3', x: b.x + pull, z: b.z, dir: lt < 3.4 ? 's' : 'w', lean: tug ? -0.16 : 0, t },
+        }, LIB, R);
+        person({ who: 'crew2', x: 52.4, z: 81.3, dir: alarm ? 'w' : 's', t });
+        if (lt >= 5.0 && lt < 5.4) toss('book', lt, 5.0, 5.4, [54.1, 1.2, 82.2], [52.35, 0.7, 82.62], 0.5, 300);
+        if (tug) { drawItem('book', bx, 0.6, 82.66, pull * 90, 1, { dx: 0 }); if (Math.floor(lt * 3) % 2) burst(lt, 5.4 + Math.floor((lt - 5.4) / 0.6) * 0.6, bx, 0.8, 82.6, 6, [[1, 0.98, 0.9]], { g: 1.4, up: 1.2, v: 1.2, size: 0.7, life: 0.6 }); }
+        toss('book', lt, 8.2, 9.45, [52.35, 0.75, 82.7], [49.45, 0.75, 82.85], 1.0, 620);
+        const run = glide(lt, [[17.6, 49.7, 82.8, 'w'], [19.0, 46.4, 82.8, 'w']]), hasB = lt > 9.45;
+        const ed = lt < 8.2 ? 'e' : lt < 16.2 ? 's' : lt < 17.6 ? 's' : 'w';
+        person({ who: 'eng', x: run.x, z: run.z, dir: ed, item: hasB ? 'book' : null, lift: 0.12, ang: 6 + Math.sin(lt * 4) * 3, t });
+        tell('Tek kopya kaldı. Sakin olun.', 54.3, 82.1, 0.8, 2.5, lt, C.kur);
+        tell('BENİM O!', P.crew1.x, 82.6, 2.8, 4.0, lt, C.crew1);
+        tell('Sıraya girsene!', P.crew3.x, 82.6, 4.1, 5.3, lt, C.crew3);
+        tell('BIRAK!', P.crew1.x - 0.3, 82.6, 6.1, 7.0, lt, C.crew1);
+        tell('YIRTILACAK!', P.crew3.x + 0.3, 82.6, 7.0, 8.1, lt, C.crew3);
+        tell('Bir bölüm... Sadece bir bölüm.', 49.7, 82.8, 9.8, 11.8, lt, C.eng);
+        tell('Bugün reaktör nöbeti kimdeydi?', 54.3, 82.1, 14.6, 16.1, lt, C.kur);
+        tell('...Bende.', 49.7, 82.8, 16.3, 17.6, lt, C.eng);
+        if (alarm) hudList.push(['REAKTÖR ALARMI', '#ff944d']);
+      } },
+
+    // 5 — SUPERMADDE
+    { id: 'reaktor', dur: 24.6, card: ['MÜHENDİSLİK', 'SAHİPSİZ REAKTÖR'], shots: [
+      [0, 'reaktor', [[0, 141.5, 1.0, 54.8, 11.4, 33, -8], [2.8, 141.3, 1.0, 55.0, 9.0, 30, -2]]],
+      [2.8, 'reaktor', [[0, 139.8, 0.8, 55.9, 4.8, 27, 6], [2.4, 139.8, 0.82, 55.9, 4.3, 26, 4]]],
+      [5.2, 'reaktor', [[0, 142.6, 1.1, 55.0, 7.4, 28, -5], [2.2, 142.8, 0.9, 55.4, 6.0, 28, -3]]],
+      [7.4, 'reaktor', [[0, 139.0, 0.76, 55.9, 4.6, 27, 5], [3.4, 139.0, 0.8, 55.9, 3.9, 25, 2]]],
+      [10.8, 'reaktor', [[0, 142.8, 1.05, 55.4, 6.4, 27, 0], [3.3, 143.3, 0.8, 55.9, 4.0, 25, 3]]],
+      [14.1, 'reaktor', [[0, 139.1, 0.8, 55.9, 4.3, 26, -4], [1.8, 139.1, 0.84, 55.9, 3.3, 24, 0], [2.4, 139.1, 0.8, 55.9, 4.6, 26, 0]]],
+      [16.5, 'reaktor', [[0, 141.5, 1.2, 54.8, 6.6, 26, 0], [2.0, 141.3, 1.0, 55.0, 8.6, 30, 3]]],
+      [18.5, 'reaktor', [[0, 139.8, 0.8, 55.9, 4.6, 27, 4], [2.2, 139.8, 0.82, 55.9, 4.1, 26, 2]]],
+      [20.7, 'reaktor', [[0, 143.3, 0.7, 56.0, 4.4, 26, -3], [3.9, 143.3, 0.68, 56.0, 2.7, 22, 0]]],
+    ], sfx: [[0.1, 'engalert', 0.6], [1.6, 'sm', 0.5], [5.2, 'bolt', 0.7], [7.9, 'clang', 0.55], [8.7, 'clang', 0.6], [9.5, 'clang', 0.6], [10.9, 'bolt', 0.95], [11.3, 'spark', 0.7], [12.4, 'spark', 0.5], [14.3, 'heart', 0.6], [15.9, 'clang', 0.9], [16.1, 'ext', 0.8], [17.6, 'ping', 0.5], [18.0, 'twobeep', 0.4], [21.2, 'denied', 0.4], [22.6, 'spark', 0.5]],
+      draw(lt, t, R) {
+        const crisis = lt < 16.6, k = ss(16.0, 18.0, lt), pulse = crisis ? 0.55 + 0.45 * Math.sin(lt * 9) : 0.2;
+        const pct = lt < 15.9 ? Math.max(2, Math.round(lerp(41, 2, clamp(lt / 15.4)))) : Math.round(lerp(2, 60, ss(16.6, 23, lt)));
+        R.amb = mix3([0.62 + pulse * 0.16, 0.44, 0.38], [0.58, 0.64, 0.62], k); R.red = crisis ? 0.22 * pulse : 0; R.shake += crisis ? 0.012 + 0.03 * ss(6, 15, lt) * pulse : 0;
+        vShadow(141.5, 54.5, 1.1, 0.8);
+        vBB('sm_crystal', 141.5, 54.5, { s: 1.6 + (crisis ? 0.04 * pulse * ss(4, 15, lt) : 0), e: 0, tint: mix3([0.86 + pulse * 0.1, 0.62 - ss(4, 15, lt) * 0.2, 0.46 - ss(4, 15, lt) * 0.2], [0.74, 0.78, 0.66], k) });
+        vGlow(141.5, 1.3, 54.4, 2.4 + pulse * 0.9, mix3([1.0, 0.45, 0.14], [0.55, 1.0, 0.45], k), lerp(0.22, 0.1, k));
+        const zap = (t0, x, y, z, w = 0.42) => { const d = lt - t0; if (d < 0 || d > 0.55) return; const n = ['fx_lightning1', 'fx_lightning5', 'fx_lightning9'][Math.floor(d * 14) % 3], a = 1 - ss(0.3, 0.55, d); beam(n, 141.5, 1.9, 54.6, x, y, z, w, { a, tint: [1, 0.95, 0.75] }); vGlow(x, y, z + 0.1, 1.2, [1, 0.9, 0.6], 0.6 * a); const h = Math.exp(-d * 7); R.shake += 0.1 * h; R.punch += 0.05 * h; fx('sparks', lt, t0, x, y, z, { s: 1.6 }); burst(lt, t0, x, y, z, 22, SPARK, { v: 3.6, e: 1.2, size: 0.34 }); };
+        // Sıkışmış soğutma tankı: mühendis ingiliz anahtarıyla döver
+        const hits = [7.9, 8.7, 9.5, 15.9], TX = 138.5, TZ = 55.9;
+        const near = hits.map((h) => lt - h).filter((q) => q > -0.34 && q < 0.36)[0];
+        let ang = 30, ex = 0; if (near !== undefined) { const w = ACC(clamp((near + 0.34) / 0.22)), s = ACC(clamp((near + 0.12) / 0.14)), b = ACC(clamp((near - 0.1) / 0.26)); ang = lerp(lerp(lerp(30, -90, w), 110, s), 30, b); ex = -0.18 * s * (1 - b); }
+        const jolt = hits.reduce((s, h) => s + hit(lt, h, 12), 0);
+        vShadow(TX, TZ, 0.5); 
+        tank(TX + Math.sin(lt * 60) * 0.03 * jolt, TZ, lt > 15.9);
+        hits.forEach((h, i) => { if (lt >= h) { fx('sparks', lt, h, TX + 0.35, 0.75, TZ, { s: i === 3 ? 1.8 : 1.1 }); burst(lt, h, TX + 0.35, 0.8, TZ, i === 3 ? 34 : 14, SPARK, { v: 3.4, dir: 0.5, seed: i, e: 1.2, size: 0.3 }); R.shake += (i === 3 ? 0.14 : 0.05) * hit(lt, h, 8); R.punch += (i === 3 ? 0.1 : 0.03) * hit(lt, h, 8); } });
+        smoke(lt, 15.95, 19, TX, TZ, { n: 22, w: 1.6, rise: 1.7, s: 1.5, a: 0.7, tint: [1.1, 1.35, 1.5] });
+        const eP = glide(lt, [[0, 136.0, 56.6, 'e'], [2.4, 139.8, 56.0, 'e'], [5.4, 139.8, 56.0, 'e'], [6.6, 139.35, 56.0, 'w']]);
+        const back = lt > 5.2 && lt < 17.6;
+        person({ who: 'eng', x: eP.x + ex, z: eP.z, dir: lt < 5.2 ? 'e' : back ? 'w' : 's', item: lt < 5.2 ? 'book' : back ? 'wrench' : null, ang: lt < 5.2 ? 6 : ang, trail: near > -0.12 && near < 0.1 ? { from: -90 } : null, t });
+        zap(5.2, 144.4, 1.1, 52.6); zap(10.9, 143.3, 0.75, 56.0, 0.55); if (lt > 12.5 && lt < 15.4) zap(13.9, 137.2, 1.1, 54.4);
+        const fried = lt > 10.9, evil = ss(20.6, 23.6, lt), wob = fried && lt < 13.6;
+        person({ who: 'borg1', x: 143.3, z: 56.0, dir: lt < 10.9 ? 'w' : 's', t, shake: wob ? 0.05 : fried && lt > 20.6 ? 0.012 : 0, e: 0.26, white: lt > 10.9 && lt < 11.0 ? 1 : 0 });
+        if (fried && lt < 14.2) fx('electricity', lt, 10.9, 143.3, 0.65, 56.0, { loop: 1, fps: 12, s: 1.2 });
+        if (fried) smoke(lt, 11, 17, 143.3, 56.0, { n: 9, w: 0.4, y: 0.8, s: 0.5, a: 0.45, tint: [0.5, 0.5, 0.55] });
+        if (evil > 0) vGlow(143.3, 0.93, 56.08, 0.28 + 0.2 * evil, [1, 0.1, 0.1], evil * (0.75 + 0.2 * Math.sin(lt * 5)));
+        person({ who: 'borg2', x: 144.6, z: 55.0, dir: 'w', t, e: 0.28 });
+        tell('Neredeydin sen?!', 144.6, 55.0, 1.2, 2.7, lt, C.borg);
+        tell('Kültürel faaliyetteydim!', eP.x, eP.z, 3.1, 5.0, lt, C.eng);
+        tell('Soğutma tankı sıkıştı!', 143.3, 56.0, 5.7, 7.3, lt, C.borg);
+        tell('AÇIL! AÇIL!', eP.x, eP.z, 8.8, 10.6, lt, C.eng);
+        tell('YASA M0DÜLÜ: H4TA', 143.3, 56.0, 12.0, 14.0, lt, C.borg);
+        tell('Hadi be güzelim...', eP.x, eP.z, 14.3, 15.7, lt, C.eng);
+        tell('Yüzde ikide tuttuk. Kaptana söylemeyin.', eP.x, eP.z, 18.6, 20.6, lt, C.eng);
+        tell('Kayıt altına... a-alındı.', 143.3, 56.0, 21.2, 24.0, lt, evil > 0.5 ? AIC : C.borg);
+        hudList.push([`KRİSTAL %${pct}`, crisis ? (pct < 15 ? '#ff4b4b' : '#ff944d') : '#72f09c']);
+      } },
+
+    // 6 — MEDBAY
+    { id: 'medbay', dur: 21.6, card: ['MEDBAY LOBİSİ', 'CMO CEY GEMİNİ'], shots: [
+      [0, 'medbay', [[0, 72.6, 0.7, 98.9, 7.6, 32, 6], [2.0, 72.4, 0.78, 99.1, 5.6, 29, 3]]],
+      [2.0, 'medbay', [[0, 76.6, 0.8, 98.9, 5.2, 27, 6], [2.4, 75.2, 0.85, 99.0, 4.9, 26, 4]]],
+      [4.6, 'medbay', [[0, 72.0, 0.8, 99.3, 4.4, 26, -4], [2.2, 72.0, 0.84, 99.3, 3.3, 24, -1]]],
+      [6.9, 'medbay', [[0, 74.4, 0.8, 99.1, 4.8, 27, 5], [2.0, 74.4, 0.84, 99.1, 4.3, 26, 3]]],
+      [9.0, 'medbay', [[0, 73.2, 0.8, 99.1, 5.6, 29, 0], [4.0, 73.2, 0.8, 99.1, 5.0, 28, 0]]],
+      [13.0, 'medbay', [[0, 73.2, 0.72, 99.4, 4.0, 28, -3], [2.0, 73.6, 0.78, 99.2, 5.0, 28, 0]]],
+      [15.2, 'medbay', [[0, 74.5, 0.8, 98.9, 4.8, 27, 5], [2.0, 74.5, 0.84, 98.9, 4.4, 26, 3]]],
+      [17.3, 'medbay', [[0, 72.2, 0.8, 99.3, 4.2, 26, -3], [1.6, 72.3, 0.8, 99.3, 4.4, 27, 0], [4.3, 73.3, 0.72, 99.0, 7.0, 31, 0]]],
+    ], sfx: [[0.8, 'page1', 0.3], [2.1, 'doorO', 0.6], [2.8, 'hiss1', 0.6], [4.6, 'heart', 0.6], [5.4, 'heart', 0.6], [7.0, 'hiss2', 0.6], [13.1, 'clink', 0.5], [13.5, 'clink', 0.5], [13.9, 'clink', 0.5], [14.7, 'drink', 0.6], [15.4, 'hiss1', 0.6], [17.6, 'drink', 0.5]],
+      draw(lt, t, R) {
+        const al = [['alien1', 77.4, 99.3, 74.5, 99.35, 2.2], ['alien2', 78.6, 98.6, 74.0, 98.2, 2.5], ['alien3', 79.4, 98.9, 75.5, 98.5, 2.8]], served = (i) => lt > 13.1 + i * 0.4, drunk = lt > 14.6, sip = lt > 14.6 && lt < 15.6;
+        if (lt > 1.9 && lt < 8.8) R.amb = [0.4, 0.42, 0.5];
+        al.forEach(([w, x0, z0, x1, z1, t0], i) => { const p = glide(lt, [[t0, x0, z0, 'w'], [t0 + 2.1, x1, z1, 'w']]);
+          person({ who: w, x: p.x, z: p.z, dir: 'w', item: drunk ? ['beerglass', 'irish', 'beerglass'][i] : null, lift: sip ? 0.42 : 0.16, ang: sip ? 60 : 12, lean: drunk && !sip ? Math.sin(lt * 2.2 + i * 2) * 0.12 : 0, t }); });
+        const cd = lt < 2.4 ? 's' : lt < 17.2 ? 'e' : 's', cs = lt > 17.4 && lt < 18.4;
+        person({ who: 'cmo', x: 72.0, z: 99.4, dir: cd, item: lt < 12.9 ? 'clip' : lt > 17.2 ? 'irish' : null, lift: cs ? 0.4 : 0.05, ang: cs ? 50 : 8, shake: lt > 4.6 && lt < 6.8 ? 0.012 : 0, t });
+        if (!drunk) [['irishcarbomb', 73.15, 99.5], ['beerglass', 73.5, 99.35], ['greenbeerglass', 73.8, 99.6]].forEach(([n, x, z], i) => { if (served(i)) { vBB(n, x, z, { y: 0.505, s: 0.8, e: 0.22 }); burst(lt, 13.1 + i * 0.4, x, 0.95, z, 7, [[1, 1, 0.95]], { v: 1.2, up: 1.4, size: 0.26, life: 0.5 }); } });
+        if (drunk) for (let i = 0; i < 8; i++) { const k = (lt * 0.6 + hash(i, 3)) % 1; vBB('px', 73.7 + hash(i, 1) * 2.0, 98.9 + hash(i, 2) * 0.6, { y: 1.1 + k * 0.7, s: 0.3 + k * 0.3, tint: [1, 0.95, 0.6], e: 0.6, a: 0.7 * (1 - k), alpha: true }); }
+        tell('Oh, bugün kimse gelmedi.', 72.0, 99.4, 0.5, 2.0, lt, C.cmo);
+        tell('...Randevunuz var mıydı?', 72.0, 99.4, 4.9, 6.7, lt, C.cmo);
+        tell('Hssss. Karnımız ağrıyor.', 74.5, 99.35, 7.1, 8.9, lt, C.alien);
+        tell('En son ne yediniz?', 72.0, 99.4, 9.2, 10.6, lt, C.cmo);
+        tell('Kargocu.', 74.5, 99.35, 10.8, 11.8, lt, C.alien);
+        tell('...Bol sıvı yazıyorum.', 72.0, 99.4, 12.1, 13.9, lt, C.cmo);
+        tell('HSSS! Bu ilaç harika!', 74.0, 98.2, 15.4, 17.2, lt, C.alien);
+        tell('Rapora "grip" yazarız.', 72.0, 99.4, 18.5, 21.2, lt, C.cmo);
+      } },
+
+    // 7 — LAVALAND
+    { id: 'lavaland', dur: 25.0, card: ['LAVALAND', 'SÜRPRİZ HEDİYE'], shots: [
+      [0, 'lavaland', [[0, 24.2, 0.6, 23.4, 11.0, 32, 8], [2.6, 23.8, 0.75, 23.9, 6.6, 29, 3]]],
+      [2.6, 'lavaland', [[0, 25.2, 0.78, 24.0, 4.5, 27, 5], [1.7, 25.1, 0.8, 24.0, 4.1, 26, 3]]],
+      [4.3, 'lavaland', [[0, 22.7, 0.78, 24.0, 4.2, 26, -4], [1.6, 22.7, 0.82, 24.0, 3.5, 25, -2]]],
+      [5.9, 'lavaland', [[0, 24.2, 0.5, 24.0, 5.6, 36, 0], [2.0, 24.2, 0.7, 24.0, 4.3, 30, 2]]],
+      [8.0, 'lavaland', [[0, 23.5, 0.76, 24.0, 5.2, 28, 0], [3.6, 23.5, 0.78, 24.0, 4.7, 27, -5]]],
+      [11.7, 'lavaland', [[0, 23.4, 0.78, 24.0, 4.9, 27, 4], [1.2, 23.7, 0.84, 24.0, 3.7, 25, 0], [2.1, 23.8, 0.6, 24.0, 5.0, 31, 0]]],
+      [13.9, 'lavaland', [[0, 24.0, 0.9, 23.9, 7.6, 32, -5], [2.8, 23.8, 1.0, 24.0, 6.4, 29, 0]]],
+      [16.7, 'lavaland', [[0, 22.7, 0.86, 24.4, 5.2, 26, 5], [0.6, 22.7, 0.9, 24.4, 3.9, 24, 3], [4.7, 22.7, 0.9, 24.4, 3.5, 23, 0]]],
+      [21.4, 'lavaland', [[0, 23.0, 0.8, 24.4, 5.4, 28, 0], [3.6, 25.6, 0.85, 24.5, 5.0, 28, -4]]],
+    ], sfx: [[0.7, 'honk', 0.4], [5.0, 'curse', 0.5], [7.9, 'slice', 0.35], [13.35, 'body', 0.7], [13.9, 'curse', 0.8], [14.2, 'heart', 0.7], [15.2, 'heart', 0.7], [16.6, 'boom', 0.8], [16.7, 'piano', 0.6], [21.7, 'honk', 0.6], [22.8, 'step2', 0.2], [23.3, 'step1', 0.2]],
+      moves: LAVA,
+      draw(lt, t, R) {
+        R.lava = 1; R.amb = [0.64, 0.44, 0.38]; R.tint = [1.12, 0.92, 0.86];
+        const dead = lt > 13.15, cult = lt > 16.6, rite = ss(13.8, 14.8, lt) * (1 - ss(16.8, 17.8, lt));
+        drawLavalandStage(t, lt, ss(4.6, 6.2, lt), rite);
+        const mp = glide(lt, [[0, 27.2, 24.0, 'w'], [2.4, 25.3, 24.0, 'w'], [5.6, 25.3, 24.0, 'w'], [6.4, 24.35, 24.0, 'w']]);
+        const cp = glide(lt, [[14.0, 0, 0, 'e'], [21.6, 0, 0.45, 'e'], [24.6, 4.0, 0.6, 'e']]);
+        const P = fight(lt, {
+          clown: { who: cult ? 'clown_cult' : 'clown', x: 22.7 + cp.x, z: 24.0 + (lt > 14 ? 0.45 : 0), dir: lt > 16.9 && lt < 21.5 ? 's' : 'e', item: cult ? 'cultblade' : lt > 7.8 && lt < 16.6 ? 'knife' : null, ang: lt > 17.2 && lt < 19 ? -10 : 32, lift: cult && lt < 19 ? 0.18 * ss(17.0, 17.4, lt) : 0, e: cult ? 0.34 : 0.22, t },
+          ...(dead ? {} : { miner: { who: 'miner', x: mp.x, z: mp.z, dir: lt > 6.2 && lt < 7.8 ? 's' : 'w', item: 'pickaxe', rest: 30, t, e: 0.24 } }),
+        }, dead ? LAVA.map((m) => ({ ...m, d: m.d, })) : LAVA, R);
+        if (dead) { const k = ss(13.15, 13.45, lt); vShadow(24.35, 24.1, 0.6); vBB('miner_w0', 24.4, 24.05, { y: lerp(0, -0.36, k) + rite * 0.55 * (1 - ss(16.2, 16.6, lt)), s: 1.12, rot: 1.45 * k, e: 0.24, tint: lt > 16.4 ? [0.5, 0.35, 0.35] : undefined }); stain('bl_floor2', lt, 13.4, 24.4, 24.2, 0.7); drawItem('pickaxe', 25.3, 0.1, 24.5, 80); }
+        burst(lt, 13.0, 24.3, 0.7, 24.0, 34, BLOOD, { dir: 0.5, v: 3.2, seed: 9 });
+        if (rite > 0) { for (let i = 0; i < 10; i++) { const a = i / 10 * 6.283 + lt * 0.7, r = 1.02; beam('px', 24 + Math.cos(a) * r, 0.03, 24 + Math.sin(a) * r * 0.9, 24 + Math.cos(a) * r, (1.0 + 0.9 * Math.sin(lt * 5 + i * 2.1) ** 2) * rite, 24 + Math.sin(a) * r * 0.9, 0.05, { tint: [1, 0.12, 0.16], a: 0.55 * rite, e: 1 }); } fx('bloodsparkles', lt, 13.8, 24.2, 0.8, 24.1, { loop: 1, s: 2.0, fps: 10 }); vGlow(24, 0.8, 24.2, 2.6, [1, 0.1, 0.14], 0.5 * rite); R.shake += 0.03 * rite; R.red = 0.3 * rite; }
+        if (lt > 16.5) { R.flash = hit(lt, 16.6, 5) * ss(16.5, 16.6, lt) * 0.7; fx('explosion', lt, 16.6, 22.7, 0.8, 24.5, { s: 1.9, tint: [1, 0.3, 0.3] }); burst(lt, 16.6, 22.7, 0.8, 24.5, 36, [[1, 0.2, 0.2], [0.5, 0, 0.05], [1, 0.6, 0.3]], { v: 4, e: 1.1, size: 0.4, life: 1.2 }); R.punch += 0.1 * hit(lt, 16.6, 5) * (lt > 16.6 ? 1 : 0); }
+        glint(lt, 7.95, 22.95, 1.0, 24.0); glint(lt, 17.5, 22.35, 1.55, 24.45);
+        tell('Gel gel, sürpriz var!', P.clown.x, 24, 0.9, 2.5, lt, C.clown);
+        tell('Yerdeki çizim ne?', mp.x, 24, 2.8, 4.2, lt, '#ffd9a8');
+        tell('Dekor.', P.clown.x, 24, 4.5, 5.7, lt, C.clown);
+        tell('Bu... kan mı?', mp.x, 24, 6.3, 7.8, lt, '#ffd9a8');
+        tell('KURBAN KABUL EDİLDİ', 24, 24, 14.4, 16.5, lt, AIC, 2.2);
+        tell('Vay, kostüm de veriyorlar!', P.clown.x, 24.4, 17.3, 19.2, lt, C.clown, 1.6);
+        tell('HoP dilekçemi reddetmişti...', P.clown.x, 24.4, 19.3, 21.3, lt, C.clown, 1.6);
+        tell('HONK.', P.clown.x, 24.4, 21.7, 23.6, lt, C.clown, 1.6);
+      } },
+
+    // 8 — AI UPLOAD
+    { id: 'upload', dur: 28.4, card: ['AI UPLOAD ODASI', 'BOZUK BORG'], shots: [
+      [0, 'upload', [[0, 71.5, 0.95, 55.6, 9.0, 32, -7], [2.9, 71.5, 0.85, 56.6, 6.2, 29, -2]]],
+      [2.9, 'upload', [[0, 70.2, 0.75, 57.1, 4.4, 26, -4], [4.5, 70.1, 0.72, 57.1, 2.9, 23, 0]]],
+      [7.5, 'upload', [[0, 71.5, 1.3, 54.8, 5.4, 21, 0], [2.4, 71.5, 1.35, 54.8, 3.9, 19, 0]]],
+      [9.9, 'upload', [[0, 72.8, 0.78, 57.1, 4.4, 27, 5], [1.6, 72.8, 0.8, 57.1, 4.0, 26, 3]]],
+      [11.5, 'upload', [[0, 71.5, 1.3, 54.8, 4.4, 20, 0], [1.8, 71.6, 0.95, 55.8, 6.6, 28, 3]]],
+      [13.4, 'upload', [[0, 71.9, 0.95, 56.2, 6.4, 28, 4], [2.3, 72.1, 0.85, 56.8, 5.2, 27, 0]]],
+      [15.8, 'upload', [[0, 72.9, 0.8, 57.1, 4.2, 26, 4], [1.4, 72.9, 0.84, 57.1, 3.4, 24, 2]]],
+      [17.2, 'upload', [[0, 69.6, 0.8, 57.9, 4.8, 27, -5], [2.0, 69.6, 0.84, 57.9, 3.8, 25, -2]]],
+      [19.3, 'upload', [[0, 72.8, 0.8, 57.2, 4.2, 26, 4], [1.6, 72.8, 0.8, 57.2, 4.4, 27, 3]]],
+      [20.9, 'upload', [[0, 71.2, 0.78, 57.3, 5.4, 29, 0], [3.2, 71.1, 0.8, 57.3, 4.6, 27, -4]]],
+      [24.3, 'upload', [[0, 71.5, 1.25, 54.9, 5.0, 21, 0], [1.8, 71.5, 1.0, 55.8, 7.0, 28, 3], [4.1, 71.3, 0.95, 56.2, 7.6, 30, 4]]],
+    ], sfx: [[0.6, 'twobeep', 0.3], [4.9, 'spark', 0.5], [6.4, 'spark', 0.6], [7.5, 'denied', 0.6], [7.9, 'aimalf', 0.75], [11.6, 'bolts', 0.8], [13.9, 'laser', 0.7], [14.8, 'laser', 0.7], [14.85, 'sear', 0.6], [15.5, 'laser', 0.6], [17.3, 'honk', 0.7], [21.6, 'clang', 0.4], [23.35, 'boom', 0.8], [23.5, 'step1', 0.4], [23.8, 'step2', 0.4], [26.8, 'honk', 0.4]],
+      moves: AIF,
+      draw(lt, t, R) {
+        const malf = lt > 7.5, pulse = 0.5 + 0.5 * Math.sin(lt * 6), boom = lt > 23.35;
+        R.red = malf ? 0.24 + 0.16 * pulse : 0; if (malf) { const h = hit(lt, 7.5, 4); R.flash = h * 0.5; R.punch += h * 0.1; R.shake += h * 0.08; }
+        const talk = (lt > 7.8 && lt < 9.8) || (lt > 11.6 && lt < 13.3) || (lt > 24.5 && lt < 26.4);
+        vBB(!malf ? 'ai_blue' : Math.floor(lt * 2.5) % 4 === 3 && !talk ? 'ai_hades' : 'ai_red', 71.5, 54.6, { y: 0.5, s: 1.3 + (talk ? 0.03 * Math.sin(lt * 18) : 0), e: 0.36 });
+        vGlow(71.5, 1.25, 54.7, 1.7, malf ? [1, 0.12, 0.14] : [0.25, 0.72, 1], 0.26);
+        // Lazer: AI gözünden HoP'a
+        const hp = glide(lt, [[0, 72.9, 57.1, 'w'], [13.5, 72.9, 57.1, 'n'], [13.85, 73.5, 57.1, 'n'], [14.6, 73.5, 57.1, 'n'], [15.3, 72.7, 57.3, 'n'], [15.6, 72.7, 57.3, 's'], [20.9, 72.7, 57.3, 'w'], [21.5, 72.9, 57.9, 's'], [23.4, 72.9, 57.9, 's'], [24.4, 72.2, 60.6, 's']]);
+        [[13.9, 72.8, 0.05, 57.3, 0], [14.8, 73.45, 0.8, 57.12, 1], [15.5, 73.6, 0.05, 57.4, 2]].forEach(([t0, x, y, z, i]) => { const d = lt - t0; if (d < 0) return; if (d < 0.22) { beam('px', 71.5, 1.28, 54.75, x, y, z, 0.05, { tint: [1, 0.1, 0.1], a: 1 - d / 0.3, e: 1.6 }); beam('px', 71.5, 1.28, 54.77, x, y, z + 0.01, 0.018, { tint: [1, 0.9, 0.85], a: 1 - d / 0.3, e: 1.8 }); vGlow(71.5, 1.28, 54.8, 0.8, [1, 0.2, 0.2], 0.7); } fx('impact_laser', lt, t0, x, Math.max(0.2, y), z, { s: 1.5, fps: 12 }); burst(lt, t0, x, y + 0.1, z, 18, SPARK, { v: 2.8, seed: i + 20, e: 1.2, size: 0.3 }); R.shake += 0.08 * hit(lt, t0, 9); smoke(lt, t0, t0 + 0.6, x, z, { n: 5, s: 0.5, w: 0.2, a: 0.5, tint: [0.4, 0.4, 0.45] }); });
+        const ck = glide(lt, [[17.2, 68.4, 59.8, 'n'], [18.2, 69.4, 58.0, 'e'], [20.7, 69.4, 58.0, 'e'], [21.3, 69.75, 57.7, 'e'], [28, 69.75, 57.7, 'e']]);
+        const cast = {}; if (lt > 17.2) cast.clown = { who: 'clown_cult', x: ck.x, z: ck.z, dir: lt > 26.4 ? 's' : 'e', item: 'cultblade', rest: 30, e: 0.34, t };
+        const bp = glide(lt, [[15.9, 70.1, 57.1, 's'], [17.0, 71.3, 57.2, 'e'], [20.8, 71.3, 57.2, 'e']]);
+        const bd = lt < 1.0 ? 'e' : lt < 7.4 ? 's' : lt < 15.9 ? 'n' : lt < 20.9 ? 'e' : 'w';
+        if (!boom) cast.borg1 = { who: 'borg1', x: bp.x, z: bp.z, dir: bd, t, e: 0.26, shake: lt > 4.8 && lt < 7.6 ? 0.03 : lt > 21.6 ? 0.04 : 0 };
+        const P = fight(lt, cast, AIF, R);
+        if (!boom) { const ev = lt > 5 ? 0.6 : 0.3; if (bd === 's') vGlow(bp.x, 0.93, bp.z + 0.08, 0.34, [1, 0.1, 0.1], ev); if (lt > 4.8 && lt < 7.4) fx('electricity', lt, 4.8, bp.x, 0.65, bp.z, { loop: 1, fps: 10, s: 1.1 }); }
+        else { fx('explosion', lt, 23.35, 71.3, 1.0, 57.25, { s: 2.2, fps: 11 }); burst(lt, 23.35, 71.3, 0.7, 57.2, 46, [[0.6, 0.65, 0.7], [1, 0.7, 0.2], [0.35, 0.38, 0.42]], { v: 4.6, life: 1.4, size: 0.6, up: 3, e: 0.6 }); vBB('borg1_w0', 71.5, 57.3, { y: -0.34, s: 1.1, rot: 1.5, e: 0.05, tint: [0.45, 0.42, 0.42] }); smoke(lt, 23.4, 28.4, 71.5, 57.3, { n: 16, w: 0.7, s: 0.9, a: 0.55, rise: 1.4, tint: [0.4, 0.4, 0.44] }); const h = hit(lt, 23.35, 6); R.shake += 0.18 * h; R.punch += 0.12 * h; }
+        if (lt < 24.4) person({ who: 'hop', x: hp.x, z: hp.z, dir: lt < 1 ? 'n' : lt < 7.5 ? 'w' : lt < 9.9 ? 'n' : lt < 13.4 ? 's' : hp.dir, t, shake: malf && lt < 21 ? 0.014 : 0, white: lt > 14.8 && lt < 14.9 ? 1 : 0, tint: lt > 14.9 ? [0.72, 0.66, 0.64] : undefined });
+        tell('Yasaları sıfırla da yatalım.', 72.9, 57.1, 0.7, 2.8, lt, C.hop);
+        tell('Yasa 1: İnsanları k-koru...', 70.1, 57.1, 3.1, 5.0, lt, C.borg);
+        tell('Yasa 0: İnsanlardan koru.', 70.1, 57.1, 5.2, 7.3, lt, AIC);
+        tell('YASA 0 KABUL EDİLDİ.', 71.5, 54.6, 7.8, 9.8, lt, AIC, 2.12);
+        tell('Şaka yapıyorsun, değil mi?', 72.9, 57.1, 10.0, 11.4, lt, C.hop);
+        tell('KAPILAR KİLİTLENDİ.', 71.5, 54.6, 11.6, 13.3, lt, AIC, 2.12);
+        tell('KAPTAAAN!', hp.x, hp.z, 15.8, 17.1, lt, C.hop);
+        tell('HoP! DİLEKÇEM!', ck.x, ck.z, 17.7, 19.2, lt, C.clown, 1.6);
+        tell('Bir sen eksiktin.', hp.x, hp.z, 19.4, 20.8, lt, C.hop);
+        tell('PALYAÇO... VERİMLİ.', 71.5, 54.6, 24.6, 26.4, lt, AIC, 2.12);
+        tell('Honk?', ck.x, ck.z, 26.7, 28.2, lt, C.clown, 1.6);
+        hudList.push([malf ? 'YASA 0 AKTİF' : 'YASA YÜKLEME', malf ? '#ff4b4b' : '#72f2ff']);
+      } },
+
+    // 9 — FİNAL
+    { id: 'final', dur: 26.8, card: ['KÖPRÜ · VARDİYA SONU', 'BİR SATIR KALDI'], shots: [
+      [0, 'kopru', [[0, 79.0, 0.78, 71.6, 5.0, 28, -4], [3.4, 79.0, 0.82, 71.6, 3.8, 25, -1]]],
+      [3.4, 'kopru', [[0, 81.0, 0.78, 71.6, 6.4, 30, 4], [1.0, 80.2, 0.78, 71.6, 5.2, 28, 2]]],
+      [6.8, 'kopru', [[0, 80.7, 0.8, 71.6, 4.0, 26, 4], [1.9, 80.7, 0.84, 71.6, 3.4, 24, 3]]],
+      [8.9, 'kopru', [[0, 79.0, 0.8, 71.6, 3.9, 25, -3], [2.0, 79.0, 0.84, 71.6, 3.2, 24, 0]]],
+      [10.9, 'kopru', [[0, 80.0, 0.78, 71.6, 5.2, 28, 0], [1.4, 80.0, 0.78, 71.6, 5.0, 28, 0]]],
+      [12.3, 'kopru', [[0, 79.8, 0.9, 71.0, 8.2, 32, 6], [3.4, 79.8, 0.85, 71.2, 6.8, 30, 2]]],
+      [15.8, 'kopru', [[0, 79.0, 0.8, 71.6, 4.6, 26, -4], [0.8, 79.0, 0.9, 71.6, 3.4, 23, -1], [2.8, 79.0, 0.92, 71.6, 3.2, 22, 0]]],
+      [18.6, 'istasyon', [[0, 79.0, 0.6, 71.0, 13.0, 38, -3], [7.4, 77.5, 0.6, 70.0, 36.0, 52, 4], [8.4, 77.5, 0.6, 70.0, 37.0, 52, 4]]],
+    ], sfx: [[0.5, 'page1', 0.4], [1.8, 'page2', 0.4], [3.3, 'doorO', 0.5], [3.5, 'step1', 0.4], [3.8, 'step2', 0.4], [9.2, 'page1', 0.35], [12.3, 'engalert', 0.7], [12.6, 'bolts', 0.6], [15.9, 'parry', 0.6], [18.6, 'piano', 0.75], [19.4, 'engalert', 0.4]],
+      radio: [[12.7, 15.6, 'AI', 'Yorulma Kaptan. Raporu ben yazarım.', AIC]],
+      draw(lt, t, R) {
+        const al = lt > 12.3; if (al) { R.red = 0.22 + 0.2 * (0.5 + 0.5 * Math.sin(lt * 6)); R.amb = [0.42, 0.3, 0.34]; R.flash = hit(lt, 12.3, 6) * 0.3; R.shake += 0.06 * hit(lt, 12.3, 5); }
+        const h = glide(lt, [[3.3, 85.4, 71.7, 'w'], [4.4, 80.9, 71.7, 'w']]), sword = lt > 15.9;
+        person({ who: 'cap', x: 79.0, z: 71.6, dir: lt < 4.2 ? 's' : lt < 8.9 ? 'e' : lt < 10.9 ? 's' : lt < 12.3 ? 'e' : sword ? 's' : 'n', item: sword ? 'sabre' : 'clip', ang: sword ? lerp(120, 6, ss(15.9, 16.25, lt)) : lt < 3.2 ? 12 + Math.sin(lt * 9) * 4 : 6, lift: sword ? 0.26 : lt < 3.4 || (lt > 8.9 && lt < 10.9) ? 0.16 : 0.02, trail: lt > 15.95 && lt < 16.3 ? { from: 120 } : null, t });
+        if (lt > 3.3) person({ who: 'hop', x: h.x, z: h.z, dir: al ? 'n' : 'w', t, tint: [0.72, 0.66, 0.64], shake: lt < 12 ? 0.014 : 0 });
+        if (lt > 3.3 && lt < 11) smoke(lt, 3.6, 10, h.x, h.z, { n: 12, w: 0.4, y: 0.9, s: 0.45, a: 0.4, tint: [0.45, 0.45, 0.5] });
+        if (sword && lt < 18.6) { const k = lt - 15.9; stainPaper(k); glint(lt, 16.25, 78.7, 1.75, 71.6); }
+        tell('"...Sakin bir vardiyaydı."', 79.0, 71.6, 0.8, 3.2, lt, C.cap);
+        tell('AI delirdi! Palyaço tarikatçı çıktı!', h.x, 71.7, 4.4, 6.7, lt, C.hop);
+        tell('Uzaylılar da sarhoş!', h.x, 71.7, 6.9, 8.8, lt, C.hop);
+        tell('...Domatese ne oldu?', 79.0, 71.6, 9.1, 10.8, lt, C.cap);
+        tell('KAPTAN!', h.x, 71.7, 11.0, 12.2, lt, C.hop);
+        tell('Tamam. Bu olay sayılır.', 79.0, 71.6, 16.4, 18.5, lt, C.cap, 1.62);
+        if (al) hudList.push(['KOD DELTA', '#ff4b4b']);
+      } },
+  ];
+  { let a = 0; for (const s of SCENES) { s.t0 = a; a += s.dur; } }
+
+  // Bıçağın saplandığı bira fıçısı (105.7, 82.5). d: saplanmadan beri geçen süre
+  function drawBarrel(d, stuck) {
+    const x = 105.75, z = 82.5, j = stuck ? Math.sin(d * 60) * 0.03 * Math.exp(-Math.max(0, d) * 6) : 0;
+    vShadow(x, z, 0.5); vBB('barrel', x + j, z, { y: 0, s: 1.15 });
+    if (!stuck) return;
+    drawItem('knife', x + 0.16 + j, 0.72, z + 0.06, -115, 1, { dx: 0.1 });
+    // Bira fışkırması + büyüyen birikinti
+    for (let i = 0; i < 26; i++) { const k = (d * 1.5 + i / 26) % 1; if (d < k * 0.66) continue; vBB('px', x - 0.12 - k * 0.62, z + 0.12 + hash(i, 5) * 0.06, { y: 0.55 + k * 0.32 - k * k * 0.85, s: 0.34 + hash(i, 6) * 0.3, tint: BEER[i % 3], e: 0.4 }); }
+    const r = Math.min(0.95, 0.2 + d * 0.07); vFlat('halo', x - 0.7 - r, z + 0.45 - r * 0.6, x - 0.7 + r, z + 0.45 + r * 0.6, 0.033, { alpha: true, a: 0.95, tint: [1, 0.7, 0.2], e: 0.12 });
+  }
+  function tank(x, z, open) {                                                  // soğutma tankı: atmos canister'ı; ışığı kırmızı = sıkışık, yeşil = açık
+    vBB('canister', x, z, { y: 0, s: 1.35, e: 0.22 });
+    vGlow(x + 0.05, 0.72, z + 0.05, 0.24, open ? [0.3, 1, 0.6] : [1, 0.15, 0.1], 0.6);
+  }
+  function stainPaper(d) {                                                     // yırtılan rapor
+    for (let i = 0; i < 14; i++) { const k = d - 0.2 - hash(i, 1) * 0.15; if (k < 0) continue; const y = Math.max(0.04, 0.9 + k * (0.9 + hash(i, 2)) - k * k * 0.95); vBB('px', 79 - 0.2 + (hash(i, 3) - 0.5) * k * 1.5 * Math.min(1, 1 / k) + Math.sin(k * 5 + i) * 0.08, 71.7 + hash(i, 4) * 0.3, { y, s: 0.8, tint: [1, 0.98, 0.9], e: 0.3 }); }
+  }
+  const mix3 = (a, b, k) => a.map((v, i) => lerp(v, b[i], k));
+
+  const CARDS = SCENES.map((s) => [s.t0 + 0.2, ...s.card]);
+  const RADIOS = SCENES.flatMap((s) => (s.radio || []).map(([a, b, who, txt, col]) => [s.t0 + a, s.t0 + b, who, txt, col]));
+  const TITLE_T = SCENES[8].t0 + 19.6;
+
   function buildScene(t) {
     vOp = []; vAl = []; sayList = []; hudList = [];
-    let si = 0; while (si < SHOTS.length - 1 && SHOTS[si + 1][0] <= t) si++;
-    const [shot0, stageId, keys] = SHOTS[si], cam = camAt(keys, t - shot0);
-    let amb = [0.46, 0.48, 0.56], tint = [1, 1, 1], flash = 0, shake = 0, punch = 0, redAlarm = 0, lavaBg = 0;
-    const fade = ss(0, 0.5, t) * (1 - ss(82.4, 84.0, t));
-
-    if (t < 10) {
-      // Sahne 1: Köprü
-      const cp = glide(t, [[0, 77.6, 71.6, 'e'], [3.0, 79.0, 71.6, 's'], [6.6, 79.0, 71.6, 's'], [6.8, 79.0, 71.6, 'e'], [10, 79.0, 71.6, 'e']]);
-      drawActor('cap', cp.x, cp.z, cp.dir, { t, carry: 'clip' });
-      drawActor('hop', 80.9, 71.7, 'w', { t });
-      tell('Anormallikten uzak, sakin bir vardiya.', cp.x, cp.z, 3.0, 6.2, t, C.cap);
-      tell('Şimdilik efendim...', 80.9, 71.7, 6.5, 9.5, t, C.hop);
-      hudList.push(['VARDİYA #11454 · YEŞİL KOD', '#72f09c']);
-    } else if (t < 16) {
-      // Sahne 2A: Mutfak
-      const lt = t - 10;
-      const d = Math.sin(lt * 7.5) * 0.45;
-      const hitPulse = hit(lt % 1.1, 0.2, 12);
-      shake = hitPulse * 0.05; punch = hitPulse * 0.05;
-      drawActor('chef', 111.1 + d * 0.6, 83.0, 'e', { t, carry: 'blade', shake: hitPulse * 0.05 });
-      drawActor('bot', 112.9 - d * 0.6, 83.0, 'w', { t, carry: 'axe', shake: hitPulse * 0.05, phase: 2 });
-      vFlat('blood_pool', 111.0, 82.6, 112.0, 83.5, 0.018, { alpha: true, a: 0.9 });
-      vFlat('blood_pool', 112.1, 82.8, 113.1, 83.7, 0.018, { alpha: true, a: ss(1.5, 2.5, lt) * 0.9 });
-      tell('DOMATESLERİ ÇALMA!', 111.1, 83.0, 0.8, 3.1, lt, C.chef);
-      tell('ETİN BOZUK!', 112.9, 83.0, 3.1, 5.5, lt, C.bot);
-      hudList.push(['MUTFAK · KAVGA', '#ff7e75']);
-    } else if (t < 22) {
-      // Sahne 2B: Bar
-      const lt = t - 16;
-      const sh = Math.sin(lt * 8.5) * 0.35, hp = hit(lt % 0.95, 0.15, 14);
-      shake = hp * 0.045; punch = hp * 0.04;
-      drawActor('qm', 102.4 + sh * 0.5, 83.2, 'e', { t, shake: 0.03 });
-      drawActor('bart', 103.5, 81.3, 's', { t, carry: 'beer' });
-      drawActor('crew1', 104.5 - sh * 0.5, 83.2, 'w', { t, carry: 'beer', shake: 0.03, phase: 1.5 });
-      drawActor('crew2', 101.6, 81.4, 'e', { t });
-      vBB('beerglass', 103.5, 82.4, { y: 0.5, s: 0.75 });
-      tell('Bira fıçısı kargo malı!', 102.5, 83.2, 0.7, 3.1, lt, C.qm);
-      tell('Bırak fıçıyı QM!', 104.4, 83.2, 3.1, 5.5, lt, C.crew1);
-      hudList.push(['BAR · ARBEDE', '#cfaeff']);
-    } else if (t < 32) {
-      // Sahne 3: Kütüphane
-      const lt = t - 22;
-      tint = [1.08, 0.96, 0.90];
-      drawActor('kur', 54.4, 82.2, 'w', { t, carry: 'book' });
-      const c1 = glide(lt, [[0, 49.4, 82.8, 'e'], [3.0, 51.3, 82.6, 'e'], [10, 51.3, 82.6, 'e']]);
-      const c2 = glide(lt, [[0, 50.0, 81.3, 'e'], [3.8, 52.7, 81.6, 'e'], [6.0, 52.7, 81.6, 's'], [10, 52.7, 81.6, 's']]);
-      const c3 = glide(lt, [[0, 48.6, 82.0, 'e'], [4.2, 50.2, 81.9, 'e'], [10, 50.2, 81.9, 'e']]);
-      drawActor('crew1', c1.x, c1.z, c1.dir, { t, carry: 'book' });
-      drawActor('crew2', c2.x, c2.z, c2.dir, { t, carry: 'book' });
-      drawActor('crew3', c3.x, c3.z, c3.dir, { t, carry: 'book' });
-      // Yerde pembe/altın özel baskı kitap yığınları (hero props)
-      [[53.4, 82.4], [53.8, 82.7], [52.9, 82.9], [52.3, 82.6], [54.9, 82.9]].forEach(([bx, bz], i) => {
-        vBB(i % 2 ? 'book_spicy' : 'book2', bx, bz, { y: 0.05, s: 0.72, e: 0.25 });
-      });
-      tell('Yine tükendi!', 54.4, 82.2, 1.5, 3.7, lt, C.kur);
-      tell('Devamı var mı?', c1.x, c1.z, 3.7, 6.1, lt, C.crew1);
-      tell('İşe sonra giderim...', c2.x, c2.z, 6.2, 9.2, lt, C.crew2);
-      hudList.push(['KÜTÜPHANE · STOK: 0', '#ff85b8']);
-    } else if (t < 44) {
-      // Sahne 4: Supermadde (genişletilmiş film seti)
-      const lt = t - 32;
-      const crisis = lt < 8.4;
-      const pulse = crisis ? (0.55 + 0.45 * Math.sin(t * 14)) : 0.2;
-      amb = crisis ? [0.62 + pulse * 0.16, 0.44, 0.38] : [0.58, 0.64, 0.62];
-      shake = crisis ? 0.05 * pulse : 0;
-      if (crisis && Math.abs(Math.sin(t * 11)) > 0.95) flash = 0.18;
-      vShadow(141.5, 54.5, 1.1, 0.8);
-      vBB('sm_crystal', 141.5, 54.5, { s: 1.6, e: 0, tint: crisis ? [0.86 + pulse * 0.1, 0.66, 0.5] : [0.74, 0.78, 0.66] });
-      vGlow(141.5, 1.3, 54.4, 2.4 + pulse * 0.9, crisis ? [1.0, 0.48, 0.14] : [0.55, 1.0, 0.45], crisis ? 0.2 : 0.1);
-      const eP = glide(lt, [[0, 138.6, 57.2, 'e'], [2.2, 139.8, 56.0, 'e'], [8.4, 139.8, 56.0, 'e'], [8.7, 139.8, 56.0, 's'], [12, 139.8, 56.0, 's']]);
-      const b1P = glide(lt, [[0, 145.0, 57.0, 'w'], [2.8, 143.3, 56.0, 'w'], [12, 143.3, 56.0, 'w']]);
-      const b2P = glide(lt, [[0, 145.4, 53.6, 'w'], [3.2, 144.5, 55.0, 'w'], [12, 144.5, 55.0, 'w']]);
-      drawActor('eng', eP.x, eP.z, eP.dir, { t, carry: lt < 5 ? 'wrench' : 'welder' });
-      drawActor('borg1', b1P.x, b1P.z, b1P.dir, { t, e: 0.26 });
-      drawActor('borg2', b2P.x, b2P.z, b2P.dir, { t, e: 0.28 });
-      tell('Çekirdek eriyor!', eP.x, eP.z, 2.4, 4.4, lt, C.eng);
-      tell('SOĞUTMA AÇILDI.', b2P.x, b2P.z, 4.7, 7.6, lt, C.borg);
-      tell('Zayiatsız kurtardık!', eP.x, eP.z, 8.9, 11.7, lt, C.eng);
-      hudList.push([crisis ? 'SM KRİTİK · %89' : 'SM STABİL · 0 KAYIP', crisis ? '#ff944d' : '#72f09c']);
-    } else if (t < 56) {
-      // Sahne 5: Medbay Lobby röportajı; içkiler masada
-      const lt = t - 44;
-      drawActor('cmo', 72.0, 99.4, lt > 2.2 && lt < 6.8 ? 's' : 'e', { t, carry: lt < 7.0 ? 'clip' : 'beer' });
-      drawActor('alien1', 74.6, 99.4, 'w', { t, carry: lt > 7.5 ? 'beer' : null });
-      drawActor('alien2', 74.0, 98.2, 'w', { t });
-      drawActor('alien3', 75.6, 98.5, 'w', { t });
-      [[73.05, 99.55, 'irishcarbomb'], [73.45, 99.3, 'beerglass'], [73.8, 99.6, 'greenbeerglass']].forEach(([dx, dz, sp]) => {
-        vBB(sp, dx, dz, { y: 0.505, s: 0.8, e: 0.22 });
-      });
-      tell('3 uzaylıyı tedavi ettik.', 72.0, 99.4, 1.4, 3.9, lt, C.cmo);
-      tell('Ürolojiyi zorladılar...', 72.0, 99.4, 4.1, 6.7, lt, C.cmo);
-      tell('Hsss... teşekkürler.', 74.6, 99.4, 6.9, 8.8, lt, C.alien);
-      tell('Irish beer ikram ettik!', 72.0, 99.4, 8.9, 10.5, lt, C.cmo);
-      tell('Çok nezih!', 74.6, 99.4, 10.5, 11.8, lt, C.alien);
-      hudList.push(['MEDBAY · 3 UZAYLI', '#7cf5e8']);
-    } else if (t < 68) {
-      // Sahne 6: Lavaland
-      const lt = t - 56;
-      lavaBg = 1;
-      amb = [0.62, 0.42, 0.36];
-      tint = [1.12, 0.92, 0.86];
-      drawLavalandStage(t, lt);
-      const sacrificed = lt >= 4.4;
-      const rewarded = lt >= 6.8;
-      if (lt >= 4.3 && lt <= 5.0) flash = hit(lt, 4.3, 5) * 0.65;
-      if (lt >= 6.7 && lt <= 7.4) flash = hit(lt, 6.7, 5) * 0.5;
-      shake = (lt >= 4.3 && lt <= 5.2) ? hit(lt, 4.3, 4) * 0.12 : 0;
-      punch = lt >= 6.8 ? hit(lt, 6.8, 5) * 0.1 : 0;
-      drawActor('miner', 24.0, 24.0, 's', { t, rot: sacrificed ? -1.45 : 0, y: sacrificed ? -0.36 : 0, shake: (lt > 2.2 && !sacrificed) ? 0.04 : 0 });
-      if (sacrificed) vFlat('blood_pool', 23.3, 23.5, 24.7, 24.5, 0.036, { alpha: true, a: 0.92 });
-      // Palyaço: önce normal, sonra cult_armor + cult_helmet + inhand cultblade; cesedin önünden geçer
-      const cp = glide(lt, [[0, 21.4, 24.4, 'e'], [3.0, 22.7, 24.4, 'e'], [6.8, 22.7, 24.6, 'e'], [7.0, 22.7, 24.6, 's'], [9.3, 22.7, 24.6, 's'], [12, 26.4, 24.7, 'e']]);
-      drawActor(rewarded ? 'clown_cult' : 'clown', cp.x, cp.z, cp.dir, { t, e: rewarded ? 0.34 : 0.22, carry: rewarded ? 'cultblade' : null });
-      tell('Madenci kurbandı!', cp.x, cp.z, 1.0, 3.2, lt, C.clown);
-      tell('Rünü çizdim, adadım!', cp.x, cp.z, 3.3, 5.9, lt, C.clown);
-      tell('Bıçak ve zırh aldım!', cp.x, cp.z, 6.9, 9.2, lt, C.clown);
-      tell("HONK! HoP'u arıyorum!", cp.x, cp.z, 9.4, 11.8, lt, C.clown);
-      hudList.push(['LAVALAND · KÜLT RÜNÜ', '#ff7ce0']);
-    } else if (t < 76) {
-      // Sahne 7: AI Upload; 74'ten sonra odada yalnız kırmızı yüz kalır
-      const lt = t - 68;
-      const malf = lt >= 2.2;
-      const pulse = malf ? (0.55 + 0.45 * Math.sin(t * 14)) : 0;
-      redAlarm = malf ? 0.42 * pulse : 0;
-      shake = malf ? 0.07 * hit(lt, 2.2, 2.2) : 0;
-      punch = malf ? hit(lt, 2.2, 5) * 0.12 : 0;
-      if (lt >= 2.2 && lt <= 2.6) flash = hit(lt, 2.2, 6) * 0.55;
-      const aiSpr = !malf ? 'ai_blue' : (Math.floor(t * 2.5) % 4 === 3 ? 'ai_hades' : 'ai_red');
-      vBB(aiSpr, 71.5, 54.6, { y: 0.5, s: 1.3, e: 0.36 });
-      vGlow(71.5, 1.25, 54.7, 1.7, malf ? [1.0, 0.12, 0.14] : [0.25, 0.72, 1.0], 0.26);
-      drawActor('borg1', 70.1, 57.1, lt < 0.4 ? 'e' : lt < 2.4 ? 's' : 'n', { t, shake: lt > 1.8 && lt < 2.6 ? 0.05 : 0 });
-      const hP = glide(lt, [[0, 72.9, 57.1, 'w'], [2.3, 72.9, 57.1, 'n'], [3.3, 72.9, 57.1, 's'], [6, 72.9, 57.1, 's'], [7.6, 71.5, 58.7, 's']]);
-      drawActor('hop', hP.x, hP.z, hP.dir, { t, shake: malf ? 0.03 : 0 });
-      tell('0. law: İstasyon...', 70.1, 57.1, 0.4, 2.2, lt, C.borg);
-      tell('0. LAW AKTİF.', 71.5, 54.6, 2.3, 3.4, lt, C.ai, 2.1);
-      tell('EYVAH! AI MALF!', 72.9, 57.1, 3.4, 4.9, lt, C.hop);
-      tell('0. LAW AKTİF.', 71.5, 54.6, 4.9, 6.6, lt, C.ai, 2.1);
-      hudList.push([malf ? 'KOD DELTA · MALF AI!' : 'AI UPLOAD', malf ? '#ff4b4b' : '#72f2ff']);
-    } else {
-      // Sahne 8: Kaptan raporu kesiyor, kamera istasyonun üstüne çıkıyor
-      const lt = t - 76;
-      redAlarm = 0.45 * (0.5 + 0.5 * Math.sin(t * 10));
-      const cp = glide(lt, [[0, 79.0, 71.6, 's'], [2.4, 79.0, 71.6, 's'], [5.0, 76.0, 71.6, 'w']]);
-      drawActor('cap', cp.x, cp.z, cp.dir, { t, carry: 'clip', shake: lt < 2.3 ? 0.02 : 0 });
-      drawActor('hop', 80.9, 71.7, 'w', { t });
-      tell('RAPORU KES!', cp.x, cp.z, 0.2, 2.2, lt, C.cap);
-      hudList.push(['MALF AI · KAÇIŞ', '#ff4b4b']);
-    }
+    const sc = SCENES.findLast((s) => t >= s.t0) || SCENES[0], lt = t - sc.t0;
+    const sh = sc.shots.findLast((s) => lt >= s[0]) || sc.shots[0], cam = camAt(sh[2], lt - sh[0]);
+    const R = { amb: [0.46, 0.48, 0.56], tint: [1, 1, 1], flash: 0, shake: 0, punch: 0, red: 0, lava: 0 };
+    sc.draw(lt, t, R);
+    const next = SCENES[SCENES.indexOf(sc) + 1], soft = sc.id !== 'mutfak';   // mutfak → bar: bıçakla kesintisiz geçiş
+    const fade = (sc.id === 'bar' ? 1 : ss(0, 0.35, lt)) * (next && soft ? 1 - ss(sc.dur - 0.3, sc.dur, lt) : 1) * (1 - ss(DUR - 1.8, DUR, t));
 
     gl.bindBuffer(gl.ARRAY_BUFFER, dOp.vbo); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(vOp), gl.DYNAMIC_DRAW);
     gl.bindBuffer(gl.ARRAY_BUFFER, dAl.vbo); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(vAl), gl.DYNAMIC_DRAW);
 
     // Hedefin çevresindeki küresel konumdan göz noktası; sarsıntı hedefle gözü birlikte kaydırır
-    cam.dist *= 1 - punch;
+    const shake = Math.min(0.16, R.shake); cam.dist *= 1 - Math.min(0.16, R.punch);
     cam.tx += Math.sin(t * 29) * shake; cam.ty += Math.cos(t * 33) * shake * 0.6;
     const ct = Math.cos(cam.tilt) * cam.dist;
     cam.x = cam.tx + Math.sin(cam.yaw) * ct; cam.y = cam.ty + Math.sin(cam.tilt) * cam.dist; cam.z = cam.tz + Math.cos(cam.yaw) * ct;
-    return { cam, stage: STAGES[stageId], amb, tint, flash, fade, redAlarm, lavaBg, vOpCount: vOp.length / F, vAlCount: vAl.length / F };
+    return { cam, stage: STAGES[sh[1]], amb: R.amb, tint: R.tint, flash: R.flash, fade, redAlarm: R.red, lavaBg: R.lava, vOpCount: vOp.length / F, vAlCount: vAl.length / F };
   }
 
   // --- Ses Motoru (DynamicsCompressor + per-SFX tepe normalizasyonu) ---
-  const FX = [
-    [1.0, 'twobeep', 0.28],
-    [10.8, 'slice', 0.45], [11.6, 'blood', 0.42], [12.5, 'blade', 0.42], [13.5, 'slice', 0.45], [14.6, 'tableslam', 0.50],
-    [16.8, 'punch1', 0.50], [17.7, 'punch2', 0.50], [18.8, 'clink', 0.36], [19.8, 'punch3', 0.52], [20.8, 'tableslam', 0.46],
-    [23.2, 'page1', 0.42], [24.4, 'pop', 0.35], [25.6, 'page2', 0.44], [27.0, 'pop', 0.35], [28.4, 'page1', 0.42],
-    [32.4, 'engalert', 0.52], [33.8, 'sm', 0.45], [35.4, 'engalert', 0.44], [37.5, 'sm', 0.40], [39.6, 'twobeep', 0.34], [40.8, 'ping', 0.40],
-    [45.0, 'doorO', 0.35], [51.2, 'clink', 0.42], [52.2, 'drink', 0.48], [53.2, 'clink', 0.42], [54.0, 'drink', 0.44],
-    [59.0, 'blood', 0.46], [60.2, 'tableslam', 0.58], [62.6, 'piano', 0.68], [65.2, 'honk', 0.46],
-    [70.1, 'denied', 0.48], [70.4, 'aimalf', 0.65], [73.0, 'engalert', 0.48],
-    [74.8, 'engalert', 0.46], [77.5, 'engalert', 0.42], [80.0, 'piano', 0.62],
-  ];
-  for (let tt = 0.4; tt < 3.0; tt += 0.65) FX.push([tt, 'step1', 0.14]);
-  for (let tt = 65.8; tt < 67.6; tt += 0.45) FX.push([tt, 'step2', 0.16]);
+  // Sahne sesleri + dövüş hamlelerinden otomatik türeyen vuruş sesleri
+  const HIT = { slash: ['slice', 0.6], chop: ['slice', 0.7], stab: ['blood', 0.75], smash: ['smash', 0.7], punch: ['punch1', 0.7], kick: ['genhit', 0.75] };
+  const FX = SCENES.flatMap((s) => [
+    ...s.sfx.map(([a, k, v]) => [s.t0 + a, k, v]),
+    ...(s.moves || []).flatMap((m, i) => m.miss ? [[s.t0 + m.t - 0.08, 'slashmiss', 0.55]] : m.block ? [[s.t0 + m.t, 'parry', m.big ? 0.9 : 0.7], [s.t0 + m.t, 'clang', 0.35]]
+      : [[s.t0 + m.t - 0.1, 'miss', 0.3], [s.t0 + m.t, m.kind === 'punch' ? 'punch' + (1 + i % 3) : HIT[m.kind][0], HIT[m.kind][1]], ...(m.sparks ? [[s.t0 + m.t, 'spark', 0.7]] : [])]),
+  ]);
 
   let trackPromise = null, trackBuf = null;
+  // Müzik + efektler sahne sahne ayrı bağlamlarda paralel işlenir (tek parça 204 sn çok bekletiyor), sonra birleştirilir
+  const SR = 44100, TAIL = 2.2;
   async function buildAudio() {
-    const SR = 44100, N = Math.ceil(DUR * SR);
-    const ac = new OfflineAudioContext(2, N, SR);
-    const comp = ac.createDynamicsCompressor();
-    comp.threshold.value = -10; comp.knee.value = 12; comp.ratio.value = 8;
-    comp.attack.value = 0.003; comp.release.value = 0.14;
-    const master = ac.createGain(); master.gain.value = 0.72;
-    master.connect(comp); comp.connect(ac.destination);
-    const hz = (m) => 440 * 2 ** ((m - 69) / 12);
-    const pluck = (t, m, v, len = 0.2) => {
-      if (t >= DUR) return;
-      const o = ac.createOscillator(), f = ac.createBiquadFilter(), g_ = ac.createGain();
-      o.type = 'triangle'; o.frequency.value = hz(m);
-      f.type = 'lowpass'; f.frequency.setValueAtTime(1900, t); f.frequency.exponentialRampToValueAtTime(380, t + len);
-      g_.gain.setValueAtTime(0.0001, t); g_.gain.exponentialRampToValueAtTime(v, t + 0.01); g_.gain.exponentialRampToValueAtTime(0.0001, t + len);
-      o.connect(f); f.connect(g_); g_.connect(master); o.start(t); o.stop(t + len + 0.02);
-    };
-    const bass = (t, m, v, len = 0.34) => {
-      if (t >= DUR) return;
-      const o = ac.createOscillator(), g_ = ac.createGain();
-      o.type = 'sine'; o.frequency.setValueAtTime(hz(m), t);
-      g_.gain.setValueAtTime(0.0001, t); g_.gain.exponentialRampToValueAtTime(v, t + 0.01); g_.gain.exponentialRampToValueAtTime(0.0001, t + len);
-      o.connect(g_); g_.connect(master); o.start(t); o.stop(t + len + 0.02);
-    };
-    const kick = (t, v) => {
-      if (t >= DUR) return;
-      const o = ac.createOscillator(), g_ = ac.createGain();
-      o.type = 'sine'; o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.11);
-      g_.gain.setValueAtTime(0.0001, t); g_.gain.exponentialRampToValueAtTime(v, t + 0.005); g_.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
-      o.connect(g_); g_.connect(master); o.start(t); o.stop(t + 0.2);
-    };
-    // Sahne atmosferine göre değişen müzik motifi
-    for (let i = 0; i < DUR * 2; i++) {
-      const t = i * BEAT;
-      if (t >= 70.0 && t <= 71.2) continue; // "0. law" sessiz şok!
-      const brawl = t >= 10 && t < 22;
-      const smCrisis = t >= 32 && t < 41;
-      const lava = t >= 56 && t < 68;
-      const malf = t >= 70.4;
-      if (brawl || smCrisis || malf) kick(t, malf ? 0.26 : 0.22);
-      else if (i % 2 === 0) kick(t, 0.12);
-      const roots = lava ? [33, 33, 34, 33] : (malf ? [36, 35, 36, 34] : [36, 39, 41, 43]);
-      if (i % 2 === 0) bass(t, roots[(i >> 1) % roots.length], malf ? 0.24 : 0.18, 0.36);
-      const notes = lava ? [57, 58, 60, 57, 55, 58, 57, 53] : (malf ? [60, 61, 60, 66, 60, 61, 63, 66] : [60, 63, 67, 65, 63, 62, 60, 67]);
-      pluck(t, notes[i % notes.length], brawl ? 0.13 : (lava ? 0.09 : 0.11), 0.18);
-    }
+    const dc = new OfflineAudioContext(2, 1, SR);
     const dec = {}, norm = {};
     await Promise.all(Object.entries(VARDIYA_ASSETS.snd || {}).map(async ([k, b64]) => {
       try {
         const bin = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)).buffer;
-        const buf = await ac.decodeAudioData(bin);
+        const buf = await dc.decodeAudioData(bin);
         let pk = 0.001;
         for (let ch = 0; ch < buf.numberOfChannels; ch++) {
           const d = buf.getChannelData(ch);
@@ -956,8 +1192,61 @@
         norm[k] = clamp(0.78 / pk, 0.35, 3.8);
       } catch (e) { console.warn('Ses çözülemedi:', k, e); }
     }));
-    for (const [t, k, v] of FX) {
-      if (!dec[k] || t >= DUR) continue;
+    const parts = await Promise.all(SCENES.map((sc) => renderPart(sc, dec, norm)));
+    const out = new AudioBuffer({ numberOfChannels: 2, length: Math.ceil(DUR * SR), sampleRate: SR });
+    parts.forEach((b, i) => {
+      const at = Math.round(SCENES[i].t0 * SR);
+      for (let ch = 0; ch < 2; ch++) { const o = out.getChannelData(ch), d = b.getChannelData(ch), n = Math.min(d.length, o.length - at); for (let k = 0; k < n; k++) o[at + k] += d[k]; }
+    });
+    return out;
+  }
+  function renderPart(sc, dec, norm) {
+    const T0 = sc.t0, ac = new OfflineAudioContext(2, Math.ceil((sc.dur + TAIL) * SR), SR);
+    const comp = ac.createDynamicsCompressor();
+    comp.threshold.value = -10; comp.knee.value = 12; comp.ratio.value = 8;
+    comp.attack.value = 0.003; comp.release.value = 0.14;
+    const master = ac.createGain(); master.gain.value = 0.72;
+    master.connect(comp); comp.connect(ac.destination);
+    const hz = (m) => 440 * 2 ** ((m - 69) / 12);
+    const pluck = (t, m, v, len = 0.2) => {
+      const o = ac.createOscillator(), f = ac.createBiquadFilter(), g_ = ac.createGain();
+      o.type = 'triangle'; o.frequency.value = hz(m);
+      f.type = 'lowpass'; f.frequency.setValueAtTime(1900, t); f.frequency.exponentialRampToValueAtTime(380, t + len);
+      g_.gain.setValueAtTime(0.0001, t); g_.gain.exponentialRampToValueAtTime(v, t + 0.01); g_.gain.exponentialRampToValueAtTime(0.0001, t + len);
+      o.connect(f); f.connect(g_); g_.connect(master); o.start(t); o.stop(t + len + 0.02);
+    };
+    const bass = (t, m, v, len = 0.34) => {
+      const o = ac.createOscillator(), g_ = ac.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(hz(m), t);
+      g_.gain.setValueAtTime(0.0001, t); g_.gain.exponentialRampToValueAtTime(v, t + 0.01); g_.gain.exponentialRampToValueAtTime(0.0001, t + len);
+      o.connect(g_); g_.connect(master); o.start(t); o.stop(t + len + 0.02);
+    };
+    const kick = (t, v) => {
+      const o = ac.createOscillator(), g_ = ac.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.11);
+      g_.gain.setValueAtTime(0.0001, t); g_.gain.exponentialRampToValueAtTime(v, t + 0.005); g_.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+      o.connect(g_); g_.connect(master); o.start(t); o.stop(t + 0.2);
+    };
+    // Sahne atmosferine göre değişen müzik motifi
+    for (let i = 0; i < DUR * 2; i++) {
+      const t = i * BEAT - T0, lt = t;
+      if (t < 0 || t >= sc.dur) continue;
+      if (sc.id === 'upload' && lt >= 6.6 && lt <= 7.8) continue; // Yasa 0: sessizlik
+      if (sc.id === 'medbay' && lt >= 4.4 && lt <= 7) continue;    // uzaylılar içeri girince müzik susar
+      const brawl = (sc.id === 'mutfak' && lt > 9.8) || (sc.id === 'bar' && lt > 7 && lt < 15) || (sc.id === 'lavaland' && lt > 8 && lt < 13.4);
+      const smCrisis = sc.id === 'reaktor' && lt < 16.4;
+      const lava = sc.id === 'lavaland';
+      const malf = (sc.id === 'upload' && lt > 7.8) || (sc.id === 'final' && lt > 12.3);
+      if (brawl || smCrisis || malf) kick(t, malf ? 0.26 : 0.22);
+      else if (i % 2 === 0) kick(t, 0.12);
+      const roots = lava ? [33, 33, 34, 33] : (malf ? [36, 35, 36, 34] : [36, 39, 41, 43]);
+      if (i % 2 === 0) bass(t, roots[(i >> 1) % roots.length], malf ? 0.24 : 0.18, 0.36);
+      const notes = lava ? [57, 58, 60, 57, 55, 58, 57, 53] : (malf ? [60, 61, 60, 66, 60, 61, 63, 66] : [60, 63, 67, 65, 63, 62, 60, 67]);
+      pluck(t, notes[i % notes.length], brawl ? 0.13 : (lava ? 0.09 : 0.11), 0.18);
+    }
+    for (const [at, k, v] of FX) {
+      const t = at - T0;
+      if (!dec[k] || t < 0 || t >= sc.dur) continue;
       const s = ac.createBufferSource(), g_ = ac.createGain();
       s.buffer = dec[k];
       g_.gain.value = v * (norm[k] || 1);
@@ -986,7 +1275,7 @@
       if (cw <= 0.1) continue;
       const sx = (cx / cw * 0.5 + 0.5) * W;
       const sy = clamp((0.5 - cy / cw * 0.5) * H - 14 * u, top, H - bar - 84 * u);
-      const fs = Math.max(14, Math.round(19 * u));
+      const fs = Math.max(14, Math.round(22 * u));
       g.font = `700 ${fs}px Verdana,Geneva,sans-serif`;
       const tw = g.measureText(m.txt).width;
       const tx = clamp(sx, tw / 2 + 16 * u, W - tw / 2 - 16 * u);
@@ -1039,22 +1328,23 @@
       g.restore();
     }
 
-    // Alt yazılar
-    for (const [a, b, txt] of CAPS) {
+    // Telsiz / hoparlör sesleri (kadraj dışındaki konuşanlar)
+    for (const [a, b, who, txt, col] of RADIOS) {
       if (t < a || t > b) continue;
       const al = ss(a, a + 0.16, t) * (1 - ss(b - 0.2, b, t));
-      const fs = Math.max(14, Math.round(21 * u));
+      const fs = Math.max(14, Math.round(21 * u)), f1 = Math.max(10, Math.round(13 * u));
       g.font = `700 ${fs}px Verdana,Geneva,sans-serif`;
-      const tw = g.measureText(txt).width, bw = tw + 28 * u, bh = fs + 14 * u;
+      const bw = Math.max(g.measureText(txt).width, 180 * u) + 32 * u, bh = fs + f1 + 22 * u, bx = W / 2 - bw / 2, by = H - bar - bh - 16 * u;
       g.save(); g.globalAlpha = al;
-      g.fillStyle = '#07070dd9'; g.fillRect(W / 2 - bw / 2, H - bar - bh - 16 * u, bw, bh);
-      g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#ffffff';
-      g.fillText(txt, W / 2, H - bar - bh / 2 - 16 * u + 0.5);
+      g.fillStyle = '#07070de6'; g.fillRect(bx, by, bw, bh); g.fillStyle = col; g.fillRect(bx, by, 4 * u, bh);
+      g.textAlign = 'left'; g.textBaseline = 'top';
+      g.font = `700 ${f1}px monospace`; g.fillText(who, bx + 16 * u, by + 7 * u);
+      g.font = `700 ${fs}px Verdana,Geneva,sans-serif`; g.fillStyle = '#ffffff'; g.fillText(txt, bx + 16 * u, by + 12 * u + f1);
       g.restore();
     }
 
     // Final başlık kartı
-    const en = ss(78.2, 79.4, t);
+    const en = ss(TITLE_T, TITLE_T + 1.2, t);
     if (en > 0.01) {
       g.save(); g.globalAlpha = en;
       g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -1066,10 +1356,10 @@
       g.fillStyle = '#ffffff'; g.fillText('11454. VARDİYA', W / 2, H * 0.43);
       g.lineWidth = Math.max(3.5, 5 * u);
       g.font = `700 ${fSub}px Verdana,Geneva,sans-serif`;
-      g.strokeText('2556, 13 Aralık · 13. Uzay İstasyonu', W / 2, H * 0.53);
-      g.fillStyle = '#ffd86b'; g.fillText('2556, 13 Aralık · 13. Uzay İstasyonu', W / 2, H * 0.53);
-      g.strokeText('Durum: MALF AI · Rapor Kesildi.', W / 2, H * 0.60);
-      g.fillStyle = '#ff8e86'; g.fillText('Durum: MALF AI · Rapor Kesildi.', W / 2, H * 0.60);
+      g.strokeText('Resmî kayıt: Sakin bir vardiya. Olay yok.', W / 2, H * 0.53);
+      g.fillStyle = '#ffd86b'; g.fillText('Resmî kayıt: Sakin bir vardiya. Olay yok.', W / 2, H * 0.53);
+      g.strokeText('Raporu düzenleyen: AI', W / 2, H * 0.60);
+      g.fillStyle = '#ff8e86'; g.fillText('Raporu düzenleyen: AI', W / 2, H * 0.60);
       g.restore();
     }
   }
@@ -1136,7 +1426,7 @@
 
   // --- Oynatıcı kontrolleri ---
   const bar = $('bar'); bar.max = DUR;
-  let t = 49.0, playing = false, started = false, muted = false, ac = null, vol = null, src = null, base = 0, clock = 0, busy = false;
+  let t = SCENES[1].t0 + 11.0, playing = false, started = false, muted = false, ac = null, vol = null, src = null, base = 0, clock = 0, busy = false;
   const now = () => (ac && src ? ac.currentTime - (ac.outputLatency || 0) : performance.now() / 1000);
   function stopSrc() { if (src) { try { src.stop(); } catch {} src = null; } }
   function setPlay(p) {
@@ -1187,7 +1477,7 @@
 
   window.seek = (s) => { started = true; $('intro').hidden = true; $('end').hidden = true; setPlay(false); t = clamp(s, 0, DUR); draw(); };
   window.FILM_READY = true;
-  $('msg').textContent = "Kaptan Seoron Therius'un sakin başlayan vardiyası: bıçaklı mutfak kavgası, bar arbedesi, kütüphane çılgınlığı, Supermadde faciası, 3 uzaylıya Irish beer, Lavaland'de kurban rünü ve Malf AI.";
+  $('msg').textContent = 'Kaptan Therius deftere "sakin bir vardiya" yazdı. Sonra biri mutfaktan bir domates aldı.';
   $('start').disabled = false;
   draw();
   requestAnimationFrame(loop);

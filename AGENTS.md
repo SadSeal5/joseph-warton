@@ -58,7 +58,7 @@ Katman kuralları (`chair.dm:102-111, 151-155` & `code/__DEFINES/layers.dm`):
 - Shuttle koltuğunda (`chair.dm:280-286`) `[icon_state]_down_behind` karakterin arkasında, `[icon_state]_down_front` önünde (`ABOVE_MOB_LAYER + 0.01`) çizilir.
 - **Yasak:** Oturma efekti için karakter sprite'ını bükme, küçültme veya sahte "bükülmüş bacak" çizme.
 
-## 5. Silahlar ve Eldeki Eşyalar — Varsayılan: Inhand Sprite
+## 5. Silahlar ve Eldeki Eşyalar — Varsayılan: Inhand Sprite (dövüşte gerçek eşya)
 Kasıtlı olarak yakın plan, masa üstü vitrin veya hikâye vurgusu (hero prop) gerekmiyorsa **tüm silahlar ve elde tutulan eşyalar `inhand` sprite** kullanmalıdır.
 
 Kaynak kod: `code/game/objects/items.dm:21-25, 65-67`, `code/modules/mob/living/carbon/human/human_update_icons.dm:420-432, 560-650`, `code/__DEFINES/mobs.dm:827`:
@@ -79,6 +79,7 @@ Kaynak kod: `code/game/objects/items.dm:21-25, 65-67`, `code/modules/mob/living/
 - **Hizalama ve boyut (`human_update_icons.dm:618-648`):**
   - Sprite `center_image(standing, inhand_x_dimension, inhand_y_dimension)` ile ortalanır; 64×64 silahlar karakterin `32×32` gövdesi üzerine **merkezli** taşar, **32×32'ye küçültülmez**.
   - `get_item_offsets_for_index`: eller için `vector(0, 16)` ofseti uygulanır (`pixel_z += 16`).
+  - **Dövüş istisnası (kullanıcı kararı):** Dövüş sahnelerinde ve silahı/eşyayı hikâyede öne çıkan karakterlerde inhand yerine **gerçek `icons/obj/...` ikonu ele verilir**: tutuş pikselinden döndürülür, gerilir–savrulur–toparlanır, vuruşta oyunun `effects.dmi` kareleri (`slash`, `punch`, `kick`, `sparks`, `shield-flash`…) çıkar. Referans uygulama: `src/vardiya/film.js` (`ITEMS`, `drawItem`, `fight`). Botanikçinin baltası her zaman hidroponik **hatchet**'tir (`service/hydroponics/equipment.dmi :: hatchet`).
   - **İstisna:** Eşya/silah yerde veya masada duruyorsa, ya da özel bir yakın plan/hero prop olarak kasıtlı gösteriliyorsa (ör. Küratör filmindeki kırmızı-altın `"Cuckold Hikayesi"` özel baskı kapağı) normal `icons/obj/...` item sprite'ı kullanılabilir.
 
 ## 6. Harita ve Build Akışı
