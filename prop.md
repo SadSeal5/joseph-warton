@@ -547,16 +547,17 @@ Vendorlar `sprites/vendors/vending.dmi` (287 state) ve `sprites/vendors/smartfri
 Kaynak haritayı (`PsychonautStationMy`) ve `src/metastation/mapdata.js` dosyasını **asla** bozmadan tüm geçici değişiklikleri yalnızca `src/<film>/film.js` içinde yap:
 
 1. **Bölge kırpma (`RX0..RX1, RZ0..RZ1`):** Yalnızca görünen odaları derle; hızlı açılış ve temiz ışık haritası sağlar.
-2. **Geçici duvar/pencere/lamba kesiti (`isCut` / `isCutMount`):**
-   - Kamera ile aksiyon hattını kesen güney duvarlarını, camlarını ve o duvarın kuzey yüzüne takılı lamba/kameraları (`d === 2`) `uMode = 1`, `a = 0.22..0.28` ile yarı saydamlaştır.
-   - `tools/extract_metastation.py` artık **her duvar, pencere ve hava kilidinin altına otomatik `plating` zemin tile'ı** koyar; bu sayede yarı saydam duvarların altından uzay boşluğu **görünmez**.
-3. **Dramatik sinematik kamera açıları (CCTV gibi tepeden bakma!):**
-   - Ön duvarlar şeffaflaştırılabildiği için kamerayı tepede (`y = 7..9`) tutmak zorunda değilsin!
-   - **Önerilen film açıları:**
-     - Diyalog / belgesel / röportaj: `y = 2.8..3.4`, `dz = 4.2..5.2`, hafif çapraz 3/4 açı (`fov = 38..40`).
-     - Kavga / aksiyon: `y = 2.5..3.0`, yakın `dz = 3.6..4.4`, yan takip kaydırması + darbe anında kısa `shake`.
-     - Kahraman / kriz (SM, Malf AI, Lavaland): `y = 2.6..3.5`, `ty = 0.85..1.1` hafif **aşağıdan yukarı** bakış (`fov = 41..42`).
-     - Final: Alçaktan yüksekliğe dramatik vinç çıkışı (`y: 3.4 -> 14.5`).
+2. **Film seti (`SETS` + `dress` + `buildStage`, örnek: `src/vardiya/film.js`):**
+   - Her sahne, haritadan kopyalanan ayrı bir settir; `META` değişmez, her setin kendi geometrisi ve ışık haritası vardır.
+   - `cut`: bu `z`'den güneydeki duvar ve pencereler **opak ama alçak** (`LOW = 0.3`) çizilir; oradaki eşya, kapı ve lambalar hiç çizilmez. Yarı saydam kesit yerine bunu tercih et: saydam cam ve mobilya karakterin önünde bulanık katman bırakır.
+   - `hide`: aksiyonu bölen tek tek eşyaları gizler. `build`: dar odayı satır satır genişletip yeniden kurar (ör. 3 kare genişliğindeki Supermadde odası → 13 kare).
+   - Değiştirilmemiş haritayı geniş planlarda kullan (açılış, takip, final vinç çıkışı).
+3. **Kamera (Joseph Warton dili):**
+   - Lens her zaman **22°** (`FOV = 22`, mesafe `* 1.378`). 38-42° gibi geniş açı kullanma: zemin eğilir, duvarlar yatar.
+   - Anahtar kare: `[t, x, y, z, mesafe, eğim, yan dönüş]`. Yan dönüş en çok **±10°**, eğim yakın planda 24-28°, genel planda 30-35°.
+   - Mesafe: yakın plan `3.6..4.8`, ikili `5..7`, genel plan `7..11`. Yakın planda bakış yüksekliği `y ≈ 0.76..0.82` (ayak alt yazının, konuşma üst şeridin dışında kalır).
+   - Her sahne en az 2-3 plan olsun: genel plan → konuşana yakın plan → tepki/vuruş. Plan değişimini replik başlangıcına denk getir.
+   - Vuruşta kısa `punch` (mesafe kısalması) + `shake`; büyük ekran yüzeyini saniyede 3'ten hızlı yakıp söndürme.
 4. **Raf (`boxKind === 6`) ve masa üstü Z-fighting önleme:**
    - Raflar artık dikey billboard değil, **`y = 0.36` yüksekliğinde 3B yatay raf + 4 ayak** olarak çizilir; üzerindeki eşyalar `y = 0.385..0.395` yüksekliğinde oturur.
    - Aynı karede birden çok eşya varsa `flatItemStack` (`+0.008` yükseklik) ve `upPropStack` (`+0.06` derinlik ve yan ofset) çakışmayı sıfırlar.

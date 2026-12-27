@@ -1,7 +1,7 @@
 'use strict';
 /* 2556, 13 Aralık — 13. Uzay İstasyonu, 11454. Vardiya Günlük Raporu (MetaStation + Lavaland 2.5D)
    AGENTS.md kurallarına tam uyumlu:
-   - Set serbestisi & kamera önü engellerde yarı saydam kesit (uMode = 1)
+   - Set serbestisi: her sahne haritadan kopyalanan bir film setinde çekilir; ön duvar alçak (LOW), önündeki eşya yok
    - Yürüme/zıplama animasyonu YOK (bob = 0, yalnız glide + 4 yön)
    - Oturma yalnız SEAT_Z yükseltileriyle
    - Silah ve elde taşınan eşyalar varsayılan olarak inhand sprite
@@ -13,9 +13,6 @@
   if (!gl) { $('msg').textContent = 'WebGL2 açılamadı. Güncel Chrome, Edge veya Firefox ile dene.'; return; }
 
   const DUR = 84, BEAT = 0.5, WH = 1.4, YS = 1.2, MW = META.w, MH = META.h;
-  // MetaStation çekim bölgesi (Kütüphane, Köprü, AI Upload, Medbay, Bar, Mutfak, Supermatter)
-  const RX0 = 44, RX1 = 150, RZ0 = 46, RZ1 = 108;
-  const inRgn = (x, z) => x >= RX0 && x <= RX1 && z >= RZ0 && z <= RZ1;
 
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const lerp = (a, b, k) => a + (b - a) * k;
@@ -34,110 +31,6 @@
   ]);
   const AW = atlasIm.width, AH = atlasIm.height, POS = ASSETS.pos;
   const VW = vAtlasIm.width, VH = vAtlasIm.height, VPOS = VARDIYA_ASSETS.pos;
-
-  // --- harita ızgarası ---
-  const wallMap = new Uint8Array(MW * MH), winMap = new Uint8Array(MW * MH);
-  const tableMap = new Uint8Array(MW * MH), doorMap = new Uint8Array(MW * MH), doorEW = new Uint8Array(MW * MH), cabMap = new Uint8Array(MW * MH);
-  for (const w of META.walls) wallMap[w[1] * MW + w[0]] = 1;
-  for (const w of META.wins) winMap[w[1] * MW + w[0]] = 1 + w[2];
-  for (const t of META.tables) tableMap[t[1] * MW + t[0]] = 1;
-  for (const d of META.doors) { doorMap[d[1] * MW + d[0]] = 1; doorEW[d[1] * MW + d[0]] = d[3] ? 1 : 0; }
-  for (const pr of META.props) { const bk = pr[11] || 0; if (bk === 1 || bk === 2) cabMap[pr[1] * MW + pr[0]] = bk; }
-  const isWall = (x, z) => x >= 0 && z >= 0 && x < MW && z < MH && wallMap[z * MW + x] === 1;
-  const isWin = (x, z) => x >= 0 && z >= 0 && x < MW && z < MH && winMap[z * MW + x] > 0;
-  const isTable = (x, z) => x >= 0 && z >= 0 && x < MW && z < MH && tableMap[z * MW + x] === 1;
-  const isDoor = (x, z) => x >= 0 && z >= 0 && x < MW && z < MH && doorMap[z * MW + x] === 1;
-  const isDoorEW = (x, z) => x >= 0 && z >= 0 && x < MW && z < MH && doorEW[z * MW + x] === 1;
-  const isCab = (x, z) => x >= 0 && z >= 0 && x < MW && z < MH && cabMap[z * MW + x] > 0;
-  const isWallOrWin = (x, z) => isWall(x, z) || isWin(x, z);
-
-  // Kamera önü yarı saydam duvar/pencere kesitleri (AGENTS.md Kural 2)
-  const isCut = (x, z) => (
-    (z === 101 && x >= 70 && x <= 73) || // Medbay Lobby
-    (z === 85 && x >= 100 && x <= 114) || // Bar + Mutfak ön duvar
-    (z === 88 && x >= 47 && x <= 57) || // Kütüphane ön duvar
-    (z >= 75 && z <= 79 && x >= 75 && x <= 83) || // Köprü ön duvar
-    (z >= 56 && z <= 58 && x >= 137 && x <= 143) || // Supermatter güney duvar/cam
-    (z >= 59 && z <= 61 && x >= 68 && x <= 74) // AI Upload ön duvar
-  );
-  const isCutMount = (x, z, d) => (
-    (z === 100 && d === 2 && x >= 71 && x <= 72) ||
-    (z === 84 && d === 2 && x >= 100 && x <= 114) ||
-    (z === 87 && d === 2 && x >= 47 && x <= 57) ||
-    (z === 74 && d === 2 && x >= 75 && x <= 83) ||
-    (z === 55 && d === 2 && x >= 137 && x <= 143) ||
-    (z === 58 && d === 2 && x >= 68 && x <= 74)
-  );
-
-  // Dinamik açılır/kapanır kapılar
-  const DYN_DOOR_SET = new Set(['69,101', '70,101', '77,98', '77,99', '107,81', '58,81', '58,82', '71,60', '71,62']);
-  const DYN_DOORS = META.doors.filter(([x, z]) => DYN_DOOR_SET.has(x + ',' + z));
-
-  // --- lightmap ---
-  const LS = 2, LW = MW * LS, LH = MH * LS;
-  const lmF = new Float32Array(LW * LH * 3);
-  function rayClear(ax, az, bx, bz) {
-    const dx = bx - ax, dz = bz - az;
-    const n = Math.max(1, Math.min(26, Math.ceil(Math.hypot(dx, dz) * 2.5)));
-    for (let i = 1; i < n; i++) {
-      if (isWall(Math.floor(ax + dx * i / n), Math.floor(az + dz * i / n))) return false;
-    }
-    return true;
-  }
-  for (const [lx, lz, , r, colHex, inten] of META.lights) {
-    if (lx < RX0 - 10 || lx > RX1 + 10 || lz < RZ0 - 10 || lz > RZ1 + 10) continue;
-    const [cr, cg, cb] = hex3(colHex);
-    const x0 = Math.max(RX0 * LS, Math.floor((lx - r) * LS)), x1 = Math.min(RX1 * LS, Math.ceil((lx + r) * LS));
-    const z0 = Math.max(RZ0 * LS, Math.floor((lz - r) * LS)), z1 = Math.min(RZ1 * LS, Math.ceil((lz + r) * LS));
-    const r2 = r * r;
-    for (let pz = z0; pz <= z1; pz++) {
-      const wz = (pz + 0.5) / LS, dz = wz - lz, dz2 = dz * dz;
-      for (let px = x0; px <= x1; px++) {
-        const wx = (px + 0.5) / LS, dx = wx - lx, d2 = dx * dx + dz2;
-        if (d2 >= r2) continue;
-        let a = 1 - d2 / r2; a *= a * inten;
-        if (a < 0.01) continue;
-        if (!rayClear(wx, wz, lx, lz)) continue;
-        const o = (pz * LW + px) * 3;
-        lmF[o] += cr * a; lmF[o + 1] += cg * a; lmF[o + 2] += cb * a;
-      }
-    }
-  }
-  // Sahne dramatik vurgu ışıkları (BOOST)
-  const BOOST = [
-    [79.2, 72.0, 8.5, '#d8ebff', 0.92],   // Köprü serin komuta ışığı
-    [112.0, 82.8, 6.5, '#ffcca0', 0.95],  // Mutfak sıcak kavga ışığı
-    [103.5, 82.4, 6.2, '#e2b8ff', 0.85],  // Bar neon havası
-    [52.8, 82.4, 7.5, '#ffbe86', 0.96],   // Kütüphane sıcak ışık
-    [140.0, 54.0, 9.0, '#ffcb52', 1.15],  // Supermatter altın-turuncu parıltı
-    [73.5, 99.0, 8.0, '#d8f4ff', 0.95],   // Medbay Lobby ferah ışık
-    [71.0, 56.5, 7.5, '#92c8ff', 0.95],   // AI Upload mavi çekirdek ışığı
-  ];
-  for (const [lx, lz, r, colHex, inten] of BOOST) {
-    const [cr, cg, cb] = hex3(colHex), r2 = r * r;
-    const x0 = Math.max(RX0 * LS, Math.floor((lx - r) * LS)), x1 = Math.min(RX1 * LS, Math.ceil((lx + r) * LS));
-    const z0 = Math.max(RZ0 * LS, Math.floor((lz - r) * LS)), z1 = Math.min(RZ1 * LS, Math.ceil((lz + r) * LS));
-    for (let pz = z0; pz <= z1; pz++) {
-      const wz = (pz + 0.5) / LS, dz = wz - lz, dz2 = dz * dz;
-      for (let px = x0; px <= x1; px++) {
-        const wx = (px + 0.5) / LS, dx = wx - lx, d2 = dx * dx + dz2;
-        if (d2 >= r2) continue;
-        let a = 1 - d2 / r2; a *= a * inten;
-        if (!rayClear(wx, wz, lx, lz)) continue;
-        const o = (pz * LW + px) * 3;
-        lmF[o] += cr * a; lmF[o + 1] += cg * a; lmF[o + 2] += cb * a;
-      }
-    }
-  }
-  const lmData = new Uint8Array(LW * LH * 4);
-  for (let i = 0; i < LW * LH; i++) {
-    const r = lmF[i * 3], gr = lmF[i * 3 + 1], b = lmF[i * 3 + 2];
-    const m = Math.max(r, gr, b), s = 1 / (1 + m * 0.28);
-    lmData[i * 4] = Math.min(255, Math.round(r * s * 128));
-    lmData[i * 4 + 1] = Math.min(255, Math.round(gr * s * 128));
-    lmData[i * 4 + 2] = Math.min(255, Math.round(b * s * 128));
-    lmData[i * 4 + 3] = 255;
-  }
 
   // --- WebGL2 shaderlar ---
   const sh = (type, src) => {
@@ -232,13 +125,11 @@
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
   const tGlow = mkTex(gl.LINEAR); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, glowIm);
   const tVGlow = mkTex(gl.LINEAR); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, vGlowIm);
-  const tLM = mkTex(gl.LINEAR); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, LW, LH, 0, gl.RGBA, gl.UNSIGNED_BYTE, lmData);
   const tPar = [par1, par2, par3, parPl].map((im) => { const t = mkTex(gl.NEAREST); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, im); return t; });
 
   // --- statik MetaStation geometrisi ---
   const F = 15, ORD = [0, 1, 2, 0, 2, 3], ONE = [1, 1, 1];
   const UP = [0, 1, 0], SOUTH = [0, 0, 1], NORTH = [0, 0, -1], EAST = [1, 0, 0], WEST = [-1, 0, 0];
-  const opArr = [], alArr = [];
   function pushTo(arr, posMap, name, p, o = {}) {
     const s = posMap[name]; if (!s) return;
     const [sx, sy, sw, sh_] = s;
@@ -251,6 +142,148 @@
       arr.push(P[0], P[1], P[2], sx + u[k][0], sy + u[k][1], n[0], n[1], n[2], c[0], c[1], c[2], a, e, bill ? bill[k] : 0, bill ? bill[4] : 0);
     }
   }
+  function makeVao(arr) {
+    const vao = gl.createVertexArray(), vbo = gl.createBuffer();
+    gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW);
+    const st = F * 4;
+    [[0, 3, 0], [1, 2, 12], [2, 3, 20], [3, 4, 32], [4, 1, 48], [5, 2, 52]].forEach(([l, n, o]) => {
+      gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, n, gl.FLOAT, false, st, o);
+    });
+    return { vao, count: arr.length / F };
+  }
+  // --- Film setleri: haritadan kopyalanan bölgeler (kaynak META değişmez) ---
+  // rgn: [x0, x1, z0, z1]. cut: bu z'den güneydeki duvarlar LOW yüksekliğine iner, eşya/kapı/lamba çizilmez.
+  // hide: gizlenen kareler (masa + eşya). build: bölgeyi satır satır yeniden kurar (# duvar, P plazma cam, . zemin).
+  const LOW = 0.3;
+  const SPRI = (n) => META.spr.indexOf(n);
+  const SETS = {
+    kopru: { rgn: [70, 89, 62, 84], cut: 72, boost: [[79.5, 71.4, 8.5, '#d8ebff', 0.92]] },
+    mutfak: { rgn: [96, 119, 72, 92], cut: 84, boost: [[112.0, 82.8, 6.5, '#ffcca0', 0.95], [103.5, 82.4, 6.2, '#e2b8ff', 0.85]] },
+    kutuphane: { rgn: [42, 62, 72, 94], cut: 84, boost: [[52.8, 82.0, 7.5, '#ffbe86', 0.96]] },
+    reaktor: {
+      rgn: [132, 151, 50, 64], cut: 60,
+      build: { x: 134, z: 50, floor: 's88', rows: [
+        '###PPP#P#PPP###',
+        '#.............#', '#.............#', '#.............#', '#.............#', '#.............#',
+        '#.............#', '#.............#', '#.............#', '#.............#', '###############'],
+        core: [139, 143, 52, 56, 's373'],
+        props: [['s915', 138, 52], ['s915', 144, 52], ['s916', 137, 54], ['s916', 145, 54], ['can_nitrogen', 135, 51], ['can_nitrogen', 136, 51], ['can_plasma', 147, 51], ['can_empty', 146, 51]] },
+      boost: [[141.5, 55.0, 10.0, '#ffb347', 1.25], [141.5, 57.5, 7.0, '#ffd9a0', 0.55]],
+    },
+    medbay: { rgn: [63, 84, 88, 108], cut: 100, table: [[73, 99, 'tb_iron_0']], boost: [[73.5, 98.8, 8.0, '#d8f4ff', 0.95]] },
+    upload: { rgn: [62, 81, 48, 68], cut: 59, hide: ['71,56', '70,57', '72,57', '71,54:prop'], boost: [[71.5, 56.5, 7.5, '#92c8ff', 0.95]] },
+    lavaland: { rgn: [14, 34, 10, 34], empty: true, boost: [[23.2, 25.4, 7.0, '#ffb070', 1.0]] },
+    istasyon: { rgn: [40, 118, 40, 100], boost: [[79.5, 71.4, 8.5, '#d8ebff', 0.92]] },
+  };
+  function dress(set) {
+    const [RX0, RX1, RZ0, RZ1] = set.rgn, cut = set.cut ?? Infinity, b = set.build, hide = new Set(set.hide || []);
+    const inB = (x, z) => b && x >= b.x && x < b.x + b.rows[0].length && z >= b.z && z < b.z + b.rows.length;
+    const keep = ([x, z]) => !set.empty && x >= RX0 && x <= RX1 + 0.99 && z >= RZ0 && z <= RZ1 + 0.99 && !inB(Math.floor(x), Math.floor(z));
+    const clear = (a) => keep(a) && a[1] < cut && !hide.has(a[0] + ',' + a[1]);
+    const M = {
+      floors: META.floors.filter(keep), flats: META.flats.filter(keep), walls: META.walls.filter(keep), wins: META.wins.filter(keep),
+      doors: META.doors.filter(clear), wallm: META.wallm.filter((a) => keep(a) && a[1] < cut), tables: META.tables.filter(clear),
+      props: META.props.filter((a) => clear(a) && !hide.has(a[0] + ',' + a[1] + ':prop')), dirProps: (META.dirProps || []).filter(clear),
+      // Işık bölge kenarının dışından da girer; ışınlar yalnızca setin kendi duvarlarına takılır
+      lights: set.empty ? [] : META.lights.filter(([x, z]) => x > RX0 - 8 && x < RX1 + 8 && z > RZ0 - 8 && z < RZ1 + 8 && !inB(Math.floor(x), Math.floor(z))),
+    };
+    for (const [x, z, sn] of set.table || []) M.tables.push([x, z, SPRI(sn), 0, 0]);
+    if (b) {
+      const at = (x, z) => (b.rows[z - b.z] || '')[x - b.x], wall = (x, z) => at(x, z) === '#' ? 1 : 0;
+      b.rows.forEach((row, j) => [...row].forEach((c, i) => {
+        const x = b.x + i, z = b.z + j, [cx0, cx1, cz0, cz1, cs] = b.core;
+        M.floors.push([x, z, SPRI(x >= cx0 && x <= cx1 && z >= cz0 && z <= cz1 ? cs : b.floor)]);
+        if (c === '#') M.walls.push([x, z, SPRI('rw' + (wall(x, z - 1) + 2 * wall(x, z + 1) + 4 * wall(x + 1, z) + 8 * wall(x - 1, z))), SPRI('wallR_front')]);
+        else if (c === 'P') M.wins.push([x, z, 2]);
+      }));
+      for (const [sn, x, z] of b.props) M.props.push([x, z, SPRI(sn), 0, 1.05, 0, 1, 0]);
+    }
+    return M;
+  }
+
+  // Bir setin geometrisini ve ışık haritasını derler
+  function buildStage(set) {
+  const M = dress(set), [RX0, RX1, RZ0, RZ1] = set.rgn, cutZ = set.cut ?? Infinity;
+  // --- harita ızgarası ---
+  const wallMap = new Uint8Array(MW * MH), winMap = new Uint8Array(MW * MH);
+  const tableMap = new Uint8Array(MW * MH), doorMap = new Uint8Array(MW * MH), doorEW = new Uint8Array(MW * MH), cabMap = new Uint8Array(MW * MH);
+  for (const w of M.walls) wallMap[w[1] * MW + w[0]] = 1;
+  for (const w of M.wins) winMap[w[1] * MW + w[0]] = 1 + w[2];
+  for (const t of M.tables) tableMap[t[1] * MW + t[0]] = 1;
+  for (const d of M.doors) { doorMap[d[1] * MW + d[0]] = 1; doorEW[d[1] * MW + d[0]] = d[3] ? 1 : 0; }
+  for (const pr of M.props) { const bk = pr[11] || 0; if (bk === 1 || bk === 2) cabMap[pr[1] * MW + pr[0]] = bk; }
+  const isWall = (x, z) => x >= 0 && z >= 0 && x < MW && z < MH && wallMap[z * MW + x] === 1;
+  const isWin = (x, z) => x >= 0 && z >= 0 && x < MW && z < MH && winMap[z * MW + x] > 0;
+  const isTable = (x, z) => x >= 0 && z >= 0 && x < MW && z < MH && tableMap[z * MW + x] === 1;
+  const isDoor = (x, z) => x >= 0 && z >= 0 && x < MW && z < MH && doorMap[z * MW + x] === 1;
+  const isDoorEW = (x, z) => x >= 0 && z >= 0 && x < MW && z < MH && doorEW[z * MW + x] === 1;
+  const isCab = (x, z) => x >= 0 && z >= 0 && x < MW && z < MH && cabMap[z * MW + x] > 0;
+  const isWallOrWin = (x, z) => isWall(x, z) || isWin(x, z);
+
+  const hAt = (x, z) => (z >= cutZ ? LOW : WH);
+  const isTall = (x, z) => isWall(x, z) && z < cutZ;
+
+  // --- lightmap ---
+  const LS = 2, LW = MW * LS, LH = MH * LS;
+  const lmF = new Float32Array(LW * LH * 3);
+  function rayClear(ax, az, bx, bz) {
+    const dx = bx - ax, dz = bz - az;
+    const n = Math.max(1, Math.min(26, Math.ceil(Math.hypot(dx, dz) * 2.5)));
+    for (let i = 1; i < n; i++) {
+      if (isTall(Math.floor(ax + dx * i / n), Math.floor(az + dz * i / n))) return false;
+    }
+    return true;
+  }
+  for (const [lx, lz, , r, colHex, inten] of M.lights) {
+    if (lx < RX0 - 10 || lx > RX1 + 10 || lz < RZ0 - 10 || lz > RZ1 + 10) continue;
+    const [cr, cg, cb] = hex3(colHex);
+    const x0 = Math.max(RX0 * LS, Math.floor((lx - r) * LS)), x1 = Math.min(RX1 * LS, Math.ceil((lx + r) * LS));
+    const z0 = Math.max(RZ0 * LS, Math.floor((lz - r) * LS)), z1 = Math.min(RZ1 * LS, Math.ceil((lz + r) * LS));
+    const r2 = r * r;
+    for (let pz = z0; pz <= z1; pz++) {
+      const wz = (pz + 0.5) / LS, dz = wz - lz, dz2 = dz * dz;
+      for (let px = x0; px <= x1; px++) {
+        const wx = (px + 0.5) / LS, dx = wx - lx, d2 = dx * dx + dz2;
+        if (d2 >= r2) continue;
+        let a = 1 - d2 / r2; a *= a * inten;
+        if (a < 0.01) continue;
+        if (!rayClear(wx, wz, lx, lz)) continue;
+        const o = (pz * LW + px) * 3;
+        lmF[o] += cr * a; lmF[o + 1] += cg * a; lmF[o + 2] += cb * a;
+      }
+    }
+  }
+  // Sahne dramatik vurgu ışıkları
+  for (const [lx, lz, r, colHex, inten] of set.boost || []) {
+    const [cr, cg, cb] = hex3(colHex), r2 = r * r;
+    const x0 = Math.max(RX0 * LS, Math.floor((lx - r) * LS)), x1 = Math.min(RX1 * LS, Math.ceil((lx + r) * LS));
+    const z0 = Math.max(RZ0 * LS, Math.floor((lz - r) * LS)), z1 = Math.min(RZ1 * LS, Math.ceil((lz + r) * LS));
+    for (let pz = z0; pz <= z1; pz++) {
+      const wz = (pz + 0.5) / LS, dz = wz - lz, dz2 = dz * dz;
+      for (let px = x0; px <= x1; px++) {
+        const wx = (px + 0.5) / LS, dx = wx - lx, d2 = dx * dx + dz2;
+        if (d2 >= r2) continue;
+        let a = 1 - d2 / r2; a *= a * inten;
+        if (!rayClear(wx, wz, lx, lz)) continue;
+        const o = (pz * LW + px) * 3;
+        lmF[o] += cr * a; lmF[o + 1] += cg * a; lmF[o + 2] += cb * a;
+      }
+    }
+  }
+  const lmData = new Uint8Array(LW * LH * 4);
+  for (let i = 0; i < LW * LH; i++) {
+    const r = lmF[i * 3], gr = lmF[i * 3 + 1], b = lmF[i * 3 + 2];
+    const m = Math.max(r, gr, b), s = 1 / (1 + m * 0.28);
+    lmData[i * 4] = Math.min(255, Math.round(r * s * 128));
+    lmData[i * 4 + 1] = Math.min(255, Math.round(gr * s * 128));
+    lmData[i * 4 + 2] = Math.min(255, Math.round(b * s * 128));
+    lmData[i * 4 + 3] = 255;
+  }
+
+  const tLM = mkTex(gl.LINEAR); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, LW, LH, 0, gl.RGBA, gl.UNSIGNED_BYTE, lmData);
+
+  const opArr = [], alArr = [];
   const sPush = (m, n, p, o) => pushTo(m ? alArr : opArr, POS, n, p, o);
   const flat = (m, n, x0, z0, x1, z1, y, o = {}) => sPush(m, n, [[x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1]], { n: UP, ...o });
   const faceZ = (m, n, x0, x1, y0, y1, z, o = {}) => sPush(m, n, [[x0, y1, z], [x1, y1, z], [x1, y0, z], [x0, y0, z]], { n: SOUTH, ...o });
@@ -264,39 +297,37 @@
   };
   const SPRN = META.spr;
 
-  for (const [x, z, si] of META.floors) if (inRgn(x, z)) flat(0, SPRN[si], x, z, x + 1, z + 1, 0);
-  const flatsSorted = [...META.flats].filter((f) => inRgn(f[0], f[1])).sort((a, b) => a[3] - b[3]);
+  for (const [x, z, si] of M.floors) flat(0, SPRN[si], x, z, x + 1, z + 1, 0);
+  const flatsSorted = [...M.flats].sort((a, b) => a[3] - b[3]);
   const flatStack = new Uint8Array(MW * MH), flatSeen = new Set();
   for (const [x, z, si, , , alp] of flatsSorted) {
     const dk = `${x},${z},${si}`; if (flatSeen.has(dk)) continue; flatSeen.add(dk);
     const slot = flatStack[z * MW + x]++;
     flat(1, SPRN[si], x, z, x + 1, z + 1, 0.006 + slot * 0.005, { a: alp / 255 });
   }
-  for (const [x, z, ti, fi] of META.walls) {
-    if (!inRgn(x, z)) continue;
-    const cut = isCut(x, z), wm = cut ? 1 : 0, wa = cut ? 0.22 : 1;
-    const topN = SPRN[ti], frN = SPRN[fi];
-    flat(wm, topN, x, z, x + 1, z + 1, WH, { tint: [1.18, 1.2, 1.26], a: wa });
-    if (!isWall(x, z + 1)) faceZ(wm, frN, x, x + 1, 0, WH, z + 1, { n: SOUTH, a: wa });
-    if (!isWall(x, z - 1)) sPush(wm, frN, [[x + 1, WH, z], [x, WH, z], [x, 0, z], [x + 1, 0, z]], { n: NORTH, a: wa });
-    if (!isWall(x + 1, z)) faceX(wm, frN, z + 1, z, 0, WH, x + 1, EAST, { a: wa });
-    if (!isWall(x - 1, z)) faceX(wm, frN, z, z + 1, 0, WH, x, WEST, { a: wa });
+  // Yüz, komşusu kendisinden alçaksa çizilir (alçak ön duvarın arkasındaki yüksek duvar açık kalmasın)
+  for (const [x, z, ti, fi] of M.walls) {
+    const topN = SPRN[ti], frN = SPRN[fi], h = hAt(x, z), s = POS[frN], crop = s ? [0, 0, s[2], s[3] * h / WH] : undefined;
+    const open = (nx, nz) => !isWall(nx, nz) || hAt(nx, nz) < h;
+    flat(0, topN, x, z, x + 1, z + 1, h, { tint: [1.18, 1.2, 1.26] });
+    if (open(x, z + 1)) faceZ(0, frN, x, x + 1, 0, h, z + 1, { n: SOUTH, crop });
+    if (open(x, z - 1)) sPush(0, frN, [[x + 1, h, z], [x, h, z], [x, 0, z], [x + 1, 0, z]], { n: NORTH, crop });
+    if (open(x + 1, z)) faceX(0, frN, z + 1, z, 0, h, x + 1, EAST, { crop });
+    if (open(x - 1, z)) faceX(0, frN, z, z + 1, 0, h, x, WEST, { crop });
   }
   const winFrames = ['winFrame', 'winFrameR', 'winFrameP', 'winFrameS'];
   const winGlass = ['glass', 'glassR', 'glassP', 'glassS'];
-  for (const [x, z, wk] of META.wins) {
-    if (!inRgn(x, z)) continue;
-    const cut = isCut(x, z), wm = cut ? 1 : 0, wa = cut ? 0.22 : 1, ga = cut ? 0.14 : 1;
+  for (const [x, z, wk] of M.wins) {
+    const WH = hAt(x, z);   // ön kesitte alçak pencere eşiği
     const wf = winFrames[wk] || 'winFrameR', wg = winGlass[wk] || 'glassR';
-    flat(1, wg, x, z, x + 1, z + 1, WH + 0.005, { a: cut ? 0.12 : 0.34, e: 0.1 });
-    if (!isWall(x, z + 1) && !isWin(x, z + 1)) { faceZ(wm, wf, x, x + 1, 0, WH, z + 1, { a: wa }); faceZ(1, wg, x, x + 1, 0, WH, z + 0.975, { e: 0.14, a: ga }); }
-    if (!isWall(x, z - 1) && !isWin(x, z - 1)) { sPush(wm, wf, [[x + 1, WH, z], [x, WH, z], [x, 0, z], [x + 1, 0, z]], { n: NORTH, a: wa }); sPush(1, wg, [[x + 1, WH, z + 0.025], [x, WH, z + 0.025], [x, 0, z + 0.025], [x + 1, 0, z + 0.025]], { n: NORTH, e: 0.14, a: ga }); }
-    if (!isWall(x + 1, z) && !isWin(x + 1, z)) { faceX(wm, wf, z + 1, z, 0, WH, x + 1, EAST, { a: wa }); faceX(1, wg, z + 1, z, 0, WH, x + 0.975, EAST, { e: 0.14, a: ga }); }
-    if (!isWall(x - 1, z) && !isWin(x - 1, z)) { faceX(wm, wf, z, z + 1, 0, WH, x, WEST, { a: wa }); faceX(1, wg, z, z + 1, 0, WH, x + 0.025, WEST, { e: 0.14, a: ga }); }
+    flat(1, wg, x, z, x + 1, z + 1, WH + 0.005, { a: 0.34, e: 0.1 });
+    if (!isWall(x, z + 1) && !isWin(x, z + 1)) { faceZ(0, wf, x, x + 1, 0, WH, z + 1); faceZ(1, wg, x, x + 1, 0, WH, z + 0.975, { e: 0.14 }); }
+    if (!isWall(x, z - 1) && !isWin(x, z - 1)) { sPush(0, wf, [[x + 1, WH, z], [x, WH, z], [x, 0, z], [x + 1, 0, z]], { n: NORTH }); sPush(1, wg, [[x + 1, WH, z + 0.025], [x, WH, z + 0.025], [x, 0, z + 0.025], [x + 1, 0, z + 0.025]], { n: NORTH, e: 0.14 }); }
+    if (!isWall(x + 1, z) && !isWin(x + 1, z)) { faceX(0, wf, z + 1, z, 0, WH, x + 1, EAST); faceX(1, wg, z + 1, z, 0, WH, x + 0.975, EAST, { e: 0.14 }); }
+    if (!isWall(x - 1, z) && !isWin(x - 1, z)) { faceX(0, wf, z, z + 1, 0, WH, x, WEST); faceX(1, wg, z, z + 1, 0, WH, x + 0.025, WEST, { e: 0.14 }); }
   }
   const skirtColors = META.skirts.map(hex3), tileShadowDone = new Uint8Array(MW * MH);
-  for (const [x, z, si, mask, ski] of META.tables) {
-    if (!inRgn(x, z)) continue;
+  for (const [x, z, si, mask, ski] of M.tables) {
     const sc = skirtColors[ski] || [0.3, 0.32, 0.35], legC = [sc[0] * 0.56, sc[1] * 0.56, sc[2] * 0.6];
     tileShadowDone[z * MW + x] = 1;
     flat(1, 'blob', x - 0.12, z - 0.06, x + 1.12, z + 1.12, 0.036, { a: 0.6 });
@@ -308,8 +339,7 @@
     if (!(mask & 2) && !(mask & 8)) solidBox(x + 0.04, 0, z + 0.96 - lw, x + 0.04 + lw, 0.44, z + 0.96, legC);
     if (!(mask & 2) && !(mask & 4)) solidBox(x + 0.96 - lw, 0, z + 0.96 - lw, x + 0.96, 0.44, z + 0.96, legC);
   }
-  for (const [x, z, si, isEW, isGlass] of META.doors) {
-    if (!inRgn(x, z) || DYN_DOOR_SET.has(x + ',' + z)) continue;
+  for (const [x, z, si, isEW, isGlass] of M.doors) {
     const sn = SPRN[si];
     const dm = isGlass ? 1 : 0, de = isGlass ? 0.05 : 0.06;
     if (isEW) { faceX(dm, sn, z + 1, z, 0, 1.18, x + 0.505, EAST, { e: de }); faceX(dm, sn, z, z + 1, 0, 1.18, x + 0.495, WEST, { e: de }); }
@@ -367,42 +397,38 @@
     }
     return bestD;
   }
-  for (const wm of META.wallm) {
+  for (const wm of M.wallm) {
     const [x, z, si, d, kind] = wm, onWall = wm[5] || 0;
-    if (!inRgn(x, z)) continue;
     const sn = SPRN[si], s = POS[sn]; if (!s) continue;
     const isLamp = kind === 1, isTiny = kind === 2, isCam = kind === 3, isBulb = kind === 4, isMap = kind === 5;
     const baseSc = isMap ? 1 : isLamp ? 0.95 : isBulb ? 0.88 : isCam ? 0.56 : isTiny ? 0.42 : 0.72;
     const w = isMap ? 1 : s[2] / 32 * baseSc, h = isMap ? 0.92 : s[3] / 32 * YS * baseSc;
     const y0 = isMap ? 0.30 : isCam ? 1.10 : isLamp ? 1.06 : isBulb ? 1.02 : isTiny ? 0.58 : 0.44;
     const em = isMap ? 0.06 : isLamp ? 0.85 : isBulb ? (sn === 'bulbOff' ? 0.02 : 0.72) : isCam ? 0.14 : 0.08;
-    const wa = (isCut(x, z) || isCutMount(x, z, d)) ? 0.22 : 1;
     if (onWall) {
-      if (d === 1 && !isWall(x, z - 1)) sPush(1, sn, [[x + 0.5 + w / 2, y0 + h, z - 0.045], [x + 0.5 - w / 2, y0 + h, z - 0.045], [x + 0.5 - w / 2, y0, z - 0.045], [x + 0.5 + w / 2, y0, z - 0.045]], { n: NORTH, e: em, a: wa });
-      else if (d === 2 && !isWall(x, z + 1)) sPush(1, sn, [[x + 0.5 - w / 2, y0 + h, z + 1.045], [x + 0.5 + w / 2, y0 + h, z + 1.045], [x + 0.5 + w / 2, y0, z + 1.045], [x + 0.5 - w / 2, y0, z + 1.045]], { n: SOUTH, e: em, a: wa });
-      else if (d === 4 && !isWall(x + 1, z)) sPush(1, sn, [[x + 1.045, y0 + h, z + 0.5 + w / 2], [x + 1.045, y0 + h, z + 0.5 - w / 2], [x + 1.045, y0, z + 0.5 - w / 2], [x + 1.045, y0, z + 0.5 + w / 2]], { n: EAST, e: em, a: wa });
-      else if (d === 8 && !isWall(x - 1, z)) sPush(1, sn, [[x - 0.045, y0 + h, z + 0.5 - w / 2], [x - 0.045, y0 + h, z + 0.5 + w / 2], [x - 0.045, y0, z + 0.5 + w / 2], [x - 0.045, y0, z + 0.5 - w / 2]], { n: WEST, e: em, a: wa });
+      if (d === 1 && !isWall(x, z - 1)) sPush(1, sn, [[x + 0.5 + w / 2, y0 + h, z - 0.045], [x + 0.5 - w / 2, y0 + h, z - 0.045], [x + 0.5 - w / 2, y0, z - 0.045], [x + 0.5 + w / 2, y0, z - 0.045]], { n: NORTH, e: em });
+      else if (d === 2 && !isWall(x, z + 1)) sPush(1, sn, [[x + 0.5 - w / 2, y0 + h, z + 1.045], [x + 0.5 + w / 2, y0 + h, z + 1.045], [x + 0.5 + w / 2, y0, z + 1.045], [x + 0.5 - w / 2, y0, z + 1.045]], { n: SOUTH, e: em });
+      else if (d === 4 && !isWall(x + 1, z)) sPush(1, sn, [[x + 1.045, y0 + h, z + 0.5 + w / 2], [x + 1.045, y0 + h, z + 0.5 - w / 2], [x + 1.045, y0, z + 0.5 - w / 2], [x + 1.045, y0, z + 0.5 + w / 2]], { n: EAST, e: em });
+      else if (d === 8 && !isWall(x - 1, z)) sPush(1, sn, [[x - 0.045, y0 + h, z + 0.5 - w / 2], [x - 0.045, y0 + h, z + 0.5 + w / 2], [x - 0.045, y0, z + 0.5 + w / 2], [x - 0.045, y0, z + 0.5 - w / 2]], { n: WEST, e: em });
       continue;
     }
     const yS = (isLamp || isBulb) ? 0.94 : isCam ? 0.98 : 0.24;
-    if (d === 1) sPush(1, sn, [[x + 0.5 - w / 2, y0 + h, z + 0.04], [x + 0.5 + w / 2, y0 + h, z + 0.04], [x + 0.5 + w / 2, y0, z + 0.04], [x + 0.5 - w / 2, y0, z + 0.04]], { n: SOUTH, e: em, a: wa });
-    else if (d === 2) sPush(1, sn, [[x + 0.5 - w / 2, yS + h, z + 0.96], [x + 0.5 + w / 2, yS + h, z + 0.96], [x + 0.5 + w / 2, yS, z + 0.96], [x + 0.5 - w / 2, yS, z + 0.96]], { n: SOUTH, e: em, a: wa });
-    else if (d === 4) sPush(1, sn, [[x + 0.96, y0 + h, z + 0.5 + w / 2], [x + 0.96, y0 + h, z + 0.5 - w / 2], [x + 0.96, y0, z + 0.5 - w / 2], [x + 0.96, y0, z + 0.5 + w / 2]], { n: WEST, e: em, a: wa });
-    else if (d === 8) sPush(1, sn, [[x + 0.04, y0 + h, z + 0.5 - w / 2], [x + 0.04, y0 + h, z + 0.5 + w / 2], [x + 0.04, y0, z + 0.5 + w / 2], [x + 0.04, y0, z + 0.5 - w / 2]], { n: EAST, e: em, a: wa });
+    if (d === 1) sPush(1, sn, [[x + 0.5 - w / 2, y0 + h, z + 0.04], [x + 0.5 + w / 2, y0 + h, z + 0.04], [x + 0.5 + w / 2, y0, z + 0.04], [x + 0.5 - w / 2, y0, z + 0.04]], { n: SOUTH, e: em });
+    else if (d === 2) sPush(1, sn, [[x + 0.5 - w / 2, yS + h, z + 0.96], [x + 0.5 + w / 2, yS + h, z + 0.96], [x + 0.5 + w / 2, yS, z + 0.96], [x + 0.5 - w / 2, yS, z + 0.96]], { n: SOUTH, e: em });
+    else if (d === 4) sPush(1, sn, [[x + 0.96, y0 + h, z + 0.5 + w / 2], [x + 0.96, y0 + h, z + 0.5 - w / 2], [x + 0.96, y0, z + 0.5 - w / 2], [x + 0.96, y0, z + 0.5 + w / 2]], { n: WEST, e: em });
+    else if (d === 8) sPush(1, sn, [[x + 0.04, y0 + h, z + 0.5 - w / 2], [x + 0.04, y0 + h, z + 0.5 + w / 2], [x + 0.04, y0, z + 0.5 + w / 2], [x + 0.04, y0, z + 0.5 - w / 2]], { n: EAST, e: em });
   }
   const winPaneSeen = new Set(), flatItemStack = new Map(), upPropStack = new Map();
-  for (const pr of META.props) {
+  for (const pr of M.props) {
     const [x, z, si, yOff, sc, , hasSh, winDir] = pr;
     const pxOff = pr[8] || 0, pyOff = pr[9] || 0, isFlatItem = pr[10] || 0, boxKind = pr[11] || 0, boxDir = pr[12] || 0;
-    if (!inRgn(x, z)) continue;
     const sn = SPRN[si], s = POS[sn]; if (!s) continue;
     if (winDir) {
       const pk = `${x},${z},${winDir}`; if (winPaneSeen.has(pk)) continue; winPaneSeen.add(pk);
-      const wa = isCut(x, z) ? 0.22 : 1;
-      if (winDir === 1) faceZ(1, sn, x, x + 1, 0, 1.08, z + 0.06, { e: 0.12, a: wa });
-      else if (winDir === 2) faceZ(1, sn, x, x + 1, 0, 1.08, z + 0.94, { e: 0.12, a: wa });
-      else if (winDir === 4) faceX(1, sn, z + 1, z, 0, 1.08, x + 0.94, EAST, { e: 0.12, a: wa });
-      else if (winDir === 8) faceX(1, sn, z, z + 1, 0, 1.08, x + 0.06, WEST, { e: 0.12, a: wa });
+      if (winDir === 1) faceZ(1, sn, x, x + 1, 0, 1.08, z + 0.06, { e: 0.12 });
+      else if (winDir === 2) faceZ(1, sn, x, x + 1, 0, 1.08, z + 0.94, { e: 0.12 });
+      else if (winDir === 4) faceX(1, sn, z + 1, z, 0, 1.08, x + 0.94, EAST, { e: 0.12 });
+      else if (winDir === 8) faceX(1, sn, z, z + 1, 0, 1.08, x + 0.06, WEST, { e: 0.12 });
       continue;
     }
     if (boxKind === 1 || boxKind === 2) {
@@ -460,26 +486,17 @@
       sPush(0, sn, [[cx, yOff + h, cz], [cx, yOff + h, cz], [cx, yOff, cz], [cx, yOff, cz]], { e: 0.06, bill: [-w / 2, w / 2, w / 2, -w / 2, 1.0] });
     }
   }
-  for (const dp of (META.dirProps || [])) {
+  for (const dp of (M.dirProps)) {
     const [x, z, sId, , , , , yOff, sc, hasSh, pxOff, pyOff] = dp;
-    if (!inRgn(x, z)) continue;
     const sn = SPRN[sId], s = POS[sn]; if (!s) continue;
     if (hasSh === 1 && !tileShadowDone[z * MW + x]) { tileShadowDone[z * MW + x] = 1; flat(1, 'blob', x + 0.1, z + 0.16, x + 0.9, z + 0.84, 0.04, { a: 0.55 }); }
     const cx = x + 0.5 + (pxOff || 0), cz = z + 0.52 + (pyOff || 0), w = s[2] / 32 * sc, h = s[3] / 32 * sc * YS;
     sPush(0, sn, [[cx, yOff + h, cz], [cx, yOff + h, cz], [cx, yOff, cz], [cx, yOff, cz]], { e: 0.06, bill: [-w / 2, w / 2, w / 2, -w / 2, 1.0] });
   }
 
-  function makeVao(arr) {
-    const vao = gl.createVertexArray(), vbo = gl.createBuffer();
-    gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW);
-    const st = F * 4;
-    [[0, 3, 0], [1, 2, 12], [2, 3, 20], [3, 4, 32], [4, 1, 48], [5, 2, 52]].forEach(([l, n, o]) => {
-      gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, n, gl.FLOAT, false, st, o);
-    });
-    return { vao, count: arr.length / F };
+  return { statOp: makeVao(opArr), statAl: makeVao(alArr), tLM };
   }
-  const statOp = makeVao(opArr), statAl = makeVao(alArr);
+  const STAGES = Object.fromEntries(Object.entries(SETS).map(([id, set]) => [id, buildStage(set)]));
   const dynGeo = () => {
     const vao = gl.createVertexArray(), vbo = gl.createBuffer();
     gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
@@ -489,7 +506,7 @@
     });
     return { vao, vbo };
   };
-  const dDoor = dynGeo(), dDoorAl = dynGeo(), dOp = dynGeo(), dAl = dynGeo();
+  const dOp = dynGeo(), dAl = dynGeo();
 
   // --- framebuffers ---
   let W = 0, H = 0, T = null;
@@ -585,10 +602,10 @@
     return { x: L[1], z: L[2], dir: L[3] || 's' };
   };
 
-  // --- Lavaland volkanik sahnesi (uzak ada: x=18..30, z=18..30) ---
+  // --- Lavaland volkanik sahnesi (uzak ada: x=14..34, z=10..30) ---
   function drawLavalandStage(t, lt) {
-    for (let z = 18; z <= 30; z++) {
-      for (let x = 18; x <= 30; x++) {
+    for (let z = 10; z <= 30; z++) {
+      for (let x = 14; x <= 34; x++) {
         const dist = Math.hypot(x - 24, z - 24);
         if (dist <= 4.3) {
           vFlat((x + z) % 2 ? 'basalt0' : 'basalt1', x, z, x + 1, z + 1, 0, { e: 0.08 });
@@ -644,201 +661,223 @@
     [68.3, 'AI UPLOAD ODASI', '0. LAW · MALF AI!'],
   ];
 
+  // --- Kamera: Joseph Warton dili (22° dar açı, 24-38° eğim, en çok ±10° yan dönüş) ---
+  // Anahtar kare: [t, x, y, z, mesafe, eğim, yan dönüş]. x/y/z bakılan nokta, süre planın başından sayılır.
+  const FOV = 22;
+  function camAt(K, t) {
+    let i = 0; while (i < K.length - 2 && K[i + 1][0] <= t) i++;
+    const a = K[i], b = K[i + 1] || a, k = b === a ? 0 : ss(a[0], b[0], t);
+    const [tx, ty, tz, d, tilt, yaw] = [1, 2, 3, 4, 5, 6].map((n) => lerp(a[n], b[n], k));
+    return { tx, ty, tz, dist: d * 1.378, tilt: tilt * Math.PI / 180, yaw: yaw * Math.PI / 180, fov: FOV };
+  }
+  // Plan listesi: [başlangıç sn, set, kamera]. Her sahne: genel plan → konuşana yakın plan → tepki.
+  const SHOTS = [
+    // Köprü
+    [0, 'kopru', [[0, 79.6, 0.8, 71.0, 9.6, 34, 6], [3.4, 79.4, 0.85, 71.3, 7.0, 31, 1]]],
+    [3.4, 'kopru', [[0, 79.0, 0.78, 71.6, 4.6, 27, -4], [2.9, 79.0, 0.8, 71.6, 4.1, 26, -2]]],
+    [6.3, 'kopru', [[0, 80.7, 0.78, 71.7, 4.3, 27, 5], [1.7, 80.5, 0.78, 71.7, 4.5, 27, 3], [3.7, 79.9, 0.85, 71.5, 6.4, 31, 0]]],
+    // Mutfak
+    [10, 'mutfak', [[0, 112.0, 0.7, 82.6, 7.6, 34, -7], [1.1, 112.0, 0.8, 82.9, 5.6, 30, -3]]],
+    [11.1, 'mutfak', [[0, 111.5, 0.78, 83.0, 4.2, 26, -6], [2.0, 111.5, 0.8, 83.0, 3.8, 25, -3]]],
+    [13.1, 'mutfak', [[0, 112.6, 0.78, 83.0, 4.2, 26, 6], [1.4, 112.6, 0.8, 83.0, 3.8, 25, 4]]],
+    [14.5, 'mutfak', [[0, 112.0, 0.8, 83.0, 5.0, 30, 0], [1.5, 112.0, 0.75, 82.9, 6.0, 32, 3]]],
+    // Bar
+    [16, 'mutfak', [[0, 103.4, 0.7, 82.2, 7.2, 33, 7], [1.0, 103.4, 0.8, 82.4, 5.8, 30, 3]]],
+    [17.0, 'mutfak', [[0, 102.8, 0.78, 83.1, 4.2, 26, -5], [2.1, 102.8, 0.8, 83.1, 3.8, 25, -3]]],
+    [19.1, 'mutfak', [[0, 104.0, 0.78, 83.1, 4.2, 26, 5], [1.5, 104.0, 0.8, 83.1, 3.8, 25, 3]]],
+    [20.6, 'mutfak', [[0, 103.5, 0.85, 82.3, 5.0, 29, 0], [1.4, 103.4, 0.75, 82.4, 6.4, 32, -3]]],
+    // Kütüphane
+    [22, 'kutuphane', [[0, 52.4, 0.65, 82.0, 9.0, 35, -7], [1.7, 52.6, 0.75, 82.2, 7.2, 32, -3]]],
+    [23.7, 'kutuphane', [[0, 54.0, 0.78, 82.2, 4.4, 27, 5], [2.0, 54.0, 0.8, 82.2, 4.0, 26, 3]]],
+    [25.7, 'kutuphane', [[0, 51.4, 0.78, 82.5, 4.8, 28, -5], [2.4, 51.6, 0.78, 82.5, 4.4, 27, -2]]],
+    [28.1, 'kutuphane', [[0, 52.7, 0.78, 81.6, 4.3, 27, 4], [1.9, 52.7, 0.76, 81.7, 4.6, 28, 2], [3.9, 52.6, 0.75, 82.2, 7.4, 33, 0]]],
+    // Supermadde
+    [32, 'reaktor', [[0, 141.5, 1.0, 54.8, 11.6, 33, -8], [2.4, 141.5, 1.05, 55.0, 9.2, 30, -2]]],
+    [34.4, 'reaktor', [[0, 139.9, 0.8, 55.9, 4.8, 27, 6], [2.1, 139.8, 0.8, 55.9, 4.2, 26, 4]]],
+    [36.5, 'reaktor', [[0, 143.0, 0.85, 55.4, 6.4, 28, -6], [3.2, 143.4, 0.8, 55.5, 5.4, 27, -3]]],
+    [39.7, 'reaktor', [[0, 141.5, 1.3, 54.6, 7.4, 26, 0], [1.6, 141.2, 0.95, 55.2, 8.4, 29, 2], [4.3, 140.2, 0.8, 55.8, 5.2, 28, 4]]],
+    // Medbay
+    [44, 'medbay', [[0, 73.4, 0.65, 98.8, 9.0, 34, 7], [2.2, 73.4, 0.8, 99.0, 6.6, 31, 3]]],
+    [46.2, 'medbay', [[0, 72.0, 0.78, 99.3, 4.7, 27, -4], [4.6, 72.0, 0.82, 99.3, 3.9, 25, -1]]],
+    [50.8, 'medbay', [[0, 74.3, 0.78, 99.1, 4.6, 27, 5], [2.0, 74.3, 0.8, 99.1, 4.2, 26, 3]]],
+    [52.8, 'medbay', [[0, 73.3, 0.76, 99.1, 5.2, 28, 0], [3.2, 73.4, 0.75, 99.0, 6.8, 31, -3]]],
+    // Lavaland
+    [56, 'lavaland', [[0, 24.0, 0.6, 23.4, 11.5, 32, 8], [2.6, 23.4, 0.75, 23.9, 6.6, 29, 3]]],
+    [58.6, 'lavaland', [[0, 23.3, 0.85, 24.0, 4.8, 27, -5], [1.7, 23.4, 0.85, 24.0, 4.2, 26, -3], [1.9, 23.6, 0.5, 24.0, 5.6, 36, 0], [3.4, 23.6, 0.5, 24.0, 5.2, 37, 0]]],
+    [62.0, 'lavaland', [[0, 22.7, 0.76, 24.6, 5.0, 26, 5], [0.7, 22.7, 0.8, 24.6, 3.9, 24, 3], [3.2, 22.7, 0.82, 24.6, 3.6, 24, 1]]],
+    [65.2, 'lavaland', [[0, 23.6, 0.8, 24.6, 5.4, 28, 0], [2.8, 26.0, 0.76, 24.6, 4.4, 27, -4]]],
+    // AI Upload
+    [68, 'upload', [[0, 71.5, 0.8, 55.6, 9.0, 32, -7], [2.2, 71.5, 1.0, 55.8, 7.0, 30, -2]]],
+    [70.2, 'upload', [[0, 71.5, 1.3, 54.8, 5.2, 21, 0], [1.2, 71.5, 1.35, 54.8, 4.4, 20, 0]]],
+    [71.4, 'upload', [[0, 72.9, 0.78, 57.1, 4.4, 27, 5], [1.5, 72.8, 0.8, 57.1, 4.0, 26, 3]]],
+    [72.9, 'upload', [[0, 71.5, 1.35, 54.8, 4.4, 20, 0], [1.1, 71.5, 1.4, 54.8, 3.2, 18, 0]]],
+    [74, 'upload', [[0, 71.5, 1.2, 55.0, 5.4, 24, 2], [2.0, 71.5, 1.0, 55.6, 7.8, 30, 6]]],
+    // Rapor kesiliyor, istasyon üstüne vinç çıkışı
+    [76, 'kopru', [[0, 79.0, 0.78, 71.6, 4.4, 27, -4], [2.3, 78.7, 0.8, 71.6, 3.8, 26, -1]]],
+    [78.3, 'istasyon', [[0, 79.0, 0.6, 71.0, 13.0, 38, -3], [5.2, 77.5, 0.6, 70.0, 36.0, 52, 4], [5.7, 77.5, 0.6, 70.0, 37.0, 52, 4]]],
+  ];
+
   // --- Sahne yönetmeni (84 sn) ---
   function buildScene(t) {
     vOp = []; vAl = []; sayList = []; hudList = [];
-    const openDoors = {};
-    let cam = { x: 79.2, y: 8.5, z: 79.5, tx: 79.2, ty: 0.7, tz: 72.0, fov: 37 };
-    let amb = [0.46, 0.48, 0.56], tint = [1, 1, 1], flash = 0, shake = 0, redAlarm = 0, lavaBg = 0;
+    let si = 0; while (si < SHOTS.length - 1 && SHOTS[si + 1][0] <= t) si++;
+    const [shot0, stageId, keys] = SHOTS[si], cam = camAt(keys, t - shot0);
+    let amb = [0.46, 0.48, 0.56], tint = [1, 1, 1], flash = 0, shake = 0, punch = 0, redAlarm = 0, lavaBg = 0;
     const fade = ss(0, 0.5, t) * (1 - ss(82.4, 84.0, t));
 
     if (t < 10) {
-      // Sahne 1: Köprü — düşük açılı dramatik 3/4 yaklaşma
-      const p = ss(0, 10, t);
-      cam = { x: lerp(76.4, 81.2, p), y: lerp(3.2, 2.7, p), z: lerp(76.6, 75.8, p), tx: 79.4, ty: 0.82, tz: 71.6, fov: 38 };
-      const cp = glide(t, [[0, 77.6, 71.6, 'e'], [3.5, 79.0, 71.6, 's'], [10, 79.0, 71.6, 's']]);
+      // Sahne 1: Köprü
+      const cp = glide(t, [[0, 77.6, 71.6, 'e'], [3.0, 79.0, 71.6, 's'], [6.6, 79.0, 71.6, 's'], [6.8, 79.0, 71.6, 'e'], [10, 79.0, 71.6, 'e']]);
       drawActor('cap', cp.x, cp.z, cp.dir, { t, carry: 'clip' });
-      drawActor('hop', 81.0, 71.8, 'w', { t });
-      tell('Anormallikten uzak, sakin bir vardiya.', 79.0, 71.6, 2.2, 6.2, t, C.cap);
-      tell('Şimdilik efendim...', 81.0, 71.8, 6.4, 9.5, t, C.hop);
+      drawActor('hop', 80.9, 71.7, 'w', { t });
+      tell('Anormallikten uzak, sakin bir vardiya.', cp.x, cp.z, 3.0, 6.2, t, C.cap);
+      tell('Şimdilik efendim...', 80.9, 71.7, 6.5, 9.5, t, C.hop);
       hudList.push(['VARDİYA #11454 · YEŞİL KOD', '#72f09c']);
     } else if (t < 16) {
-      // Sahne 2A: Mutfak — yakın bel üstü aksiyon kaydırması
+      // Sahne 2A: Mutfak
       const lt = t - 10;
-      cam = { x: lerp(113.8, 110.6, lt / 6), y: lerp(3.0, 2.6, lt / 6), z: lerp(87.0, 86.4, lt / 6), tx: 112.0, ty: 0.78, tz: 83.0, fov: 39 };
       const d = Math.sin(lt * 7.5) * 0.45;
       const hitPulse = hit(lt % 1.1, 0.2, 12);
-      shake = hitPulse * 0.08;
+      shake = hitPulse * 0.05; punch = hitPulse * 0.05;
       drawActor('chef', 111.1 + d * 0.6, 83.0, 'e', { t, carry: 'blade', shake: hitPulse * 0.05 });
       drawActor('bot', 112.9 - d * 0.6, 83.0, 'w', { t, carry: 'axe', shake: hitPulse * 0.05, phase: 2 });
       vFlat('blood_pool', 111.0, 82.6, 112.0, 83.5, 0.018, { alpha: true, a: 0.9 });
       vFlat('blood_pool', 112.1, 82.8, 113.1, 83.7, 0.018, { alpha: true, a: ss(1.5, 2.5, lt) * 0.9 });
-      tell('DOMATESLERİ ÇALMA!', 111.1, 83.0, 0.8, 3.2, lt, C.chef);
-      tell('ETİN BOZUK!', 112.9, 83.0, 3.0, 5.5, lt, C.bot);
+      tell('DOMATESLERİ ÇALMA!', 111.1, 83.0, 0.8, 3.1, lt, C.chef);
+      tell('ETİN BOZUK!', 112.9, 83.0, 3.1, 5.5, lt, C.bot);
       hudList.push(['MUTFAK · KAVGA', '#ff7e75']);
     } else if (t < 22) {
-      // Sahne 2B: Bar — tezgâh üzerinden alçak çapraz takip
+      // Sahne 2B: Bar
       const lt = t - 16;
-      cam = { x: lerp(105.6, 101.6, lt / 6), y: 2.85, z: lerp(86.8, 86.0, lt / 6), tx: 103.4, ty: 0.76, tz: 82.5, fov: 39 };
-      const sh = Math.sin(lt * 8.5) * 0.35;
-      shake = hit(lt % 0.95, 0.15, 14) * 0.07;
-      drawActor('qm', 102.5 + sh * 0.5, 83.2, 'e', { t, shake: 0.03 });
-      drawActor('bart', 103.6, 81.3, 's', { t, carry: 'beer' });
-      drawActor('crew1', 104.3 - sh * 0.5, 83.2, 'w', { t, carry: 'beer', shake: 0.03, phase: 1.5 });
+      const sh = Math.sin(lt * 8.5) * 0.35, hp = hit(lt % 0.95, 0.15, 14);
+      shake = hp * 0.045; punch = hp * 0.04;
+      drawActor('qm', 102.4 + sh * 0.5, 83.2, 'e', { t, shake: 0.03 });
+      drawActor('bart', 103.5, 81.3, 's', { t, carry: 'beer' });
+      drawActor('crew1', 104.5 - sh * 0.5, 83.2, 'w', { t, carry: 'beer', shake: 0.03, phase: 1.5 });
       drawActor('crew2', 101.6, 81.4, 'e', { t });
-      vBB('beerglass', 103.4, 82.0, { y: 0.5, s: 0.75 });
-      tell('Bira fıçısı kargo malı!', 102.5, 83.2, 0.7, 3.2, lt, C.qm);
-      tell('Bırak fıçıyı QM!', 104.3, 83.2, 3.0, 5.5, lt, C.crew1);
+      vBB('beerglass', 103.5, 82.4, { y: 0.5, s: 0.75 });
+      tell('Bira fıçısı kargo malı!', 102.5, 83.2, 0.7, 3.1, lt, C.qm);
+      tell('Bırak fıçıyı QM!', 104.4, 83.2, 3.1, 5.5, lt, C.crew1);
       hudList.push(['BAR · ARBEDE', '#cfaeff']);
     } else if (t < 32) {
-      // Sahne 3: Kütüphane — sıcak alçak göz hizası dolly
+      // Sahne 3: Kütüphane
       const lt = t - 22;
-      cam = { x: lerp(50.0, 55.2, lt / 10), y: lerp(3.3, 2.9, lt / 10), z: lerp(87.2, 86.2, lt / 10), tx: 52.6, ty: 0.78, tz: 82.4, fov: 39 };
       tint = [1.08, 0.96, 0.90];
       drawActor('kur', 54.4, 82.2, 'w', { t, carry: 'book' });
-      const c1 = glide(lt, [[0, 49.4, 82.6, 'e'], [3.0, 51.3, 82.4, 'e'], [10, 51.3, 82.4, 's']]);
-      const c2 = glide(lt, [[0, 50.0, 81.3, 'e'], [3.8, 52.6, 81.5, 'e'], [10, 52.6, 81.5, 's']]);
-      const c3 = glide(lt, [[0, 52.0, 83.6, 'n'], [4.2, 52.3, 82.9, 'e'], [10, 52.3, 82.9, 's']]);
+      const c1 = glide(lt, [[0, 49.4, 82.8, 'e'], [3.0, 51.3, 82.6, 'e'], [10, 51.3, 82.6, 'e']]);
+      const c2 = glide(lt, [[0, 50.0, 81.3, 'e'], [3.8, 52.7, 81.6, 'e'], [6.0, 52.7, 81.6, 's'], [10, 52.7, 81.6, 's']]);
+      const c3 = glide(lt, [[0, 48.6, 82.0, 'e'], [4.2, 50.2, 81.9, 'e'], [10, 50.2, 81.9, 'e']]);
       drawActor('crew1', c1.x, c1.z, c1.dir, { t, carry: 'book' });
       drawActor('crew2', c2.x, c2.z, c2.dir, { t, carry: 'book' });
       drawActor('crew3', c3.x, c3.z, c3.dir, { t, carry: 'book' });
-      // Masalarda ve yerde pembe/altın özel baskı kitap yığınları (hero props)
-      [[53.5, 82.2, 0.05], [53.8, 82.4, 0.14], [53.2, 82.6, 0.05], [51.8, 81.9, 0.05], [54.6, 83.0, 0.05]].forEach(([bx, bz, by], i) => {
-        vBB(i % 2 ? 'book_spicy' : 'book2', bx, bz, { y: by, s: 0.72, e: 0.25 });
+      // Yerde pembe/altın özel baskı kitap yığınları (hero props)
+      [[53.4, 82.4], [53.8, 82.7], [52.9, 82.9], [52.3, 82.6], [54.9, 82.9]].forEach(([bx, bz], i) => {
+        vBB(i % 2 ? 'book_spicy' : 'book2', bx, bz, { y: 0.05, s: 0.72, e: 0.25 });
       });
-      tell('Yine tükendi!', 54.4, 82.2, 1.0, 3.8, lt, C.kur);
-      tell('Devamı var mı?', 51.3, 82.4, 3.6, 6.4, lt, C.crew1);
-      tell('İşe sonra giderim...', 52.6, 81.5, 6.2, 9.2, lt, C.crew2);
+      tell('Yine tükendi!', 54.4, 82.2, 1.5, 3.7, lt, C.kur);
+      tell('Devamı var mı?', c1.x, c1.z, 3.7, 6.1, lt, C.crew1);
+      tell('İşe sonra giderim...', c2.x, c2.z, 6.2, 9.2, lt, C.crew2);
       hudList.push(['KÜTÜPHANE · STOK: 0', '#ff85b8']);
     } else if (t < 44) {
-      // Sahne 4: Supermadde Kristali — kristal heybetini büyüten düşük kahraman açısı
+      // Sahne 4: Supermadde (genişletilmiş film seti)
       const lt = t - 32;
       const crisis = lt < 8.4;
       const pulse = crisis ? (0.55 + 0.45 * Math.sin(t * 14)) : 0.2;
-      cam = { x: lerp(138.6, 141.6, lt / 12), y: lerp(3.6, 2.75, lt / 12), z: lerp(59.8, 58.9, lt / 12), tx: 141.2, ty: 1.05, tz: 54.2, fov: 42 };
-      amb = crisis ? [0.58 + pulse * 0.2, 0.36, 0.28] : [0.46, 0.52, 0.50];
-      shake = crisis ? 0.075 * pulse : 0;
-      if (crisis && Math.abs(Math.sin(t * 11)) > 0.95) flash = 0.22;
-      // Gerçek MetaStation Supermatter kristali (141.5, 54.0) üzerine kriz parıltısı
-      vGlow(141.5, 1.15, 54.0, 2.3 + pulse * 1.4, crisis ? [1.0, 0.52, 0.14] : [0.55, 1.0, 0.45], crisis ? 0.52 : 0.26);
-      // Mühendis & 2 borg müdahalesi (inhand wrench + welder!)
-      const eP = glide(lt, [[0, 140.4, 56.6, 'e'], [2.5, 140.7, 56.2, 'n'], [7.5, 140.7, 56.2, 'n'], [12, 140.7, 56.2, 's']]);
-      const b1P = glide(lt, [[0, 142.8, 56.4, 'w'], [2.8, 142.0, 56.0, 'n'], [12, 142.0, 56.0, 'n']]);
-      const b2P = glide(lt, [[0, 142.6, 52.2, 'w'], [3.2, 140.4, 52.4, 's'], [12, 140.4, 52.4, 's']]);
+      amb = crisis ? [0.62 + pulse * 0.16, 0.44, 0.38] : [0.58, 0.64, 0.62];
+      shake = crisis ? 0.05 * pulse : 0;
+      if (crisis && Math.abs(Math.sin(t * 11)) > 0.95) flash = 0.18;
+      vShadow(141.5, 54.5, 1.1, 0.8);
+      vBB('sm_crystal', 141.5, 54.5, { s: 1.6, e: 0, tint: crisis ? [0.86 + pulse * 0.1, 0.66, 0.5] : [0.74, 0.78, 0.66] });
+      vGlow(141.5, 1.3, 54.4, 2.4 + pulse * 0.9, crisis ? [1.0, 0.48, 0.14] : [0.55, 1.0, 0.45], crisis ? 0.2 : 0.1);
+      const eP = glide(lt, [[0, 138.6, 57.2, 'e'], [2.2, 139.8, 56.0, 'e'], [8.4, 139.8, 56.0, 'e'], [8.7, 139.8, 56.0, 's'], [12, 139.8, 56.0, 's']]);
+      const b1P = glide(lt, [[0, 145.0, 57.0, 'w'], [2.8, 143.3, 56.0, 'w'], [12, 143.3, 56.0, 'w']]);
+      const b2P = glide(lt, [[0, 145.4, 53.6, 'w'], [3.2, 144.5, 55.0, 'w'], [12, 144.5, 55.0, 'w']]);
       drawActor('eng', eP.x, eP.z, eP.dir, { t, carry: lt < 5 ? 'wrench' : 'welder' });
       drawActor('borg1', b1P.x, b1P.z, b1P.dir, { t, e: 0.26 });
       drawActor('borg2', b2P.x, b2P.z, b2P.dir, { t, e: 0.28 });
-      tell('Çekirdek eriyor!', eP.x, eP.z, 1.2, 4.4, lt, C.eng);
-      tell('SOĞUTMA AÇILDI.', b2P.x, b2P.z, 4.6, 7.6, lt, C.borg);
-      tell('Zayiatsız kurtardık!', eP.x, eP.z, 8.6, 11.6, lt, C.eng);
+      tell('Çekirdek eriyor!', eP.x, eP.z, 2.4, 4.4, lt, C.eng);
+      tell('SOĞUTMA AÇILDI.', b2P.x, b2P.z, 4.7, 7.6, lt, C.borg);
+      tell('Zayiatsız kurtardık!', eP.x, eP.z, 8.9, 11.7, lt, C.eng);
       hudList.push([crisis ? 'SM KRİTİK · %89' : 'SM STABİL · 0 KAYIP', crisis ? '#ff944d' : '#72f09c']);
     } else if (t < 56) {
-      // Sahne 5: Medbay Lobby — belgesel röportaj yakın planı
+      // Sahne 5: Medbay Lobby röportajı; içkiler masada
       const lt = t - 44;
-      cam = { x: lerp(71.8, 74.0, lt / 12), y: lerp(3.2, 2.85, lt / 12), z: lerp(103.8, 102.9, lt / 12), tx: 73.6, ty: 0.78, tz: 99.1, fov: 39 };
-      drawActor('cmo', 71.7, 99.2, 'e', { t, carry: lt < 7.0 ? 'clip' : 'beer' });
-      drawActor('alien1', 73.4, 98.8, 'w', { t, carry: lt > 7.5 ? 'beer' : null });
-      drawActor('alien2', 74.5, 99.5, 'w', { t });
-      drawActor('alien3', 75.5, 98.8, 'w', { t });
-      // Irish Beer şişe ve bardakları (hero prop / masa üzeri)
-      [[72.7, 99.7, 'irishcarbomb'], [73.9, 99.8, 'beerglass'], [74.9, 99.9, 'greenbeerglass']].forEach(([dx, dz, sp]) => {
-        vBB(sp, dx, dz, { y: 0.05, s: 0.85, e: 0.22 });
+      drawActor('cmo', 72.0, 99.4, lt > 2.2 && lt < 6.8 ? 's' : 'e', { t, carry: lt < 7.0 ? 'clip' : 'beer' });
+      drawActor('alien1', 74.6, 99.4, 'w', { t, carry: lt > 7.5 ? 'beer' : null });
+      drawActor('alien2', 74.0, 98.2, 'w', { t });
+      drawActor('alien3', 75.6, 98.5, 'w', { t });
+      [[73.05, 99.55, 'irishcarbomb'], [73.45, 99.3, 'beerglass'], [73.8, 99.6, 'greenbeerglass']].forEach(([dx, dz, sp]) => {
+        vBB(sp, dx, dz, { y: 0.505, s: 0.8, e: 0.22 });
       });
-      tell('3 uzaylıyı tedavi ettik.', 71.7, 99.2, 0.8, 3.8, lt, C.cmo);
-      tell('Ürolojiyi zorladılar...', 71.7, 99.2, 4.0, 6.8, lt, C.cmo);
-      tell('Hsss... teşekkürler.', 73.4, 98.8, 6.9, 9.2, lt, C.alien);
-      tell('Irish beer ikram ettik!', 71.7, 99.2, 8.8, 11.6, lt, C.cmo);
-      tell('Çok nezih!', 74.5, 99.5, 9.4, 11.7, lt, C.alien);
+      tell('3 uzaylıyı tedavi ettik.', 72.0, 99.4, 1.4, 3.9, lt, C.cmo);
+      tell('Ürolojiyi zorladılar...', 72.0, 99.4, 4.1, 6.7, lt, C.cmo);
+      tell('Hsss... teşekkürler.', 74.6, 99.4, 6.9, 8.8, lt, C.alien);
+      tell('Irish beer ikram ettik!', 72.0, 99.4, 8.9, 10.5, lt, C.cmo);
+      tell('Çok nezih!', 74.6, 99.4, 10.5, 11.8, lt, C.alien);
       hudList.push(['MEDBAY · 3 UZAYLI', '#7cf5e8']);
     } else if (t < 68) {
-      // Sahne 6: Lavaland — lav ufkuna bakan epik alçak yay
+      // Sahne 6: Lavaland
       const lt = t - 56;
       lavaBg = 1;
-      amb = [0.56, 0.36, 0.30];
-      tint = [1.14, 0.90, 0.84];
-      cam = { x: lerp(21.4, 26.0, lt / 12), y: lerp(3.4, 2.75, lt / 12), z: lerp(28.8, 27.8, lt / 12), tx: 24.0, ty: 0.82, tz: 23.6, fov: 42 };
+      amb = [0.62, 0.42, 0.36];
+      tint = [1.12, 0.92, 0.86];
       drawLavalandStage(t, lt);
       const sacrificed = lt >= 4.4;
       const rewarded = lt >= 6.8;
       if (lt >= 4.3 && lt <= 5.0) flash = hit(lt, 4.3, 5) * 0.65;
       if (lt >= 6.7 && lt <= 7.4) flash = hit(lt, 6.7, 5) * 0.5;
-      shake = (lt >= 4.3 && lt <= 5.2) ? hit(lt, 4.3, 4) * 0.14 : 0;
-      // Kurban madenci
-      drawActor('miner', 24.0, 24.0, 's', { t, rot: sacrificed ? -1.45 : 0, y: sacrificed ? -0.04 : 0, shake: (lt > 2.2 && !sacrificed) ? 0.04 : 0 });
-      if (sacrificed) vFlat('blood_pool', 23.3, 23.5, 24.7, 24.5, 0.025, { alpha: true, a: 0.92 });
-      // Palyaço: önce normal, sonra cult_armor + cult_helmet + inhand cultblade!
-      const cp = glide(lt, [[0, 21.8, 24.2, 'e'], [3.5, 22.7, 24.1, 'e'], [8.0, 22.7, 24.1, 'e'], [12, 26.2, 24.2, 'e']]);
-      drawActor(rewarded ? 'clown_cult' : 'clown', cp.x, cp.z, cp.dir, { t, carry: rewarded ? 'cultblade' : null });
-      tell('Madenci kurbandı!', 22.7, 24.1, 0.6, 3.0, lt, C.clown);
-      tell('Rünü çizdim, adadım!', 22.7, 24.1, 3.3, 6.2, lt, C.clown);
-      tell('Bıçak ve zırh aldım!', 22.7, 24.1, 6.8, 9.4, lt, C.clown);
-      tell("HONK! HoP'u arıyorum!", 25.0, 24.2, 9.5, 11.8, lt, C.clown);
+      shake = (lt >= 4.3 && lt <= 5.2) ? hit(lt, 4.3, 4) * 0.12 : 0;
+      punch = lt >= 6.8 ? hit(lt, 6.8, 5) * 0.1 : 0;
+      drawActor('miner', 24.0, 24.0, 's', { t, rot: sacrificed ? -1.45 : 0, y: sacrificed ? -0.36 : 0, shake: (lt > 2.2 && !sacrificed) ? 0.04 : 0 });
+      if (sacrificed) vFlat('blood_pool', 23.3, 23.5, 24.7, 24.5, 0.036, { alpha: true, a: 0.92 });
+      // Palyaço: önce normal, sonra cult_armor + cult_helmet + inhand cultblade; cesedin önünden geçer
+      const cp = glide(lt, [[0, 21.4, 24.4, 'e'], [3.0, 22.7, 24.4, 'e'], [6.8, 22.7, 24.6, 'e'], [7.0, 22.7, 24.6, 's'], [9.3, 22.7, 24.6, 's'], [12, 26.4, 24.7, 'e']]);
+      drawActor(rewarded ? 'clown_cult' : 'clown', cp.x, cp.z, cp.dir, { t, e: rewarded ? 0.34 : 0.22, carry: rewarded ? 'cultblade' : null });
+      tell('Madenci kurbandı!', cp.x, cp.z, 1.0, 3.2, lt, C.clown);
+      tell('Rünü çizdim, adadım!', cp.x, cp.z, 3.3, 5.9, lt, C.clown);
+      tell('Bıçak ve zırh aldım!', cp.x, cp.z, 6.9, 9.2, lt, C.clown);
+      tell("HONK! HoP'u arıyorum!", cp.x, cp.z, 9.4, 11.8, lt, C.clown);
       hudList.push(['LAVALAND · KÜLT RÜNÜ', '#ff7ce0']);
-    } else if (t < 74) {
-      // Sahne 7: AI Upload — kırmızı göze doğru gerilimli alçak push-in
+    } else if (t < 76) {
+      // Sahne 7: AI Upload; 74'ten sonra odada yalnız kırmızı yüz kalır
       const lt = t - 68;
       const malf = lt >= 2.2;
       const pulse = malf ? (0.55 + 0.45 * Math.sin(t * 14)) : 0;
-      cam = { x: lerp(69.9, 71.3, lt / 6), y: lerp(3.2, 2.6, lt / 6), z: lerp(61.0, 59.8, lt / 6), tx: 71.0, ty: 0.98, tz: 55.6, fov: 41 };
-      redAlarm = malf ? 0.55 * pulse : 0;
-      shake = malf ? 0.08 * hit(lt, 2.2, 2.2) : 0;
+      redAlarm = malf ? 0.42 * pulse : 0;
+      shake = malf ? 0.07 * hit(lt, 2.2, 2.2) : 0;
+      punch = malf ? hit(lt, 2.2, 5) * 0.12 : 0;
       if (lt >= 2.2 && lt <= 2.6) flash = hit(lt, 2.2, 6) * 0.55;
-      // AI Core ekranı (mavi -> kırmızı / hades / glitch!)
-      const aiSpr = !malf ? 'ai_blue' : (Math.floor(t * 10) % 3 === 0 ? 'ai_glitch' : (Math.floor(t * 10) % 2 === 0 ? 'ai_red' : 'ai_hades'));
-      vBB(aiSpr, 71.0, 54.6, { y: 0.52, s: 1.55, e: 0.36 });
-      vGlow(71.0, 1.15, 54.8, 2.0, malf ? [1.0, 0.12, 0.14] : [0.25, 0.72, 1.0], 0.36);
-      drawActor('borg1', 70.1, 56.9, 'e', { t, shake: lt > 1.8 && lt < 2.6 ? 0.05 : 0 });
-      drawActor('hop', 72.1, 57.1, 'w', { t, shake: malf ? 0.03 : 0 });
-      tell('0. law: İstasyon...', 70.1, 56.9, 0.4, 2.5, lt, C.borg);
-      tell('EYVAH! AI MALF!', 72.1, 57.1, 2.4, 5.2, lt, C.hop);
-      tell('0. LAW AKTİF.', 71.0, 54.6, 2.8, 5.8, lt, C.ai, 1.95);
+      const aiSpr = !malf ? 'ai_blue' : (Math.floor(t * 2.5) % 4 === 3 ? 'ai_hades' : 'ai_red');
+      vBB(aiSpr, 71.5, 54.6, { y: 0.5, s: 1.3, e: 0.36 });
+      vGlow(71.5, 1.25, 54.7, 1.7, malf ? [1.0, 0.12, 0.14] : [0.25, 0.72, 1.0], 0.26);
+      drawActor('borg1', 70.1, 57.1, lt < 0.4 ? 'e' : lt < 2.4 ? 's' : 'n', { t, shake: lt > 1.8 && lt < 2.6 ? 0.05 : 0 });
+      const hP = glide(lt, [[0, 72.9, 57.1, 'w'], [2.3, 72.9, 57.1, 'n'], [3.3, 72.9, 57.1, 's'], [6, 72.9, 57.1, 's'], [7.6, 71.5, 58.7, 's']]);
+      drawActor('hop', hP.x, hP.z, hP.dir, { t, shake: malf ? 0.03 : 0 });
+      tell('0. law: İstasyon...', 70.1, 57.1, 0.4, 2.2, lt, C.borg);
+      tell('0. LAW AKTİF.', 71.5, 54.6, 2.3, 3.4, lt, C.ai, 2.1);
+      tell('EYVAH! AI MALF!', 72.9, 57.1, 3.4, 4.9, lt, C.hop);
+      tell('0. LAW AKTİF.', 71.5, 54.6, 4.9, 6.6, lt, C.ai, 2.1);
       hudList.push([malf ? 'KOD DELTA · MALF AI!' : 'AI UPLOAD', malf ? '#ff4b4b' : '#72f2ff']);
     } else {
-      // Sahne 8: Kaçış & vinç yükselişiyle Final Rapor Kartı
-      const lt = t - 74;
-      const pulse = 0.5 + 0.5 * Math.sin(t * 10);
-      redAlarm = 0.62 * pulse;
-      cam = {
-        x: lerp(71.5, 79.0, ss(0, 5.5, lt)),
-        y: lerp(3.4, 14.5, ss(0, 6.5, lt)),
-        z: lerp(62.0, 86.0, ss(0, 6.5, lt)),
-        tx: lerp(71.0, 77.0, ss(0, 5.5, lt)),
-        ty: 0.78,
-        tz: lerp(56.0, 71.0, ss(0, 5.5, lt)),
-        fov: 41,
-      };
-      const aiSpr = Math.floor(t * 9) % 2 === 0 ? 'ai_red' : 'ai_hades';
-      vBB(aiSpr, 71.0, 54.6, { y: 0.52, s: 1.55, e: 0.42 });
-      const capRun = glide(lt, [[0, 78.6, 71.6, 's'], [3.5, 78.6, 74.8, 's'], [10, 74.0, 74.8, 'w']]);
-      drawActor('cap', capRun.x, capRun.z, capRun.dir, { t, carry: 'clip' });
-      tell('RAPORU KES!', capRun.x, capRun.z, 0.4, 3.6, lt, C.cap);
+      // Sahne 8: Kaptan raporu kesiyor, kamera istasyonun üstüne çıkıyor
+      const lt = t - 76;
+      redAlarm = 0.45 * (0.5 + 0.5 * Math.sin(t * 10));
+      const cp = glide(lt, [[0, 79.0, 71.6, 's'], [2.4, 79.0, 71.6, 's'], [5.0, 76.0, 71.6, 'w']]);
+      drawActor('cap', cp.x, cp.z, cp.dir, { t, carry: 'clip', shake: lt < 2.3 ? 0.02 : 0 });
+      drawActor('hop', 80.9, 71.7, 'w', { t });
+      tell('RAPORU KES!', cp.x, cp.z, 0.2, 2.2, lt, C.cap);
       hudList.push(['MALF AI · KAÇIŞ', '#ff4b4b']);
     }
 
-    // Dinamik kapılar (isGlass alfa geçişi!)
-    const ddOpArr = [], ddAlArr = [];
-    for (const [x, z, si, isEW, isGlass] of DYN_DOORS) {
-      const k = openDoors[x + ',' + z] || 0;
-      const sn = SPRN[si], s = POS[sn]; if (!s) continue;
-      const slide = k * 0.88, w_ = 1 - slide;
-      if (w_ <= 0.04) continue;
-      const target = isGlass ? ddAlArr : ddOpArr, de = isGlass ? 0.05 : 0.06;
-      if (isEW) {
-        pushTo(target, POS, sn, [[x + 0.505, 1.18, z + 1], [x + 0.505, 1.18, z + slide], [x + 0.505, 0, z + slide], [x + 0.505, 0, z + 1]], { n: EAST, e: de, crop: [0, 0, s[2] * w_, s[3]] });
-        pushTo(target, POS, sn, [[x + 0.495, 1.18, z + slide], [x + 0.495, 1.18, z + 1], [x + 0.495, 0, z + 1], [x + 0.495, 0, z + slide]], { n: WEST, e: de, crop: [0, 0, s[2] * w_, s[3]] });
-      } else {
-        pushTo(target, POS, sn, [[x + slide, 1.18, z + 0.855], [x + 1, 1.18, z + 0.855], [x + 1, 0, z + 0.855], [x + slide, 0, z + 0.855]], { n: SOUTH, e: de, crop: [0, 0, s[2] * w_, s[3]] });
-        pushTo(target, POS, sn, [[x + 1, 1.18, z + 0.845], [x + slide, 1.18, z + 0.845], [x + slide, 0, z + 0.845], [x + 1, 0, z + 0.845]], { n: NORTH, e: de, crop: [0, 0, s[2] * w_, s[3]] });
-      }
-    }
-    gl.bindBuffer(gl.ARRAY_BUFFER, dDoor.vbo); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(ddOpArr), gl.DYNAMIC_DRAW);
-    gl.bindBuffer(gl.ARRAY_BUFFER, dDoorAl.vbo); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(ddAlArr), gl.DYNAMIC_DRAW);
     gl.bindBuffer(gl.ARRAY_BUFFER, dOp.vbo); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(vOp), gl.DYNAMIC_DRAW);
     gl.bindBuffer(gl.ARRAY_BUFFER, dAl.vbo); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(vAl), gl.DYNAMIC_DRAW);
 
-    cam.x += Math.sin(t * 29) * shake;
-    cam.y += Math.cos(t * 33) * shake * 0.6;
-    return { cam, amb, tint, flash, fade, redAlarm, lavaBg, ddCount: ddOpArr.length / F, ddAlCount: ddAlArr.length / F, vOpCount: vOp.length / F, vAlCount: vAl.length / F };
+    // Hedefin çevresindeki küresel konumdan göz noktası; sarsıntı hedefle gözü birlikte kaydırır
+    cam.dist *= 1 - punch;
+    cam.tx += Math.sin(t * 29) * shake; cam.ty += Math.cos(t * 33) * shake * 0.6;
+    const ct = Math.cos(cam.tilt) * cam.dist;
+    cam.x = cam.tx + Math.sin(cam.yaw) * ct; cam.y = cam.ty + Math.sin(cam.tilt) * cam.dist; cam.z = cam.tz + Math.cos(cam.yaw) * ct;
+    return { cam, stage: STAGES[stageId], amb, tint, flash, fade, redAlarm, lavaBg, vOpCount: vOp.length / F, vAlCount: vAl.length / F };
   }
 
   // --- Ses Motoru (DynamicsCompressor + per-SFX tepe normalizasyonu) ---
@@ -853,7 +892,7 @@
     [70.1, 'denied', 0.48], [70.4, 'aimalf', 0.65], [73.0, 'engalert', 0.48],
     [74.8, 'engalert', 0.46], [77.5, 'engalert', 0.42], [80.0, 'piano', 0.62],
   ];
-  for (let tt = 2.0; tt < 9.0; tt += 1.6) FX.push([tt, 'step1', 0.14]);
+  for (let tt = 0.4; tt < 3.0; tt += 0.65) FX.push([tt, 'step1', 0.14]);
   for (let tt = 65.8; tt < 67.6; tt += 0.45) FX.push([tt, 'step2', 0.16]);
 
   let trackPromise = null, trackBuf = null;
@@ -938,6 +977,7 @@
     g.clearRect(0, 0, W, H);
     const u = H / 720, bar = Math.round(H * 0.072);
 
+    const cardOn = CARDS.some(([a]) => t >= a && t <= a + 2.6), top = bar + (cardOn ? 128 : 66) * u;   // yazı, başlık kartının ve HUD'un altında kalmasın
     for (const m of sayList) {
       const P = [m.x, m.y, m.z, 1];
       const cx = P[0] * vp[0] + P[1] * vp[4] + P[2] * vp[8] + vp[12];
@@ -945,7 +985,7 @@
       const cw = P[0] * vp[3] + P[1] * vp[7] + P[2] * vp[11] + vp[15];
       if (cw <= 0.1) continue;
       const sx = (cx / cw * 0.5 + 0.5) * W;
-      const sy = clamp((0.5 - cy / cw * 0.5) * H - 14 * u, bar + 26 * u, H - bar - 84 * u);
+      const sy = clamp((0.5 - cy / cw * 0.5) * H - 14 * u, top, H - bar - 84 * u);
       const fs = Math.max(14, Math.round(19 * u));
       g.font = `700 ${fs}px Verdana,Geneva,sans-serif`;
       const tw = g.measureText(m.txt).width;
@@ -1037,7 +1077,7 @@
   function renderAt(t, showOv = true) {
     resize();
     const S = buildScene(t);
-    const { cam } = S;
+    const { cam } = S, { statOp, statAl, tLM } = S.stage;
     const look = mLook([cam.x, cam.y, cam.z], [cam.tx, cam.ty, cam.tz]);
     const vp = mMul(mPersp(cam.fov * Math.PI / 180, W / H, 0.2, 220), look.m);
 
@@ -1062,11 +1102,10 @@
 
     // 1) Opak geçiş
     gl.uniform1i(u.uMode, 0);
-    if (!S.lavaBg) {
+    if (statOp.count) {
       gl.uniform2f(u.uAtlasSize, AW, AH);
       bind(u.uT, tCol, 0); bind(u.uG, tGlow, 1);
       gl.bindVertexArray(statOp.vao); gl.drawArrays(gl.TRIANGLES, 0, statOp.count);
-      if (S.ddCount) { gl.bindVertexArray(dDoor.vao); gl.drawArrays(gl.TRIANGLES, 0, S.ddCount); }
     }
     gl.uniform2f(u.uAtlasSize, VW, VH);
     bind(u.uT, tVCol, 0); bind(u.uG, tVGlow, 1);
@@ -1075,11 +1114,10 @@
     // 2) Alfa geçişi (yarı saydam camlar, kesit duvarlar, kan, rün, halo)
     gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
     gl.uniform1i(u.uMode, 1);
-    if (!S.lavaBg) {
+    if (statOp.count) {
       gl.uniform2f(u.uAtlasSize, AW, AH);
       bind(u.uT, tCol, 0); bind(u.uG, tGlow, 1);
       gl.bindVertexArray(statAl.vao); gl.drawArrays(gl.TRIANGLES, 0, statAl.count);
-      if (S.ddAlCount) { gl.bindVertexArray(dDoorAl.vao); gl.drawArrays(gl.TRIANGLES, 0, S.ddAlCount); }
     }
     gl.uniform2f(u.uAtlasSize, VW, VH);
     bind(u.uT, tVCol, 0); bind(u.uG, tVGlow, 1);
