@@ -639,8 +639,6 @@ const FILM = async () => {
   // --- Bu filmin yardımcıları ---
   const crew = (i, x, z, dir, t, o = {}) => person({ who: 'c' + i, x, z, dir, t, ...o });
   const at3 = (lt, P) => { const q = glide(lt, P); return [q.x, q.z, q.dir]; };
-  const steps = (a, b, v = 0.2) => { const o = []; for (let i = 0, t = a; t < b; i++, t += 0.34) o.push([t, 'step' + (1 + i % 5), v]); return o; };
-  const itme = (a, n, v, son = 0) => Array.from({ length: n }, (_, i) => [a + i / 1.4, 'suru', v - son * i]);   // makineyi itme: her hamlede bir yuvarlanma sesi (jerk ile aynı tempo)
   const sip = (lt, ts) => ts.reduce((a, s) => Math.max(a, ss(s, s + 0.3, lt) * (1 - ss(s + 1.0, s + 1.3, lt))), 0);   // yudum: 0 elde, 1 dudakta
   const steam = (x, y, z, t, k = 1) => { for (let i = 0; i < 3; i++) { const u = (t * 0.5 + i / 3) % 1; vBB('fx_smoke' + i, x + Math.sin(u * 5 + i) * 0.04, z, { y: y + u * 0.42, s: (0.1 + u * 0.18) * k, a: 0.34 * (1 - u), alpha: true }); } };
   // Elinde bardakla duran ya da yürüyen biri: yudumda bardak ağza doğru eğilir
@@ -707,12 +705,12 @@ const FILM = async () => {
 
   const SCENES = [
     // 1 — GECE: yalan doğar
-    { id: 'gece', dur: 27, mode: 'gizli', mute: [[8.0, 10.6]], card: ['GECE YARISI · KORİDOR', 'KAHVE MAKİNESİ'], shots: [
+    { id: 'gece', dur: 27, card: ['GECE YARISI · KORİDOR', 'KAHVE MAKİNESİ'], shots: [
       [0, 'koridor', [[0, 61.8, 0.75, 93.2, 8.4, 31, -5], [6.6, 69.6, 0.75, 93.2, 7.9, 29, -1]]],
       [6.8, 'koridor', [[0, 70.6, 0.8, 93.4, 6.9, 27, 2], [6.0, 70.6, 0.82, 93.4, 6.2, 26, 0]]],
       [13.2, 'koridor', [[0, 70.9, 0.86, 93.6, 5.6, 24, -3], [4.3, 70.7, 0.86, 93.5, 6.0, 25, 0]]],
       [17.5, 'koridor', [[0, 71.8, 0.8, 93.4, 6.9, 28, 0], [4.0, 72.8, 0.8, 93.4, 8.2, 29, 0], [9.0, 72.2, 0.84, 93.5, 5.7, 26, 0]]],
-    ], sfx: [...itme(0, 10, 0.42), ...itme(18.9, 9, 0.42, 0.04), [7.1, 'boing', 0.25], [9.6, 'heart', 0.6], [10.3, 'heart', 0.6]],
+    ],
       draw(lt, t, R) {
         R.amb = [0.2, 0.21, 0.32]; R.tint = [0.9, 0.95, 1.1];
         const jerk = (a) => { const s = Math.floor(a * 1.4); return (s + ss(0, 0.7, a * 1.4 - s)) / 1.4; };
@@ -727,13 +725,13 @@ const FILM = async () => {
       } },
 
     // 2 — SABAH: boş yer
-    { id: 'bos', dur: 35.5, mode: 'sabah', mute: [[7.6, 11.4]], card: ['SABAH · GENETİK', 'NERMİN YOK'], shots: [
+    { id: 'bos', dur: 35.5, card: ['SABAH · GENETİK', 'NERMİN YOK'], shots: [
       [0, 'gen', [[0, 27.4, 0.75, 16.6, 8.8, 31, -4], [4.6, 26.4, 0.78, 16.8, 7.2, 28, 0]]],
       [7.4, 'gen', [[0, 25.7, 0.62, 16.9, 5.2, 30, 0], [3.4, 25.9, 0.7, 16.9, 4.5, 28, 0]]],
       [11.2, 'gen', [[0, 27.4, 0.8, 17.0, 6.7, 27, 3], [8.0, 27.4, 0.82, 17.0, 6.0, 26, 1]]],
       [19.4, 'gen', [[0, 26.8, 0.86, 17.1, 4.5, 23, 0], [5.0, 26.8, 0.9, 17.1, 3.7, 22, 0]]],
       [25.0, 'gen', [[0, 27.4, 0.8, 16.8, 6.6, 26, 0], [4.0, 26.9, 0.86, 16.2, 7.4, 25, 0], [10.5, 26.9, 0.86, 16.2, 7.0, 25, 0]]],
-    ], sfx: [[0.5, 'doorO', 0.45], ...steps(0.9, 3.6), [2.8, 'doorC', 0.35], [8.0, 'cup', 0.5], [9.4, 'heart', 0.6], [10.2, 'heart', 0.6], [10.7, 'may1', 0.35], [11.2, 'doorO', 0.4], ...steps(11.4, 13), [28.4, 'ratchet', 0.5], [30.6, 'may2', 0.45], [31.8, 'may3', 0.45], ...steps(29.6, 34, 0.1)],
+    ],
       draw(lt, t, R) {
         R.amb = [0.46, 0.48, 0.54]; lab(t);
         airlock('gkapi', 30, 14, ss(0.4, 0.8, lt) - ss(2.6, 3.0, lt) + ss(11.1, 11.5, lt) - ss(13.2, 13.6, lt));
@@ -756,13 +754,13 @@ const FILM = async () => {
       } },
 
     // 3 — SÖKÜM
-    { id: 'sokum', dur: 42, mode: 'is', mute: [[26.0, 26.6]], card: ['KORİDOR', 'BİRİNCİ MAKİNE'], shots: [
+    { id: 'sokum', dur: 42, card: ['KORİDOR', 'BİRİNCİ MAKİNE'], shots: [
       [0, 'koridor', [[0, 74.4, 0.75, 93.0, 7.9, 30, -4], [4.6, 74.8, 0.8, 93.1, 6.7, 28, 0]]],
       [5.0, 'koridor', [[0, 75.0, 0.84, 93.2, 5.5, 25, 2], [8.6, 75.0, 0.84, 93.2, 5.0, 24, 0]]],
       ...MONTAJ.map(([set, x, z], i) => [14 + i * 2, set, [[0, x, 0.75, z + 0.6, 7.0, 29, i % 2 ? 4 : -4], [2, x, 0.78, z + 0.6, 6.2, 27, i % 2 ? 2 : -2]]]),
       [26, 'koridor', [[0, 74.2, 0.75, 93.4, 7.2, 28, 0], [10, 74.2, 0.75, 93.4, 7.9, 29, 0]]],
       [36.4, 'koridor', [[0, 74.9, 0.72, 93.7, 5.2, 25, 0], [5.6, 74.9, 0.74, 93.7, 4.5, 24, 0]]],
-    ], sfx: [[0.6, 'ratchet', 0.5], [1.9, 'ratchet', 0.5], [3.1, 'ratchet', 0.5], [6.6, 'sok', 0.5], [7.0, 'metal', 0.35], ...[0, 1, 2, 3, 4, 5].flatMap((i) => [[14.1 + i * 2, 'ratchetF', 0.45], [15.0 + i * 2, 'sok', 0.4], [15.3 + i * 2, 'metal', 0.3]]), [26.6, 'ratchet', 0.4], [28.4, 'may1', 0.45], [30.2, 'may2', 0.5], [32.0, 'may3', 0.5], [33.4, 'may1', 0.55], ...steps(26.6, 35.6, 0.1)],
+    ],
       draw(lt, t, R) {
         if (lt < 14) {
           const open = lt > 6.7; if (open) kasa(74.6, 92.36, lt > 9 ? 1 : 2); else makine(74.6, 92.36, 'kahveM', { rot: Math.sin(t * 30) * 0.012 });
@@ -789,7 +787,7 @@ const FILM = async () => {
       } },
 
     // 4 — YOKSUNLUK
-    { id: 'yoksun', dur: 53, mode: 'yorgun', mute: [[24.2, 25.6], [44.8, 49.2]], card: ['ÜÇÜNCÜ GÜN', 'KAHVESİZLİK'], shots: [
+    { id: 'yoksun', dur: 53, card: ['ÜÇÜNCÜ GÜN', 'KAHVESİZLİK'], shots: [
       [0, 'amel', [[0, 26.2, 0.75, 16.4, 7.8, 28, -3], [3.6, 25.9, 0.94, 16.6, 6.8, 25, 0], [14.4, 25.9, 1.0, 16.3, 6.6, 25, 0]]],
       [14.6, 'kopru', [[0, 79.5, 0.75, 72.4, 10.3, 32, -4], [4.6, 79.5, 0.78, 72.2, 7.9, 29, 0], [13.4, 79.5, 0.8, 72.0, 6.0, 26, 0]]],
       [28.2, 'bar', [[0, 104.0, 0.75, 82.6, 8.8, 32, -4], [5.6, 104.0, 0.8, 82.8, 7.4, 29, 0]]],
@@ -797,7 +795,7 @@ const FILM = async () => {
       [42.6, 'bar', [[0, 103.9, 0.7, 82.9, 5.0, 28, 0], [2.6, 104.0, 0.8, 82.8, 6.9, 29, 0]]],
       [46.0, 'bar', [[0, 105.9, 0.8, 82.6, 5.0, 25, -4], [3.4, 105.7, 0.84, 82.6, 4.2, 24, -2]]],
       [49.6, 'bar', [[0, 104.0, 0.8, 82.8, 7.9, 30, 0], [3.4, 104.0, 0.8, 82.8, 6.9, 29, 0]]],
-    ], sfx: [[1.0, 'heart', 0.4], [2.0, 'heart', 0.4], [15.0, 'horul1', 0.5], [17.2, 'radio', 0.35], [18.6, 'horul3', 0.45], [21.0, 'mimi', 0.4], [24.0, 'far', 0.8], [26.4, 'horul1', 0.5], [30.0, 'tokmak', 0.55], [36.2, 'tokmak', 0.4], [42.0, 'tokmak', 0.8], [44.3, 'boing', 0.35], [44.8, 'cam1', 0.8], [45.0, 'splash', 0.5], [46.9, 'ic', 0.9], [49.6, 'ding', 0.2], [51.0, 'metal', 0.4]],
+    ],
       draw(lt, t, R) {
         if (lt < 14.6) {
           R.amb = [0.46, 0.5, 0.54]; const jx = 21.4 + (lt - 7.6) * 1.45, look = lt > 8.4 && lt < 12.4;
@@ -831,14 +829,14 @@ const FILM = async () => {
       } },
 
     // 5 — İSYAN
-    { id: 'isyan', dur: 42.5, mode: 'isyan', mute: [[19.6, 24.4], [38.0, 38.6]], card: ['BEŞİNCİ GÜN', 'AYAKLANMA'], shots: [
+    { id: 'isyan', dur: 42.5, card: ['BEŞİNCİ GÜN', 'AYAKLANMA'], shots: [
       [0, 'koridor', [[0, 67.0, 0.8, 93.4, 9.2, 31, -5], [5.6, 70.2, 0.8, 93.4, 7.9, 30, 0]]],
       [5.8, 'koridor', [[0, 72.9, 0.84, 93.5, 5.7, 26, 3], [6.8, 72.9, 0.84, 93.5, 5.2, 25, 0]]],
       [12.8, 'koridor', [[0, 72.0, 0.8, 93.4, 8.1, 30, 0], [6.6, 73.0, 0.8, 93.4, 8.2, 29, 0]]],
       [19.4, 'koridor', [[0, 74.4, 0.8, 93.5, 7.4, 27, -3], [5.6, 74.6, 0.84, 93.5, 6.2, 26, -1]]],
       [25.2, 'koridor', [[0, 73.6, 0.8, 93.4, 7.7, 30, 0], [6.8, 73.6, 0.8, 93.4, 7.7, 29, 0]]],
       [32.2, 'koridor', [[0, 74.6, 0.75, 93.5, 7.9, 29, 0], [10.3, 75.6, 0.72, 93.6, 6.7, 27, 0]]],
-    ], sfx: [...steps(0.2, 5.8, 0.3), ...steps(0.35, 5.8, 0.3), [1.0, 'yumruk', 0.3], [8.8, 'heart', 0.4], [14.6, 'pop', 0.4], [18.6, 'cup', 0.4], [20.6, 'heart', 0.5], [22.0, 'heart', 0.6], [23.4, 'heart', 0.6], ...Array.from({ length: 26 }, (_, i) => [25.6 + i * 0.47, ['yumruk', 'metal', 'cam1', 'yumruk', 'boing', 'yumruk'][i % 6], 0.34]), [27.6, 'may2', 0.4], [38.1, 'slow', 0.3]],
+    ],
       draw(lt, t, R) {
         const M = [[1, 0, 0], [6, -0.9, 0.55], [8, -1.0, -0.4], [11, -1.9, 0.1], [14, -2.1, 0.8], [2, -2.8, -0.35], [9, -3.0, 0.5], [12, -3.9, 0], [19, -4.1, 0.75]], hx = lerp(64.4, 71.6, ss(0, 5.8, lt)), hush = lt > 18.6 && lt < 25.2, fight = lt >= 25.4;
         if (!fight) {
@@ -862,7 +860,7 @@ const FILM = async () => {
       } },
 
     // 6 — ON DÖRT
-    { id: 'ondort', dur: 47, mode: 'son14', mute: [[16.8, 24.2], [38.6, 44.8]], card: ['LİMAN', 'SONUNCU MAKİNE'], shots: [
+    { id: 'ondort', dur: 47, card: ['LİMAN', 'SONUNCU MAKİNE'], shots: [
       [0, 'liman', [[0, 75.6, 0.8, 143.9, 10.6, 32, -4], [4.6, 75.6, 0.8, 144.2, 7.7, 30, 0]]],
       [5.0, 'liman', [[0, 75.4, 0.86, 144.4, 5.7, 26, 3], [6.2, 75.4, 0.86, 144.4, 5.0, 25, 1]]],
       [11.4, 'liman', [[0, 75.6, 0.8, 144.3, 8.2, 30, 0], [5.4, 75.6, 0.8, 144.2, 6.9, 28, 0]]],
@@ -870,7 +868,7 @@ const FILM = async () => {
       [22.6, 'liman', [[0, 75.6, 1.0, 144.0, 7.7, 28, 0], [7.4, 75.6, 0.9, 144.2, 8.4, 30, 0]]],
       [30.2, 'liman', [[0, 75.2, 0.8, 144.3, 6.2, 27, 0], [7.4, 75.2, 0.84, 144.3, 5.2, 26, 0]]],
       [38.0, 'liman', [[0, 75.9, 0.84, 144.4, 6.0, 26, -2], [8.4, 75.9, 0.86, 144.4, 5.2, 25, 0]]],
-    ], sfx: [...steps(0.3, 4.0, 0.2), ...steps(3.2, 5.0, 0.3), [17.2, 'ratchet', 0.6], [18.8, 'ratchet', 0.6], [20.4, 'heart', 0.6], [21.2, 'heart', 0.7], [22.0, 'sok', 0.7], [22.5, 'buhar', 0.8], [22.7, 'splash', 0.6], [23.6, 'splash', 0.5], [24.8, 'splash', 0.45], [25.2, 'laugh', 0.4], [27.0, 'ic', 0.4], [29.0, 'ic', 0.35], [35.6, 'ic', 0.4], ...steps(38.0, 40.0, 0.15), [41.0, 'heart', 0.5], [42.0, 'heart', 0.55], ...steps(44.8, 46.6, 0.15)],
+    ],
       draw(lt, t, R) {
         const MX = 75.5, MZ = 143.35, B = 22.4, rain = lt > B, dim = ss(30, 31.4, lt); R.amb = mix3([0.46, 0.46, 0.52], [0.24, 0.25, 0.36], dim);
         const g_ = glide(lt, [[0, 79.7, 144.9, 'w'], [3.6, 75.4, 144.3, 'w']]), op = lt > 21.9;
@@ -898,12 +896,12 @@ const FILM = async () => {
       } },
 
     // 7 — KAPI
-    { id: 'kapi', dur: 24, mode: 'gizli', mute: [[3.4, 5.0], [9.4, 11.0]], card: ['O GECE · WARTON\'IN ODASI', 'KİMSE YOK'], shots: [
+    { id: 'kapi', dur: 24, card: ['O GECE · WARTON\'IN ODASI', 'KİMSE YOK'], shots: [
       [0, 'oda', [[0, 27.0, 0.72, 19.2, 8.4, 30, -4], [3.4, 25.9, 0.76, 19.0, 6.7, 27, 0]]],
       [4.2, 'odaKesit', [[0, 25.6, 0.76, 18.6, 7.9, 29, 0], [6.6, 25.6, 0.76, 18.6, 7.2, 28, 0]]],
       [11.0, 'odaKesit', [[0, 25.4, 0.8, 18.7, 6.6, 28, 0], [5.0, 25.4, 0.8, 18.7, 6.2, 27, 0]]],
       [16.4, 'odaKesit', [[0, 25.8, 0.76, 18.0, 7.7, 29, 0], [7.4, 26.0, 0.76, 17.6, 6.7, 28, 0]]],
-    ], sfx: [...steps(0.2, 2.6, 0.2), [3.2, 'knock', 0.7], [3.5, 'knock', 0.7], [4.4, 'heart', 0.5], [5.0, 'heart', 0.5], [5.4, 'boing', 0.2], [16.8, 'doorO', 0.6], ...steps(17.4, 19.6, 0.18), [20.4, 'doorC', 0.5]],
+    ],
       draw(lt, t, R) {
         R.amb = [0.36, 0.35, 0.44]; room(t); const op = ss(16.6, 17.1, lt) - ss(20.2, 20.7, lt); airlock('kapi', 25, 18, op);
         const g_ = glide(lt, [[0, 30.4, 19.7, 'w'], [2.7, 25.5, 19.35, 'w'], [2.9, 25.5, 19.35, 'n'], [17.2, 25.5, 19.35, 'n'], [18.6, 25.5, 17.3, 'n'], [20.0, 27.0, 16.75, 'e']]), kn = hit(lt, 3.2, 14) + hit(lt, 3.5, 14);
@@ -916,7 +914,7 @@ const FILM = async () => {
       } },
 
     // 8 — SÜTLÜ
-    { id: 'sutlu', dur: 71, mode: 'son', mute: [[17.6, 33.4], [51.4, 57.6]], card: ['WARTON\'IN ODASI', 'SÜTLÜ'], shots: [
+    { id: 'sutlu', dur: 71, card: ['WARTON\'IN ODASI', 'SÜTLÜ'], shots: [
       [0, 'odaIc', [[0, 26.0, 0.76, 16.6, 7.9, 29, -3], [4.4, 26.6, 0.8, 16.6, 6.2, 27, 0]]],
       [4.6, 'odaIc', [[0, 27.6, 0.86, 16.7, 4.8, 24, 2], [7.4, 27.6, 0.88, 16.7, 4.2, 23, 0]]],
       [12.2, 'odaIc', [[0, 24.9, 0.8, 16.5, 5.5, 26, 2], [2.6, 24.9, 0.8, 16.5, 5.0, 25, 1]]],
@@ -928,7 +926,7 @@ const FILM = async () => {
       [48.4, 'odaIc', [[0, 26.2, 0.8, 16.7, 6.7, 28, 0], [3.0, 26.2, 0.8, 16.7, 6.4, 28, 0]]],
       [51.6, 'odaIc', [[0, 27.5, 0.9, 16.8, 3.6, 22, 0], [5.2, 27.5, 0.92, 16.8, 3.0, 21, 0]]],
       [57.2, 'odaIc', [[0, 26.0, 0.8, 16.6, 6.4, 27, 0], [13.8, 25.8, 1.15, 16.2, 8.4, 28, 0]]],
-    ], sfx: [[1.0, 'cup', 0.4], [18.6, 'heart', 0.5], [19.8, 'heart', 0.55], [21.0, 'heart', 0.6], [22.2, 'heart', 0.6], [23.4, 'heart', 0.65], [27.4, 'heart', 0.75], [28.2, 'heart', 0.75], [29.0, 'heart', 0.75], [32.2, 'pop', 0.3], [39.6, 'ding', 0.8], [39.9, 'buhar', 0.5], [41.0, 'pop', 0.6], [45.4, 'ic', 0.8], [52.0, 'heart', 0.4], [53.6, 'heart', 0.4], [57.0, 'ic', 0.9], [60.4, 'may1', 0.3]],
+    ],
       draw(lt, t, R) {
         R.amb = [0.36, 0.34, 0.42]; const GX = 27.45, GZ = 16.42, born = lt > 40.0; room(t, { off: lt > 40.0 && lt < 47, g: 0.24 + 0.3 * hit(lt, 39.6, 2) + (lt > 17 && lt < 33 ? 0.12 : 0) });
         if (lt > 39.6 && lt < 42) { R.flash = hit(lt, 39.7, 5) * 0.3; for (let i = 0; i < 8; i++) { const u = clamp((lt - 39.7 - i * 0.05) / 1.4); if (u > 0 && u < 1) vBB('fx_smoke' + i % 4, POD[0] + (hash(i, 1) - 0.5) * 1.6 * u, POD[1] + 0.2, { y: 0.1 + u * 0.8, s: 0.4 + u * 0.6, a: 0.5 * (1 - u), alpha: true }); } }
@@ -982,101 +980,6 @@ const FILM = async () => {
     const ct = Math.cos(cam.tilt) * cam.dist;
     cam.x = cam.tx + Math.sin(cam.yaw) * ct; cam.y = cam.ty + Math.sin(cam.tilt) * cam.dist; cam.z = cam.tz + Math.cos(cam.yaw) * ct;
     return { cam, stage: STAGES[sh[1]], amb: R.amb, tint: R.tint, flash: R.flash, fade, redAlarm: R.red, lavaBg: R.lava, vOpCount: vOp.length / F, vBkCount: vBk.length / F, vAlCount: vAl.length / F };
-  }
-
-  // --- Ses Motoru (DynamicsCompressor + per-SFX tepe normalizasyonu) ---
-  // Sahne sesleri + dövüş hamlelerinden otomatik türeyen vuruş sesleri
-  const FX = SCENES.flatMap((s) => s.sfx.map(([a, k, v]) => [s.t0 + a, k, v]));
-
-  // Müzik + efektler sahne sahne ayrı bağlamlarda paralel işlenir (tek parça 204 sn çok bekletiyor), sonra birleştirilir
-  const SR = 44100, TAIL = 2.2;
-  async function buildAudio() {
-    const dc = new OfflineAudioContext(2, 1, SR);
-    const dec = {}, norm = {};
-    await Promise.all(Object.entries(KHV_ASSETS.snd || {}).map(async ([k, b64]) => {
-      try {
-        const bin = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)).buffer;
-        const buf = await dc.decodeAudioData(bin);
-        let pk = 0.001;
-        for (let ch = 0; ch < buf.numberOfChannels; ch++) {
-          const d = buf.getChannelData(ch);
-          for (let i = 0; i < d.length; i++) { const av = Math.abs(d[i]); if (Number.isFinite(av) && av > pk) pk = av; }
-        }
-        dec[k] = buf;
-        norm[k] = clamp(0.78 / pk, 0.35, 3.8);
-      } catch (e) { console.warn('Ses çözülemedi:', k, e); }
-    }));
-    const parts = await Promise.all(SCENES.map((sc) => renderPart(sc, dec, norm)));
-    const out = new AudioBuffer({ numberOfChannels: 2, length: Math.ceil(DUR * SR), sampleRate: SR });
-    parts.forEach((b, i) => {
-      const at = Math.round(SCENES[i].t0 * SR);
-      for (let ch = 0; ch < 2; ch++) { const o = out.getChannelData(ch), d = b.getChannelData(ch), n = Math.min(d.length, o.length - at); for (let k = 0; k < n; k++) o[at + k] += d[k]; }
-    });
-    return out;
-  }
-  function renderPart(sc, dec, norm) {
-    const T0 = sc.t0, ac = new OfflineAudioContext(2, Math.ceil((sc.dur + TAIL) * SR), SR);
-    const comp = ac.createDynamicsCompressor();
-    comp.threshold.value = -10; comp.knee.value = 12; comp.ratio.value = 8;
-    comp.attack.value = 0.003; comp.release.value = 0.14;
-    const master = ac.createGain(); master.gain.value = 0.72;
-    master.connect(comp); comp.connect(ac.destination);
-    const hz = (m) => 440 * 2 ** ((m - 69) / 12);
-    const pluck = (t, m, v, len = 0.2) => {
-      const o = ac.createOscillator(), f = ac.createBiquadFilter(), g_ = ac.createGain();
-      o.type = 'triangle'; o.frequency.value = hz(m);
-      f.type = 'lowpass'; f.frequency.setValueAtTime(1900, t); f.frequency.exponentialRampToValueAtTime(380, t + len);
-      g_.gain.setValueAtTime(0.0001, t); g_.gain.exponentialRampToValueAtTime(v, t + 0.01); g_.gain.exponentialRampToValueAtTime(0.0001, t + len);
-      o.connect(f); f.connect(g_); g_.connect(master); o.start(t); o.stop(t + len + 0.02);
-    };
-    const bass = (t, m, v, len = 0.34) => {
-      const o = ac.createOscillator(), g_ = ac.createGain();
-      o.type = 'sine'; o.frequency.setValueAtTime(hz(m), t);
-      g_.gain.setValueAtTime(0.0001, t); g_.gain.exponentialRampToValueAtTime(v, t + 0.01); g_.gain.exponentialRampToValueAtTime(0.0001, t + len);
-      o.connect(g_); g_.connect(master); o.start(t); o.stop(t + len + 0.02);
-    };
-    const kick = (t, v) => {
-      const o = ac.createOscillator(), g_ = ac.createGain();
-      o.type = 'sine'; o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.11);
-      g_.gain.setValueAtTime(0.0001, t); g_.gain.exponentialRampToValueAtTime(v, t + 0.005); g_.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
-      o.connect(g_); g_.connect(master); o.start(t); o.stop(t + 0.2);
-    };
-    // pad: yavaş açılan yumuşak akor sesi
-    const pad = (t, m, v, len) => {
-      const o = ac.createOscillator(), o2 = ac.createOscillator(), f = ac.createBiquadFilter(), g_ = ac.createGain();
-      o.type = 'triangle'; o2.type = 'sawtooth'; o.frequency.value = hz(m); o2.frequency.value = hz(m) * 1.004; f.type = 'lowpass'; f.frequency.value = 620;
-      g_.gain.setValueAtTime(0.0001, t); g_.gain.linearRampToValueAtTime(v, t + len * 0.35); g_.gain.linearRampToValueAtTime(0.0001, t + len);
-      const q = ac.createGain(); q.gain.value = 0.3; o.connect(f); o2.connect(q); q.connect(f); f.connect(g_); g_.connect(master); o.start(t); o2.start(t); o.stop(t + len + 0.02); o2.stop(t + len + 0.02);
-    };
-    // Kahve kokulu caz: do minör blues. Her sahne aynı riffin başka bir hâli; son sahnede majöre döner
-    const RIFF = [60, 63, 65, 66, 67, 66, 63, 60], WALK = [36, 39, 41, 42, 43, 46, 43, 41], SW = BEAT * 0.17;
-    const hat_ = (t, v) => { const o = ac.createOscillator(), f = ac.createBiquadFilter(), g_ = ac.createGain(); o.type = 'square'; o.frequency.value = 6200; f.type = 'highpass'; f.frequency.value = 7000; g_.gain.setValueAtTime(v, t); g_.gain.exponentialRampToValueAtTime(0.0001, t + 0.05); o.connect(f); f.connect(g_); g_.connect(master); o.start(t); o.stop(t + 0.06); };
-    const N = Math.ceil(sc.dur / BEAT), quiet = (lt) => (sc.mute || []).some(([a, b]) => lt >= a && lt < b);
-    for (let i = 0; i < N; i++) {
-      const t = i * BEAT, m = sc.mode, b = i >> 3; if (quiet(t)) continue;
-      if (m === 'gizli') { bass(t, WALK[(i >> 1) % 8] + (i % 2 ? 12 : 0), i % 2 ? 0.1 : 0.2, 0.22); if (i % 4 === 3) pluck(t + BEAT / 2 + SW, RIFF[(b * 3 + (i >> 2)) % 8] + 12, 0.07, 0.14); if (i % 2) hat_(t, 0.02); }
-      else if (m === 'sabah') { if (i % 2 === 0) bass(t, [36, 43, 41, 43][(i >> 1) % 4], 0.17, 0.35); pluck(t, [72, 76, 79, 81, 79, 76, 74, 71][i % 8], 0.075, 0.2); if (i % 8 === 7) pluck(t + BEAT / 2 + SW, 84, 0.05, 0.15); }
-      else if (m === 'is') { kick(t, i % 2 ? 0.08 : 0.17); bass(t, WALK[i % 8], 0.2, 0.26); hat_(t + BEAT / 2 + SW, 0.03); pluck(t, RIFF[i % 8] + 12, 0.1, 0.16); if (i % 2) pluck(t + BEAT / 2 + SW, RIFF[(i + 3) % 8] + 12, 0.07, 0.12); }
-      else if (m === 'yorgun') { if (i % 4 === 0) { bass(t, [36, 34, 32, 31][(i >> 2) % 4], 0.2, 1.1); [51, 55, 58].forEach((n) => pad(t, n - [0, 2, 4, 5][(i >> 2) % 4], 0.045, 2.5)); } if (i % 8 === 5) pluck(t, RIFF[(b * 5) % 8], 0.11, 0.8); if (i % 8 === 6) pluck(t + SW, RIFF[(b * 5 + 7) % 8], 0.09, 0.9); }
-      else if (m === 'isyan') { kick(t, i % 4 === 3 ? 0.1 : 0.24); if (i % 2 === 0) kick(t + BEAT / 2, 0.12); bass(t, [36, 36, 39, 36, 41, 41, 42, 43][i % 8], 0.22, 0.3); if (i % 4 < 3) pluck(t, [60, 60, 63, 0, 65, 65, 66, 0][i % 8] || 67, 0.12, 0.2); hat_(t + BEAT / 2, 0.03); }
-      else if (m === 'son14') { if (t > 22 && t < 30) { kick(t, 0.2); bass(t, [36, 43, 41, 43][i % 4], 0.2, 0.3); pluck(t, [72, 76, 79, 84, 81, 79, 76, 74][i % 8], 0.12, 0.2); pluck(t + BEAT / 2, 79, 0.07, 0.12); } else if (i % 4 === 0) { const c = [[48, 55, 63], [44, 51, 60], [41, 53, 56], [43, 50, 58]][(i >> 2) % 4]; c.forEach((n) => pad(t, n, 0.055, 2.5)); bass(t, c[0] - 12, 0.13, 1.2); pluck(t + BEAT, RIFF[(i >> 2) % 8], 0.08, 0.9); } }
-      else { if (i % 4 === 0) { const c = [[48, 52, 59], [45, 52, 60], [41, 53, 57], [43, 53, 59]][(i >> 2) % 4]; c.forEach((n) => pad(t, n, 0.055, 2.5)); bass(t, c[0] - 12, 0.13, 1.1); } const q = [67, 0, 71, 72, 0, 71, 67, 64, 65, 0, 69, 72, 71, 0, 67, 0][i % 16]; if (q) pluck(t + (i % 2 ? SW : 0), q, 0.1, 0.6); if (i % 2) hat_(t, 0.012); }
-    }
-    for (const [at, k, v] of FX) {
-      const t = at - T0;
-      if (!dec[k] || t < 0 || t >= sc.dur) continue;
-      const s = ac.createBufferSource(), g_ = ac.createGain();
-      s.buffer = dec[k];
-      g_.gain.value = v * (norm[k] || 1);
-      const maxDur = Math.min(dec[k].duration, 2.4);
-      if (maxDur < dec[k].duration) {
-        g_.gain.setValueAtTime(g_.gain.value, t);
-        g_.gain.setValueAtTime(g_.gain.value, t + maxDur - 0.18);
-        g_.gain.exponentialRampToValueAtTime(0.0001, t + maxDur);
-      }
-      s.connect(g_); g_.connect(master); s.start(t); s.stop(t + maxDur + 0.02);
-    }
-    return ac.startRendering();
   }
 
   // --- Overlay (AGENTS.md Kural 7: konuşma yazılarında ASLA arka plan kutusu yok!) ---
@@ -1237,5 +1140,5 @@ const FILM = async () => {
   }
 
   // Oynatıcı: src/joseph/player.js (köprü: src/film25/kopru.js)
-  return { dur: DUR, kapak: SCENES[4].t0 + 31.6, resize, render: renderAt, overlay: (t) => drawOverlay(t, VP), ses: buildAudio };
+  return { dur: DUR, kapak: SCENES[4].t0 + 31.6, resize, render: renderAt, overlay: (t) => drawOverlay(t, VP), nota: KAHVE_SES };
 };

@@ -652,8 +652,6 @@ const FILM = async () => {
   }
   // Çip: takılıyken boyunda yanıp sönen kırmızı ışık (dedektif)
   const neck = (x, z, t, a = 1) => { const k = (t % 1.4) < 0.7 ? 1 : 0.12; vGlow(x + 0.06, 0.9, z + 0.07, 0.12 * a, [1, 0.12, 0.08], 0.95 * k); vBB('px', x + 0.06, z + 0.06, { y: 0.88, s: 0.24, tint: [1, 0.25, 0.2], e: 1.4 * k + 0.1 }); };
-  const claps = (a, b, kisi, vol = 0.5) => [[a, 'alkis', vol, b - a, kisi]];              // kalabalık alkışı: tek kayıt olarak alkisla() içinde üretilir
-  const steps = (a, b) => { const o = []; for (let i = 0, t = a; t < b; i++, t += 0.34) o.push([t, 'step' + (1 + i % 5), 0.24]); return o; };
 
   // Gazete: sayfa döne döne gelir. PAGES: bu karede çizilecek sayfalar
   // Güvenlik kaydı: Kaptan bölümü canlı çizilir, üstüne kamera rengi biner. at: kaptan.html saniyesi
@@ -703,13 +701,13 @@ const FILM = async () => {
 
   const SCENES = [
     // 1 — LİMAN: herkes kutluyor, kimse görmedi
-    { id: 'manset', dur: 25.5, mode: 'nese', mute: [[20.4, 24.4]], card: ['LİMAN · BOMBADAN BİR SAAT SONRA', 'MANŞET'], shots: [
+    { id: 'manset', dur: 25.5, card: ['LİMAN · BOMBADAN BİR SAAT SONRA', 'MANŞET'], shots: [
       [0, 'liman', [[0, 75.4, 0.9, 143.4, 15.5, 34, -6], [4.8, 75.4, 0.8, 143.9, 11.5, 31, -2]]],
       [4.8, 'liman', [[0, 73.3, 0.8, 145.1, 5.0, 26, 5], [4.4, 73.3, 0.82, 145.1, 4.3, 25, 3]]],
       [9.2, 'liman', [[0, 77.4, 0.8, 145.1, 5.2, 27, -5], [5.2, 77.4, 0.82, 145.1, 4.4, 25, -3]]],
       [14.6, 'liman', [[0, 76.6, 0.86, 145.4, 4.0, 24, 2], [3.6, 76.6, 0.92, 145.4, 3.2, 23, 0]]],
       [18.2, 'liman', [[0, 75.6, 0.8, 144.4, 8.6, 30, 0], [7.3, 75.6, 0.8, 144.4, 7.6, 29, 0]]],
-    ], sfx: [...claps(0.2, 17.6, 60, 0.5), [0.6, 'laugh', 0.4], [3.1, 'honk', 0.35], [6.9, 'page1', 0.4], [12.7, 'page2', 0.4], [20.3, 'boing', 0.35]],
+    ],
       draw(lt, t, R) {
         const hush = lt > 20.3; R.amb = [0.5, 0.5, 0.56];
         N30.forEach((i) => {
@@ -730,14 +728,14 @@ const FILM = async () => {
       } },
 
     // 2 — KAPI
-    { id: 'kapi', dur: 27, mode: 'merak', mute: [[3.0, 4.6], [9.2, 10.6]], card: ['WARTON\'IN ODASI', 'KAHRAMAN EVDE YOK'], shots: [
+    { id: 'kapi', dur: 27, card: ['WARTON\'IN ODASI', 'KAHRAMAN EVDE YOK'], shots: [
       [0, 'oda', [[0, 26.4, 0.7, 19.2, 8.4, 30, -4], [3.7, 25.9, 0.75, 19.0, 5.8, 27, 0]]],
       [4.0, 'odaKesit', [[0, 24.4, 0.75, 17.4, 4.6, 27, 4], [2.8, 24.4, 0.78, 17.4, 4.0, 26, 2]]],
       [6.8, 'odaKesit', [[0, 25.5, 0.7, 18.5, 6.0, 29, 0], [4.0, 25.5, 0.78, 18.4, 5.7, 28, 0]]],
       [11.0, 'odaKesit', [[0, 26.5, 0.76, 19.1, 4.2, 25, -4], [2.6, 26.5, 0.78, 19.1, 3.8, 24, -2]]],
       [13.6, 'odaKesit', [[0, 24.4, 0.82, 17.4, 3.8, 60, 3], [2.6, 24.4, 0.84, 17.4, 3.3, 25, 1]]],
       [16.3, 'odaKesit', [[0, 25.5, 0.7, 18.5, 5.8, 29, -2], [7.0, 25.5, 0.8, 18.3, 5.8, 28, 0]]],
-    ], sfx: [...steps(0.3, 2.4), [2.9, 'knock', 0.8], [3.2, 'knock', 0.8], [3.5, 'knock', 0.8], [16.6, 'page1', 0.4], [21.8, 'page2', 0.5], [23.3, 'page1', 0.6]],
+    ],
       draw(lt, t, R) {
         R.amb = [0.44, 0.42, 0.5]; room(t); airlock('kapi', 25, 18, 0);
         const s = glide(lt, [[0, 30.4, 19.7, 'w'], [2.4, 25.5, 19.3, 'w'], [2.6, 25.5, 19.3, 'n'], [3.9, 25.5, 19.3, 'n'], [4.0, 26.75, 19.3, 'w']]);
@@ -753,7 +751,7 @@ const FILM = async () => {
       } },
 
     // 3 — EFSANE BÜYÜYOR
-    { id: 'efsane', dur: 30, mode: 'nese', mute: [[20.2, 23.6]], card: ['ERTESİ GÜN', 'EFSANE BÜYÜYOR'], shots: [
+    { id: 'efsane', dur: 30, card: ['ERTESİ GÜN', 'EFSANE BÜYÜYOR'], shots: [
       [0, 'koridor', [[0, 66.8, 0.75, 92.9, 7.4, 30, -5], [4.2, 67.6, 0.75, 92.9, 6.2, 28, -2]]],
       [4.2, 'bar', [[0, 103.8, 0.86, 82.4, 5.8, 28, 4], [4.8, 103.8, 0.88, 82.4, 5.0, 27, 2]]],
       [9.0, 'koridor', [[0, 72.8, 0.7, 92.9, 7.6, 31, 4], [4.2, 73.4, 0.75, 92.9, 5.6, 28, 2]]],
@@ -761,7 +759,7 @@ const FILM = async () => {
       [16.8, 'koridor', [[0, 73.6, 0.7, 92.9, 7.6, 31, 0], [6.4, 73.0, 0.7, 92.9, 5.6, 28, 0]]],
       [23.4, 'koridor', [[0, 72.6, 0.7, 92.8, 4.2, 26, 3], [1.9, 72.6, 0.7, 92.8, 3.8, 25, 2]]],
       [25.4, 'koridor', [[0, 73.0, 0.8, 93.0, 6.6, 30, 0], [4.6, 73.0, 0.8, 93.0, 8.0, 32, 0]]],
-    ], sfx: [...steps(0.2, 3.9), [1.0, 'cup', 0.2], [5.0, 'pop', 0.5], [11.4, 'vend', 0.6], [13.5, 'ding', 0.4], ...claps(14.0, 19.0, 44, 0.5), [15.3, 'flush', 0.7], [15.5, 'bonk', 0.5], ...claps(25.4, 29.0, 52, 0.6), [27.6, 'laugh', 0.3]],
+    ],
       draw(lt, t, R) {
         const JX = 72.6;
         if (lt < 4.2 || lt >= 9) {
@@ -794,7 +792,7 @@ const FILM = async () => {
       } },
 
     // 4 — TANIK: palyaço şaka yapmıyor
-    { id: 'tanik', dur: 33, mode: 'yas', mute: [[0, 3], [21.6, 24.6]], card: ['BAR · KAPANIŞ SAATİ', 'TANIK'], shots: [
+    { id: 'tanik', dur: 33, card: ['BAR · KAPANIŞ SAATİ', 'TANIK'], shots: [
       [0, 'bar', [[0, 104.0, 0.75, 82.6, 8.6, 32, -5], [5.0, 103.8, 0.8, 82.9, 6.0, 29, 0]]],
       [5.0, 'bar', [[0, 103.7, 0.78, 83.2, 4.6, 26, 3], [6.2, 103.7, 0.8, 83.2, 4.0, 25, 1]]],
       [11.2, 'bar', [[0, 104.5, 0.86, 83.3, 3.4, 23, -4], [2.4, 104.5, 0.88, 83.3, 3.1, 22, -3]]],
@@ -802,7 +800,7 @@ const FILM = async () => {
       [15.6, 'bar', [[0, 104.5, 0.86, 83.3, 3.8, 24, 2], [6.0, 104.5, 0.92, 83.3, 3.0, 22, 0]]],
       [21.6, 'bar', [[0, 104.28, 0.66, 83.5, 2.1, 22, 0], [3.4, 104.16, 0.66, 83.5, 1.6, 20, 0]]],
       [25.0, 'bar', [[0, 103.7, 0.78, 83.2, 4.4, 26, 0], [8, 103.7, 0.74, 83.2, 6.4, 30, 0]]],
-    ], sfx: [...steps(1.0, 3.6), [22.0, 'cup', 0.6], [22.4, 'spark', 0.25], [23.0, 'heart', 0.6], [24.2, 'heart', 0.6], [30.0, 'page2', 0.4]],
+    ],
       draw(lt, t, R) {
         R.amb = [0.24, 0.22, 0.31]; R.tint = [0.92, 0.9, 1.02];
         const s = glide(lt, [[0, 101.6, 83.55, 'e'], [1.0, 101.6, 83.55, 'e'], [3.6, 102.9, 83.45, 'e']]), px = 104.5;
@@ -820,7 +818,7 @@ const FILM = async () => {
       } },
 
     // 5 — KAYIT ODASI: aynı yüz, korkusuz
-    { id: 'kayit', dur: 45.6, mode: 'kayit', mute: [[9.8, 17.0], [23.0, 32.8]], card: ['BİRKAÇ GÜN SONRA', 'KAYIT ODASI'], shots: [
+    { id: 'kayit', dur: 45.6, card: ['BİRKAÇ GÜN SONRA', 'KAYIT ODASI'], shots: [
       [0, 'kayit', [[0, 26.4, 0.7, 17.0, 8.6, 31, -5], [4.6, 26.4, 0.75, 17.0, 6.2, 28, -2]]],
       [4.8, 'kayit', [[0, 25.5, 0.86, 17.4, 3.4, 23, 3], [2.2, 25.5, 0.9, 17.4, 2.9, 22, 1]]],
       [7.0, 'kayit', [[0, 26.75, 0.78, 17.4, 5.0, 27, 0], [2.8, 26.75, 0.78, 17.4, 4.7, 26, 0]]],
@@ -830,8 +828,7 @@ const FILM = async () => {
       [32.8, 'kayit', [[0, 26.6, 0.78, 17.4, 5.2, 27, 0], [4.8, 26.6, 0.8, 17.4, 4.7, 26, 0]]],
       [37.6, 'kayit', [[0, 25.5, 0.88, 17.4, 3.4, 23, 2], [4.4, 25.5, 0.9, 17.4, 2.5, 22, 0]]],
       [42.2, 'kayit', [[0, 26.6, 0.78, 17.2, 5.0, 27, 0], [3.4, 26.6, 0.8, 17.0, 6.6, 29, 0]]],
-    ], sfx: [[0.4, 'hiss', 0.3], [1.5, 'doorO', 0.5], ...steps(1.8, 3.6), [3.7, 'doorC', 0.4], [9.7, 'play', 0.7], [10.0, 'hiss', 0.35], [12.1, 'spark', 0.6], [12.3, 'cup', 0.7], [12.0, 'hiss', 0.35], [14.0, 'hiss', 0.35], [13.4, 'heart', 0.6], [14.4, 'heart', 0.7], [15.4, 'heart', 0.8], [17.0, 'stop', 0.7],
-      [22.9, 'play', 0.7], [23.2, 'hiss', 0.35], [25.2, 'hiss', 0.3], [24.0, 'heart', 0.6], [25.2, 'heart', 0.6], [26.4, 'heart', 0.6], [27.5, 'rew', 0.7], [28.6, 'play', 0.7], [28.8, 'hiss', 0.3], [30.8, 'hiss', 0.3], [29.4, 'heart', 0.6], [32.7, 'stop', 0.8], [38.9, 'beep', 0.25], [40.3, 'beep', 0.25], [41.7, 'beep', 0.25]],
+    ],
       draw(lt, t, R) {
         const live = (lt >= 9.8 && lt < 17) ? 1 : (lt >= 23 && lt < 32.8) ? 2 : 0;
         if (live === 1) {                                                       // kayıt 1: muz kabuğu, sonra boyundan düşen çip (Kaptan 21.0 ve 30.4)
@@ -861,14 +858,14 @@ const FILM = async () => {
       }, radio: [[13.2, 15.0, 'DEDEKTİF', 'Neden titriyor?', '#d8cfc0'], [15.2, 16.8, 'SELİM', 'Korkuyor.', '#ffd699']] },
 
     // 6 — İKİ MANŞET
-    { id: 'iki', dur: 29, mode: 'yas', mute: [[21.0, 25.2]], card: ['KÜTÜPHANE · BASKI GECESİ', 'İKİ MANŞET'], shots: [
+    { id: 'iki', dur: 29, card: ['KÜTÜPHANE · BASKI GECESİ', 'İKİ MANŞET'], shots: [
       [0, 'kutuphane', [[0, 53.4, 0.7, 81.9, 7.6, 31, -5], [6.8, 53.2, 0.75, 82.1, 5.6, 28, -1]]],
       [6.8, 'kutuphane', [[0, 53.7, 0.8, 82.2, 4.4, 26, 3], [5.2, 53.7, 0.82, 82.2, 3.9, 25, 1]]],
       [12.0, 'kutuphane', [[0, 52.1, 0.82, 82.3, 4.0, 25, -4], [6.8, 52.1, 0.86, 82.3, 3.3, 23, -1]]],
       [18.8, 'kutuphane', [[0, 53.6, 0.84, 82.3, 3.6, 24, 3], [2.0, 53.6, 0.84, 82.3, 3.4, 24, 2]]],
       [20.8, 'kutuphane', [[0, 52.1, 0.88, 82.3, 3.4, 23, 0], [6, 52.1, 0.9, 82.3, 2.6, 22, 0]]],
       [27.0, 'kutuphane', [[0, 52.9, 0.8, 82.2, 5.0, 27, 0], [2, 52.9, 0.8, 82.2, 5.2, 27, 0]]],
-    ], sfx: [[0.4, 'printer', 0.4], [2.2, 'page1', 0.6], [3.6, 'page2', 0.6], [22.2, 'heart', 0.5], [23.6, 'heart', 0.5]],
+    ],
       draw(lt, t, R) {
         R.amb = [0.3, 0.27, 0.31]; press(t, lt < 1.6);
         selim(53.6, 82.45, lt < 1.8 ? 'e' : lt > 27 ? 's' : 'w', t, { nobook: lt > 1.8 && lt < 12, y: 0 });
@@ -881,7 +878,7 @@ const FILM = async () => {
       } },
 
     // 7 — AÇILIŞ: otuz şapka
-    { id: 'acilis', dur: 44.5, mode: 'toren', mute: [[0, 21.8]], card: ['KÖPRÜ', 'AÇILIŞ TÖRENİ'], shots: [
+    { id: 'acilis', dur: 44.5, card: ['KÖPRÜ', 'AÇILIŞ TÖRENİ'], shots: [
       [0, 'kopru', [[0, 79.6, 0.8, 72.2, 13.6, 34, -5], [5.0, 79.8, 0.8, 72.2, 9.6, 31, -1]]],
       [5.2, 'kopru', [[0, 81.0, 0.9, 71.9, 4.4, 25, -3], [6.6, 81.0, 0.92, 71.9, 3.4, 23, -1]]],
       [11.8, 'kopru', [[0, 76.2, 0.85, 73.4, 5.4, 27, 6], [2.0, 76.2, 0.85, 73.4, 5.0, 27, 4]]],
@@ -891,7 +888,7 @@ const FILM = async () => {
       [28.4, 'kopru', [[0, 79.5, 0.75, 72.6, 9.6, 32, 0], [5.0, 79.5, 0.75, 72.6, 12.4, 34, 0]]],
       [33.4, 'kopru', [[0, 72.8, 0.86, 74.4, 4.2, 25, 5], [7.0, 72.8, 0.9, 74.4, 2.9, 23, 2]]],
       [40.4, 'kopru', [[0, 74.4, 0.8, 74.2, 9.4, 32, 0], [4.1, 74.8, 0.8, 74.4, 10.4, 32, 0]]],
-    ], sfx: [...claps(0.2, 3.8, 26, 0.55), ...steps(1.0, 3.4), [6.6, 'heart', 0.5], [8.0, 'heart', 0.5], [15.0, 'heart', 0.45], [17.6, 'heart', 0.5], [20.6, 'cloth', 0.35], [21.0, 'page2', 0.6], [21.4, 'cup', 0.4], [37.2, 'heart', 0.4], ...steps(40.6, 43.6)],
+    ],
       draw(lt, t, R) {
         R.amb = [0.4, 0.42, 0.52]; const cl = ss(20.8, 21.9, lt);
         throne(t, { cloth: cl, bare: lt > 20.7 });
@@ -912,12 +909,12 @@ const FILM = async () => {
       } },
 
     // 8 — SON BASKI
-    { id: 'son', dur: 38, mode: 'son', mute: [[0, 1]], card: ['KÜTÜPHANE', 'SON BASKI'], shots: [
+    { id: 'son', dur: 38, card: ['KÜTÜPHANE', 'SON BASKI'], shots: [
       [0, 'kutuphane', [[0, 54.2, 0.75, 81.9, 6.4, 29, 4], [5.0, 53.6, 0.78, 82.0, 5.6, 27, 1]]],
       [7.6, 'kutuphane', [[0, 53.7, 0.86, 82.2, 3.6, 24, 0], [4, 53.7, 0.88, 82.2, 3.2, 23, 0]]],
       [11.4, 'kopru', [[0, 78.6, 0.75, 71.8, 8.4, 30, -4], [6.0, 79.2, 0.78, 71.9, 5.0, 27, 0], [12.6, 79.1, 0.8, 71.9, 4.0, 25, 0]]],
       [24.2, 'kopru', [[0, 79.1, 0.8, 71.9, 4.0, 25, 0], [3.0, 79.3, 0.9, 71.2, 5.4, 22, 0], [10, 79.5, 5.2, 66.0, 9.0, 6, 0]]],
-    ], sfx: [[0.2, 'printer', 0.6], [2.4, 'printer', 0.5], [2.2, 'page1', 0.4], [3.4, 'page2', 0.5], ...steps(12.4, 16.4), [18.4, 'cup', 0.6]],
+    ],
       draw(lt, t, R) {
         if (lt < 11.4) {
           R.amb = [0.42, 0.38, 0.38]; press(t, true);
@@ -964,135 +961,6 @@ const FILM = async () => {
     const ct = Math.cos(cam.tilt) * cam.dist;
     cam.x = cam.tx + Math.sin(cam.yaw) * ct; cam.y = cam.ty + Math.sin(cam.tilt) * cam.dist; cam.z = cam.tz + Math.cos(cam.yaw) * ct;
     return { cam, stage: STAGES[sh[1]], amb: R.amb, tint: R.tint, flash: R.flash, fade, redAlarm: R.red, lavaBg: R.lava, vOpCount: vOp.length / F, vBkCount: vBk.length / F, vAlCount: vAl.length / F };
-  }
-
-  // --- Ses Motoru (DynamicsCompressor + per-SFX tepe normalizasyonu) ---
-  // Sahne sesleri + dövüş hamlelerinden otomatik türeyen vuruş sesleri
-  const FX = SCENES.flatMap((s) => s.sfx.map(([a, ...q]) => [s.t0 + a, ...q]));
-
-  // Müzik + efektler sahne sahne ayrı bağlamlarda paralel işlenir (tek parça 204 sn çok bekletiyor), sonra birleştirilir
-  const SR = 44100, TAIL = 2.2;
-  // Alkış: oyunun clap1..4 kayıtlarında art arda 6-8 vuruş var; bütün kayıtlar üst üste bindirilince patlama gibi duyuluyor.
-  // Burada kayıtlardan tek tek vuruşlar kesilir; her kişi kendi temposu, uzaklığı ve yönüyle çırpar, sonuç dolu ve yumuşak bir uğultudur.
-  const VURUS = [['clap1', 0.4], ['clap1', 0.82], ['clap1', 1.28], ['clap2', 0.33], ['clap2', 0.57], ['clap2', 0.84], ['clap3', 0.31], ['clap3', 0.81], ['clap3', 1.32], ['clap4', 0.55], ['clap4', 1.19], ['clap4', 1.76]];
-  function alkisla(dec, dur, kisi, seed) {
-    const n = Math.ceil((dur + 1.5) * SR), out = new AudioBuffer({ numberOfChannels: 2, length: n, sampleRate: SR }), L = out.getChannelData(0), Rr = out.getChannelData(1), len = Math.round(0.1 * SR);
-    for (let p = 0; p < kisi; p++) {
-      const h = (k) => hash(p + seed * 53, k), [key, at] = VURUS[Math.floor(h(1) * VURUS.length)], src = dec[key]; if (!src) continue;
-      const S = src.getChannelData(0), speed = 0.86 + h(2) * 0.3, far = h(3), lp = 0.62 - far * 0.32, pan = 0.2 + h(4) * 0.6, hizi = 1 / (2.8 + h(5) * 1.6);
-      const w = new Float32Array(len), o0 = Math.round((at - 0.015) * SR); let a = 0, b = 0, c = 0, pk = 0;
-      for (let i = 0; i < len; i++) {                                            // uzaktakiler daha boğuk; en alttaki gümbürtü süzülür
-        const q = o0 + i * speed, j = Math.floor(q), x = lerp(S[j] || 0, S[j + 1] || 0, q - j); a += lp * (x - a); b += lp * (a - b); c += 0.08 * (b - c);
-        w[i] = (b - c) * Math.min(1, i / 60) * (1 - i / len); pk = Math.max(pk, Math.abs(w[i]));
-      }
-      const g = (0.5 + 0.5 * (1 - far)) / (pk || 1), gl_ = Math.cos(pan * 1.57) * g, gr = Math.sin(pan * 1.57) * g, son = dur + h(6) * 1.2;
-      for (let t = h(7) * 0.9, i = 0; t < son; i++, t += hizi * (0.86 + hash(i, p + seed) * 0.28)) {
-        const s0 = Math.round(t * SR), v = (0.6 + hash(i, p + 90) * 0.4) * (t > dur ? 1 - (t - dur) / 1.3 : 1);
-        for (let k = 0; k < len && s0 + k < n; k++) { L[s0 + k] += w[k] * gl_ * v; Rr[s0 + k] += w[k] * gr * v; }
-      }
-    }
-    let e = 0; for (let i = 0; i < n; i++) e += L[i] * L[i] + Rr[i] * Rr[i]; e = Math.sqrt(e / n / 2) || 1;   // sesi tepeye göre değil, ortalamaya göre ayarla
-    for (let i = 0; i < n; i++) { L[i] = Math.tanh(L[i] / e / 3) * 0.33; Rr[i] = Math.tanh(Rr[i] / e / 3) * 0.33; }   // tek başına sivrilen vuruşlar yumuşatılır
-    return out;
-  }
-  const salon = (ac) => {                                                        // kısa oda yankısı: tek tek vuruşları birbirine bağlar
-    const n = Math.round(0.7 * SR), b = ac.createBuffer(2, n, SR);
-    for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); let y = 0; for (let i = 0; i < n; i++) { y += 0.4 * ((hash(i, ch + 3) * 2 - 1) - y); d[i] = y * Math.exp(-i / SR * 7); } }
-    const c = ac.createConvolver(); c.buffer = b; return c;
-  };
-  async function buildAudio() {
-    const dc = new OfflineAudioContext(2, 1, SR);
-    const dec = {}, norm = {};
-    await Promise.all(Object.entries(KAH_ASSETS.snd || {}).map(async ([k, b64]) => {
-      try {
-        const bin = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)).buffer;
-        const buf = await dc.decodeAudioData(bin);
-        let pk = 0.001;
-        for (let ch = 0; ch < buf.numberOfChannels; ch++) {
-          const d = buf.getChannelData(ch);
-          for (let i = 0; i < d.length; i++) { const av = Math.abs(d[i]); if (Number.isFinite(av) && av > pk) pk = av; }
-        }
-        dec[k] = buf;
-        norm[k] = clamp(0.78 / pk, 0.35, 3.8);
-      } catch (e) { console.warn('Ses çözülemedi:', k, e); }
-    }));
-    const parts = await Promise.all(SCENES.map((sc) => renderPart(sc, dec, norm)));
-    const out = new AudioBuffer({ numberOfChannels: 2, length: Math.ceil(DUR * SR), sampleRate: SR });
-    parts.forEach((b, i) => {
-      const at = Math.round(SCENES[i].t0 * SR);
-      for (let ch = 0; ch < 2; ch++) { const o = out.getChannelData(ch), d = b.getChannelData(ch), n = Math.min(d.length, o.length - at); for (let k = 0; k < n; k++) o[at + k] += d[k]; }
-    });
-    return out;
-  }
-  function renderPart(sc, dec, norm) {
-    const T0 = sc.t0, ac = new OfflineAudioContext(2, Math.ceil((sc.dur + TAIL) * SR), SR);
-    const comp = ac.createDynamicsCompressor();
-    comp.threshold.value = -10; comp.knee.value = 12; comp.ratio.value = 8;
-    comp.attack.value = 0.003; comp.release.value = 0.14;
-    const master = ac.createGain(); master.gain.value = 0.72;
-    master.connect(comp); comp.connect(ac.destination);
-    const hz = (m) => 440 * 2 ** ((m - 69) / 12);
-    const pluck = (t, m, v, len = 0.2) => {
-      const o = ac.createOscillator(), f = ac.createBiquadFilter(), g_ = ac.createGain();
-      o.type = 'triangle'; o.frequency.value = hz(m);
-      f.type = 'lowpass'; f.frequency.setValueAtTime(1900, t); f.frequency.exponentialRampToValueAtTime(380, t + len);
-      g_.gain.setValueAtTime(0.0001, t); g_.gain.exponentialRampToValueAtTime(v, t + 0.01); g_.gain.exponentialRampToValueAtTime(0.0001, t + len);
-      o.connect(f); f.connect(g_); g_.connect(master); o.start(t); o.stop(t + len + 0.02);
-    };
-    const bass = (t, m, v, len = 0.34) => {
-      const o = ac.createOscillator(), g_ = ac.createGain();
-      o.type = 'sine'; o.frequency.setValueAtTime(hz(m), t);
-      g_.gain.setValueAtTime(0.0001, t); g_.gain.exponentialRampToValueAtTime(v, t + 0.01); g_.gain.exponentialRampToValueAtTime(0.0001, t + len);
-      o.connect(g_); g_.connect(master); o.start(t); o.stop(t + len + 0.02);
-    };
-    const kick = (t, v) => {
-      const o = ac.createOscillator(), g_ = ac.createGain();
-      o.type = 'sine'; o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.11);
-      g_.gain.setValueAtTime(0.0001, t); g_.gain.exponentialRampToValueAtTime(v, t + 0.005); g_.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
-      o.connect(g_); g_.connect(master); o.start(t); o.stop(t + 0.2);
-    };
-    // pad: yavaş açılan yumuşak akor sesi
-    const pad = (t, m, v, len) => {
-      const o = ac.createOscillator(), o2 = ac.createOscillator(), f = ac.createBiquadFilter(), g_ = ac.createGain();
-      o.type = 'triangle'; o2.type = 'sawtooth'; o.frequency.value = hz(m); o2.frequency.value = hz(m) * 1.004; f.type = 'lowpass'; f.frequency.value = 620;
-      g_.gain.setValueAtTime(0.0001, t); g_.gain.linearRampToValueAtTime(v, t + len * 0.35); g_.gain.linearRampToValueAtTime(0.0001, t + len);
-      const q = ac.createGain(); q.gain.value = 0.3; o.connect(f); o2.connect(q); q.connect(f); f.connect(g_); g_.connect(master); o.start(t); o2.start(t); o.stop(t + len + 0.02); o2.stop(t + len + 0.02);
-    };
-    // İki yarı, iki dil: komedi (nese, merak) ve saygı (yas, kayit, toren, son). Son sahnedeki ezgi, yas ezgisinin majör hâli
-    const HYMN = [[60, 0], [63, 2], [67, 3], [65, 5], [63, 6], [62, 8], [58, 10], [60, 12]], HOME = [[60, 0], [64, 2], [67, 3], [69, 5], [67, 6], [64, 8], [62, 10], [60, 12], [67, 16], [72, 18], [71, 20], [67, 21], [69, 24], [67, 26], [64, 27], [60, 28]];
-    const N = Math.ceil(sc.dur / BEAT), quiet = (lt) => (sc.mute || []).some(([a, b]) => lt >= a && lt < b);
-    for (let i = 0; i < N; i++) {
-      const t = i * BEAT; if (quiet(t)) continue;
-      if (sc.mode === 'nese') {
-        if (i % 2 === 0) { kick(t, 0.15); bass(t, [36, 43, 41, 43][(i >> 1) % 4], 0.18, 0.3); } else pluck(t, 72, 0.03, 0.06);
-        pluck(t, [72, 76, 79, 76, 77, 74, 71, 74][i % 8], 0.1, 0.16); if (i % 4 === 3) pluck(t + BEAT / 2, 79, 0.07, 0.12);
-      } else if (sc.mode === 'merak') { if (i % 4 === 0) bass(t, [36, 34][(i >> 2) % 2], 0.2, 0.4); if (i % 2 === 1) pluck(t, [60, 63, 66, 63][(i >> 1) % 4], 0.08, 0.12); if (i % 8 === 6) pluck(t + 0.25, 71, 0.05, 0.1); }
-      else {
-        const maj = sc.mode === 'son', M_ = maj ? HOME : HYMN, L = maj ? 32 : 16, soft = sc.mode === 'kayit' ? 0.5 : 1;
-        if (i % 4 === 0) { const ch = (maj ? [[48, 55, 64], [45, 52, 60], [41, 53, 57], [43, 55, 59]] : [[48, 55, 63], [44, 51, 60], [41, 53, 56], [43, 50, 58]])[(i >> 2) % 4]; ch.forEach((m) => pad(t, m, 0.055, 4 * BEAT * 1.25)); if (sc.mode !== 'kayit') bass(t, ch[0] - 12, 0.12, 1.2); }
-        if (sc.mode !== 'kayit') for (const [m, at] of M_) if (i % L === at) pluck(t, m + (maj ? 0 : 0), 0.13 * soft, 0.9);
-      }
-    }
-    for (const [at, k, v, sure, kisi] of FX) {
-      const t = at - T0;
-      if (k === 'alkis') {
-        if (t < 0 || t >= sc.dur) continue;
-        const s = ac.createBufferSource(), kuru = ac.createGain(), yas = ac.createGain(), c = salon(ac); s.buffer = alkisla(dec, sure, kisi, Math.round(at));
-        kuru.gain.value = v * 0.75; yas.gain.value = v * 0.9; s.connect(kuru); kuru.connect(master); s.connect(yas); yas.connect(c); c.connect(master); s.start(t); continue;
-      }
-      if (!dec[k] || t < 0 || t >= sc.dur) continue;
-      const s = ac.createBufferSource(), g_ = ac.createGain();
-      s.buffer = dec[k];
-      g_.gain.value = v * (norm[k] || 1);
-      const maxDur = Math.min(dec[k].duration, k === 'printer' ? 3.2 : 2.0);
-      if (maxDur < dec[k].duration) {
-        g_.gain.setValueAtTime(g_.gain.value, t);
-        g_.gain.setValueAtTime(g_.gain.value, t + maxDur - 0.18);
-        g_.gain.exponentialRampToValueAtTime(0.0001, t + maxDur);
-      }
-      s.connect(g_); g_.connect(master); s.start(t); s.stop(t + maxDur + 0.02);
-    }
-    return ac.startRendering();
   }
 
   // Gazete sayfası: ekrana doğru dönerek gelir
@@ -1278,5 +1146,5 @@ const FILM = async () => {
   }
 
   // Oynatıcı: src/joseph/player.js (köprü: src/film25/kopru.js)
-  return { dur: DUR, kapak: SCENES[2].t0 + 1.6, resize, render: renderAt, overlay: (t) => drawOverlay(t, VP), ses: buildAudio };
+  return { dur: DUR, kapak: SCENES[2].t0 + 1.6, resize, render: renderAt, overlay: (t) => drawOverlay(t, VP), nota: KAHRAMAN_SES };
 };

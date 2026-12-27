@@ -124,11 +124,14 @@ for y in range(32):
         if r2 < 1: h[x, y] = (255, 255, 255, int((1 - r2) ** 2 * 255))
 put('blob', blob); put('halo', halo, halo.getchannel('A'))
 
-SND = {**{f'clap{i}': f'mobs/humanoids/human/clap/clap{i}.ogg' for i in range(1, 5)}, **{f'step{i}': f'effects/footstep/floor{i}.ogg' for i in range(1, 6)},
-    'printer': 'machines/printer.ogg', 'flush': 'machines/disposalflush.ogg', 'slow': 'machines/slowclap.ogg', 'vend': 'machines/machine_vend.ogg', 'hiss': 'items/taperecorder/taperecorder_hiss_mid.ogg', 'play': 'items/taperecorder/taperecorder_play.ogg', 'stop': 'items/taperecorder/taperecorder_stop.ogg',
-    'rew': 'items/modsuit/rewinder.ogg', 'page1': 'effects/page_turn/pageturn1.ogg', 'page2': 'effects/page_turn/pageturn2.ogg', 'pop': 'effects/pop.ogg', 'beep': 'machines/terminal/terminal_prompt_confirm.ogg', 'doorO': 'machines/airlock/airlock.ogg', 'doorC': 'machines/airlock/airlockclose.ogg',
-    'knock': 'effects/glass/glassknock.ogg', 'heart': 'effects/heart_beat.ogg', 'far': 'effects/explosion/explosionfar.ogg', 'pod': 'effects/podwoosh.ogg', 'spark': 'effects/sparks/sparks2.ogg', 'radio': 'items/radiostatic.ogg', 'laugh': 'mobs/humanoids/human/laugh/manlaugh1.ogg', 'cloth': 'items/duct_tape/duct_tape_rip.ogg', 'honk': 'items/bikehorn.ogg',
-    'bonk': 'effects/bonk.ogg', 'amb': 'ambience/general/shipambience.ogg', 'cup': 'items/handling/tape_drop.ogg', 'flicker': 'effects/light_flicker.ogg', 'ding': 'machines/ding.ogg', 'boing': 'effects/boing.ogg'}
+SND = {**{f'step{i}': f'effects/footstep/floor{i}.ogg' for i in range(1, 6)},
+    'laugh': 'mobs/humanoids/human/laugh/manlaugh1.ogg', 'laugh2': 'mobs/humanoids/human/laugh/manlaugh2.ogg', 'islik': 'mobs/humanoids/human/whistle/whistle1.ogg', 'parti': 'items/party_horn.ogg', 'gasp': 'mobs/humanoids/human/gasp/gasp_male1.ogg', 'gasp2': 'mobs/humanoids/human/gasp/gasp_male2.ogg', 'ohh': 'mobs/humanoids/human/sigh/male_sigh2.ogg',
+    'honk': 'items/bikehorn.ogg', 'pop': 'effects/pop.ogg', 'kalem': 'effects/writing_pen/writing_pen1.ogg', 'isir': 'items/weapons/bite.ogg', 'bonk': 'effects/bonk.ogg', 'clang': 'effects/clang.ogg', 'hisirti': 'effects/rustle/rustle1.ogg',
+    'page1': 'effects/page_turn/pageturn1.ogg', 'page2': 'effects/page_turn/pageturn2.ogg', 'duvar': 'effects/stonedoor_openclose.ogg', 'dokS': 'effects/liquid_pour/liquid_pour1.ogg', 'cam': 'items/handling/materials/glass_drop.ogg', 'ic': 'items/drink.ogg', 'insert': 'machines/terminal/terminal_insert_disc.ogg',
+    'vend': 'machines/machine_vend.ogg', 'ding': 'machines/ding.ogg', 'slip': 'misc/slip.ogg', 'fall': 'effects/bodyfall/bodyfall2.ogg', 'slosh': 'effects/slosh.ogg', 'sparks': 'effects/sparks/sparks2.ogg', 'defterK': 'items/handling/book_drop.ogg',
+    'flicker': 'effects/light_flicker.ogg', 'doorO': 'machines/airlock/airlock.ogg', 'doorC': 'machines/airlock/airlockclose.ogg', 'play': 'items/taperecorder/taperecorder_play.ogg', 'stop': 'items/taperecorder/taperecorder_stop.ogg', 'rew': 'items/modsuit/rewinder.ogg', 'hiss': 'items/taperecorder/taperecorder_hiss_mid.ogg',
+    'blood': 'effects/wounds/blood2.ogg', 'pod': 'effects/podwoosh.ogg', 'zippo': 'items/lighter/zippo_on.ogg', 'mik': 'machines/terminal/terminal_alert.ogg', 'kumas': 'effects/cloth_rip.ogg', 'perde': 'effects/curtain.ogg', 'sapka1': 'items/handling/cloth/cloth_drop1.ogg',
+    'sapka2': 'items/handling/cloth/cloth_drop2.ogg', 'sapka3': 'items/handling/cloth/cloth_drop3.ogg', 'copier': 'machines/copier.ogg', 'amb': 'ambience/general/shipambience.ogg', 'cup': 'items/handling/tape_drop.ogg'}
 
 PAD, AWID = 2, 1024; x = y = rh = 0; pos = {}
 for k, (im, _) in sorted(OUT.items(), key=lambda t: (-t[1][0].height, t[0])):
@@ -142,6 +145,7 @@ for k, f in SND.items():
     p = os.path.join(R, 'sound', f)
     if os.path.exists(p): snd[k] = base64.b64encode(open(p, 'rb').read()).decode()
     else: print('SES YOK', k, f)
+sys.path.insert(0, os.path.join(HERE, 'tools')); from alkis import alkis; snd['alkis'] = base64.b64encode(alkis(os.path.join(R, 'sound'))).decode()   # kalabalık alkışı
 os.makedirs(os.path.join(HERE, 'src', 'kahraman'), exist_ok=True); f = os.path.join(HERE, 'src', 'kahraman', 'assets.js')
 open(f, 'w').write('const KAH_ASSETS = ' + json.dumps(dict(sheet=url(sh), glow=url(gs), pos=pos, w=sh.width, h=sh.height, snd=snd), separators=(',', ':')) + ';\n')
 print(len(pos), 'sprite', sh.size, len(snd), 'ses', os.path.getsize(f) // 1024, 'KB')

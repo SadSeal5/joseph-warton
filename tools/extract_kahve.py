@@ -115,11 +115,16 @@ for y in range(32):
         if r2 < 1: h[x, y] = (255, 255, 255, int((1 - r2) ** 2 * 255))
 put('blob', blob); put('halo', halo, halo.getchannel('A'))
 
-SND = {**{f'step{i}': f'effects/footstep/floor{i}.ogg' for i in range(1, 6)}, **{f'may{i}': f'mobs/non-humanoids/monkey/monkey_screech_{i}.ogg' for i in range(1, 4)}, **{f'horul{i}': f'mobs/humanoids/human/snore/snore_male{i}.ogg' for i in (1, 3)},
-    'mimi': 'mobs/humanoids/human/snore/snore_mimimi1.ogg', 'vend': 'machines/machine_vend.ogg', 'doorO': 'machines/airlock/airlock.ogg', 'doorC': 'machines/airlock/airlockclose.ogg', 'knock': 'effects/glass/glassknock.ogg', 'heart': 'effects/heart_beat.ogg',
-    'spark': 'effects/sparks/sparks2.ogg', 'radio': 'items/radiostatic.ogg', 'cup': 'items/handling/tape_drop.ogg', 'ding': 'machines/ding.ogg', 'boing': 'effects/boing.ogg', 'pop': 'effects/pop.ogg', 'laugh': 'mobs/humanoids/human/laugh/manlaugh1.ogg',
-    'ratchet': 'items/tools/ratchet.ogg', 'ratchetF': 'items/tools/ratchet_fast.ogg', 'suru': 'effects/roll.ogg', 'sok': 'items/tools/crowbar_prying.ogg', 'ic': 'items/drink.ogg', 'tokmak': 'items/gavel.ogg', 'cam1': 'effects/glass/glassbr1.ogg',
-    'yumruk': 'items/weapons/punch1.ogg', 'metal': 'items/weapons/smash.ogg', 'splash': 'effects/splash.ogg', 'buhar': 'effects/spray.ogg', 'slow': 'machines/slowclap.ogg', 'page1': 'effects/page_turn/pageturn1.ogg', 'far': 'effects/explosion/explosionfar.ogg'}
+SND = {**{f'step{i}': f'effects/footstep/floor{i}.ogg' for i in range(1, 6)},
+    'laugh': 'mobs/humanoids/human/laugh/manlaugh1.ogg', 'laugh2': 'mobs/humanoids/human/laugh/manlaugh2.ogg', 'islik': 'mobs/humanoids/human/whistle/whistle1.ogg', 'gasp': 'mobs/humanoids/human/gasp/gasp_male1.ogg', 'gasp2': 'mobs/humanoids/human/gasp/gasp_male2.ogg', 'sig': 'mobs/humanoids/human/sigh/male_sigh1.ogg', 'ohh': 'mobs/humanoids/human/sigh/male_sigh2.ogg',
+    'honk': 'items/bikehorn.ogg', 'pop': 'effects/pop.ogg', 'bonk': 'effects/bonk.ogg', 'clang': 'effects/clang.ogg', 'hisirti': 'effects/rustle/rustle1.ogg', 'duvar': 'effects/stonedoor_openclose.ogg', 'cam': 'items/handling/materials/glass_drop.ogg',
+    'ic': 'items/drink.ogg', 'ding': 'machines/ding.ogg', 'slip': 'misc/slip.ogg', 'fall': 'effects/bodyfall/bodyfall2.ogg', 'slosh': 'effects/slosh.ogg', 'sparks': 'effects/sparks/sparks2.ogg', 'defterK': 'items/handling/book_drop.ogg',
+    'flicker': 'effects/light_flicker.ogg', 'doorO': 'machines/airlock/airlock.ogg', 'doorC': 'machines/airlock/airlockclose.ogg', 'amb': 'ambience/general/shipambience.ogg', 'cup': 'items/handling/tape_drop.ogg', 'suru': 'effects/roll.ogg', 'creak': 'effects/creak/creak3.ogg',
+    'baloncuk': 'effects/bubbles/bubbles.ogg', 'beep': 'machines/terminal/terminal_prompt_confirm.ogg', 'bip': 'machines/beep/twobeep_high.ogg', 'tslam': 'effects/tableslam.ogg', 'ratchet': 'items/tools/ratchet.ogg', 'ratchetF': 'items/tools/ratchet_fast.ogg', 'sok': 'items/tools/crowbar_prying.ogg',
+    'steam': 'machines/steam_hiss.ogg', 'horul1': 'mobs/humanoids/human/snore/snore_male1.ogg', 'horul3': 'mobs/humanoids/human/snore/snore_male3.ogg', 'mimi': 'mobs/humanoids/human/snore/snore_mimimi1.ogg', 'radio': 'items/radiostatic.ogg', 'far': 'effects/explosion/explosionfar.ogg', 'tokmak': 'items/gavel.ogg',
+    'cam1': 'effects/glass/glassbr1.ogg', 'splash': 'effects/splash.ogg', 'woodhit': 'effects/woodhit.ogg', 'scream1': 'mobs/humanoids/human/scream/malescream_1.ogg', 'scream5': 'mobs/humanoids/human/scream/malescream_5.ogg', 'urk': 'mobs/humanoids/human/scream/malescream_3.ogg', 'yumruk': 'items/weapons/punch1.ogg',
+    'tekme': 'effects/hit_kick.ogg', 'gazS': 'effects/gas_hissing.ogg', 'bigs': 'effects/bigsplash.ogg', 'damla': 'effects/droplet.ogg', 'pat': 'mobs/humanoids/human/clap/clap1.ogg', 'brew': 'machines/coffeemaker_brew.ogg', 'kapsul': 'machines/generator/generator_mid1.ogg',
+    'nalarm': 'announcer/alarm/nuke_alarm.ogg', 'may1': 'mobs/non-humanoids/monkey/monkey_screech_1.ogg', 'may2': 'mobs/non-humanoids/monkey/monkey_screech_2.ogg', 'may3': 'mobs/non-humanoids/monkey/monkey_screech_3.ogg'}
 
 PAD, AWID = 2, 1024; x = y = rh = 0; pos = {}
 for k, (im, _) in sorted(OUT.items(), key=lambda t: (-t[1][0].height, t[0])):

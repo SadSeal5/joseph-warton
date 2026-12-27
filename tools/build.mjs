@@ -4,6 +4,7 @@ const src = new URL('../src/', import.meta.url), KIT = ['sprites', 'engine', 'jo
 const LANG_ORDER = ['tr', 'en', 'es', 'fr', 'de', 'pt', 'it', 'ru', 'ja', 'zh', 'ko', 'ar'];
 
 const HARITA = ['metastation/assets', 'metastation/mapdata'], OYNAT25 = ['film25/kopru', 'joseph/player'];
+const SES25 = { ic: 'SES25', js: ['film25/ses', 'joseph/synth'], ver: 'bagla, yapimci, cues, calgi, kayFx, kayNota' };   // serinin ses motoru, kendi kapsamında
 const FOOT25 = 'Harita ve sprite\'lar: <a href="https://github.com/SadSeal5/PsychonautStationMy">PsychonautStationMy</a> (CC BY-SA 3.0). MetaStation 2.5D motoru üzerinde koşar. Müzik bu hikâye için kodla üretildi.';
 const KAPTAN = { ic: 'KAPTAN', js: ['kaptan/assets', ...KIT, 'kaptan/film'], ver: 'Engine, loadAssets, buildScene' };   // Kaptan bölümü, kendi kapsamında ve sessiz: Kahraman'daki güvenlik kayıtları
 
@@ -38,9 +39,9 @@ const FILMS = {
   'final.html': { page: 'joseph/page.html', ep: 'final', path: 'final.html', image: 'onizleme-final.png', js: ['final/assets', ...KIT, 'final/ortak', 'final/perde1', 'final/perde2', 'final/perde3', 'final/perde4', 'final/perde5', 'joseph/synth', 'final/birlestir', 'joseph/player'],
     search: "Space Station 13 sprite'larıyla yapılmış 2.5D film, beş perde, 21 dakika. Joseph Warton serisinin finali: gerçek Joseph bunca zaman duvarın arkasındaymış. Tarayıcıda oynar." },
   // 2.5D harita filmleri: aynı sayfa ve oynatıcı. Yazıları yalnız Türkçe
-  'kahraman.html': { page: 'joseph/page.html', ep: 'kahraman', path: 'kahraman.html', image: 'onizleme-kahraman.png', diller: ['tr'], foot: FOOT25, js: [...HARITA, 'kahraman/assets', KAPTAN, 'kahraman/film', ...OYNAT25],
+  'kahraman.html': { page: 'joseph/page.html', ep: 'kahraman', path: 'kahraman.html', image: 'onizleme-kahraman.png', diller: ['tr'], foot: FOOT25, js: [...HARITA, 'kahraman/assets', KAPTAN, SES25, 'kahraman/sound', 'kahraman/film', ...OYNAT25],
     search: "Space Station 13 sprite'larıyla yapılmış 273 saniyelik 2.5D kısa film. Kaptan'ın bombasından sonra küratör Selim gerçek kahramanı arar. Tarayıcıda oynar." },
-  'kahve.html': { page: 'joseph/page.html', ep: 'kahve', path: 'kahve.html', image: 'onizleme-kahve.png', diller: ['tr'], foot: FOOT25, js: [...HARITA, 'kahve/assets', 'kahve/film', ...OYNAT25],
+  'kahve.html': { page: 'joseph/page.html', ep: 'kahve', path: 'kahve.html', image: 'onizleme-kahve.png', diller: ['tr'], foot: FOOT25, js: [...HARITA, 'kahve/assets', SES25, 'kahve/sound', 'kahve/film', ...OYNAT25],
     search: "Space Station 13 sprite'larıyla yapılmış 2.5D komedi. Klonlama makinesi çalınan genetikçi, istasyondaki bütün kahve makinelerini söker. Tarayıcıda oynar." },
   'vardiya.html': { page: 'joseph/page.html', path: 'vardiya.html', image: 'onizleme-vardiya.png', diller: ['tr'], foot: FOOT25, js: [...HARITA, 'vardiya/assets', 'vardiya/film', ...OYNAT25],
     meta: { title: '11454. Vardiya Raporu', role: '11454. Vardiya', desc: '2556, 13 Aralık. Kavgalar, kitap çılgınlığı, Supermadde faciası, uzaylılarla Irish beer, Lavaland palyaçosu ve Malf AI.', intro: 'Kaptan Therius deftere "sakin bir vardiya" yazdı. Sonra biri mutfaktan bir domates aldı.' },
