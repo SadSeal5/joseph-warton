@@ -43,10 +43,10 @@ const FILMS = {
     search: "Space Station 13 sprite'larıyla yapılmış 273 saniyelik 2.5D kısa film. Kaptan'ın bombasından sonra küratör Selim gerçek kahramanı arar. Tarayıcıda oynar." },
   'kahve.html': { page: 'joseph/page.html', ep: 'kahve', path: 'kahve.html', image: 'onizleme-kahve.png', diller: ['tr'], foot: FOOT25, js: [...HARITA, 'kahve/assets', SES25, 'kahve/sound', 'kahve/film', ...OYNAT25],
     search: "Space Station 13 sprite'larıyla yapılmış 2.5D komedi. Klonlama makinesi çalınan genetikçi, istasyondaki bütün kahve makinelerini söker. Tarayıcıda oynar." },
-  'vardiya.html': { page: 'joseph/page.html', path: 'vardiya.html', image: 'onizleme-vardiya.png', diller: ['tr'], foot: FOOT25, js: [...HARITA, 'vardiya/assets', 'vardiya/film', ...OYNAT25],
+  'vardiya.html': { page: 'joseph/page.html', path: 'vardiya.html', image: 'onizleme-vardiya.png', diller: ['tr'], foot: FOOT25, js: [...HARITA, 'vardiya/assets', SES25, 'vardiya/sound', 'vardiya/film', ...OYNAT25],
     meta: { title: '11454. Vardiya Raporu', role: '11454. Vardiya', desc: '2556, 13 Aralık. Kavgalar, kitap çılgınlığı, Supermadde faciası, uzaylılarla Irish beer, Lavaland palyaçosu ve Malf AI.', intro: 'Kaptan Therius deftere "sakin bir vardiya" yazdı. Sonra biri mutfaktan bir domates aldı.' },
     search: "Space Station 13 sprite'larıyla yapılmış 204 saniyelik 2.5D film: 11454. vardiyanın günlük raporu. Tarayıcıda oynar." },
-  'kurator.html': { page: 'joseph/page.html', path: 'kurator.html', image: 'onizleme-kurator.png', diller: ['tr'], foot: FOOT25, js: [...HARITA, 'kurator/assets', 'kurator/fizik', 'kurator/film', ...OYNAT25],
+  'kurator.html': { page: 'joseph/page.html', path: 'kurator.html', image: 'onizleme-kurator.png', diller: ['tr'], foot: FOOT25, js: [...HARITA, 'kurator/assets', 'kurator/fizik', SES25, 'kurator/sound', 'kurator/film', ...OYNAT25],
     meta: { title: 'Cuckold Hikayesi', role: 'Küratör ve Medbay', desc: "Gece vardiyasında sıkılan dört doktor, küratöre beş yüz ciltlik bir kitap bastırıp Medbay'in ortasına yığar.", intro: "Gece vardiyasında sıkılan dört doktor, küratöre beş yüz ciltlik bir kitap bastırıp Medbay'in ortasına yığar." },
     search: "Space Station 13 sprite'larıyla yapılmış 213 saniyelik 2.5D film. Dört doktor Medbay'i beş yüz kitapla doldurur. Tarayıcıda oynar." }
 };

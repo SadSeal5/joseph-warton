@@ -1,6 +1,6 @@
 'use strict';
 /* 2.5D harita filmlerini (Vardiya, Küratör, Kahraman) Joseph Warton oynatıcısına bağlar.
-   Film dosyası FILM() ile { dur, kapak, resize, render, overlay, ses | nota } verir; src/joseph/player.js bölümlerdeki gibi bunları kullanır. */
+   Film dosyası FILM() ile { dur, kapak, resize, render, overlay, nota (ya da ses) } verir; src/joseph/player.js bölümlerdeki gibi bunları kullanır. */
 const LANG_CODES = LANG_LIST.map(([c]) => c), LANG_EXPLICIT = false, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const SES_ = typeof SES25 === 'function' ? SES25() : null, yapimci = SES_?.yapimci;   // nota (sound.js) veren filmlerin sesini serinin motoru lokma lokma işler
 let LANG = 'tr', DUR = 0, KAPAK = 0, film25 = null, PARTS;                             // bu filmlerin yazıları yalnız Türkçe

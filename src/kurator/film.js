@@ -9,7 +9,7 @@ const FILM = async () => {
   const gl = cv.getContext('webgl2', { antialias: false, alpha: false, preserveDrawingBuffer: true });
   if (!gl) return null;
 
-  const DUR = 213, BEAT = 0.5, WH = 1.4, YS = 1.2, MW = META.w, MH = META.h;
+  const DUR = 213, WH = 1.4, YS = 1.2, MW = META.w, MH = META.h;
 
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const lerp = (a, b, k) => a + (b - a) * k;
@@ -804,7 +804,7 @@ const FILM = async () => {
       [9.5, 'medbay', [[0, 72.0, 0.8, 99.1, 4.2, 26, -4], [2.6, 72.0, 0.84, 99.1, 3.3, 24, 0]]],
       [12.1, 'medbay', [[0, 73.2, 0.8, 99.3, 4.2, 26, 4], [1.6, 73.2, 0.82, 99.3, 3.9, 25, 3]]],
       [13.7, 'medbay', [[0, 72.0, 0.84, 99.1, 3.5, 24, -2], [1.8, 72.0, 0.86, 99.1, 2.9, 22, 0], [2.6, 73.6, 0.75, 99.0, 7.0, 31, 0], [4.9, 73.9, 0.75, 99.0, 7.4, 31, 0]]],
-    ], sfx: [[1.0, 'twobeep', 0.2], [4.0, 'twobeep', 0.2], [11.9, 'pop', 0.3], [15.4, 'piano', 0.5], [16.9, 'step1', 0.3], [17.2, 'step2', 0.3], [17.5, 'step3', 0.3]],
+    ],
       draw(lt, t, R) {
         const go = (x, z, a) => glide(lt, [[16.6 + a, x, z, 'e'], [18.6 + a, x + 5, 98.9, 'e']]);
         const look = lt > 6.4 && lt < 9.4;                                       // herkes Ece'ye bakar
@@ -831,7 +831,7 @@ const FILM = async () => {
       [14.3, 'kutuphane', [[0, 53.6, 0.8, 82.5, 4.0, 26, -5], [2.5, 53.6, 0.84, 82.5, 3.3, 24, -2]]],
       [16.8, 'kutuphane', [[0, 54.2, 0.7, 82.6, 4.2, 27, 3], [3.0, 54.1, 0.66, 82.7, 3.5, 27, 0]]],
       [19.8, 'kutuphane', [[0, 53.6, 0.84, 82.5, 3.7, 25, -3], [3.0, 53.6, 0.88, 82.5, 2.7, 22, 0], [5.6, 53.6, 0.88, 82.5, 2.5, 22, 0]]],
-    ], sfx: [[0.6, 'page1', 0.45], [2.2, 'page2', 0.4], [2.9, 'doorO', 0.45], [8.1, 'piano', 0.85], [8.9, 'drop1', 0.75], [11.4, 'heart', 0.4], [17.5, 'pop', 0.35], [18.2, 'kaching', 0.8], [20.6, 'heart', 0.35]],
+    ],
       draw(lt, t, R) {
         R.tint = [1.08, 0.97, 0.9];
         const KX = 53.6, KZ = 82.4, drop = lt > 8.5;
@@ -867,7 +867,7 @@ const FILM = async () => {
       [10.2, 'kutuphane', [[0, 54.2, 0.8, 81.8, 6.0, 29, 5], [3.4, 52.4, 0.95, 81.8, 7.4, 30, -4], [6.8, 52.2, 1.0, 81.8, 8.0, 30, -2]]],
       [17.0, 'kutuphane', [[0, 55.7, 0.85, 81.8, 3.6, 25, 3], [2.0, 55.4, 0.95, 82.2, 3.4, 24, 0], [3.6, 55.2, 0.85, 82.4, 3.8, 25, 0]]],
       [20.6, 'kutuphane', [[0, 53.4, 0.95, 82.0, 6.6, 29, -4], [3.4, 53.0, 0.95, 81.9, 8.6, 31, 0]]],
-    ], sfx: [[0.5, 'beep', 0.5], [1.2, 'beep', 0.5], [5.2, 'creak', 0.6], [5.5, 'twobeep', 0.6], [8.7, 'splat', 0.5], [9.4, 'boing', 0.5], [10.2, 'beep', 0.6], [17.2, 'ping', 0.6], [18.4, 'piano', 0.35], [20.8, 'drop2', 0.4], ...[...Array(34)].map((_, i) => [i < 9 ? 2.1 + i * 0.35 : 10.5 + (i - 9) * 0.26, ['pop', 'page1', 'page3', 'drop1'][i % 4], 0.26])],
+    ],
       draw(lt, t, R) {
         R.tint = [1.08, 0.97, 0.9];
         const run = (lt > 1.4 && lt < 5.2) || (lt > 10.2 && lt < 17.4), jam = lt > 5.2 && lt < 9.6, fr = 1 + Math.floor(lt * 10) % 2, vib = run ? Math.sin(lt * 46) * 0.02 : 0;
@@ -917,7 +917,7 @@ const FILM = async () => {
       [15.9, 'koridor', [[0, 71.5, 0.8, 93.5, 3.6, 25, 0], [4.8, 71.5, 0.84, 93.5, 2.1, 21, 0]]],
       [20.7, 'koridor', [[0, 70.6, 0.78, 93.5, 5.2, 28, -3], [3.4, 70.8, 0.78, 93.5, 4.8, 27, 0]]],
       [24.1, 'koridor', [[0, 71.6, 0.75, 93.5, 6.2, 30, 3], [5.5, 72.6, 0.75, 93.5, 5.4, 29, 0]]],
-    ], sfx: [...[...Array(9)].map((_, i) => [0.2 + i * 0.4, 'step' + (1 + i % 3), 0.2]), ...[...Array(12)].map((_, i) => [4.3 + i * 0.4, 'step' + (1 + i % 3), 0.2]), [9.2, 'twobeep', 0.4], [14.3, 'miss', 0.3], [14.75, 'drop1', 0.7], [16.4, 'page1', 0.5], [17.2, 'heart', 0.6], [18.2, 'heart', 0.6], [18.9, 'page2', 0.5], [19.2, 'heart', 0.6], ...[...Array(8)].map((_, i) => [24.4 + i * 0.4, 'step' + (1 + i % 3), 0.2])],
+    ],
       draw(lt0, t, R) {
         // Yol haritadaki gerçek geçittir: kütüphane kapısı (58,82) → kuzey-güney koridoru (x 59-61) → merkez koridor (z 92-94)
         const lt = lt0 - 4, CX_ = 60.2, load = [['dok2', 5.2, 8, 5], ['kur', 3.9, 7, 4], ['dok4', 2.6, 10, 3], ['dok3', 1.3, 14, 2]];
@@ -958,7 +958,7 @@ const FILM = async () => {
       [11.6, 'medbay', [[0, 71.3, 0.85, 99.4, 4.8, 26, -5], [2.6, 71.4, 1.0, 99.4, 4.8, 24, -3]]],
       [14.2, 'medbay', [[0, 73.0, 1.4, 99.0, 9.6, 26, 0], [2.0, 71.3, 1.0, 99.6, 4.8, 24, -3], [3.0, 71.9, 1.7, 99.3, 5.6, 20, -2], [4.4, 73.0, 2.6, 98.7, 3.6, 18, 0]]],
       [18.6, 'medbay', [[0, 73.0, 1.4, 99.0, 9.4, 24, 5], [4.8, 73.0, 1.4, 99.0, 10.4, 26, -3]]],
-    ], sfx: [[0.3, 'doorO', 0.4], ...[...Array(44)].map((_, i) => [1.6 + i * 0.305, ['drop1', 'drop2', 'page3', 'woodhit'][i % 4], 0.2 + (i % 3) * 0.05]), [16.4, 'throw', 0.6], [17.3, 'drop1', 0.5], [17.5, 'ping', 0.6], [19.0, 'honk', 0.5]],
+    ],
       draw(lt, t, R) {
         let done = 0; const last = NB - 1;
         pile(() => { for (let i = 0; i < last; i++) {
@@ -1004,8 +1004,7 @@ const FILM = async () => {
       [25.2, 'medbay', [[0, 74.9, 1.0, 99.8, 5.0, 25, 4], [1.2, 74.5, 1.3, 99.4, 6.8, 24, 0]]],
       [26.6, 'medbay', [[0, 75.0, 0.7, 99.9, 4.2, 26, 3], [2.0, 74.9, 0.55, 99.8, 3.4, 26, 1], [4.0, 74.8, 0.55, 99.8, 3.0, 26, 0]]],
       [30.8, 'medbay', [[0, 73.4, 1.3, 99.4, 7.6, 24, 0], [3.6, 73.4, 1.7, 99.2, 7.0, 20, 0]]],
-    ], sfx: [[0.1, 'doorO', 0.5], [2.6, 'piano', 0.7], [9.0, 'doorO', 0.35], [13.5, 'tableslam', 0.6], [17.9, 'saw', 0.5], [22.05, 'page3', 0.6], [22.92, 'bonk', 0.8], [23.6, 'throw', 0.6], [24.1, 'saw', 0.7], [24.15, 'slice', 0.6], [26.05, 'woodhit', 0.6], [26.2, 'creak', 0.5], [29.4, 'page1', 0.6], [30.3, 'woodhit', 0.6], [31.2, 'creak', 0.8], [32.4, 'creak', 0.8], [32.9, 'heart', 0.6], [33.6, 'heart', 0.6]],
-      moves: DUEL,
+    ],
       draw(lt, t, R) {
         const pull = ss(29.2, 30.3, lt), bump = hit(lt, 26.05, 3) * Math.sin((lt - 26.05) * 14) * 0.16, sw = ss(30.6, 32, lt) * Math.sin((lt - 30.6) * 3.6) * 0.16 * (1 - ss(33.6, 34.4, lt));
         drawTower(NB, { skip: pull > 0 ? GAP : -1, wob: (lt > 26.05 ? bump : 0) + sw });
@@ -1059,7 +1058,7 @@ const FILM = async () => {
       [11.1, 'medbay', [[0, 70.9, 0.8, 99.3, 5.0, 29, -4], [4.0, 71.4, 0.8, 99.6, 4.6, 28, -2]]],
       [15.1, 'medbay', [[0, 75.0, 0.85, 99.9, 4.0, 27, 3], [2.2, 75.0, 0.88, 99.9, 3.4, 25, 1], [8.0, 75.0, 0.88, 99.9, 2.3, 22, 0]]],
       [23.5, 'medbay', [[0, 73.4, 0.7, 99.4, 7.6, 32, 0], [3.5, 73.4, 0.7, 99.4, 8.4, 33, 0]]],
-    ], sfx: [[0.2, 'creak', 0.9], [1.2, 'heart', 0.7], [2.0, 'boom', 0.45], ...[...Array(38)].map((_, i) => [2.4 + 4.2 * (i / 38) ** 1.3, ['drop1', 'drop2', 'woodhit', 'tableslam', 'page3', 'bonk'][Math.floor(hash(i, 3) * 6)], 0.5 * (1 - i / 60)]), [7.9, 'drop1', 0.4], [9.4, 'page1', 0.3], [18.0, 'page2', 0.6], [20.2, 'page1', 0.5]],
+    ],
       draw(lt, t, R) {
         const T0 = 1.6, d = lt - T0, ts = d < 0 ? 0 : d < 1.2 ? d * 0.45 : 0.54 + (d - 1.2);    // devrilme anı ağır çekim
         if (d < 0) drawTower(NB, { skip: GAP, lean: ss(0, T0, lt) ** 1.4 });
@@ -1096,7 +1095,7 @@ const FILM = async () => {
       [16.6, 'medbay', [[0, 73.6, 0.75, 99.4, 8.0, 32, 0], [1.8, 73.6, 0.75, 99.4, 7.8, 32, 0]]],
       [18.4, 'medbay', [[0, 74.4, 0.8, 100.2, 3.6, 26, -3], [2.6, 74.4, 0.8, 100.2, 3.2, 25, 0]]],
       [21.0, 'medbay', [[0, 73.6, 0.6, 99.4, 8.0, 34, 0], [5.0, 73.5, 0.4, 99.2, 13.5, 46, 4], [9.6, 73.5, 0.4, 99.2, 15.5, 50, 5]]],
-    ], sfx: [[1.0, 'page1', 0.4], [2.4, 'page2', 0.35], [3.6, 'page3', 0.35], [5.4, 'page1', 0.35], [8.2, 'page2', 0.35], [11.0, 'twobeep', 0.45], [14.3, 'doorO', 0.45], [16.7, 'tableslam', 0.5], [19.0, 'page1', 0.35], [21.6, 'piano', 0.6], [24.4, 'page2', 0.3], [27.2, 'page1', 0.25]],
+    ],
       radio: [[11.2, 13.0, 'TELSİZ · AI', 'Medbay, üç hasta bekliyor.', RADIO]],
       draw(lt, t, R) {
         R.amb = [0.42, 0.42, 0.48]; R.tint = [1.06, 0.99, 0.92];
@@ -1138,99 +1137,6 @@ const FILM = async () => {
     const ct = Math.cos(cam.tilt) * cam.dist;
     cam.x = cam.tx + Math.sin(cam.yaw) * ct; cam.y = cam.ty + Math.sin(cam.tilt) * cam.dist; cam.z = cam.tz + Math.cos(cam.yaw) * ct;
     return { cam, stage: STAGES[sh[1]], amb: R.amb, tint: R.tint, flash: R.flash, fade, redAlarm: R.red, lavaBg: R.lava, vOpCount: vOp.length / F, vBkCount: vBk.length / F, vAlCount: vAl.length / F };
-  }
-
-  // --- Ses Motoru (DynamicsCompressor + per-SFX tepe normalizasyonu) ---
-  // Sahne sesleri + dövüş hamlelerinden otomatik türeyen vuruş sesleri
-  const HIT = { slash: ['slice', 0.6], chop: ['slice', 0.7], stab: ['blood', 0.75], smash: ['bonk', 0.8], punch: ['punch1', 0.7], kick: ['genhit', 0.75] };
-  const FX = SCENES.flatMap((s) => [
-    ...s.sfx.map(([a, k, v]) => [s.t0 + a, k, v]),
-    ...(s.moves || []).flatMap((m, i) => m.miss ? [[s.t0 + m.t - 0.08, 'slashmiss', 0.55]] : m.block ? [[s.t0 + m.t, 'parry', m.big ? 0.9 : 0.7], [s.t0 + m.t, 'clang', 0.35]]
-      : [[s.t0 + m.t - 0.1, 'miss', 0.3], [s.t0 + m.t, m.kind === 'punch' ? 'punch1' : HIT[m.kind][0], HIT[m.kind][1]], ...(m.sparks ? [[s.t0 + m.t, 'spark', 0.7]] : [])]),
-  ]);
-
-  // Müzik + efektler sahne sahne ayrı bağlamlarda paralel işlenir (tek parça 204 sn çok bekletiyor), sonra birleştirilir
-  const SR = 44100, TAIL = 2.2;
-  async function buildAudio() {
-    const dc = new OfflineAudioContext(2, 1, SR);
-    const dec = {}, norm = {};
-    await Promise.all(Object.entries(KUR_ASSETS.snd || {}).map(async ([k, b64]) => {
-      try {
-        const bin = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)).buffer;
-        const buf = await dc.decodeAudioData(bin);
-        let pk = 0.001;
-        for (let ch = 0; ch < buf.numberOfChannels; ch++) {
-          const d = buf.getChannelData(ch);
-          for (let i = 0; i < d.length; i++) { const av = Math.abs(d[i]); if (Number.isFinite(av) && av > pk) pk = av; }
-        }
-        dec[k] = buf;
-        norm[k] = clamp(0.78 / pk, 0.35, 3.8);
-      } catch (e) { console.warn('Ses çözülemedi:', k, e); }
-    }));
-    const parts = await Promise.all(SCENES.map((sc) => renderPart(sc, dec, norm)));
-    const out = new AudioBuffer({ numberOfChannels: 2, length: Math.ceil(DUR * SR), sampleRate: SR });
-    parts.forEach((b, i) => {
-      const at = Math.round(SCENES[i].t0 * SR);
-      for (let ch = 0; ch < 2; ch++) { const o = out.getChannelData(ch), d = b.getChannelData(ch), n = Math.min(d.length, o.length - at); for (let k = 0; k < n; k++) o[at + k] += d[k]; }
-    });
-    return out;
-  }
-  function renderPart(sc, dec, norm) {
-    const T0 = sc.t0, ac = new OfflineAudioContext(2, Math.ceil((sc.dur + TAIL) * SR), SR);
-    const comp = ac.createDynamicsCompressor();
-    comp.threshold.value = -10; comp.knee.value = 12; comp.ratio.value = 8;
-    comp.attack.value = 0.003; comp.release.value = 0.14;
-    const master = ac.createGain(); master.gain.value = 0.72;
-    master.connect(comp); comp.connect(ac.destination);
-    const hz = (m) => 440 * 2 ** ((m - 69) / 12);
-    const pluck = (t, m, v, len = 0.2) => {
-      const o = ac.createOscillator(), f = ac.createBiquadFilter(), g_ = ac.createGain();
-      o.type = 'triangle'; o.frequency.value = hz(m);
-      f.type = 'lowpass'; f.frequency.setValueAtTime(1900, t); f.frequency.exponentialRampToValueAtTime(380, t + len);
-      g_.gain.setValueAtTime(0.0001, t); g_.gain.exponentialRampToValueAtTime(v, t + 0.01); g_.gain.exponentialRampToValueAtTime(0.0001, t + len);
-      o.connect(f); f.connect(g_); g_.connect(master); o.start(t); o.stop(t + len + 0.02);
-    };
-    const bass = (t, m, v, len = 0.34) => {
-      const o = ac.createOscillator(), g_ = ac.createGain();
-      o.type = 'sine'; o.frequency.setValueAtTime(hz(m), t);
-      g_.gain.setValueAtTime(0.0001, t); g_.gain.exponentialRampToValueAtTime(v, t + 0.01); g_.gain.exponentialRampToValueAtTime(0.0001, t + len);
-      o.connect(g_); g_.connect(master); o.start(t); o.stop(t + len + 0.02);
-    };
-    const kick = (t, v) => {
-      const o = ac.createOscillator(), g_ = ac.createGain();
-      o.type = 'sine'; o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.11);
-      g_.gain.setValueAtTime(0.0001, t); g_.gain.exponentialRampToValueAtTime(v, t + 0.005); g_.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
-      o.connect(g_); g_.connect(master); o.start(t); o.stop(t + 0.2);
-    };
-    // Sahne atmosferine göre değişen müzik motifi
-    for (let i = 0; i < DUR * 2; i++) {
-      const t = i * BEAT - T0, lt = t;
-      if (t < 0 || t >= sc.dur) continue;
-      if ((sc.id === 'siparis' && lt > 7.9 && lt < 11.2) || (sc.id === 'koridor' && lt > 14 && lt < 20.8) || (sc.id === 'cmo' && (lt < 5.2 || lt > 28.4)) || (sc.id === 'cig' && lt < 15) || (sc.id === 'cig' && lt > 17.6 && lt < 21)) continue; // sessizlik: şaka nefes alsın
-      const busy_ = sc.id === 'baski' && ((lt > 1.4 && lt < 5.2) || lt > 10.2) || sc.id === 'dag' || (sc.id === 'koridor' && (lt < 9 || lt > 24));
-      const brawl = sc.id === 'cmo' && lt > 19 && lt < 26.4, smCrisis = busy_, malf = false, lava = false;
-      if (brawl || smCrisis || malf) kick(t, malf ? 0.26 : 0.22);
-      else if (i % 2 === 0) kick(t, 0.12);
-      const roots = lava ? [33, 33, 34, 33] : (malf ? [36, 35, 36, 34] : [36, 36, 41, 43]);
-      if (i % 2 === 0) bass(t, roots[(i >> 1) % roots.length], malf ? 0.24 : 0.18, 0.36);
-      const notes = lava ? [57, 58, 60, 57, 55, 58, 57, 53] : (malf ? [60, 61, 60, 66, 60, 61, 63, 66] : [60, 63, 67, 65, 63, 62, 60, 67]);
-      pluck(t, notes[i % notes.length], brawl ? 0.13 : (lava ? 0.09 : 0.11), 0.18);
-    }
-    for (const [at, k, v] of FX) {
-      const t = at - T0;
-      if (!dec[k] || t < 0 || t >= sc.dur) continue;
-      const s = ac.createBufferSource(), g_ = ac.createGain();
-      s.buffer = dec[k];
-      g_.gain.value = v * (norm[k] || 1);
-      const maxDur = Math.min(dec[k].duration, k === 'aimalf' ? 3.2 : (k === 'ping' || k === 'sm' ? 1.5 : 2.0));
-      if (maxDur < dec[k].duration) {
-        g_.gain.setValueAtTime(g_.gain.value, t);
-        g_.gain.setValueAtTime(g_.gain.value, t + maxDur - 0.18);
-        g_.gain.exponentialRampToValueAtTime(0.0001, t + maxDur);
-      }
-      s.connect(g_); g_.connect(master); s.start(t); s.stop(t + maxDur + 0.02);
-    }
-    return ac.startRendering();
   }
 
   // --- Overlay (AGENTS.md Kural 7: konuşma yazılarında ASLA arka plan kutusu yok!) ---
@@ -1400,5 +1306,5 @@ const FILM = async () => {
   }
 
   // Oynatıcı: src/joseph/player.js (köprü: src/film25/kopru.js)
-  return { dur: DUR, kapak: SCENES[5].t0 + 6.0, resize, render: renderAt, overlay: (t) => drawOverlay(t, VP), ses: buildAudio };
+  return { dur: DUR, kapak: SCENES[5].t0 + 6.0, resize, render: renderAt, overlay: (t) => drawOverlay(t, VP), nota: KURATOR_SES };
 };

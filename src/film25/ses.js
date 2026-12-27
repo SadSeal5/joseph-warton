@@ -6,8 +6,8 @@ const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, k)
 const hash = (a, b = 0) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
 
 /* Sahne saatiyle yazmak için: verilen başlangıca kaydırılmış efekt ve çalgı listeleri */
-const GUC = { pop: 2.6, sapka1: 1.6, sapka2: 2.6, sapka3: 2.8, ohh: 4.5, sig: 4, sparks: 2.4, step1: 1.8, step2: 2.2, step3: 1.8, step4: 2, step5: 2.4, dokS: 1.7, cam: 1.8, flicker: 1.7, hisirti: 2, laugh: 1.9, gasp: 1.7, page1: 1.5, duvar: 1.4, perde: 1.5, slosh: 2, ding: 1.4, islik: 1.4, honk: 1.3, ic: 1.4, sok: 1.9, pat: 1.6, clang: 1.3, gazS: 1.7, radio: 1.6, ratchetF: 1.5, steam: 1.6, cam1: 1.7, urk: 1.4, scream1: 1.3, baloncuk: 1.4, far: .8 };   // kısık kayıtlar müziğin altında kaybolmasın
-const kayFx = (o, add, steps) => [(t, k, v = .5, ...a) => add(t + o, k, v * (GUC[k] || 1), ...a), (a, b, d, v = .3) => steps(a + o, b + o, d, v * 2)];
+const GUC = { pop: 2.6, sapka1: 1.6, sapka2: 2.6, sapka3: 2.8, ohh: 4.5, sig: 4, sparks: 2.4, step1: 1.8, step2: 2.2, step3: 1.8, step4: 2, step5: 2.4, dokS: 1.7, cam: 1.8, flicker: 1.7, hisirti: 2, laugh: 1.9, gasp: 1.7, page1: 1.5, duvar: 1.4, perde: 1.5, slosh: 2, ding: 1.4, islik: 1.4, honk: 1.3, ic: 1.4, sok: 1.9, pat: 1.6, clang: 1.3, gazS: 1.7, radio: 1.6, ratchetF: 1.5, steam: 1.6, cam1: 1.7, urk: 1.4, scream1: 1.3, baloncuk: 1.4, far: .8 };   // kısık kayıtlar müziğin altında kaybolmasın; ek: filme özel ayar
+const kayFx = (o, add, steps, ek = {}) => [(t, k, v = .5, ...a) => add(t + o, k, v * (ek[k] || GUC[k] || 1), ...a), (a, b, d, v = .3) => steps(a + o, b + o, d, v * 2)];
 const kayNota = (o, I) => Object.fromEntries(Object.entries(I).map(([k, g]) => [k, (t, ...a) => g(t + o, ...a)]));
 
 /* Final bölümünün müzik dili: Joseph'in müzik kutusu, kalabalığın polkası, sinsi yürüyüş, kalp, caz */
