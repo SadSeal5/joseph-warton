@@ -118,7 +118,7 @@ put('blob', blob); put('halo', halo, halo.getchannel('A'))
 SND = {**{f'step{i}': f'effects/footstep/floor{i}.ogg' for i in range(1, 6)}, **{f'may{i}': f'mobs/non-humanoids/monkey/monkey_screech_{i}.ogg' for i in range(1, 4)}, **{f'horul{i}': f'mobs/humanoids/human/snore/snore_male{i}.ogg' for i in (1, 3)},
     'mimi': 'mobs/humanoids/human/snore/snore_mimimi1.ogg', 'vend': 'machines/machine_vend.ogg', 'doorO': 'machines/airlock/airlock.ogg', 'doorC': 'machines/airlock/airlockclose.ogg', 'knock': 'effects/glass/glassknock.ogg', 'heart': 'effects/heart_beat.ogg',
     'spark': 'effects/sparks/sparks2.ogg', 'radio': 'items/radiostatic.ogg', 'cup': 'items/handling/tape_drop.ogg', 'ding': 'machines/ding.ogg', 'boing': 'effects/boing.ogg', 'pop': 'effects/pop.ogg', 'laugh': 'mobs/humanoids/human/laugh/manlaugh1.ogg',
-    'ratchet': 'items/tools/ratchet.ogg', 'ratchetF': 'items/tools/ratchet_fast.ogg', 'levye': 'items/tools/crowbar.ogg', 'sok': 'items/tools/crowbar_prying.ogg', 'ic': 'items/drink.ogg', 'tokmak': 'items/gavel.ogg', 'cam1': 'effects/glass/glassbr1.ogg',
+    'ratchet': 'items/tools/ratchet.ogg', 'ratchetF': 'items/tools/ratchet_fast.ogg', 'suru': 'effects/roll.ogg', 'sok': 'items/tools/crowbar_prying.ogg', 'ic': 'items/drink.ogg', 'tokmak': 'items/gavel.ogg', 'cam1': 'effects/glass/glassbr1.ogg',
     'yumruk': 'items/weapons/punch1.ogg', 'metal': 'items/weapons/smash.ogg', 'splash': 'effects/splash.ogg', 'buhar': 'effects/spray.ogg', 'slow': 'machines/slowclap.ogg', 'page1': 'effects/page_turn/pageturn1.ogg', 'far': 'effects/explosion/explosionfar.ogg'}
 
 PAD, AWID = 2, 1024; x = y = rh = 0; pos = {}

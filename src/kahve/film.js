@@ -640,6 +640,7 @@ const FILM = async () => {
   const crew = (i, x, z, dir, t, o = {}) => person({ who: 'c' + i, x, z, dir, t, ...o });
   const at3 = (lt, P) => { const q = glide(lt, P); return [q.x, q.z, q.dir]; };
   const steps = (a, b, v = 0.2) => { const o = []; for (let i = 0, t = a; t < b; i++, t += 0.34) o.push([t, 'step' + (1 + i % 5), v]); return o; };
+  const itme = (a, n, v, son = 0) => Array.from({ length: n }, (_, i) => [a + i / 1.4, 'suru', v - son * i]);   // makineyi itme: her hamlede bir yuvarlanma sesi (jerk ile aynı tempo)
   const sip = (lt, ts) => ts.reduce((a, s) => Math.max(a, ss(s, s + 0.3, lt) * (1 - ss(s + 1.0, s + 1.3, lt))), 0);   // yudum: 0 elde, 1 dudakta
   const steam = (x, y, z, t, k = 1) => { for (let i = 0; i < 3; i++) { const u = (t * 0.5 + i / 3) % 1; vBB('fx_smoke' + i, x + Math.sin(u * 5 + i) * 0.04, z, { y: y + u * 0.42, s: (0.1 + u * 0.18) * k, a: 0.34 * (1 - u), alpha: true }); } };
   // Elinde bardakla duran ya da yürüyen biri: yudumda bardak ağza doğru eğilir
@@ -711,7 +712,7 @@ const FILM = async () => {
       [6.8, 'koridor', [[0, 70.6, 0.8, 93.4, 6.9, 27, 2], [6.0, 70.6, 0.82, 93.4, 6.2, 26, 0]]],
       [13.2, 'koridor', [[0, 70.9, 0.86, 93.6, 5.6, 24, -3], [4.3, 70.7, 0.86, 93.5, 6.0, 25, 0]]],
       [17.5, 'koridor', [[0, 71.8, 0.8, 93.4, 6.9, 28, 0], [4.0, 72.8, 0.8, 93.4, 8.2, 29, 0], [9.0, 72.2, 0.84, 93.5, 5.7, 26, 0]]],
-    ], sfx: [[0.3, 'levye', 0.25], [1.7, 'levye', 0.22], [3.1, 'levye', 0.25], [4.5, 'levye', 0.22], [5.9, 'levye', 0.25], [7.1, 'boing', 0.25], [9.6, 'heart', 0.6], [10.3, 'heart', 0.6], [19.0, 'levye', 0.25], [20.3, 'levye', 0.22], [21.6, 'levye', 0.2]],
+    ], sfx: [...itme(0, 10, 0.42), ...itme(18.9, 9, 0.42, 0.04), [7.1, 'boing', 0.25], [9.6, 'heart', 0.6], [10.3, 'heart', 0.6]],
       draw(lt, t, R) {
         R.amb = [0.2, 0.21, 0.32]; R.tint = [0.9, 0.95, 1.1];
         const jerk = (a) => { const s = Math.floor(a * 1.4); return (s + ss(0, 0.7, a * 1.4 - s)) / 1.4; };
