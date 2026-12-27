@@ -31,7 +31,11 @@ a:focus-visible{outline:2px solid #ff8f86;outline-offset:-2px}
 .idle:not(.paused) :is(#ui,#eps):not(:focus-within){opacity:0}.idle:not(.paused) #eps:not(:focus-within){pointer-events:none}.idle:not(.paused){cursor:none}
 button{min-height:36px;padding:0 14px;border:1px solid #57525f;background:#1d1b25;color:#f2efed;font:inherit;font-size:13px;cursor:pointer}
 button:hover{background:#34303f}button:focus-visible,input:focus-visible{outline:2px solid #ff8f86;outline-offset:2px}
-#bar{flex:1;accent-color:#d91414;height:36px}#vol{flex:none;width:96px;height:36px;accent-color:#d91414}#time{font-size:13px;white-space:nowrap}
+#bar{flex:1;accent-color:#d91414;height:36px}#ses{display:flex;align-items:center;gap:4px}#mute{display:grid;place-items:center;width:40px;padding:0;border:0;border-radius:50%;background:none}#mute:hover{background:#ffffff1f}#mute svg{width:24px;height:24px;fill:#fff}#mute .x,#mute[data-duzey="0"] :is(.d1,.d2),#mute[data-duzey="1"] .d2{display:none}#mute[data-duzey="0"] .x{display:block}
+#vol{--y:100%;width:84px;height:36px;margin:0;background:none;appearance:none;-webkit-appearance:none;cursor:pointer}
+#vol::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(to right,#fff var(--y),#ffffff4d var(--y))}#vol::-moz-range-track{height:4px;border-radius:2px;background:#ffffff4d}#vol::-moz-range-progress{height:4px;border-radius:2px;background:#fff}
+#vol::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-5px;border-radius:50%;background:#fff}#vol::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:#fff}
+#time{font-size:13px;white-space:nowrap}
 #intro{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:16px;background:#07070d73}
 h1{margin:0;font-size:clamp(28px,8cqh,72px);line-height:1.05;text-shadow:0 3px 0 #a50f14}
 #intro p{margin:0;max-width:46ch;text-shadow:0 1px 3px #000}
@@ -42,7 +46,7 @@ h1{margin:0;font-size:clamp(28px,8cqh,72px);line-height:1.05;text-shadow:0 3px 0
 #lang:hover{background:#34303f}#lang:focus-visible{outline:2px solid #ff8f86;outline-offset:2px}
 footer{padding:10px 14px;font-size:13px;color:#a9a3a8}footer a{color:#ff9d95}
 :fullscreen footer{display:none}
-@media(max-width:700px){#bar{min-width:45%}#vol{flex:1}#ui{position:static;flex-wrap:wrap;margin-top:56.25vw}#stage{aspect-ratio:auto;overflow:visible;container-type:inline-size}#gl,#ov{aspect-ratio:16/9;height:auto}#intro{inset:0 0 auto;height:56.25vw}#intro{gap:8px;padding:8px}h1{font-size:26px}#intro p{font-size:13px;line-height:1.3}#end{top:44vw;gap:8px}#again,#next{min-height:44px;padding:0 14px;font-size:14px}#eps{position:static;flex-direction:column;padding:4px 8px 10px;background:none}#eplist{flex-wrap:wrap;justify-content:center}#eps a{min-height:40px;background:#1d1b25}#lang{min-height:36px;padding:0 10px}.idle:not(.paused) :is(#ui,#eps):not(:focus-within){opacity:1;pointer-events:auto}}
+@media(max-width:700px){#bar{min-width:45%}#ses{flex:1;min-width:50%}#mute{width:44px;height:44px}#vol{flex:1}#ui{position:static;flex-wrap:wrap;margin-top:56.25vw}#stage{aspect-ratio:auto;overflow:visible;container-type:inline-size}#gl,#ov{aspect-ratio:16/9;height:auto}#intro{inset:0 0 auto;height:56.25vw}#intro{gap:8px;padding:8px}h1{font-size:26px}#intro p{font-size:13px;line-height:1.3}#end{top:44vw;gap:8px}#again,#next{min-height:44px;padding:0 14px;font-size:14px}#eps{position:static;flex-direction:column;padding:4px 8px 10px;background:none}#eplist{flex-wrap:wrap;justify-content:center}#eps a{min-height:40px;background:#1d1b25}#lang{min-height:36px;padding:0 10px}.idle:not(.paused) :is(#ui,#eps):not(:focus-within){opacity:1;pointer-events:auto}}
 </style>
 </head>
 <body>
@@ -50,7 +54,7 @@ footer{padding:10px 14px;font-size:13px;color:#a9a3a8}footer a{color:#ff9d95}
 <div id="stage" class="paused">
   <canvas id="gl"></canvas>
   <canvas id="ov" aria-label="Animasyon"></canvas>
-  <div id="ui"><button id="play">Oynat</button><input id="bar" type="range" min="0" step="0.05" value="0" aria-label="Zaman"><span id="time"></span><button id="mute">Sesi kapat</button><input id="vol" type="range" min="0" max="100" step="1" value="100" aria-label="Ses düzeyi"><button id="full">Tam ekran</button></div>
+  <div id="ui"><button id="play">Oynat</button><input id="bar" type="range" min="0" step="0.05" value="0" aria-label="Zaman"><span id="time"></span><div id="ses"><button id="mute" aria-label="Sesi kapat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9z"/><path class="d1" d="M14 8.2v7.6a4.3 4.3 0 0 0 0-7.6z"/><path class="d2" d="M14 3.4v2.1a6.8 6.8 0 0 1 0 13v2.1a8.8 8.8 0 0 0 0-17.2z"/><path class="x" d="m15 9.4 1.4-1.4 2.6 2.6L21.6 8 23 9.4 20.4 12 23 14.6 21.6 16 19 13.4 16.4 16 15 14.6 17.6 12z"/></svg></button><input id="vol" type="range" min="0" max="100" step="1" value="100" aria-label="Ses düzeyi"></div><button id="full">Tam ekran</button></div>
   <nav id="eps" aria-label="Bölümler"><div id="eplist"><a href="joseph.html" title="Joseph Warton">Giriş</a><a href="hain.html" title="Klon 5: Hain">Hain</a><a href="anomali.html" title="Klon 6: Araştırma Direktörü">Araştırma Direktörü</a><a href="muhendis.html" title="Klon 7: Mühendis" aria-current="page">Mühendis</a><a href="madenci.html" title="Klon 8: Madenci">Madenci</a><a href="rahip.html" title="Klon 9: Rahip">Rahip</a><a href="kaptan.html" title="Klon 10: Kaptan">Kaptan</a><a href="temizlikci.html" title="Klon 11: Temizlikçi">Temizlikçi</a><a href="dedektif.html" title="Klon 12: Dedektif">Dedektif</a><a href="asistan.html" title="Kaçan Klon: Asistan">Asistan</a><a href="barmen.html" title="Kaçan Klon: Barmen">Barmen</a><a href="mahkum.html" title="Kaçan Klon: Mahkum">Mahkum</a><a href="doktor.html" title="Kaçan Klon: Doktor">Doktor</a><a href="final.html" title="Son Kopya">Final</a><a href="kahraman.html" title="Bizi Joseph Warton Kurtardı">Kahraman</a><a href="kahve.html" title="Kahve Makinesi">Kahve</a></div><select id="lang" aria-label="Language"></select><a class="home-btn" href="index.html">← Ana Menüye Geri Dön</a></nav>
   <div id="intro"><h1>Klon 7: Mühendis</h1><p id="msg">Joseph Warton'ın yedinci klonu mühendis. Motor eriyor, o uyuyor. Kan ve yanıp sönen ışık içerir.</p><button id="start" disabled>İzle</button></div>
   <div id="end"><button id="again" hidden>Baştan izle</button><a id="next" href="madenci.html">Sonraki bölüm</a></div>
@@ -1014,8 +1018,9 @@ const HAS_SNEEZE = false, LANG_LIST = [["tr","Türkçe"],["en","English"],["es",
   let webglFailed = false, playing = false, started = false, muted = false, busy = false;
   /* Ses düzeyi: 0..1, bölümler arasında hatırlanır; kulağa eşit adımlarla gelsin diye karesi uygulanır */
   let duzey = 1; try { const d = parseFloat(localStorage.getItem('jw-ses')); if (d > 0 && d <= 1) duzey = d; } catch { /* kayıt kapalıysa tam ses */ }
+  let birakilan = duzey;                                                       // sonuna kadar kısılıp yeniden açılınca dönülecek düzey
   const kazancim = () => (muted ? 0 : duzey * duzey);
-  const sesYaz = () => { const U = uiOf(LANG), s = $('vol'), y = muted ? 0 : Math.round(duzey * 100); $('mute').textContent = muted ? U.unmute : U.mute; $('mute').title = `${muted ? U.unmute : U.mute} (M)`; s.value = y; s.setAttribute('aria-label', U.volLabel); s.setAttribute('aria-valuetext', `${y}%`); s.title = `${U.volLabel}: ${y}% (↑ / ↓)`; };
+  const sesYaz = () => { const U = uiOf(LANG), s = $('vol'), y = muted ? 0 : Math.round(duzey * 100); const m = $('mute'), ad = muted ? U.unmute : U.mute; m.dataset.duzey = y === 0 ? 0 : y < 50 ? 1 : 2; m.setAttribute('aria-label', ad); m.title = `${ad} (M)`; s.value = y; s.style.setProperty('--y', `${y}%`); s.setAttribute('aria-label', U.volLabel); s.setAttribute('aria-valuetext', `${y}%`); s.title = `${U.volLabel}: ${y}% (↑ / ↓)`; };
   const setLinks = () => {
     const q = LANG_EXPLICIT ? `?lang=${LANG}` : '';
     for (const a of document.querySelectorAll('#eps a, #next')) { const base = a.getAttribute('href').split('?')[0]; a.setAttribute('href', base + q); }
@@ -1099,13 +1104,13 @@ const HAS_SNEEZE = false, LANG_LIST = [["tr","Türkçe"],["en","English"],["es",
     clearTextCache(); applyUI(); draw();
   }
   const sesUygula = () => { if (vol) vol.gain.setTargetAtTime(kazancim(), ac.currentTime, .015); sesYaz(); };
-  const sesAyarla = (v) => { v = clamp(v, 0, 1); muted = v < .005; if (!muted) { duzey = v; try { localStorage.setItem('jw-ses', v.toFixed(2)); } catch { /* kaydedilmez */ } } sesUygula(); };
+  const sesAyarla = (v) => { v = clamp(v, 0, 1); muted = v < .005; if (!muted) { duzey = v; try { localStorage.setItem('jw-ses', v.toFixed(2)); } catch { /* kaydedilmez */ } } else duzey = birakilan; sesUygula(); };
   const toggleMute = () => { muted = !muted; sesUygula(); };
   const toggleFull = () => { const p = document.fullscreenElement ? document.exitFullscreen() : $('wrap').requestFullscreen?.(); p?.catch?.(() => {}); };
   const seekTo = (s, syncBar) => { if (busy) return; const p = playing; started = true; $('intro').hidden = true; t = clamp(s, 0, DUR); if (syncBar) bar.value = t; $('again').hidden = t < DUR - .02; if (p && t >= DUR - .02) { t = DUR; setPlay(false); } else if (p) setPlay(true); draw(); };
   const toggle = () => { if (busy) return; if (!ac) return begin(started && t < DUR ? t : 0); if (t >= DUR) return begin(); setPlay(!playing); };
   $('start').onclick = $('again').onclick = () => begin(); $('play').onclick = toggle; ov.onclick = () => started && toggle();
-  $('mute').onclick = toggleMute; $('vol').oninput = () => sesAyarla($('vol').value / 100); $('full').onclick = toggleFull;
+  $('mute').onclick = toggleMute; $('vol').oninput = () => sesAyarla($('vol').value / 100); $('vol').onchange = () => { if (!muted) birakilan = duzey; else try { localStorage.setItem('jw-ses', duzey.toFixed(2)); } catch { /* kaydedilmez */ } }; $('full').onclick = toggleFull;
   if (langSel) langSel.onchange = () => setLanguage(langSel.value);
   bar.max = DUR; bar.oninput = () => seekTo(+bar.value);
   addEventListener('keydown', (e) => {
@@ -1115,7 +1120,7 @@ const HAS_SNEEZE = false, LANG_LIST = [["tr","Türkçe"],["en","English"],["es",
     else if (e.code === 'KeyK') { e.preventDefault(); toggle(); }
     else if (e.code === 'ArrowLeft' || e.code === 'KeyJ') { e.preventDefault(); seekTo(t - 5, 1); wake(); }
     else if (e.code === 'ArrowRight' || e.code === 'KeyL') { e.preventDefault(); seekTo(t + 5, 1); wake(); }
-    else if (e.code === 'ArrowUp' || e.code === 'ArrowDown') { e.preventDefault(); sesAyarla((muted ? 0 : duzey) + (e.code === 'ArrowUp' ? .05 : -.05)); wake(); }
+    else if (e.code === 'ArrowUp' || e.code === 'ArrowDown') { e.preventDefault(); sesAyarla((muted ? 0 : duzey) + (e.code === 'ArrowUp' ? .05 : -.05)); if (!muted) birakilan = duzey; wake(); }
     else if (e.code === 'KeyM') { e.preventDefault(); toggleMute(); wake(); }
     else if (e.code === 'KeyF') { e.preventDefault(); toggleFull(); wake(); }
     else if (e.code === 'Home') { e.preventDefault(); seekTo(0, 1); wake(); }

@@ -16,6 +16,7 @@
   let webglFailed = false, playing = false, started = false, muted = false, busy = false;
   /* Ses düzeyi: 0..1, bölümler arasında hatırlanır; kulağa eşit adımlarla gelsin diye karesi uygulanır */
   let duzey = 1; try { const d = parseFloat(localStorage.getItem('jw-ses')); if (d > 0 && d <= 1) duzey = d; } catch { /* kayıt kapalıysa tam ses */ }
+  let birakilan = duzey;                                                       // sonuna kadar kısılıp yeniden açılınca dönülecek düzey
   const kazancim = () => (muted ? 0 : duzey * duzey);
   const sesYaz = () => { const U = uiOf(LANG), s = $('vol'), y = muted ? 0 : Math.round(duzey * 100); const m = $('mute'), ad = muted ? U.unmute : U.mute; m.dataset.duzey = y === 0 ? 0 : y < 50 ? 1 : 2; m.setAttribute('aria-label', ad); m.title = `${ad} (M)`; s.value = y; s.style.setProperty('--y', `${y}%`); s.setAttribute('aria-label', U.volLabel); s.setAttribute('aria-valuetext', `${y}%`); s.title = `${U.volLabel}: ${y}% (↑ / ↓)`; };
   const setLinks = () => {
@@ -101,13 +102,13 @@
     clearTextCache(); applyUI(); draw();
   }
   const sesUygula = () => { if (vol) vol.gain.setTargetAtTime(kazancim(), ac.currentTime, .015); sesYaz(); };
-  const sesAyarla = (v) => { v = clamp(v, 0, 1); muted = v < .005; if (!muted) { duzey = v; try { localStorage.setItem('jw-ses', v.toFixed(2)); } catch { /* kaydedilmez */ } } sesUygula(); };
+  const sesAyarla = (v) => { v = clamp(v, 0, 1); muted = v < .005; if (!muted) { duzey = v; try { localStorage.setItem('jw-ses', v.toFixed(2)); } catch { /* kaydedilmez */ } } else duzey = birakilan; sesUygula(); };
   const toggleMute = () => { muted = !muted; sesUygula(); };
   const toggleFull = () => { const p = document.fullscreenElement ? document.exitFullscreen() : $('wrap').requestFullscreen?.(); p?.catch?.(() => {}); };
   const seekTo = (s, syncBar) => { if (busy) return; const p = playing; started = true; $('intro').hidden = true; t = clamp(s, 0, DUR); if (syncBar) bar.value = t; $('again').hidden = t < DUR - .02; if (p && t >= DUR - .02) { t = DUR; setPlay(false); } else if (p) setPlay(true); draw(); };
   const toggle = () => { if (busy) return; if (!ac) return begin(started && t < DUR ? t : 0); if (t >= DUR) return begin(); setPlay(!playing); };
   $('start').onclick = $('again').onclick = () => begin(); $('play').onclick = toggle; ov.onclick = () => started && toggle();
-  $('mute').onclick = toggleMute; $('vol').oninput = () => sesAyarla($('vol').value / 100); $('full').onclick = toggleFull;
+  $('mute').onclick = toggleMute; $('vol').oninput = () => sesAyarla($('vol').value / 100); $('vol').onchange = () => { if (!muted) birakilan = duzey; else try { localStorage.setItem('jw-ses', duzey.toFixed(2)); } catch { /* kaydedilmez */ } }; $('full').onclick = toggleFull;
   if (langSel) langSel.onchange = () => setLanguage(langSel.value);
   bar.max = DUR; bar.oninput = () => seekTo(+bar.value);
   addEventListener('keydown', (e) => {
@@ -117,7 +118,7 @@
     else if (e.code === 'KeyK') { e.preventDefault(); toggle(); }
     else if (e.code === 'ArrowLeft' || e.code === 'KeyJ') { e.preventDefault(); seekTo(t - 5, 1); wake(); }
     else if (e.code === 'ArrowRight' || e.code === 'KeyL') { e.preventDefault(); seekTo(t + 5, 1); wake(); }
-    else if (e.code === 'ArrowUp' || e.code === 'ArrowDown') { e.preventDefault(); sesAyarla((muted ? 0 : duzey) + (e.code === 'ArrowUp' ? .05 : -.05)); wake(); }
+    else if (e.code === 'ArrowUp' || e.code === 'ArrowDown') { e.preventDefault(); sesAyarla((muted ? 0 : duzey) + (e.code === 'ArrowUp' ? .05 : -.05)); if (!muted) birakilan = duzey; wake(); }
     else if (e.code === 'KeyM') { e.preventDefault(); toggleMute(); wake(); }
     else if (e.code === 'KeyF') { e.preventDefault(); toggleFull(); wake(); }
     else if (e.code === 'Home') { e.preventDefault(); seekTo(0, 1); wake(); }
