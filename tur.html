@@ -1123,7 +1123,7 @@ const UC_SETS = {
 UC_SETS.sapelKor = { ...UC_SETS.sapel, boost: [] }; UC_SETS.kopruKor = { ...UC_SETS.kopru, boost: [[79.5, 71, 5, '#ff3a30', 0.22]] };
 const UC_ITEMS = {
   ampul: { n: 'it_ampul', g: [15, 17], ax: 0, s: 0.85, e: 0.5 }, yanik: { n: 'it_ampulY', g: [15, 17], ax: 0, s: 0.85 }, muz: { n: 'it_muz', g: [15, 20], ax: 0, s: 0.6 }, kabuk: { n: 'it_kabuk', g: [16, 18], ax: 0, s: 0.62 }, pasta: { n: 'it_pasta', g: [16, 20], ax: 0, s: 0.85 },
-  defter: { n: 'it_defter', g: [16, 22], ax: 0, s: 0.62 }, seker: { n: 'it_seker', g: [16, 18], ax: 0, s: 0.56 }, pda: { n: 'it_pda', g: [16, 22], ax: 0, s: 0.6 }, paspas: { n: 'it_paspas', g: [21, 13], ax: -135, s: 1.0 }, cop: { n: 'it_cop', g: [10, 24], ax: 45, s: 0.85, e: 0.6 },
+  defter: { n: 'it_defter', g: [16, 22], ax: 0, s: 0.62 }, seker: { n: 'it_seker', g: [16, 18], ax: 0, s: 0.56 }, pda: { n: 'it_pda', g: [16, 22], ax: 0, s: 0.6 }, paspas: { n: 'it_paspas', g: [21, 13], ax: -135, s: 1.0 }, cop: { n: 'it_cop', g: [10, 24], ax: 45, s: 0.48, e: 0.6 },
   anahtar: { n: 'it_anahtar', g: [23, 24], ax: -45, s: 0.52 }, fis: { n: 'it_fis', g: [16, 18], ax: 0, s: 0.36 }, olcer: { n: 'it_olcer', g: [16, 20], ax: 0, s: 0.55 }, eldiven: { n: 'it_eldiven', g: [16, 16], ax: 0, s: 0.7 }, kahve: { n: 'it_kahve', g: [15.5, 21], ax: 0, s: 0.6 },
 };
 Object.assign(UC_SETS, {
@@ -1152,6 +1152,9 @@ const UCLEME = (M) => {
   const balik = (x, z, dir, t, o = {}) => { const y = (o.y ?? 0.32) + Math.sin(t * 5 + (o.ph || 0)) * 0.06; if (!o.uzay) vShadow(x, z, 0.4, 0.4); vBB(`carp_${dir}${Math.floor(t * 7 + (o.ph || 0)) % 3}`, x, z, { y, s: o.s || 1, e: 0.22, rot: o.rot }); };
   const amip = (n, x, z, t, s = 1, ph = 0) => { if (s <= 0.02) return; vShadow(x, z, 0.5 * s, 0.5); vBB(`${n}${Math.floor(t * 7 + ph) % 6}`, x, z, { s: s * (1 + Math.sin(t * 3 + ph) * 0.03), e: 0.3 }); };
   const kabuk = (x, z) => vBB('it_kabuk', x, z, { s: 0.62, y: -0.16, e: 0.2 });
+  // Karanlıkta parlayan gözler: sprite'ın kendi göz piksellerinin üstüne, piksel boyunda. [sütun, satır]; listede olmayan herkes 14 ve 16. sütun, 6. satır
+  const GOZ = { pembe: [[16, 6]], sigara: [[13, 7], [14, 7], [16, 7], [17, 7]] };
+  const gozler = (who, x, z, y = 0) => { const k = 1.12 / 32; for (const [c, r] of GOZ[who] || [[14, 6], [16, 6]]) vBB('px', x + (c - 15.5) * k, z + 0.05, { y: y + (31 - r) * k * M.YS + 0.042, s: 0.28, e: 1.2, tint: [0.8, 1.2, 1.1] }); };
   const vurus = (lt, t0, x, y, z, s = 1, tint) => { const d = lt - t0; if (d >= 0 && d < 0.4) vBB('fx_punch' + Math.min(4, Math.floor(d * 12)), x, z, { y, s, tint, e: 0.9, alpha: true }); };
   const duman = (lt, t0, x, y, z, n, s, L = 3, sd = 0) => { const d = lt - t0; if (d < 0 || d > L) return; for (let i = 0; i < n; i++) { const a = hash(i, 5 + sd) * 6.28, r = hash(i, 6 + sd) * (0.4 + d * 0.5) * s; vBB('fx_smoke' + i % 4, x + Math.cos(a) * r, z + 0.05 + Math.sin(a) * r * 0.35, { y: y + hash(i, 7 + sd) * 0.8 + d * 0.22, s: s * (0.7 + d * 0.35), a: 0.62 * (1 - d / L), tint: [0.42, 0.4, 0.42], alpha: true }); } };
   const govde = (o) => { esya('bed', o.x, o.z, 1.1); };
@@ -1168,7 +1171,7 @@ const UCLEME = (M) => {
     R.red = Math.max(R.red, k * (0.35 + 0.35 * Math.max(0, Math.sin(t * 6))));
   };
   const mumlar = (t, son) => { for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283 + 0.5, x = 64.2 + Math.cos(a) * 1.75, z = 141.95 + Math.sin(a) * 1.0; if (son(i)) vBB('mumS', x, z, { s: 1 }); else { vBB(`mum${Math.floor(t * 8 + i * 2) % 6}`, x, z, { s: 1, e: 0.9 }); vGlow(x, 0.34, z + 0.02, 0.34 + Math.sin(t * 11 + i * 3) * 0.03, [1, 0.6, 0.25], 0.42); } } };
-  return { C, GOREV, ist, uz, cem, balik, amip, kabuk, vurus, duman, govde, YDUY, oda, kristal, mumlar };
+  return { C, GOREV, ist, uz, cem, balik, amip, kabuk, gozler, vurus, duman, govde, YDUY, oda, kristal, mumlar };
 };
 </script>
 <script>
@@ -1294,7 +1297,7 @@ const FILM = async () => {
         // Kovalamaca (kameranın önünden): önce balıklar memuru, sonra memur balıkları, sonra Mely hepsini
         const gec = (a, v, x0 = 66.5) => x0 + (lt - a) * v, geri = (a, v) => 83 - (lt - a) * v, gor = (x) => x > 65 && x < 84;
         { const x = gec(8.0, 4.2); if (lt > 8 && gor(x)) person({ who: 'guv', x, z: 94.55, dir: 'e', t, item: 'cop', ang: 60 }); [1.5, 2.3, 3.0, 3.9].forEach((d, i) => { const X = x - d; if (lt > 8 && gor(X)) balik(X, 94.35 + (i % 2) * 0.35, 'e', t, { ph: i }); }); }
-        { const x = geri(14.2, 4.0); [0, 0.8, 1.7, 2.4].forEach((d, i) => { const X = x + d; if (lt > 14.2 && gor(X)) balik(X, 94.3 + (i % 2) * 0.35, 'w', t, { ph: i, y: 0.4 }); }); if (lt > 14.2 && gor(x + 4.0)) { person({ who: 'guv', x: x + 4.0, z: 94.5, dir: 'w', t, item: 'cop', ang: 78 + Math.sin(t * 16) * 30 }); if (Math.sin(t * 16) > 0.7) vBB('fx_sparks' + Math.floor(t * 14) % 8, x + 3.2, 94.6, { y: 0.4, s: 0.7, e: 1, alpha: true }); } }
+        { const x = geri(14.2, 4.0); [0, 0.8, 1.7, 2.4].forEach((d, i) => { const X = x + d; if (lt > 14.2 && gor(X)) balik(X, 94.3 + (i % 2) * 0.35, 'w', t, { ph: i, y: 0.4 }); }); if (lt > 14.2 && gor(x + 4.0)) { person({ who: 'guv', x: x + 4.0, z: 94.5, dir: 'w', t, item: 'cop', ang: 78 + Math.sin(t * 16) * 30 }); if (Math.sin(t * 16) > 0.7) vBB('fx_sparks' + Math.floor(t * 14) % 8, x + 3.45, 94.6, { y: 0.4, s: 0.7, e: 1, alpha: true }); } }
         { const x = gec(27.6, 3.9); if (lt > 27.6) { [0, 0.9, 1.6, 2.5].forEach((d, i) => { if (gor(x - d - 1)) balik(x - d - 1, 94.3 + (i % 2) * 0.35, 'e', t, { ph: i, y: 0.42 }); }); if (gor(x)) person({ who: 'guv', x, z: 94.5, dir: 'e', t, item: 'cop', ang: 60, hat: 0 }); if (gor(x - 5.0)) person({ who: 'mely', x: x - 5.0, z: 94.5, dir: 'e', t, item: 'paspas', ang: 62 + Math.sin(t * 13) * 34 }); } }
         tell('Eldiven. Üç kredi.', p.x, p.z, 3.4, 5.3, lt, C.cem); tell('YARDIM!', gec(8, 4.2), 94.55, 8.5, 10.8, lt, C.guv); tell('...Düşünüyor.', p.x, p.z, 10.9, 12.9, lt, C.cem);
         tell('GELİN BURAYA!', geri(14.2, 4) + 4, 94.5, 15.0, 17.6, lt, C.guv); tell('Kapıyı kapatın, cereyan yapıyor.', p.x, p.z, 17.9, 20.6, lt, C.cem);

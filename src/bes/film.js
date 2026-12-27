@@ -9,7 +9,7 @@ const FILM = async () => {
   const M = await MOTOR25({ assets: TUR_ASSETS, SETS, ITEMS: UC_ITEMS, dur: DUR });
   if (!M) return null;
   const { clamp, lerp, ss, hit, hash, vBB, vFlat, vShadow, vGlow, tell, glide, drawItem, beam, burst, SPARK, person, sip, airlock, yuz, esya, hud } = M;
-  const { C, kabuk, vurus, duman, oda, balik } = UCLEME(M);
+  const { C, kabuk, gozler, vurus, duman, oda, balik } = UCLEME(M);
   const SOS = [[0.8, 0.08, 0.1], [0.6, 0.04, 0.08], [0.95, 0.2, 0.2]], RENK = [[1, 0.36, 0.32], [1, 0.85, 0.42], [0.5, 0.88, 0.5], [0.44, 0.85, 1], [1, 0.48, 0.82]];
   const saat = (dk, tanik) => { hud('SAAT  08.0' + clamp(Math.floor(dk), 0, 5), '#ffd86b'); if (tanik) hud('TANIK  ' + tanik, '#ffffff'); };
   const pal = (kirli, p, t, o = {}) => person({ who: kirli ? 'palK' : 'pal', ...p, t, ...o });
@@ -108,7 +108,7 @@ const FILM = async () => {
         else if (lt < 9.8) bar(lt - 5.2 + 1.6, t, R);
         else if (lt < 14.6) doktor(lt - 9.8 + 7.8, t);
         else if (lt < 18.4) { person({ who: 'guv', x: 74, z: 93.35, dir: 'e', t, item: 'defter', ang: 4 }); torba(lt - 14.6 + 1.4, t); }
-        else if (lt < 22.2) { R.amb = [0.12, 0.14, 0.2]; davetliler(t, { dir: 's' }); pal(1, { x: 25.1, z: 13.3, dir: 's' }, t, { item: 'bicak', ang: 6 }); masa(); DAVET.concat([['', 25.1, 13.3]]).forEach(([, x, z], i) => { if (Math.sin(t * 1.7 + i * 2.3) > -0.93) for (const a of [-0.055, 0.055]) vBB('px', x + a, z + 0.06, { y: 0.93, s: 0.36, e: 1.4, tint: [0.8, 1.2, 1.1] }); }); }
+        else if (lt < 22.2) { R.amb = [0.12, 0.14, 0.2]; davetliler(t, { dir: 's' }); pal(1, { x: 25.1, z: 13.3, dir: 's' }, t, { item: 'bicak', ang: 6 }); masa(); DAVET.concat([['palK', 25.1, 13.3]]).forEach(([who, x, z], i) => { if (Math.sin(t * 1.7 + i * 2.3) > -0.93) gozler(who, x, z); }); }
         else kapiOnu(lt - 22.2 + 4.4, t, R, 0);
       } },
 
