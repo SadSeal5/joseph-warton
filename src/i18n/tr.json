@@ -167,6 +167,12 @@
       "desc": "Buzlu camın arkasında bir gölge oyunu, üç anlatım, tek gece. Dedektif Warton lambanın yerini arıyor.",
       "intro": "Buzlu camın arkasında bir gölge oyunu, üç anlatım, tek gece. Dedektif Warton lambanın yerini arıyor."
     },
+    "korku.html": {
+      "title": "Korku",
+      "role": "Korku",
+      "desc": "Karanlık bir oda, askıda kanlı atkılar ve ellerini başından çekmeyen Joseph Warton.",
+      "intro": "Karanlık bir oda, askıda kanlı atkılar ve ellerini başından çekmeyen Joseph Warton. Kan ve yanıp sönen ışık içerir."
+    },
     "sorgu.html": {
       "title": "Sorgu (deneme)",
       "role": "Işık denemesi",
