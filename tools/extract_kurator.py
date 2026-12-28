@@ -301,7 +301,7 @@ SOUNDS = {**{f'step{i}': f'effects/footstep/floor{i}.ogg' for i in range(1, 6)},
     'yumruk': 'items/weapons/punch1.ogg', 'miss': 'items/weapons/punchmiss.ogg', 'slashM': 'items/weapons/slashmiss.ogg', 'parry': 'items/weapons/parry.ogg', 'slice': 'items/weapons/bladeslice.ogg', 'throw': 'items/weapons/throw.ogg',
     'kinS': 'items/unsheath.ogg', 'saw': 'items/weapons/circsawhit.ogg', 'sparks': 'effects/sparks/sparks2.ogg', 'bonk': 'effects/bonk.ogg', 'hisirti': 'effects/rustle/rustle1.ogg', 'tekme': 'effects/hit_kick.ogg',
     'fall': 'effects/bodyfall/bodyfall2.ogg', 'woodhit': 'effects/woodhit.ogg', 'tableslam': 'effects/tableslam.ogg', 'splat': 'effects/splat.ogg', 'dokS': 'effects/liquid_pour/liquid_pour1.ogg', 'pop': 'effects/pop.ogg',
-    'creak': 'effects/creak/creak3.ogg', 'kumas': 'effects/cloth_rip.ogg', 'bip': 'machines/beep/twobeep_high.ogg', 'beep': 'items/barcodebeep.ogg', 'denied': 'machines/beep/deniedbeep.ogg', 'kalem': 'effects/writing_pen/writing_pen1.ogg',
+    'creak': 'effects/creak/creak3.ogg', 'bip': 'machines/beep/twobeep_high.ogg', 'beep': 'items/barcodebeep.ogg', 'denied': 'machines/beep/deniedbeep.ogg', 'kalem': 'effects/writing_pen/writing_pen1.ogg',
     'page1': 'effects/page_turn/pageturn1.ogg', 'page2': 'effects/page_turn/pageturn2.ogg', 'defterK': 'items/handling/book_drop.ogg', 'kapakS': 'items/handling/book_pickup.ogg', 'kitap': 'items/handling/book_drop.ogg',
     'kitap2': 'items/handling/book_pickup.ogg', 'gasp': 'mobs/humanoids/human/gasp/gasp_male1.ogg', 'gasp2': 'mobs/humanoids/human/gasp/gasp_male2.ogg', 'sig': 'mobs/humanoids/human/sigh/male_sigh1.ogg', 'scream': 'mobs/humanoids/human/scream/malescream_1.ogg', 'urk': 'mobs/humanoids/human/scream/malescream_3.ogg',
     'laugh': 'mobs/humanoids/human/laugh/manlaugh1.ogg', 'islik': 'mobs/humanoids/human/whistle/whistle1.ogg', 'agla': 'mobs/humanoids/human/cry/male_cry2.ogg', 'parmak': 'mobs/humanoids/human/snap/fingersnap1.ogg', 'duduk': 'items/whistle/whistle.ogg', 'ping': 'effects/ping_hit.ogg',
@@ -344,6 +344,7 @@ for k, rel in SOUNDS.items():
             snd_out[k] = base64.b64encode(f.read()).decode()
     else:
         print("SES YOK:", k, rel)
+sys.path.insert(0, os.path.join(HERE, 'tools')); from bez import bez; snd_out['kumas'] = bez(R)
 
 out_dir = os.path.join(HERE, 'src', 'kurator')
 os.makedirs(out_dir, exist_ok=True)

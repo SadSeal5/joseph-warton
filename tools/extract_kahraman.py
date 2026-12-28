@@ -130,7 +130,7 @@ SND = {**{f'step{i}': f'effects/footstep/floor{i}.ogg' for i in range(1, 6)},
     'page1': 'effects/page_turn/pageturn1.ogg', 'page2': 'effects/page_turn/pageturn2.ogg', 'duvar': 'effects/stonedoor_openclose.ogg', 'dokS': 'effects/liquid_pour/liquid_pour1.ogg', 'cam': 'items/handling/materials/glass_drop.ogg', 'ic': 'items/drink.ogg', 'insert': 'machines/terminal/terminal_insert_disc.ogg',
     'vend': 'machines/machine_vend.ogg', 'ding': 'machines/ding.ogg', 'slip': 'misc/slip.ogg', 'fall': 'effects/bodyfall/bodyfall2.ogg', 'slosh': 'effects/slosh.ogg', 'sparks': 'effects/sparks/sparks2.ogg', 'defterK': 'items/handling/book_drop.ogg',
     'flicker': 'effects/light_flicker.ogg', 'doorO': 'machines/airlock/airlock.ogg', 'doorC': 'machines/airlock/airlockclose.ogg', 'play': 'items/taperecorder/taperecorder_play.ogg', 'stop': 'items/taperecorder/taperecorder_stop.ogg', 'rew': 'items/modsuit/rewinder.ogg', 'hiss': 'items/taperecorder/taperecorder_hiss_mid.ogg',
-    'blood': 'effects/wounds/blood2.ogg', 'pod': 'effects/podwoosh.ogg', 'zippo': 'items/lighter/zippo_on.ogg', 'mik': 'machines/terminal/terminal_alert.ogg', 'kumas': 'effects/cloth_rip.ogg', 'perde': 'effects/curtain.ogg', 'sapka1': 'items/handling/cloth/cloth_drop1.ogg',
+    'blood': 'effects/wounds/blood2.ogg', 'pod': 'effects/podwoosh.ogg', 'zippo': 'items/lighter/zippo_on.ogg', 'mik': 'machines/terminal/terminal_alert.ogg', 'perde': 'effects/curtain.ogg', 'sapka1': 'items/handling/cloth/cloth_drop1.ogg',
     'sapka2': 'items/handling/cloth/cloth_drop2.ogg', 'sapka3': 'items/handling/cloth/cloth_drop3.ogg', 'copier': 'machines/copier.ogg', 'amb': 'ambience/general/shipambience.ogg', 'cup': 'items/handling/tape_drop.ogg'}
 
 PAD, AWID = 2, 1024; x = y = rh = 0; pos = {}
@@ -146,6 +146,7 @@ for k, f in SND.items():
     if os.path.exists(p): snd[k] = base64.b64encode(open(p, 'rb').read()).decode()
     else: print('SES YOK', k, f)
 sys.path.insert(0, os.path.join(HERE, 'tools')); from alkis import alkis; snd['alkis'] = base64.b64encode(alkis(os.path.join(R, 'sound'))).decode()   # kalabalık alkışı
+from bez import bez; snd['kumas'] = bez(R)
 os.makedirs(os.path.join(HERE, 'src', 'kahraman'), exist_ok=True); f = os.path.join(HERE, 'src', 'kahraman', 'assets.js')
 open(f, 'w').write('const KAH_ASSETS = ' + json.dumps(dict(sheet=url(sh), glow=url(gs), pos=pos, w=sh.width, h=sh.height, snd=snd), separators=(',', ':')) + ';\n')
 print(len(pos), 'sprite', sh.size, len(snd), 'ses', os.path.getsize(f) // 1024, 'KB')

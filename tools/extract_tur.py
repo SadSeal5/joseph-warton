@@ -220,7 +220,7 @@ put('blob', blob); put('halo', halo, halo.getchannel('A'))
 HM = 'mobs/humanoids/human/'
 SND = {**{f'step{i}': f'effects/footstep/floor{i}.ogg' for i in range(1, 6)},
     'islik': HM + 'whistle/whistle1.ogg', 'gasp': HM + 'gasp/gasp_male1.ogg', 'gasp2': HM + 'gasp/gasp_male2.ogg', 'sig': HM + 'sigh/male_sigh1.ogg', 'ohh': HM + 'sigh/male_sigh2.ogg', 'scream1': HM + 'scream/malescream_1.ogg', 'scream5': HM + 'scream/malescream_5.ogg', 'urk': HM + 'scream/malescream_3.ogg', 'laugh2': HM + 'laugh/manlaugh2.ogg', 'kscream': HM + 'scream/femalescream_1.ogg', 'horul1': HM + 'snore/snore_male1.ogg',
-    'honk': 'items/bikehorn.ogg', 'pop': 'effects/pop.ogg', 'bonk': 'effects/bonk.ogg', 'clang': 'effects/clang.ogg', 'hisirti': 'effects/rustle/rustle1.ogg', 'duvar': 'effects/stonedoor_openclose.ogg', 'cam': 'items/handling/materials/glass_drop.ogg', 'cam1': 'effects/glass/glassbr1.ogg', 'cam2': 'effects/glass/glassbr2.ogg',
+    'honk': 'items/bikehorn.ogg', 'pop': 'effects/pop.ogg', 'bonk': 'effects/bonk.ogg', 'clang': 'effects/clang.ogg', 'duvar': 'effects/stonedoor_openclose.ogg', 'cam': 'items/handling/materials/glass_drop.ogg', 'cam1': 'effects/glass/glassbr1.ogg', 'cam2': 'effects/glass/glassbr2.ogg',
     'ye': 'items/eatfood.ogg', 'slip': 'misc/slip.ogg', 'fall': 'effects/bodyfall/bodyfall2.ogg', 'slosh': 'effects/slosh.ogg', 'splat': 'effects/splat.ogg', 'sparks': 'effects/sparks/sparks2.ogg', 'flicker': 'effects/light_flicker.ogg', 'doorO': 'machines/airlock/airlock.ogg', 'doorC': 'machines/airlock/airlockclose.ogg', 'amb': 'ambience/general/shipambience.ogg',
     'cup': 'items/handling/tape_drop.ogg', 'creak': 'effects/creak/creak3.ogg', 'beep': 'machines/terminal/terminal_prompt_confirm.ogg', 'bip': 'machines/beep/twobeep_high.ogg', 'red': 'machines/beep/deniedbeep.ogg', 'buzz': 'machines/buzz/buzz-sigh.ogg', 'chime': 'machines/chime.ogg', 'ding': 'machines/ding.ogg', 'para': 'machines/coindrop.ogg', 'vend': 'machines/machine_vend.ogg', 'tslam': 'effects/tableslam.ogg', 'far': 'effects/explosion/explosionfar.ogg', 'expl': 'effects/explosion/explosion1.ogg', 'expl2': 'effects/explosion/explosion_distant.ogg',
     'click': 'machines/click.ogg', 'lever': 'machines/lever/lever_start.ogg', 'isir': 'items/weapons/bite.ogg', 'cop': 'items/weapons/egloves.ogg', 'yumruk': 'items/weapons/punch1.ogg', 'vur': 'items/weapons/genhit1.ogg', 'sok': 'items/tools/crowbar_prying.ogg', 'sicrat': 'effects/meteorimpact.ogg',
@@ -242,6 +242,7 @@ for k, f in SND.items():
     p = os.path.join(R, 'sound', f)
     if os.path.exists(p): snd[k] = base64.b64encode(open(p, 'rb').read()).decode()
     else: print('SES YOK', k, f)
+sys.path.insert(0, os.path.join(HERE, 'tools')); from bez import bez; snd['hisirti'] = bez(R, .3)      # yırtılır gibi duran hışırtı yerine yumuşak kumaş
 os.makedirs(os.path.join(HERE, 'src', 'tur'), exist_ok=True); f = os.path.join(HERE, 'src', 'tur', 'assets.js')
 open(f, 'w').write('const TUR_ASSETS = ' + json.dumps(dict(sheet=url(sh), glow=url(gs), pos=pos, w=sh.width, h=sh.height, snd=snd), separators=(',', ':')) + ';\n')
 print(len(pos), 'sprite', sh.size, len(snd), 'ses', os.path.getsize(f) // 1024, 'KB', {k: len(v) // 1365 for k, v in snd.items() if len(v) > 130000})
