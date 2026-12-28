@@ -107,6 +107,12 @@
       "desc": "Le final de la série Joseph Warton. L'histoire que vous connaissez, cette fois depuis l'envers du mur.",
       "intro": "Final en cinq actes. L'histoire que vous connaissez, cette fois depuis l'envers du mur. Contient du sang, des armes et des lumières clignotantes."
     },
+    "korku.html": {
+      "title": "Peur",
+      "role": "Peur",
+      "desc": "Une pièce sombre, des écharpes tachées de sang et Joseph Warton. En turc.",
+      "intro": "Une pièce sombre, des écharpes tachées de sang et Joseph Warton. En turc. Contient du sang et des lumières clignotantes."
+    },
     "kahraman.html": {
       "title": "Joseph Warton nous a sauvés",
       "role": "Héros",

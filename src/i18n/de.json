@@ -107,6 +107,12 @@
       "desc": "Das Finale der Joseph Warton-Reihe. Die Geschichte, die du kennst – diesmal von hinter der Wand.",
       "intro": "Ein Finale in fünf Akten. Die Geschichte, die du kennst – diesmal von hinter der Wand. Enthält Blut, Waffen und Flackerlicht."
     },
+    "korku.html": {
+      "title": "Angst",
+      "role": "Angst",
+      "desc": "Ein dunkler Raum, blutige Schals an einer Stange und Joseph Warton. Auf Türkisch.",
+      "intro": "Ein dunkler Raum, blutige Schals an einer Stange und Joseph Warton. Auf Türkisch. Enthält Blut und Flackerlicht."
+    },
     "kahraman.html": {
       "title": "Joseph Warton hat uns gerettet",
       "role": "Held",

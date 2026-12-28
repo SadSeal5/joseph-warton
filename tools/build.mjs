@@ -39,6 +39,8 @@ const FILMS = {
   'final.html': { page: 'joseph/page.html', ep: 'final', path: 'final.html', image: 'onizleme-final.png', js: ['final/assets', ...KIT, 'final/ortak', 'final/perde1', 'final/perde2', 'final/perde3', 'final/perde4', 'final/perde5', 'joseph/synth', 'final/birlestir', 'joseph/player'],
     search: "Space Station 13 sprite'larıyla yapılmış 2.5D film, beş perde, 21 dakika. Joseph Warton serisinin finali: gerçek Joseph bunca zaman duvarın arkasındaymış. Tarayıcıda oynar." },
   // 2.5D harita filmleri: aynı sayfa ve oynatıcı. Yazıları yalnız Türkçe
+  'korku.html': { page: 'joseph/page.html', ep: 'korku', path: 'korku.html', image: 'onizleme-korku.png', diller: ['tr'], foot: FOOT25, js: [...HARITA, 'korku/assets', SES25, 'korku/sound', 'film25/motor', 'film25/ucleme', 'korku/film', ...OYNAT25],
+    search: "Space Station 13 sprite'larıyla yapılmış kısa 2.5D gerilim sahnesi. Karanlık bir oda, asılı atkılar ve Joseph Warton. Tarayıcıda oynar." },
   'kahraman.html': { page: 'joseph/page.html', ep: 'kahraman', path: 'kahraman.html', image: 'onizleme-kahraman.png', diller: ['tr'], foot: FOOT25, js: [...HARITA, 'kahraman/assets', KAPTAN, SES25, 'kahraman/sound', 'kahraman/film', ...OYNAT25],
     search: "Space Station 13 sprite'larıyla yapılmış 273 saniyelik 2.5D kısa film. Kaptan'ın bombasından sonra küratör Selim gerçek kahramanı arar. Tarayıcıda oynar." },
   'kahve.html': { page: 'joseph/page.html', ep: 'kahve', path: 'kahve.html', image: 'onizleme-kahve.png', diller: ['tr'], foot: FOOT25, js: [...HARITA, 'kahve/assets', SES25, 'kahve/sound', 'film25/kurgu', 'kahve/film', ...OYNAT25],
@@ -59,8 +61,6 @@ const FILMS = {
     search: "Space Station 13 sprite'larıyla yapılmış kısa 2.5D dedektif filmi. Elektriği kesik bir oda, bir ceset ve tek bir fener. Dedektif Warton duvardaki gölgeleri sayar. Tarayıcıda oynar." },
   'perde.html': { page: 'joseph/page.html', ep: 'perde', gunluk: true, path: 'perde.html', image: 'onizleme-perde.png', diller: ['tr'], foot: FOOT25, js: [...HARITA, 'dava/assets', SES25, 'perde/sound', 'film25/motor', 'film25/ucleme', 'perde/film', ...OYNAT25],
     search: "Space Station 13 sprite'larıyla yapılmış kısa 2.5D dedektif filmi. Buzlu camın arkasında bir gölge oyunu. Lamba yer değiştirdikçe suçlu da değişir. Tarayıcıda oynar." },
-  'korku.html': { page: 'joseph/page.html', ep: 'korku', gunluk: true, path: 'korku.html', image: 'onizleme-korku.png', diller: ['tr'], foot: FOOT25, js: [...HARITA, 'korku/assets', SES25, 'korku/sound', 'film25/motor', 'film25/ucleme', 'korku/film', ...OYNAT25],
-    search: "Space Station 13 sprite'larıyla yapılmış kısa 2.5D gerilim sahnesi. Karanlık bir oda, asılı atkılar ve Joseph Warton. Tarayıcıda oynar." },
   // Sorgu: yönlü ışık denemesi. Yayımlanmaz: sayfası .gitignore içindedir, yalnız yerelde kurulur
   'sorgu.html': { page: 'joseph/page.html', ep: 'sorgu', gunluk: true, path: 'sorgu.html', image: 'onizleme-sorgu.png', diller: ['tr'], foot: FOOT25, js: [...HARITA, 'sorgu/assets', SES25, 'sorgu/sound', 'film25/motor', 'film25/ucleme', 'sorgu/film', ...OYNAT25],
     search: "Space Station 13 sprite'larıyla yapılmış 2.5D sorgu odası denemesi. Tarayıcıda oynar." },

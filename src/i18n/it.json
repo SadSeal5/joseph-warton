@@ -107,6 +107,12 @@
       "desc": "Il finale della serie di Joseph Warton. La storia che conoscete, questa volta da dietro il muro.",
       "intro": "Finale in cinque atti. La storia che conoscete, questa volta da dietro il muro. Contiene sangue, armi e luci lampeggianti."
     },
+    "korku.html": {
+      "title": "Paura",
+      "role": "Paura",
+      "desc": "Una stanza buia, sciarpe insanguinate e Joseph Warton. In turco.",
+      "intro": "Una stanza buia, sciarpe insanguinate e Joseph Warton. In turco. Contiene sangue e luci lampeggianti."
+    },
     "kahraman.html": {
       "title": "Joseph Warton ci ha salvati",
       "role": "Eroe",

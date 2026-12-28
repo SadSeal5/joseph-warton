@@ -107,6 +107,12 @@
       "desc": "The finale of the Joseph Warton series. The story you know, this time from behind the wall.",
       "intro": "A five-act finale. The story you know, this time from behind the wall. Contains blood, guns, and flashing lights."
     },
+    "korku.html": {
+      "title": "Fear",
+      "role": "Fear",
+      "desc": "A dark room, bloodstained scarves on a rail, and Joseph Warton. In Turkish.",
+      "intro": "A dark room, bloodstained scarves on a rail, and Joseph Warton. In Turkish. Contains blood and flashing lights."
+    },
     "kahraman.html": {
       "title": "Joseph Warton Saved Us",
       "role": "Hero",

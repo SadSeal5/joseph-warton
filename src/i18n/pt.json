@@ -107,6 +107,12 @@
       "desc": "O final da série Joseph Warton. A história que você conhece, desta vez por trás da parede.",
       "intro": "Um final em cinco atos. A história que você conhece, desta vez por trás da parede. Contém sangue, armas e luzes piscantes."
     },
+    "korku.html": {
+      "title": "Medo",
+      "role": "Medo",
+      "desc": "Um quarto escuro, cachecóis ensanguentados e Joseph Warton. Em turco.",
+      "intro": "Um quarto escuro, cachecóis ensanguentados e Joseph Warton. Em turco. Contém sangue e luzes piscantes."
+    },
     "kahraman.html": {
       "title": "Joseph Warton nos salvou",
       "role": "Herói",
