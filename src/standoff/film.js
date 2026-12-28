@@ -18,7 +18,7 @@ const FILM = async () => {
   // Halka sırası: her biri bir sonrakine nişan alır. dir: dünyadaki bakışı, yaw: onu yandan gören kamera, on: yüzünü gören kamera
   const K = [
     { who: 'baba', x: CX + H, z: CZ + H, dir: 'w', yaw: 0, on: -90, item: 'x01', ang: 90, col: '#f0c27a', ad: 'GÜVENLİK ŞEFİ', alt: 'Diski geri istiyor.' },
-    { who: 'hain', x: CX - H, z: CZ + H, dir: 'n', yaw: -90, on: -180, item: 'rev', ang: 90, col: '#ff5a4a', ad: 'HAİN', alt: 'Diski patlatmak istiyor.' },
+    { who: 'hain', x: CX - H, z: CZ + H, dir: 'n', yaw: -90, on: -180, item: 'rev', ang: 90, col: '#ff5a4a', ad: 'HAİN', alt: 'Diski çalmak istiyor.' },
     { who: 'ninja', x: CX - H, z: CZ - H, dir: 'e', yaw: -180, on: 90, item: 'kat', ang: 72, col: '#6fe07a', ad: 'NİNJA', alt: 'Diski çalmak istiyor.' },
     { who: 'here', x: CX + H, z: CZ - H, dir: 's', yaw: 90, on: 0, item: 'orak', ang: 38, col: '#b98cff', ad: 'HERETİK', alt: 'Diskin ne olduğunu bilmiyor.' },
   ];
