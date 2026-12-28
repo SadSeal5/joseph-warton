@@ -210,7 +210,7 @@ return { bagla, yapimci, cues, calgi, kayFx, kayNota };
 /* Tokyo Kargo: kargocunun gözünde ağır bas ve çan (150 bpm, özgün ezgi); AI kamerasına geçince müzik kesilir, geriye motor kalır. Görüntüdeki kesmeler bu vuruşlara oturur.
    V8 sesi tools/motor.py'den, vızıltı ve lastik sesi tools/extract_tokyo.py'den gelir. Kalıplar: src/film25/ses.js */
 const TK_SES = ({ calgi, kayFx, kayNota }) => {
-  const T = { kargo: -1.6, kontak: 17.6, koridor: 30.4, bar: 56, cek: 78.4, tuzak: 94.4, kopru: 121.6, son: 140.8 }, EK = { amb: 1 };
+  const T = { kargo: -1.6, kontak: 17.6, koridor: 30.4, bar: 56, cek: 78.4, tuzak: 94.4, kopru: 121.6, son: 140.8 }, V8 = .34, EK = { amb: 1, v8g: V8, v8k: V8 };      // V8: motorun genel gürlüğü (kullanıcı kararı: kısık, müziğin ve repliğin altında)
   const ez = (add, t, k = 1, r = 1) => { add(t, 'ez' + k, .5, r); add(t + .02, 'splat', .32, r); add(t + .08, 'fall', .22, r); };
   const EF = {
     kargo(add, steps) {
@@ -258,7 +258,7 @@ const TK_SES = ({ calgi, kayFx, kayNota }) => {
   };
   const nab = (I, a, b) => { for (let t = a; t < b; t += .8) I.heart(t, .7); };
   return {
-    snd: TK_ASSETS.snd, kazanc: .9, loops: Object.entries(DONGU).flatMap(([k, l]) => l.map(([n, v, ...r]) => [n, v, ...r.map((x) => x + T[k])])),
+    snd: TK_ASSETS.snd, kazanc: .9, loops: Object.entries(DONGU).flatMap(([k, l]) => l.map(([n, v, ...r]) => [n, /^v8/.test(n) ? v * V8 : v, ...r.map((x) => x + T[k])])),
     fx: (add, steps) => { for (const k in EF) EF[k](...kayFx(T[k], add, steps, EK)); }, score: (I) => { for (const k in MZ) MZ[k](kayNota(T[k], I)); },
   };
 };
