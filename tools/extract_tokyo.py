@@ -84,24 +84,21 @@ for i in range(8): put(f'bd{i}', G('icons/obj/doors/blastdoor.dmi', 'closing', '
 put('bdK', G('icons/obj/doors/blastdoor.dmi', 'closed'), G('icons/obj/doors/blastdoor.dmi', 'closed').getchannel('A').point(lambda v: 0))
 im = new(32, 8); [im.putpixel((x, y), (232, 180, 30, 255) if (x + y) // 4 % 2 else (28, 28, 32, 255)) for x in range(32) for y in range(8)]; put('kasis', im)
 
-# --- SES: V8 (dört zamanlı, düzensiz sekiz ateşleme), golf arabasının elektrikli vızıltısı ve lastik çığlığı burada üretilir
+# --- SES: V8 (tools/motor.py), golf arabasının elektrikli vızıltısı ve lastik çığlığı burada üretilir
 SR = 32000; rng = np.random.default_rng(8)
 def yaz(x):
     x = np.tanh(x / np.abs(x).max() * 1.4) * .82; p = tempfile.mktemp('.ogg')
     subprocess.run(['ffmpeg', '-loglevel', 'error', '-f', 's16le', '-ar', str(SR), '-ac', '1', '-i', '-', '-c:a', 'libvorbis', '-q:a', '2', p], input=(x * 32000).astype('<i2').tobytes(), check=True); b = open(p, 'rb').read(); os.remove(p); return base64.b64encode(b).decode()
 def suz(x, f):                                              # iki kutuplu alçak geçiren (döngüde ek yeri kalmasın diye frekansta)
     X = np.fft.rfft(x); w = np.fft.rfftfreq(len(x), 1 / SR); return np.fft.irfft(X / (1 + (w / f) ** 4) ** .5, len(x))
-VUR = [1, .62, .86, .55, .95, .7, .58, .9]
-def v8(frek, sn, tiz=1500, hisir=.28):                                 # frek: saniyedeki ateşleme (sabit ya da eğri)
-    n = int(SR * sn); f = np.full(n, float(frek)) if np.isscalar(frek) else np.interp(np.arange(n) / n, np.linspace(0, 1, len(frek)), frek)
-    ph = np.cumsum(f) / SR; k = np.floor(ph).astype(int); u = ph - k; g = np.array(VUR)[k % 8]
-    x = g * np.exp(-u * 5) * np.sin(2 * np.pi * u * 2.2) + .5 * np.sin(2 * np.pi * ph / 2) * .5 + hisir * g * np.exp(-u * 9) * (1 - np.exp(-u * 30)) * rng.standard_normal(n); return suz(x, tiz)
 def env(x, a=.02, z=.2): n = len(x); e = np.ones(n); i, j = int(a * SR), int(z * SR); e[:i] = np.linspace(0, 1, i); e[-j:] = np.linspace(1, 0, j) ** 1.5; return x * e
 T = np.arange(int(SR * 2)) / SR
-URET = dict(v8d=v8(56, 2, 520, .04), v8y=v8(148, 2, 2200), v8g=env(v8([60, 95, 150, 210, 170, 215, 240, 150, 90], 2.4, 2400)), v8k=env(v8([70, 190, 235, 120, 60], .9, 2400)),
+from motor import v8
+URET = dict(v8d=v8(780, 160 / 52, .35, dongu=True), v8y=v8(1950, 160 / 50, .9, dongu=True, tohum=5),                     # rölanti ve sürüş: tam sayıda ateşleme, ek yeri duyulmaz
+            v8g=env(v8([800, 900, 1900, 2600, 2900, 2750, 2300, 1800, 1450, 1100, 900], 2.6, [.4, 1, 1, 1, .9, .3, .1, .1, .1, .2, .3], .22), .02, .5), v8k=env(v8([900, 1800, 2200, 1750, 1250, 950], 1.1, [1, 1, .6, .1, .1, .2], .2, tohum=3), .01, .3),
             viz=suz(np.sin(2 * np.pi * 310 * T) * .5 + np.sin(2 * np.pi * 620 * T) * .3 + np.sin(2 * np.pi * 155 * T + np.sin(2 * np.pi * 12 * T)) * .5, 1800))
-n = int(SR * 1.7); t = np.arange(n) / SR; wob = 1 + .03 * np.sin(2 * np.pi * 5.5 * t) - .12 * t; ph = 2 * np.pi * np.cumsum(980 * wob) / SR
-cig = np.sin(ph + 1.8 * np.sin(ph * .5)) + .5 * np.sin(ph * 1.52) + .7 * (lambda w: suz(w, 3200) - suz(w, 900))(rng.standard_normal(n)); URET['lastik'] = env(suz(cig, 4200), .05, .5)
+n = int(SR * 1.7); t = np.arange(n) / SR; tit = suz(rng.standard_normal(n), 26); wob = 1 + .05 * tit / tit.std(); ph = 2 * np.pi * np.cumsum(720 * wob) / SR      # lastik: ıslık gibi kaymaz, takıla takıla sürtünür
+kum = (lambda w: suz(w, 1700) - suz(w, 420))(rng.standard_normal(n)); cig = .4 * np.sin(ph + 1.8 * np.sin(ph * .5)) + .9 * kum / kum.std() * (.6 + .4 * np.abs(np.sin(ph * .06))); URET['lastik'] = env(suz(cig, 2600), .05, .6)
 
 SES = ('step1', 'step2', 'step3', 'step4', 'step5', 'gasp', 'gasp2', 'sig', 'ohh', 'scream1', 'scream5', 'urk', 'honk', 'pop', 'clang', 'hisirti', 'cam', 'cam1', 'cam2', 'fall', 'splat', 'sparks', 'flicker', 'doorO', 'amb', 'cup', 'beep', 'bip', 'buzz', 'ding', 'chime', 'tslam', 'click', 'cop', 'yumruk', 'balarm', 'zip', 'unzip', 'balon', 'boing', 'kutla', 'laugh', 'laugh2', 'megafon', 'kilit', 'printer', 'buckle', 'uzay', 'islik', 'slosh', 'ratchetF', 'para2', 'attn', 'tik', 'mekik', 'jet')
 YENI = {'kontak': 'items/car_engine_start.ogg', 'rev': 'vehicles/carrev.ogg', 'carp': 'vehicles/car_crash.ogg', 'ez1': 'vehicles/clown_car/clowncar_ram1.ogg', 'ez2': 'vehicles/clown_car/clowncar_ram2.ogg', 'ez3': 'vehicles/clown_car/clowncar_ram3.ogg', 'lobut': 'vehicles/clown_car/clowncar_crashpins.ogg', 'kornaA': 'items/carhorn.ogg', 'blast': 'machines/blastdoor.ogg', 'matkap': 'items/weapons/drill.ogg', 'bipT': 'machines/beep/twobeep_high.ogg', 'red': 'machines/beep/deniedbeep.ogg'}

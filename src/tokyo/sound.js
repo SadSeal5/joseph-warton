@@ -1,6 +1,6 @@
 'use strict';
 /* Tokyo Kargo: kargocunun gözünde ağır bas ve çan (150 bpm, özgün ezgi); AI kamerasına geçince müzik kesilir, geriye motor kalır. Görüntüdeki kesmeler bu vuruşlara oturur.
-   Motor, vızıltı ve lastik sesi tools/extract_tokyo.py içinde üretilir. Kalıplar: src/film25/ses.js */
+   V8 sesi tools/motor.py'den, vızıltı ve lastik sesi tools/extract_tokyo.py'den gelir. Kalıplar: src/film25/ses.js */
 const TK_SES = ({ calgi, kayFx, kayNota }) => {
   const T = { kargo: -1.6, kontak: 17.6, koridor: 30.4, bar: 56, cek: 78.4, tuzak: 94.4, kopru: 121.6, son: 140.8 }, EK = { amb: 1 };
   const ez = (add, t, k = 1, r = 1) => { add(t, 'ez' + k, .5, r); add(t + .02, 'splat', .32, r); add(t + .08, 'fall', .22, r); };
