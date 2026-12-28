@@ -8,13 +8,13 @@ def paket(film):
     A = json.loads(open(os.path.join(HERE, 'src', film, 'assets.js')).read().split('=', 1)[1].rstrip().rstrip(';'))
     return A, ac(A['sheet'], 'RGBA'), ac(A['glow'], 'L')
 yon = lambda *k: tuple(f'{n}_{d}0' for n in k for d in 'snew')
-SEC = dict(greenshift=('blob', 'halo', 'px', *(f'fx_smoke{i}' for i in range(4)), *(f'fx_sparks{i}' for i in range(8)), *(f'kapi{i}' for i in range(8)), *yon('galen')), tur=('torba',))
+SEC = dict(greenshift=('blob', 'halo', 'px', *(f'fx_smoke{i}' for i in range(4)), *(f'fx_sparks{i}' for i in range(8)), *yon('galen')), tur=('torba',))
 SND = {}
 for film, S in dict(**SEC, sorgu=()).items():
     A, TS, TG = paket(film); SND |= {k: v for k, v in A['snd'].items() if k not in SND}
     for n in S: x, y, w, h = A['pos'][n]; put(n, TS.crop((x, y, x + w, y + h)), TG.crop((x, y, x + w, y + h)))
 
-# Güvenlik şefi: geriye taranmış kır saç, bıyık, siyah uzun palto, yakada karanfil. Adamları: siyah takım, fötr şapka
+# Güvenlik şefi: geriye taranmış kır saç, bıyık, siyah uzun palto, yakada karanfil. Yanında iki güvenlik memuru: biri kepli, biri kasklı
 FACE = HU + 'human_face.dmi'
 def yuzu(sac, renk, biyik, brenk):
     def f(o, d):
@@ -35,8 +35,9 @@ if '--sac' in sys.argv:
         for j, d in enumerate('se'): im = baba(d).resize((192, 192), 0); W.paste(im, (i * 200, j * 200), im)
     W.save(sys.argv[2]); sys.exit()
 SAC = 'gelled'
-HATS = C + 'head/hats.dmi'; adam = dress([(C + 'under/suits.dmi', 'black_suit'), (FEET, 'laceups'), (C + 'hands.dmi', 'black')], [(HATS, 'fedora')], hr=yuzu('business', '#1c1512', None, None), skin='#c99a7c')
-for d in 'snew': put(f'baba_{d}0', baba(d)); put(f'adam_{d}0', adam(d)[0])
+memur = lambda sapka, sac, renk, skin: dress([(C + 'under/security.dmi', 'rsecurity'), (FEET, BOOTS), (ARM, 'armor_sec'), (C + 'ears.dmi', 'sec_headset' if 'sec_headset' in dmi(os.path.join(R, C + 'ears.dmi')).states else 'srv_headset')], [sapka], hr=yuzu(sac, renk, None, None), skin=skin)
+M1 = memur((HAT, 'secsoft'), 'buzzcut', '#3a2a1c', '#c98f68'); M2 = memur((C + 'head/helmet.dmi', 'helmet'), 'business', '#1c1512', '#d9a27c')
+for d in 'snew': put(f'baba_{d}0', baba(d)); put(f'memur1_{d}0', M1(d)[0]); put(f'memur2_{d}0', M2(d)[0])
 
 # Sedye ve torba. Açık torbada Beepsky: isli, ezik miğfer (gözü sönük / yanık) ve kopuk kolu; torbanın ön kenarı üstlerinden geçer
 put('sedye', G('icons/obj/medical/medical_bed.dmi', 'emerg_up'), None); trim('sedye')
@@ -70,6 +71,21 @@ for i in (1, 2, 4):
             p = im.getpixel((x, y))
             if p[3] and max(p[:3]) - min(p[:3]) > 40: m.putpixel((x, y), 255)
     put(f'cekmece{i}', im, m); trim(f'cekmece{i}')
+
+# İki karoluk camlı kapı (0 kapalı .. 7 açık): çerçeve ve cam ayrı durur, cam alfa geçişinde çizilir; açılırken yeşil ışıkları yanar
+BK = 'icons/obj/doors/airlocks/multi_tile/public/'
+for i in range(8):
+    a, f = ('closed', 0) if i == 0 else ('open', 0) if i == 7 else ('opening', i - 1); alt = lambda im: im.crop((0, 32, 64, 64))
+    o = alt(G(BK + 'glass.dmi', a, 's', f)).copy(); m = Image.new('L', o.size)
+    if 0 < i < 7:
+        l = alt(G(BK + 'overlays.dmi', 'lights_opening', 's', f))
+        for y in range(32):
+            for x in range(64):
+                p = l.getpixel((x, y))
+                if p[3] > 200 and o.getpixel((x, y))[3]: o.putpixel((x, y), p); m.putpixel((x, y), 255)
+    if i > 5: o.paste((0, 0, 0, 0), (12, 0, 52, 8)); m.paste(0, (12, 0, 52, 8))      # orta kanat lentonun içine çekildi: açık kapıda havada asılı kalmasın
+    put(f'bkapi{i}', o, m)
+    if i < 6: put(f'bcam{i}', alt(G(BK + 'overlays.dmi', 'glass_' + a, 's', f)), None)
 
 SES = ('step1', 'step2', 'step3', 'step4', 'sig', 'hisirti', 'flicker', 'amb', 'bip', 'click', 'dsarj', 'unzip', 'doorO', 'lever', 'creak', 'sparks', 'buckle')
 YENI = {'asansor': 'machines/ding.ogg', 'teker': 'effects/roll.ogg'}

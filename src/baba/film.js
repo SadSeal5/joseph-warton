@@ -8,13 +8,14 @@ const FILM = async () => {
     build: { x: 20, z: 7, floor: 's12', core: [0, 0, 0, 0, 's12'], props: [], rows: ['############', '#..........#', '#..........#', '#..........#', '#..........#', '#####DD#####', '#..........#', '#..........#', '#..........#', '#..........#', '#..........#', '#..........#', '#..........#', '############'] } } };
   const M = await MOTOR25({ assets: BB_ASSETS, SETS, ITEMS: UC_ITEMS, dur: DUR, isik: true });
   if (!M) return null;
-  const { lerp, ss, hash, vBB, vGlow, vShadow, tell, person, glide, airlock, esya } = M, C = { don: '#f0c27a', gal: '#e8e4d8' };
+  const { lerp, ss, hash, vBB, vGlow, vShadow, tell, person, glide, yuz, esya } = M, C = { don: '#f0c27a', gal: '#e8e4d8' };
 
   const sedye = (x, z, n) => { vShadow(x, z, 0.62, 0.6); vBB('sedye', x, z, { s: 1.02, e: 0.1 }); vBB(n, x + 0.06, z + 0.03, { s: 0.86, y: n === 'torba' ? 0.31 : 0.29, e: 0.1 }); };
   const sigara = (x, z, t, yan) => { for (let i = 0; i < 6; i++) { const u = (t * 0.16 + i / 6) % 1; vBB('fx_smoke' + i % 4, x + yan * 0.2 + Math.sin(u * 5 + i * 1.7) * 0.08, z + 0.04, { y: 0.92 + u * 0.95, s: 0.1 + u * 0.42, a: 0.26 * Math.sin(u * Math.PI), alpha: true, tint: [0.8, 0.82, 0.9] }); } };
   const dekor = (k) => {
     [[21.6, 1], [22.55, 2], [23.5, 1], [28.5, 4], [29.45, 1], [30.4, 2]].forEach(([x, i]) => esya('cekmece' + i, x, 13.12, 1.12));
-    airlock('kapi', 25, 12, k); airlock('kapi', 26, 12, k);
+    // İki karoluk camlı kapı: çerçeve opak (gölgesi düşer), cam alfa geçişinde
+    const i = Math.round(k * 7); yuz('bkapi' + i, 25, 27, 0, 1.38, 12.85); if (i < 6) yuz('bcam' + i, 25, 27, 0, 1.38, 12.84, { alpha: true });
   };
   const LAMBA = (guc, o = {}) => ({ p: [CX, 2.9, 15.75], hedef: [CX, 0, 15.95], aci: 34, yum: 0.55, renk: '#ffcf8c', guc, r: 7.5, golge: 1, huzme: 0.42 * guc, ...o });
   const KORIDOR = (k) => ({ p: [CX, 1.75, 7.6], hedef: [CX, 0.35, 15], aci: 34, yum: 0.3, renk: '#a9c4f2', guc: 6 * k, r: 14, golge: 1, huzme: 0.42 * k });
@@ -37,12 +38,12 @@ const FILM = async () => {
         // Beepsky'nin gözü: görüldüğünde zayıfça yanar, son replikte söner
         const nabiz = lt > 29.4 && lt < 35.3 ? Math.pow(Math.max(0, Math.sin((lt - 29.4) * 2.66)), 2) * (1 - ss(33.5, 35.3, lt) * 0.55) : 0;
         dekor(kapi);
-        // Önce iki adam sedyeyi getirir, Don arkalarından yürür; sonra adamlar kapıya çekilir
+        // Önce iki güvenlik memuru sedyeyi getirir, Don arkalarından yürür; sonra memurlar kapıya çekilir
         const s = yol(0, 0), acik = lt > 25.2;
         if (cek !== 2 && cek !== 4 && cek !== 6) sedye(s.x, s.z, acik ? (nabiz > 0.35 ? 'acikY' : 'acikS') : 'torba');
         const don = glide(lt, [[4.2, CX, 9.1, 's'], [9, CX, DZ, 's']]);
         if (cek !== 5) person({ who: 'baba', x: don.x + (lt > 34 ? Math.sin(t * 37) * 0.004 : 0), z: don.z, dir: 's', t, e: 0.1 });
-        for (const y of [-1, 1]) { const a = lt < 8.6 ? { x: s.x + y * 0.86, z: s.z - 0.1, dir: 's' } : glide(lt, [[8.6, CX + y * 0.86, SZ - 0.1, 's'], [9.5, CX + y * 1.75, 13.75, 's']]); if (cek < 2) person({ who: 'adam', ...a, dir: 's', t, e: 0.1 }); }
+        for (const y of [-1, 1]) { const a = lt < 8.6 ? { x: s.x + y * 0.86, z: s.z - 0.1, dir: 's' } : glide(lt, [[8.6, CX + y * 0.86, SZ - 0.1, 's'], [9.5, CX + y * 1.75, 13.75, 's']]); if (cek < 2) person({ who: y < 0 ? 'memur1' : 'memur2', ...a, dir: 's', t, e: 0.1 }); }
         const g = glide(lt, [[8.4, 28.6, 15.6, 'w'], [9.4, GX, 15.7, 'w']]), uzan = ss(22.7, 23.3, lt) * (1 - ss(25, 25.6, lt));
         if (cek !== 2 && cek !== 4 && cek !== 6) { person({ who: 'galen', x: g.x - 0.14 * uzan, z: g.z, dir: 'w', t, e: 0.1 }); if (cek !== 5) sigara(g.x, g.z, t, -1); }
 
