@@ -1400,7 +1400,7 @@ const FILM = async () => {
   const cekirdek = { rgn: [14, 38, 6, 24], cut: 17, empty: true, kis: 0.85, hale: 0.55, build: { x: 19, z: 10, floor: 's12', core: [22, 30, 11, 16, 's72'], props: [], rows: ['###############', '#.............#', '#.............#', '#.............#', '#.............#', '#.............#', '#.............#', '###############'] }, boost: [[26.5, 12.6, 6, '#7fd0ff', 0.9], [26.5, 15.5, 5, '#cfe0ff', 0.45]] };
   const isik = (z, r, k) => [62, 68, 74, 80, 86, 92, 98].map((x) => [x, z, r, '#dfe8ff', k]);
   const pist = { rgn: [55, 101, 82, 99], cut: 95, kis: 0.8, hale: 0.5, boost: isik(93.2, 6, 0.7) }, kuzey = { rgn: [58, 101, 54, 70], cut: 66, kis: 0.8, hale: 0.5, boost: isik(64.2, 6, 0.7) };
-  const SETS = { ...UC_SEC('kargo', 'kopru'), bar, cekirdek, pist, pistG: { ...pist, cut: 98 }, kuzey, kuzeyG: { ...kuzey, cut: 69 }, uzay: { rgn: [16, 36, 7, 24], empty: true, hale: 0.6 } };
+  const SETS = { ...UC_SEC('kargo', 'kopru'), bar, cekirdek, kargoIc: { ...UC_SEC('kargo').kargo, rgn: [33, 63, 46, 69], cut: undefined, tavan: true }, pist, pistG: { ...pist, cut: 98 }, kuzey, kuzeyG: { ...kuzey, cut: 69 }, uzay: { rgn: [16, 36, 7, 24], empty: true, hale: 0.6 } };
   const ITEMS = { ...UC_ITEMS, v8: { n: 'it_v8', g: [16, 22], ax: 0, s: 0.95 }, kontak: { n: 'it_kontak', g: [14, 12], ax: 0, s: 0.8 }, kalkan: { n: 'it_kalkan', g: [16, 16], ax: 0, s: 1.15 }, paket: { n: 'it_paket', g: [16, 20], ax: 0, s: 0.9 } };
   const M = await MOTOR25({ assets: TK_ASSETS, SETS, ITEMS, dur: DUR, isik: true, duz: 0.9 });
   if (!M) return null;
@@ -1521,10 +1521,14 @@ const FILM = async () => {
       } },
 
     // 2 — KONTAK
-    { id: 'kontak', dur: 12.8, sert: true, card: ['', ''], shots: [[0, 'kargo', [[0, 47, 0.7, 57.5, 6, 4, -90]]], [6.4, 'pist', [[0, 72, 0.6, 93.3, 8, 16, 0]]], [9.6, 'pistG', [[0, 72, 0.6, 93.3, 8, 16, 0]]]],
+    { id: 'kontak', dur: 12.8, sert: true, card: ['', ''], shots: [[0, 'kargoIc', [[0, 47, 0.7, 57.5, 6, 4, -90]]], [6.4, 'pist', [[0, 72, 0.6, 93.3, 8, 16, 0]]], [9.6, 'pistG', [[0, 72, 0.6, 93.3, 8, 16, 0]]]],
       draw(lt, t, R) {
         if (lt < 6.4) {
           const on = lt > 1.2; neon(R, t, on ? 0.35 + 0.65 * ss(1.2, 6.2, lt) : 0.1); gozden(R, t, 42.4, 57.7, { tr: on ? 1 + lt * 0.5 : 0, don: Math.sin(lt * 1.6) * 0.12 }); R.shake = on ? 0.004 + 0.01 * ss(4.8, 6.4, lt) : 0;
+          // Kargo tavanı: sıra sıra beyaz lamba; sağdaki yükleme alanında kasalar bekler
+          vYuzey('px', [[41, 1.42, 46], [64, 1.42, 46], [64, 1.42, 69], [41, 1.42, 69]], { n: [0, -1, 0], tint: [0.09, 0.09, 0.11], e: 0.5 });
+          for (let X = 45; X < 60; X += 3) for (const Z of [50.5, 54.5, 58.5, 62.5]) vYuzey('px', [[X, 1.4, Z - 0.8], [X + 0.22, 1.4, Z - 0.8], [X + 0.22, 1.4, Z + 0.8], [X, 1.4, Z + 0.8]], { n: [0, -1, 0], tint: [0.9, 0.95, 1], e: 1.0 - 0.45 * ss(1.2, 5, lt) });
+          for (const [n, X, Z] of [['sandik', 53.4, 60.0], ['sandikT', 52.4, 60.9], ['sandikT', 47.4, 61.2]]) vBB(n, X, Z, { s: 1 }), vShadow(X, Z, 0.5);
           person({ who: 'del', x: 45.6, z: lerp(57.3, 55.4, ss(5.5, 6.0, lt)), dir: lt > 5.5 ? 'n' : 'w', t, item: 'anahtar', ang: 30, shake: lt > 3 ? 0.02 : 0 });
           altSoz(lt, 2.6, 4.2, 'Freni takmadım!', C.del); altSoz(lt, 4.3, 5.8, '(motor sesi)', '#ffffff');
         } else {
