@@ -29,7 +29,7 @@ Tüm `.dmi` dosyaları metadata içeren PNG sprite sayfalarıdır; `tools/dmi.py
 ---
 ## 2. Karakter Nasıl İnşa Edilir?
 
-İnsan karakterler `32×32` piksel üzerinde **aşağıdan yukarıya** şu sırayla birleştirilir (`tools/extract_vardiya.py` / `tools/extract_kurator.py` içindeki `make_char`):
+İnsan karakterler `32×32` piksel üzerinde **aşağıdan yukarıya** şu sırayla birleştirilir (`tools/extract_kurator.py` içindeki `make_char`):
 
 1. **Vücut parçaları** (`sprites/human/bodyparts_greyscale.dmi`): `human_chest_m`, `human_head_m`, `human_l_leg`, `human_r_leg`, `human_l_arm`, `human_r_arm` → deri rengiyle `multiply`/tint edilir.
 2. **Gözler** (`sprites/human/human_eyes.dmi`): `eyes_l`, `eyes_r` → göz rengiyle tint edilir.
@@ -549,7 +549,7 @@ Vendorlar `sprites/vendors/vending.dmi` (287 state) ve `sprites/vendors/smartfri
 Kaynak haritayı (`PsychonautStationMy`) ve `src/metastation/mapdata.js` dosyasını **asla** bozmadan tüm geçici değişiklikleri yalnızca `src/<film>/film.js` içinde yap:
 
 1. **Bölge kırpma (`RX0..RX1, RZ0..RZ1`):** Yalnızca görünen odaları derle; hızlı açılış ve temiz ışık haritası sağlar.
-2. **Film seti (`SETS` + `dress` + `buildStage`, örnek: `src/vardiya/film.js`):**
+2. **Film seti (`SETS` + `dress` + `buildStage`, örnek: `src/kurator/film.js`):**
    - Her sahne, haritadan kopyalanan ayrı bir settir; `META` değişmez, her setin kendi geometrisi ve ışık haritası vardır.
    - `cut`: bu `z`'den güneydeki duvar ve pencereler **opak ama alçak** (`LOW = 0.3`) çizilir; oradaki eşya, kapı ve lambalar hiç çizilmez. Yarı saydam kesit yerine bunu tercih et: saydam cam ve mobilya karakterin önünde bulanık katman bırakır.
    - `hide`: aksiyonu bölen tek tek eşyaları gizler. `build`: dar odayı satır satır genişletip yeniden kurar (ör. 3 kare genişliğindeki Supermadde odası → 13 kare).

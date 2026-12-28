@@ -56,7 +56,6 @@ footer a{color:#ff9d95}
     <button id="stopAll">Durdur</button>
     <a class="btn" href="kahraman.html">Kahraman</a>
     <a class="btn" href="kurator.html">Küratör</a>
-    <a class="btn" id="vardiyaLink" href="vardiya.html" hidden>11454 Vardiya</a>
     <a class="btn" href="index.html" style="border-color:#ff6a5e;background:#23141a;color:#fff;font-weight:700">← Ana Menüye Geri Dön</a>
   </div>
 </header>
@@ -78,10 +77,6 @@ footer a{color:#ff9d95}
   if (typeof KHV_ASSETS !== 'undefined' && KHV_ASSETS?.snd) packs.push({ id: 'khv', label: 'Kahve Makinesi', snd: KHV_ASSETS.snd });
   if (typeof KAH_ASSETS !== 'undefined' && KAH_ASSETS?.snd) packs.push({ id: 'kah', label: 'Bizi Joseph Warton Kurtardı', snd: KAH_ASSETS.snd });
   if (typeof KUR_ASSETS !== 'undefined' && KUR_ASSETS?.snd) packs.push({ id: 'kur', label: 'Küratör ve Medbay', snd: KUR_ASSETS.snd });
-  if (typeof VARDIYA_ASSETS !== 'undefined' && VARDIYA_ASSETS?.snd) {
-    packs.push({ id: 'vardiya', label: '11454. Vardiya Raporu', snd: VARDIYA_ASSETS.snd });
-    document.getElementById('vardiyaLink').hidden = false;
-  }
 
   let ac = null, activeSrc = null, activeCard = null, seqTimer = null, seqIdx = 0;
   let curPack = packs[0] || null;

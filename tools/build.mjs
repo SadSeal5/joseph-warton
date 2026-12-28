@@ -68,9 +68,6 @@ const FILMS = {
   // Sorgu: yönlü ışık denemesi. Yayımlanmaz: sayfası .gitignore içindedir, yalnız yerelde kurulur
   'sorgu.html': { page: 'joseph/page.html', ep: 'sorgu', gunluk: true, path: 'sorgu.html', image: 'onizleme-sorgu.png', diller: ['tr'], foot: FOOT25, js: [...HARITA, 'sorgu/assets', SES25, 'sorgu/sound', 'film25/motor', 'film25/ucleme', 'sorgu/film', ...OYNAT25],
     search: "Space Station 13 sprite'larıyla yapılmış 2.5D sorgu odası denemesi. Tarayıcıda oynar." },
-  'vardiya.html': { page: 'joseph/page.html', path: 'vardiya.html', image: 'onizleme-vardiya.png', diller: ['tr', 'en'], foot: FOOT25, js: [...HARITA, 'vardiya/assets', SES25, 'vardiya/sound', 'vardiya/film', ...OYNAT25],
-    meta: { title: '11454. Vardiya Raporu', role: '11454. Vardiya', desc: '2556, 13 Aralık. Kavgalar, kitap çılgınlığı, Supermadde faciası, uzaylılarla Irish beer, Lavaland palyaçosu ve Malf AI.', intro: 'Kaptan Therius deftere "sakin bir vardiya" yazdı. Sonra biri mutfaktan bir domates aldı.' },
-    search: "Space Station 13 sprite'larıyla yapılmış 204 saniyelik 2.5D film: 11454. vardiyanın günlük raporu. Tarayıcıda oynar." },
   'kurator.html': { page: 'joseph/page.html', path: 'kurator.html', image: 'onizleme-kurator.png', diller: ['tr', 'en'], foot: FOOT25, js: [...HARITA, 'kurator/assets', 'kurator/fizik', SES25, 'kurator/sound', 'film25/kurgu', 'kurator/film', ...OYNAT25],
     meta: { title: 'Cuckold Hikayesi', role: 'Küratör ve Medbay', desc: "Gece vardiyasında sıkılan dört doktor, küratöre beş yüz ciltlik bir kitap bastırıp Medbay'in ortasına yığar.", intro: "Gece vardiyasında sıkılan dört doktor, küratöre beş yüz ciltlik bir kitap bastırıp Medbay'in ortasına yığar." },
     search: "Space Station 13 sprite'larıyla yapılmış 2.5D film. Dört doktor Medbay'i beş yüz kitapla doldurur. Tarayıcıda oynar." }

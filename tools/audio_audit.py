@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """WebGL2 SS13 filmleri için ses denetim ve görselleştirme aracı.
 
-Herhangi bir film HTML dosyasındaki (ör. kurator.html, vardiya.html):
+Herhangi bir film HTML dosyasındaki (ör. kurator.html, kahve.html):
 1. Gömülü *_ASSETS.snd OGG dosyalarının tamamını Chromium Web Audio ile çözer;
    süre, örnekleme hızı, kanal, tepe (peak), RMS, DC ofset, kırpılma (clip),
    NaN ve sıfır-geçiş frekansını raporlar.
@@ -210,9 +210,8 @@ def main():
 
         # 1) Tüm gömülü SFX varlıklarını denetle
         sfx_rows = page.evaluate("""async () => {
-          const pack = window.KUR_ASSETS || window.VARDIYA_ASSETS || window.FILM_ASSETS ||
+          const pack = window.KUR_ASSETS || window.FILM_ASSETS ||
                        (typeof KUR_ASSETS !== 'undefined' ? KUR_ASSETS : null) ||
-                       (typeof VARDIYA_ASSETS !== 'undefined' ? VARDIYA_ASSETS : null) ||
                        (typeof FILM_ASSETS !== 'undefined' ? FILM_ASSETS : null);
           if (!pack || !pack.snd) return [];
           const ac = new OfflineAudioContext(2, 44100, 44100);
