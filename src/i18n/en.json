@@ -180,6 +180,12 @@
       "desc": "A locker falls on a borg's head. The only sensor still working is its lidar.",
       "intro": "A locker falls on a borg's head. The only sensor still working is its lidar. Contains flashing lights."
     },
+    "ian.html": {
+      "title": "Captain Ian",
+      "role": "Captain Ian",
+      "desc": "The captain forgets an ID card on the way to a haircut. It ends up on the dog's collar, and the station has a new captain.",
+      "intro": "The captain forgets an ID card on the way to a haircut. It ends up on the dog's collar, and the station has a new captain."
+    },
     "yutak.html": {
       "title": "Gullet",
       "role": "Gullet",

@@ -105,6 +105,7 @@ a.card:focus-visible,.tab-btn:focus-visible,.portal:focus-visible,.back-btn:focu
 .thumb.banner .b-title{font:800 22px/1.15 Verdana,Geneva,sans-serif;color:#fff;text-shadow:0 2px 0 #000000aa}
 .b-kahraman{background:linear-gradient(135deg,#5b0f14 0%,#150d16 55%,#15304f 100%)}
 .b-tur{background:linear-gradient(135deg,#5a4a12 0%,#12131f 55%,#4a1712 100%)}
+    .b-ian { background: linear-gradient(180deg, #16305c 15%, #e08a1e 100%); }
     .b-lidar { background: linear-gradient(180deg, #03080c 15%, #0f5a5c 100%); }
     .b-yutak { background: linear-gradient(180deg, #050304 15%, #6a1512 100%); }
     .b-fener { background: linear-gradient(180deg, #050406 20%, #4a0d0a 100%); }
@@ -161,7 +162,7 @@ footer a{color:#ff9d95}
 
   <nav class="tabs" role="tablist" aria-label="Ana sekmeler">
     <button class="tab-btn" role="tab" id="tab-vardiya" data-tab="vardiya" aria-selected="false">
-      <span>Vardiya Günlükleri</span><span class="cnt">13 film · ses</span>
+      <span>Vardiya Günlükleri</span><span class="cnt">14 film · ses</span>
     </button>
     <button class="tab-btn" role="tab" id="tab-joseph" data-tab="joseph" aria-selected="false">
       <span>Joseph Warton Hikayeleri</span><span class="cnt">14 bölüm · 1 sahne</span>
@@ -176,7 +177,7 @@ footer a{color:#ff9d95}
     <button class="portal" data-open="vardiya">
       <span class="tag">Sekme 1 · Raporlar</span>
       <h2>Vardiya Günlükleri</h2>
-      <p>İstasyonun gece vardiyasından kısa filmler: Tokyo Kargo, Greenshift, Yutak, Küratör &amp; Medbay hikâyesi ve kaptana saygı duruşu: Bizi Joseph Warton Kurtardı.</p>
+      <p>İstasyonun gece vardiyasından kısa filmler: Kaptan Ian, Tokyo Kargo, Greenshift, Yutak, Küratör &amp; Medbay hikâyesi ve kaptana saygı duruşu: Bizi Joseph Warton Kurtardı.</p>
       <span class="go">Vardiya Günlüklerini Aç →</span>
     </button>
     <button class="portal p-gold" data-open="joseph">
@@ -200,13 +201,24 @@ footer a{color:#ff9d95}
       <span>13. Uzay İstasyonu vardiya hikâyeleri ve ses denetim aracı</span>
     </div>
     <div class="grid-2">
+      <a class="card" href="ian.html">
+        <div class="thumb banner b-ian">
+          <div><div class="b-kicker">Kaptan odası · 09.00</div><div class="b-title">Kaptan Ian</div></div>
+          <span class="badge">116 sn</span>
+        </div>
+        <div class="cbody">
+          <div class="crole">Vardiya Hikâyesi · Komedi · Yeni</div>
+          <h3>Kaptan Ian</h3>
+          <p>Kaptan berbere giderken kimliğini unutur. Kart köpeğin tasmasına takılır ve istasyonun yeni kaptanı belli olur.</p>
+        </div>
+      </a>
       <a class="card" href="lidar.html">
         <div class="thumb banner b-lidar">
           <div><div class="b-kicker">Tek sensör · 05.20</div><div class="b-title">Lidar</div></div>
           <span class="badge">67 sn</span>
         </div>
         <div class="cbody">
-          <div class="crole">Vardiya Hikâyesi · Korku · Yeni</div>
+          <div class="crole">Vardiya Hikâyesi · Korku</div>
           <h3>Lidar</h3>
           <p>Kafasına dolap düşen borgun tek çalışan sensörü lidar. Odada biri var, ama yalnız lidar görüyor.</p>
         </div>
@@ -483,13 +495,13 @@ footer a{color:#ff9d95}
  "sprite'ları ve birebir": "sprites and exact",
  "haritalarıyla hazırlanan kısa filmler ve keşfedilebilir 2.5D ortamlar.": "maps.",
  "Vardiya Günlükleri": "Shift Logs",
- "13 film · ses": "13 films · audio",
+ "14 film · ses": "14 films · audio",
  "Joseph Warton Hikayeleri": "Joseph Warton Stories",
  "14 bölüm · 1 sahne": "14 episodes · 1 scene",
  "2.5D Haritalar": "2.5D Maps",
  "2 harita": "2 maps",
  "Sekme 1 · Raporlar": "Tab 1 · Reports",
- "İstasyonun gece vardiyasından kısa filmler: Tokyo Kargo, Greenshift, Yutak, Küratör & Medbay hikâyesi ve kaptana saygı duruşu: Bizi Joseph Warton Kurtardı.": "Short films from the station's night shift: Tokyo Cargo, Greenshift, Gullet, the Curator & Medbay story and a salute to the captain: Joseph Warton Saved Us.",
+ "İstasyonun gece vardiyasından kısa filmler: Kaptan Ian, Tokyo Kargo, Greenshift, Yutak, Küratör & Medbay hikâyesi ve kaptana saygı duruşu: Bizi Joseph Warton Kurtardı.": "Short films from the station's night shift: Captain Ian, Tokyo Cargo, Greenshift, Gullet, the Curator & Medbay story and a salute to the captain: Joseph Warton Saved Us.",
  "Vardiya Günlüklerini Aç →": "Open Shift Logs →",
  "Sekme 2 · Seri": "Tab 2 · Series",
  "Korkak bilim adamı Joseph Warton'ın klonlarıyla başlayan ve 5 perdelik finalle biten 14 bölümlük 2.5D seri.": "A 14-episode 2.5D series that starts with the clones of cowardly scientist Joseph Warton and ends with a five-act finale.",
@@ -498,8 +510,11 @@ footer a{color:#ff9d95}
  "MetaStation ve Lavaland'in ışıklandırılmış, camlı kapılı, 3B dolaplı birebir WebGL2 2.5D harita gezintisi.": "Walk through exact WebGL2 2.5D maps of MetaStation and Lavaland, with lighting, glass doors and 3D lockers.",
  "Haritaları Aç →": "Open Maps →",
  "13. Uzay İstasyonu vardiya hikâyeleri ve ses denetim aracı": "Shift stories from Space Station 13, and an audio inspection tool",
+ "Kaptan odası · 09.00": "Captain's office · 09:00",
+ "Kaptan Ian": "Captain Ian",
+ "Vardiya Hikâyesi · Komedi · Yeni": "Shift Story · Comedy · New",
+ "Kaptan berbere giderken kimliğini unutur. Kart köpeğin tasmasına takılır ve istasyonun yeni kaptanı belli olur.": "The captain forgets an ID card on the way to a haircut. It ends up on the dog's collar, and the station has a new captain.",
  "Tek sensör · 05.20": "One sensor · 05.20",
- "Vardiya Hikâyesi · Korku · Yeni": "Shift Story · Horror · New",
  "Kafasına dolap düşen borgun tek çalışan sensörü lidar. Odada biri var, ama yalnız lidar görüyor.": "A locker falls on a borg's head and only its lidar still works. Someone is in the room, but only the lidar can see them.",
  "Bakım koridoru · 04.10": "Maintenance · 04.10",
  "Yutak": "Gullet",
