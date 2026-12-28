@@ -69,7 +69,7 @@ Yeni film ve ses araçları:
 - [bes.html](bes.html) — *Aynı Beş Dakika*: aynı beş dakika dört tanığın gözünden, cinayet sanılan bir doğum günü, üçlemenin ikincisi (173 sn) (`node tools/build_bes.mjs`)
 - [mekik.html](mekik.html) — *Mekik Çağrıldı*: muz kabuğundan mekiğe uzanan zincir, üçlemenin sonu (140 sn) (`node tools/build_mekik.mjs`)
 - [tokyo.html](tokyo.html) — *Tokyo Kargo*: V8 takılmış golf arabası, altmış saniyelik teslimat, kargocunun ve AI'ın gözünden aynı sürüş (158 sn) (`node tools/build_tokyo.mjs`)
-- [greenshift.html](greenshift.html) — *Greenshift*: hiçbir şeyin olmadığı bir vardiya, her şeyi yasaklayan güvenlik, bardağına bakan bar (179 sn) (`node tools/build_greenshift.mjs`)
+- [greenshift.html](greenshift.html) — *Greenshift*: hiçbir şeyin olmadığı bir vardiya; güvenliğin suça, kaptanın gerekçeye ihtiyacı var (108 sn) (`node tools/build_greenshift.mjs`)
 - [kahve.html](kahve.html) — *Kahve Makinesi*: klonlama makinesi çalınan genetikçi bütün kahve makinelerini söküyor, komedi (161 sn) (`python3 tools/extract_kahve.py <PsychonautStationMy>` + `node tools/build_kahve.mjs`)
 - [kahraman.html](kahraman.html) — *Bizi Joseph Warton Kurtardı*: Kaptan bölümünden sonra, küratör Selim gerçek kahramanı arıyor (180 sn) (`python3 tools/extract_kahraman.py <PsychonautStationMy>` + `node tools/build_kahraman.mjs`)
 - [vardiya.html](vardiya.html) — *2556, 13 Aralık — 13. Uzay İstasyonu, 11454. Vardiya* (204 sn) (`node tools/build_vardiya.mjs`)
