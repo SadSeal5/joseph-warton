@@ -16,7 +16,8 @@
     "sec": "s",
     "ovLabel": "Animation",
     "barLabel": "Time",
-    "navLabel": "Episodes",
+    "navLabel": "Menu",
+    "home": "Main menu",
     "langLabel": "Language",
     "webglErr": "This browser could not start WebGL2. Try a current Chrome, Edge, or Firefox.",
     "foot": "Sprites, space backdrop, and sounds: <a href=\"https://github.com/psychonaut-station/PsychonautStation\">PsychonautStation</a> and tgstation contributors, <a href=\"https://creativecommons.org/licenses/by-sa/3.0/\">CC BY-SA 3.0</a>. Composited, tinted, and animated. Music generated in code for this film. Siren sound: IFartInUrGeneralDirection, <a href=\"https://freesound.org/s/46092/\">CC BY 4.0</a>.",
@@ -110,38 +111,92 @@
     "korku.html": {
       "title": "Fear",
       "role": "Fear",
-      "desc": "A dark room, bloodstained scarves on a rail, and Joseph Warton. In Turkish.",
-      "intro": "A dark room, bloodstained scarves on a rail, and Joseph Warton. In Turkish. Contains blood and flashing lights."
+      "desc": "A dark room, bloodstained scarves on a rail, and Joseph Warton.",
+      "intro": "A dark room, bloodstained scarves on a rail, and Joseph Warton. Contains blood and flashing lights."
     },
     "kahraman.html": {
       "title": "Joseph Warton Saved Us",
       "role": "Hero",
-      "desc": "Who carried the bomb? Curator Selim meets the same face three times. In Turkish.",
-      "intro": "Who carried the bomb? Curator Selim meets the same face three times. In Turkish."
+      "desc": "Who carried the bomb? Curator Selim meets the same face three times.",
+      "intro": "Who carried the bomb? Curator Selim meets the same face three times."
     },
     "kahve.html": {
       "title": "The Coffee Machine",
       "role": "Coffee",
-      "desc": "The geneticist's cloning machine is gone. Everyone calls it a coffee machine, so all of them get dismantled. In Turkish.",
-      "intro": "The geneticist's cloning machine is gone. Everyone calls it a coffee machine, so all of them get dismantled. In Turkish."
+      "desc": "The geneticist's cloning machine is gone. Everyone calls it a coffee machine, so all of them get dismantled.",
+      "intro": "The geneticist's cloning machine is gone. Everyone calls it a coffee machine, so all of them get dismantled."
     },
     "tur.html": {
       "title": "The Assistant's Round",
       "role": "Round",
-      "desc": "Cemal only has to change a light bulb. While he looks for gloves the whole station falls apart behind him. He never notices. In Turkish.",
-      "intro": "Cemal only has to change a light bulb. While he looks for gloves the whole station falls apart behind him. He never notices. In Turkish."
+      "desc": "Cemal only has to change a light bulb. While he looks for gloves the whole station falls apart behind him. He never notices.",
+      "intro": "Cemal only has to change a light bulb. While he looks for gloves the whole station falls apart behind him. He never notices."
     },
     "bes.html": {
       "title": "The Same Five Minutes",
       "role": "Five Minutes",
-      "desc": "The same five minutes, seen by four witnesses. Three of them saw a murder. The fourth was carrying the cake. In Turkish.",
-      "intro": "The same five minutes, seen by four witnesses. Three of them saw a murder. The fourth was carrying the cake. In Turkish."
+      "desc": "The same five minutes, seen by four witnesses. Three of them saw a murder. The fourth was carrying the cake.",
+      "intro": "The same five minutes, seen by four witnesses. Three of them saw a murder. The fourth was carrying the cake."
     },
     "mekik.html": {
       "title": "The Shuttle Was Called",
       "role": "Shuttle",
-      "desc": "A banana peel, a bucket, a tank and a cup of coffee. Only you know who called the shuttle. In Turkish.",
-      "intro": "A banana peel, a bucket, a tank and a cup of coffee. Only you know who called the shuttle. In Turkish."
+      "desc": "A banana peel, a bucket, a tank and a cup of coffee. Only you know who called the shuttle.",
+      "intro": "A banana peel, a bucket, a tank and a cup of coffee. Only you know who called the shuttle."
+    },
+    "greenshift.html": {
+      "title": "Greenshift",
+      "role": "Greenshift",
+      "desc": "No known threats. Security bans running, horns and toolboxes. Six people at the bar stare into their glasses. It is still 14.02.",
+      "intro": "No known threats. Security bans running, horns and toolboxes. Six people at the bar stare into their glasses. It is still 14.02."
+    },
+    "tokyo.html": {
+      "title": "Tokyo Cargo",
+      "role": "Tokyo Cargo",
+      "desc": "A golf cart with a V8 engine and a sixty-second delivery. In the cargo tech's eyes, a drift legend. In the AI's eyes, the biggest threat on the station.",
+      "intro": "A golf cart with a V8 engine and a sixty-second delivery. In the cargo tech's eyes, a drift legend. In the AI's eyes, the biggest threat on the station."
+    },
+    "baba.html": {
+      "title": "Godfather",
+      "role": "Godfather",
+      "desc": "Close to midnight, the Head of Security brings a stretcher to the morgue. Galen owes him a favor.",
+      "intro": "Close to midnight, the Head of Security brings a stretcher to the morgue. Galen owes him a favor."
+    },
+    "fener.html": {
+      "title": "Flashlight",
+      "role": "Flashlight",
+      "desc": "A room without power, a body and a single flashlight. Detective Warton, the one who survived, counts the shadows on the wall.",
+      "intro": "A room without power, a body and a single flashlight. Detective Warton, the one who survived, counts the shadows on the wall."
+    },
+    "perde.html": {
+      "title": "Curtain",
+      "role": "Curtain",
+      "desc": "A shadow play behind frosted glass: three accounts, one night. Detective Warton is looking for where the lamp stood.",
+      "intro": "A shadow play behind frosted glass: three accounts, one night. Detective Warton is looking for where the lamp stood."
+    },
+    "lidar.html": {
+      "title": "Lidar",
+      "role": "Lidar",
+      "desc": "A locker falls on a borg's head. The only sensor still working is its lidar.",
+      "intro": "A locker falls on a borg's head. The only sensor still working is its lidar. Contains flashing lights."
+    },
+    "yutak.html": {
+      "title": "Gullet",
+      "role": "Gullet",
+      "desc": "In the maintenance tunnels every corner leads to the same place. A horror film through the eyes of the swallowed.",
+      "intro": "In the maintenance tunnels every corner leads to the same place. A horror film through the eyes of the swallowed. Contains flesh, blood and flashing lights."
+    },
+    "vardiya.html": {
+      "title": "Shift Report 11454",
+      "role": "Shift 11454",
+      "desc": "December 13, 2556. Brawls, book fever, a supermatter disaster, Irish beer with aliens, the Lavaland clown and a malfunctioning AI.",
+      "intro": "Captain Therius wrote \"a quiet shift\" in the log. Then someone took a tomato from the kitchen."
+    },
+    "kurator.html": {
+      "title": "A Cuckold Story",
+      "role": "Curator and Medbay",
+      "desc": "Four doctors, bored on the night shift, make the curator print a five-hundred-copy book and pile it up in the middle of Medbay.",
+      "intro": "Four doctors, bored on the night shift, make the curator print a five-hundred-copy book and pile it up in the middle of Medbay."
     }
   },
   "prefixes": {

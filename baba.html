@@ -21,12 +21,9 @@ body{margin:0;min-height:100vh;display:grid;place-items:center;background:#07070
 #stage{position:relative;aspect-ratio:16/9;overflow:hidden;container-type:size}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #ui{position:absolute;inset:auto 0 0;display:flex;gap:10px;align-items:center;padding:6px 12px;background:#0b0b12d9;transition:opacity .25s}
-#eps{position:absolute;inset:0 0 auto;z-index:1;display:flex;gap:8px;align-items:center;padding:5px 10px;background:#0b0b12d9;transition:opacity .25s}
-#eplist{flex:1;display:flex;gap:3px;justify-content:safe center;overflow-x:auto;scrollbar-width:none}
-#eps a{flex:none;display:grid;place-items:center;min-height:34px;padding:0 8px;color:#d6d0d3;font-size:12px;text-decoration:none;border-bottom:2px solid transparent;white-space:nowrap}
-#eps a:hover{background:#34303f;color:#fff}#eps a[aria-current]{color:#fff;border-color:#e0262b;background:#2a1a20}
-#eps a.home-btn{margin-left:4px;padding:0 10px;border:1px solid #ff6a5e;background:#23141a;color:#fff;font-weight:700;font-size:12px}
-#eps a.home-btn:hover{background:#c01218;border-color:#ff9d95}
+#eps{position:absolute;inset:0 0 auto;z-index:1;display:flex;gap:8px;align-items:center;justify-content:space-between;padding:5px 10px;background:#0b0b12d9;transition:opacity .25s}
+#home{flex:none;display:grid;place-items:center;min-height:34px;padding:0 12px;border:1px solid #ff6a5e;background:#23141a;color:#fff;font-size:13px;font-weight:700;text-decoration:none;white-space:nowrap}
+#home:hover{background:#c01218;border-color:#ff9d95}
 a:focus-visible{outline:2px solid #ff8f86;outline-offset:-2px}
 .idle:not(.paused) :is(#ui,#eps):not(:focus-within){opacity:0}.idle:not(.paused) #eps:not(:focus-within){pointer-events:none}.idle:not(.paused){cursor:none}
 button{min-height:36px;padding:0 14px;border:1px solid #57525f;background:#1d1b25;color:#f2efed;font:inherit;font-size:13px;cursor:pointer}
@@ -42,11 +39,11 @@ h1{margin:0;font-size:clamp(28px,8cqh,72px);line-height:1.05;text-shadow:0 3px 0
 #start,#again,#next{min-height:48px;padding:0 26px;font-size:17px;font-weight:700;background:#c01218;border-color:#ff6a5e}#start:hover,#next:hover{background:#dd1b22}
 #end{position:absolute;left:50%;top:76%;transform:translate(-50%,-50%);display:flex;gap:12px;width:max-content}#again[hidden]+#next{display:none}
 #next{display:grid;place-items:center;border:1px solid #ff6a5e;color:#f2efed;text-decoration:none}#again:not(:last-child){background:#1d1b25;border-color:#57525f}#again:hover{background:#dd1b22}
-#lang{flex:none;min-height:30px;max-width:118px;padding:0 6px;border:1px solid #4d4857;background:#1a1822;color:#e9e6e4;font:inherit;font-size:12px;font-weight:700;cursor:pointer;color-scheme:dark}
+#lang{flex:none;min-height:34px;max-width:140px;padding:0 8px;border:1px solid #4d4857;background:#1a1822;color:#e9e6e4;font:inherit;font-size:13px;font-weight:700;cursor:pointer;color-scheme:dark}
 #lang:hover{background:#34303f}#lang:focus-visible{outline:2px solid #ff8f86;outline-offset:2px}
 footer{padding:10px 14px;font-size:13px;color:#a9a3a8}footer a{color:#ff9d95}
 :fullscreen footer{display:none}
-@media(max-width:700px){#bar{min-width:45%}#ses{flex:1;min-width:50%}#mute{width:44px;height:44px}#vol{flex:1}#ui{position:static;flex-wrap:wrap;margin-top:56.25vw}#stage{aspect-ratio:auto;overflow:visible;container-type:inline-size}#gl,#ov{aspect-ratio:16/9;height:auto}#intro{inset:0 0 auto;height:56.25vw}#intro{gap:8px;padding:8px}h1{font-size:26px}#intro p{font-size:13px;line-height:1.3}#end{top:44vw;gap:8px}#again,#next{min-height:44px;padding:0 14px;font-size:14px}#eps{position:static;flex-direction:column;padding:4px 8px 10px;background:none}#eplist{flex-wrap:wrap;justify-content:center}#eps a{min-height:40px;background:#1d1b25}#lang{min-height:36px;padding:0 10px}.idle:not(.paused) :is(#ui,#eps):not(:focus-within){opacity:1;pointer-events:auto}}
+@media(max-width:700px){#bar{min-width:45%}#ses{flex:1;min-width:50%}#mute{width:44px;height:44px}#vol{flex:1}#ui{position:static;flex-wrap:wrap;margin-top:56.25vw}#stage{aspect-ratio:auto;overflow:visible;container-type:inline-size;padding-top:52px}#gl,#ov{top:52px;bottom:auto;aspect-ratio:16/9;height:auto}#intro{inset:52px 0 auto;height:56.25vw}#intro{gap:8px;padding:8px}h1{font-size:26px}#intro p{font-size:13px;line-height:1.3}#end{top:calc(52px + 44vw);gap:8px}#again,#next{min-height:44px;padding:0 14px;font-size:14px}#eps{height:52px;padding:4px 8px}#home,#lang{min-height:44px}.idle:not(.paused) :is(#ui,#eps):not(:focus-within){opacity:1;pointer-events:auto}}
 </style>
 </head>
 <body>
@@ -55,7 +52,7 @@ footer{padding:10px 14px;font-size:13px;color:#a9a3a8}footer a{color:#ff9d95}
   <canvas id="gl"></canvas>
   <canvas id="ov" aria-label="Animasyon"></canvas>
   <div id="ui"><button id="play">Oynat</button><input id="bar" type="range" min="0" step="0.05" value="0" aria-label="Zaman"><span id="time"></span><div id="ses"><button id="mute" aria-label="Sesi kapat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9z"/><path class="d1" d="M14 8.2v7.6a4.3 4.3 0 0 0 0-7.6z"/><path class="d2" d="M14 3.4v2.1a6.8 6.8 0 0 1 0 13v2.1a8.8 8.8 0 0 0 0-17.2z"/><path class="x" d="m15 9.4 1.4-1.4 2.6 2.6L21.6 8 23 9.4 20.4 12 23 14.6 21.6 16 19 13.4 16.4 16 15 14.6 17.6 12z"/></svg></button><input id="vol" type="range" min="0" max="100" step="1" value="100" aria-label="Ses düzeyi"></div><button id="full">Tam ekran</button></div>
-  <nav id="eps" aria-label="Bölümler"><div id="eplist"><a href="vardiya.html" title="11454. Vardiya Raporu">11454. Vardiya</a><a href="kurator.html" title="Cuckold Hikayesi">Küratör ve Medbay</a><a href="kahraman.html" title="Bizi Joseph Warton Kurtardı">Kahraman</a><a href="kahve.html" title="Kahve Makinesi">Kahve</a><a href="tur.html" title="Asistanın Turu">Tur</a><a href="bes.html" title="Aynı Beş Dakika">Beş Dakika</a><a href="mekik.html" title="Mekik Çağrıldı">Mekik</a><a href="greenshift.html" title="Greenshift">Greenshift</a><a href="tokyo.html" title="Tokyo Kargo">Tokyo Kargo</a><a href="baba.html" title="Baba" aria-current="page">Baba</a><a href="fener.html" title="Fener">Fener</a><a href="perde.html" title="Perde">Perde</a><a href="yutak.html" title="Yutak">Yutak</a><a href="lidar.html" title="Lidar">Lidar</a></div><select id="lang" aria-label="Language"></select><a class="home-btn" href="index.html">← Ana Menüye Geri Dön</a></nav>
+  <nav id="eps" aria-label="Menü"><a id="home" href="index.html#vardiya">← Ana menüye dön</a><select id="lang" aria-label="Language"></select></nav>
   <div id="intro"><h1>Baba</h1><p id="msg">Güvenlik Şefi gece yarısına doğru morga bir sedyeyle gelir. Galen'in ona bir iyilik borcu vardır.</p><button id="start" disabled>İzle</button></div>
   <div id="end"><button id="again" hidden>Baştan izle</button><a id="next" href="fener.html">Sonraki bölüm</a></div>
 </div>
@@ -1429,15 +1426,25 @@ const FILM = async () => {
 };
 </script>
 <script>
-const HAS_SNEEZE = false, LANG_LIST = [["tr","Türkçe"]], I18N_DATA = {"tr":{"dir":"ltr","ui":{"play":"Oynat","pause":"Duraklat","prep":"Ses hazırlanıyor","mute":"Sesi kapat","unmute":"Sesi aç","volLabel":"Ses düzeyi","full":"Tam ekran","watch":"İzle","again":"Baştan izle","next":"Sonraki bölüm","sec":"sn","ovLabel":"Animasyon","barLabel":"Zaman","navLabel":"Bölümler","langLabel":"Dil","webglErr":"Bu tarayıcı WebGL2 açamadı. Güncel Chrome, Edge veya Firefox ile dene.","foot":"Harita ve sprite'lar: <a href=\"https://github.com/SadSeal5/PsychonautStationMy\">PsychonautStationMy</a> (CC BY-SA 3.0). MetaStation 2.5D motoru üzerinde koşar. Müzik bu hikâye için kodla üretildi.","sneeze":"Hapşırma sesi: InspectorJ, <a href=\"https://freesound.org/s/352177/\">CC BY 4.0</a>."},"meta":{"title":"Baba","role":"Baba","desc":"Güvenlik Şefi gece yarısına doğru morga bir sedyeyle gelir. Galen'in ona bir iyilik borcu vardır.","intro":"Güvenlik Şefi gece yarısına doğru morga bir sedyeyle gelir. Galen'in ona bir iyilik borcu vardır."},"nav":{"vardiya.html":["11454. Vardiya Raporu","11454. Vardiya"],"kurator.html":["Cuckold Hikayesi","Küratör ve Medbay"],"kahraman.html":["Bizi Joseph Warton Kurtardı","Kahraman"],"kahve.html":["Kahve Makinesi","Kahve"],"tur.html":["Asistanın Turu","Tur"],"bes.html":["Aynı Beş Dakika","Beş Dakika"],"mekik.html":["Mekik Çağrıldı","Mekik"],"greenshift.html":["Greenshift","Greenshift"],"tokyo.html":["Tokyo Kargo","Tokyo Kargo"],"baba.html":["Baba","Baba"],"fener.html":["Fener","Fener"],"perde.html":["Perde","Perde"],"yutak.html":["Yutak","Yutak"],"lidar.html":["Lidar","Lidar"]}}};
+const HAS_SNEEZE = false, LANG_LIST = [["tr","Türkçe"],["en","English"]], I18N_DATA = {"tr":{"dir":"ltr","ui":{"play":"Oynat","pause":"Duraklat","prep":"Ses hazırlanıyor","mute":"Sesi kapat","unmute":"Sesi aç","volLabel":"Ses düzeyi","full":"Tam ekran","watch":"İzle","again":"Baştan izle","next":"Sonraki bölüm","sec":"sn","ovLabel":"Animasyon","barLabel":"Zaman","navLabel":"Menü","home":"Ana menüye dön","langLabel":"Dil","webglErr":"Bu tarayıcı WebGL2 açamadı. Güncel Chrome, Edge veya Firefox ile dene.","foot":"Harita ve sprite'lar: <a href=\"https://github.com/SadSeal5/PsychonautStationMy\">PsychonautStationMy</a> (CC BY-SA 3.0). MetaStation 2.5D motoru üzerinde koşar. Müzik bu hikâye için kodla üretildi.","sneeze":"Hapşırma sesi: InspectorJ, <a href=\"https://freesound.org/s/352177/\">CC BY 4.0</a>."},"meta":{"title":"Baba","role":"Baba","desc":"Güvenlik Şefi gece yarısına doğru morga bir sedyeyle gelir. Galen'in ona bir iyilik borcu vardır.","intro":"Güvenlik Şefi gece yarısına doğru morga bir sedyeyle gelir. Galen'in ona bir iyilik borcu vardır."}},"en":{"dir":"ltr","ui":{"play":"Play","pause":"Pause","prep":"Preparing audio","mute":"Mute","unmute":"Unmute","volLabel":"Volume","full":"Fullscreen","watch":"Watch","again":"Watch again","next":"Next episode","sec":"s","ovLabel":"Animation","barLabel":"Time","navLabel":"Menu","home":"Main menu","langLabel":"Language","webglErr":"This browser could not start WebGL2. Try a current Chrome, Edge, or Firefox.","foot":"Map and sprites: <a href=\"https://github.com/SadSeal5/PsychonautStationMy\">PsychonautStationMy</a> (CC BY-SA 3.0). Runs on the MetaStation 2.5D engine. Music generated in code for this story.","sneeze":"Sneeze sound: InspectorJ, <a href=\"https://freesound.org/s/352177/\">CC BY 4.0</a>."},"meta":{"title":"Godfather","role":"Godfather","desc":"Close to midnight, the Head of Security brings a stretcher to the morgue. Galen owes him a favor.","intro":"Close to midnight, the Head of Security brings a stretcher to the morgue. Galen owes him a favor."},"str":{"HOPARLÖR":"LOUDSPEAKER","KORİDOR":"HALLWAY","KORİDOR · #.#":"HALLWAY · #.#","REVİR":"MEDBAY","KÖPRÜ":"BRIDGE","SAAT  #.#":"TIME  #.#","SAAT #.#":"TIME #.#","TUR RAPORU":"ROUND REPORT","Hain":"Traitor","%#":"#%","MORG · 23.40":"MORGUE · 23.40","BABA":"GODFATHER","Dostum... Bana o iyiliği yapmaya hazır mısın?":"My friend... are you ready to do me that favor?","Evet. Ne yapmamı istersiniz?":"Yes. What do you want me to do?","Bütün gücünü, bütün hünerini kullan.":"Use all your strength. All your skill.","Annesinin onu böyle görmesini istemiyorum.":"I don't want his mother seeing him like this.","Bak...":"Look...","Oğluma ne yapmışlar.":"What have they done to my boy."}}};
 </script>
 <script>
 'use strict';
 /* 2.5D harita filmlerini (Vardiya, Küratör, Kahraman) Joseph Warton oynatıcısına bağlar.
-   Film dosyası FILM() ile { dur, kapak, resize, render, overlay, nota (ya da ses) } verir; src/joseph/player.js bölümlerdeki gibi bunları kullanır. */
-const LANG_CODES = LANG_LIST.map(([c]) => c), LANG_EXPLICIT = false, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+   Film dosyası FILM() ile { dur, kapak, resize, render, overlay, nota (ya da ses) } verir; src/joseph/player.js bölümlerdeki gibi bunları kullanır.
+   Çeviri: filmler Türkçe yazılır; tuvale yazılan her yazı aşağıda src/i18n/film25.json sözlüğünden geçer. Harf harf açılan yazı kesilmeden önce cev() ile çevrilir. */
+const LANG_CODES = LANG_LIST.map(([c]) => c), clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const SES_ = typeof SES25 === 'function' ? SES25() : null, yapimci = SES_?.yapimci;   // nota (sound.js) veren filmlerin sesini serinin motoru lokma lokma işler
-let LANG = 'tr', DUR = 0, KAPAK = 0, film25 = null, PARTS;                             // bu filmlerin yazıları yalnız Türkçe
+let LANG_EXPLICIT = false, DUR = 0, KAPAK = 0, film25 = null, PARTS;
+let LANG = (() => {                                                            // adres → son seçim → tarayıcı dili (src/joseph/stage.js ile aynı sıra)
+  const bul = (c) => { const l = String(c || '').toLowerCase().split(/[-_]/)[0]; return LANG_CODES.includes(l) ? l : null; };
+  try { const q = bul(new URLSearchParams(location.search).get('lang')) || bul(localStorage.getItem('jw_lang')); if (q) { LANG_EXPLICIT = true; return q; } } catch { /* kayıt kapalı */ }
+  for (const d of navigator.languages || [navigator.language]) { const l = bul(d); if (l) return l; }
+  return LANG_CODES.includes('en') ? 'en' : 'tr';
+})();
+/* Sözlükte aynen yoksa sayılar # sayılır: 'KİTAP: 12' → 'KİTAP: #' */
+const cev = (s) => { const D = I18N_DATA[LANG]?.str; if (!D || typeof s !== 'string') return s; if (Object.hasOwn(D, s)) return D[s]; if (!/\d/.test(s)) return s; const n = s.match(/\d+/g), k = s.replace(/\d+/g, '#'); let i = 0; return Object.hasOwn(D, k) ? D[k].replace(/#/g, () => n[i++]) : s; };
+{ const P = CanvasRenderingContext2D.prototype; for (const ad of ['measureText', 'fillText', 'strokeText']) { const asil = P[ad]; P[ad] = function (s, ...r) { return asil.call(this, cev(s), ...r); }; } }
 const clearTextCache = () => {};
 const loadAssets = async () => { film25 = await FILM(); if (film25) { DUR = film25.dur; KAPAK = film25.kapak; if (film25.nota) { const N = film25.nota(SES_); SES_.bagla(N.snd); PARTS = [{ dur: DUR, film: [], fx: SES_.cues(N.fx), loops: N.loops, score: N.score, kazanc: N.kazanc }]; } } return film25; };
 const Engine = (cv, f) => f && { resize: f.resize, render: f.render };
@@ -1454,7 +1461,7 @@ const buildScene = (E, t) => t, drawOverlay = (g, W, H, t) => film25.overlay(t),
   const uiOf = (l) => (typeof I18N_DATA !== 'undefined' && I18N_DATA[l] ? I18N_DATA[l].ui : {
     play: 'Play', pause: 'Pause', prep: 'Preparing audio', mute: 'Mute', unmute: 'Unmute', volLabel: 'Volume',
     full: 'Fullscreen', watch: 'Watch', again: 'Watch again', next: 'Next episode', sec: 's',
-    ovLabel: 'Animation', barLabel: 'Time', navLabel: 'Episodes', langLabel: 'Language',
+    ovLabel: 'Animation', barLabel: 'Time', navLabel: 'Menu', home: 'Main menu', langLabel: 'Language',
     webglErr: 'This browser could not start WebGL2. Try a current Chrome, Edge, or Firefox.',
     foot: 'Sprites, space backdrop, and sounds: <a href="https://github.com/psychonaut-station/PsychonautStation">PsychonautStation</a> and tgstation contributors, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.',
     sneeze: '',
@@ -1467,7 +1474,7 @@ const buildScene = (E, t) => t, drawOverlay = (g, W, H, t) => film25.overlay(t),
   const sesYaz = () => { const U = uiOf(LANG), s = $('vol'), y = muted ? 0 : Math.round(duzey * 100); const m = $('mute'), ad = muted ? U.unmute : U.mute; m.dataset.duzey = y === 0 ? 0 : y < 50 ? 1 : 2; m.setAttribute('aria-label', ad); m.title = `${ad} (M)`; s.value = y; s.style.setProperty('--y', `${y}%`); s.setAttribute('aria-label', U.volLabel); s.setAttribute('aria-valuetext', `${y}%`); s.title = `${U.volLabel}: ${y}% (↑ / ↓)`; };
   const setLinks = () => {
     const q = LANG_EXPLICIT ? `?lang=${LANG}` : '';
-    for (const a of document.querySelectorAll('#eps a, #next')) { const base = a.getAttribute('href').split('?')[0]; a.setAttribute('href', base + q); }
+    for (const a of document.querySelectorAll('#eps a, #next')) { const [yol, tur] = a.getAttribute('href').split('#'); a.setAttribute('href', yol.split('?')[0] + q + (tur ? '#' + tur : '')); }
   };
   function applyUI() {
     const D = typeof I18N_DATA !== 'undefined' ? I18N_DATA[LANG] : null, U = uiOf(LANG), dir = D?.dir || 'ltr';
@@ -1475,7 +1482,7 @@ const buildScene = (E, t) => t, drawOverlay = (g, W, H, t) => film25.overlay(t),
     const intro = $('intro'), foot = $('foot');
     if (intro) intro.dir = dir; if (foot) foot.dir = dir;
     ov.setAttribute('aria-label', U.ovLabel); bar.setAttribute('aria-label', U.barLabel); $('eps').setAttribute('aria-label', U.navLabel);
-    $('full').textContent = U.full; $('again').textContent = U.again; sesYaz();
+    $('home').textContent = '← ' + U.home; $('full').textContent = U.full; $('again').textContent = U.again; sesYaz();
     const nxt = $('next'); if (nxt) nxt.textContent = U.next;
     bar.title = '← / →'; $('full').title = `${U.full} (F)`;
     if (langSel) { langSel.value = LANG; langSel.setAttribute('aria-label', U.langLabel); langSel.title = U.langLabel; }
@@ -1489,14 +1496,11 @@ const buildScene = (E, t) => t, drawOverlay = (g, W, H, t) => film25.overlay(t),
       const ogD = document.querySelector('meta[property="og:description"]'); if (ogD) ogD.content = m.desc;
       if (!webglFailed) $('msg').textContent = m.intro;
       if (foot) foot.innerHTML = U.foot + (HAS_SNEEZE ? ' ' + U.sneeze : '');
-      if (D.nav) for (const a of $('eps').querySelectorAll('a')) { const key = a.getAttribute('href').split('?')[0], info = D.nav[key]; if (info) { a.title = info[0]; a.textContent = info[1]; } }
     }
     if (webglFailed) $('msg').textContent = U.webglErr;
     setLinks();
   }
-  const eplist = $('eplist'), here = eplist.querySelector('[aria-current]');
   applyUI();
-  if (here) eplist.scrollLeft = here.offsetLeft - (eplist.clientWidth - here.offsetWidth) / 2;   // dar ekranda açık bölüm görünsün
   let E; try { E = Engine(cv, await loadAssets()); } catch (e) { console.error(e); }
   if (!E) { webglFailed = true; applyUI(); return; }
   const g = ov.getContext('2d'); let t = typeof KAPAK === 'undefined' ? 3.4 : KAPAK, ac = null, vol, src = null, plan = [], base = 0, clock = 0;

@@ -8,7 +8,7 @@
   const uiOf = (l) => (typeof I18N_DATA !== 'undefined' && I18N_DATA[l] ? I18N_DATA[l].ui : {
     play: 'Play', pause: 'Pause', prep: 'Preparing audio', mute: 'Mute', unmute: 'Unmute', volLabel: 'Volume',
     full: 'Fullscreen', watch: 'Watch', again: 'Watch again', next: 'Next episode', sec: 's',
-    ovLabel: 'Animation', barLabel: 'Time', navLabel: 'Episodes', langLabel: 'Language',
+    ovLabel: 'Animation', barLabel: 'Time', navLabel: 'Menu', home: 'Main menu', langLabel: 'Language',
     webglErr: 'This browser could not start WebGL2. Try a current Chrome, Edge, or Firefox.',
     foot: 'Sprites, space backdrop, and sounds: <a href="https://github.com/psychonaut-station/PsychonautStation">PsychonautStation</a> and tgstation contributors, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.',
     sneeze: '',
@@ -21,7 +21,7 @@
   const sesYaz = () => { const U = uiOf(LANG), s = $('vol'), y = muted ? 0 : Math.round(duzey * 100); const m = $('mute'), ad = muted ? U.unmute : U.mute; m.dataset.duzey = y === 0 ? 0 : y < 50 ? 1 : 2; m.setAttribute('aria-label', ad); m.title = `${ad} (M)`; s.value = y; s.style.setProperty('--y', `${y}%`); s.setAttribute('aria-label', U.volLabel); s.setAttribute('aria-valuetext', `${y}%`); s.title = `${U.volLabel}: ${y}% (↑ / ↓)`; };
   const setLinks = () => {
     const q = LANG_EXPLICIT ? `?lang=${LANG}` : '';
-    for (const a of document.querySelectorAll('#eps a, #next')) { const base = a.getAttribute('href').split('?')[0]; a.setAttribute('href', base + q); }
+    for (const a of document.querySelectorAll('#eps a, #next')) { const [yol, tur] = a.getAttribute('href').split('#'); a.setAttribute('href', yol.split('?')[0] + q + (tur ? '#' + tur : '')); }
   };
   function applyUI() {
     const D = typeof I18N_DATA !== 'undefined' ? I18N_DATA[LANG] : null, U = uiOf(LANG), dir = D?.dir || 'ltr';
@@ -29,7 +29,7 @@
     const intro = $('intro'), foot = $('foot');
     if (intro) intro.dir = dir; if (foot) foot.dir = dir;
     ov.setAttribute('aria-label', U.ovLabel); bar.setAttribute('aria-label', U.barLabel); $('eps').setAttribute('aria-label', U.navLabel);
-    $('full').textContent = U.full; $('again').textContent = U.again; sesYaz();
+    $('home').textContent = '← ' + U.home; $('full').textContent = U.full; $('again').textContent = U.again; sesYaz();
     const nxt = $('next'); if (nxt) nxt.textContent = U.next;
     bar.title = '← / →'; $('full').title = `${U.full} (F)`;
     if (langSel) { langSel.value = LANG; langSel.setAttribute('aria-label', U.langLabel); langSel.title = U.langLabel; }
@@ -43,14 +43,11 @@
       const ogD = document.querySelector('meta[property="og:description"]'); if (ogD) ogD.content = m.desc;
       if (!webglFailed) $('msg').textContent = m.intro;
       if (foot) foot.innerHTML = U.foot + (HAS_SNEEZE ? ' ' + U.sneeze : '');
-      if (D.nav) for (const a of $('eps').querySelectorAll('a')) { const key = a.getAttribute('href').split('?')[0], info = D.nav[key]; if (info) { a.title = info[0]; a.textContent = info[1]; } }
     }
     if (webglFailed) $('msg').textContent = U.webglErr;
     setLinks();
   }
-  const eplist = $('eplist'), here = eplist.querySelector('[aria-current]');
   applyUI();
-  if (here) eplist.scrollLeft = here.offsetLeft - (eplist.clientWidth - here.offsetWidth) / 2;   // dar ekranda açık bölüm görünsün
   let E; try { E = Engine(cv, await loadAssets()); } catch (e) { console.error(e); }
   if (!E) { webglFailed = true; applyUI(); return; }
   const g = ov.getContext('2d'); let t = typeof KAPAK === 'undefined' ? 3.4 : KAPAK, ac = null, vol, src = null, plan = [], base = 0, clock = 0;

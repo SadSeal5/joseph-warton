@@ -5,7 +5,7 @@ const LANG_ORDER = ['tr', 'en', 'es', 'fr', 'de', 'pt', 'it', 'ru', 'ja', 'zh', 
 
 const HARITA = ['metastation/assets', 'metastation/mapdata'], OYNAT25 = ['film25/kopru', 'joseph/player'];
 const SES25 = { ic: 'SES25', js: ['film25/ses', 'joseph/synth'], ver: 'bagla, yapimci, cues, calgi, kayFx, kayNota' };   // serinin ses motoru, kendi kapsamında
-const FOOT25 = 'Harita ve sprite\'lar: <a href="https://github.com/SadSeal5/PsychonautStationMy">PsychonautStationMy</a> (CC BY-SA 3.0). MetaStation 2.5D motoru üzerinde koşar. Müzik bu hikâye için kodla üretildi.';
+const FOOT25 = 'Harita ve sprite\'lar: <a href="https://github.com/SadSeal5/PsychonautStationMy">PsychonautStationMy</a> (CC BY-SA 3.0). MetaStation 2.5D motoru üzerinde koşar. Müzik bu hikâye için kodla üretildi.', FOOT25_EN = 'Map and sprites: <a href="https://github.com/SadSeal5/PsychonautStationMy">PsychonautStationMy</a> (CC BY-SA 3.0). Runs on the MetaStation 2.5D engine. Music generated in code for this story.';
 const KAPTAN = { ic: 'KAPTAN', js: ['kaptan/assets', ...KIT, 'kaptan/film'], ver: 'Engine, loadAssets, buildScene' };   // Kaptan bölümü, kendi kapsamında ve sessiz: Kahraman'daki güvenlik kayıtları
 
 const FILMS = {
@@ -38,40 +38,40 @@ const FILMS = {
     search: "Space Station 13 sprite'larıyla yapılmış 75 saniyelik 2.5D korku filmi. Joseph Warton'ın makinesinden kaçan bir klon doktor olur, hastalığının nedenini ararken morgda kendi yüzünü bulur. Tarayıcıda oynar." },
   'final.html': { page: 'joseph/page.html', ep: 'final', path: 'final.html', image: 'onizleme-final.png', js: ['final/assets', ...KIT, 'final/ortak', 'final/perde1', 'final/perde2', 'final/perde3', 'final/perde4', 'final/perde5', 'joseph/synth', 'final/birlestir', 'joseph/player'],
     search: "Space Station 13 sprite'larıyla yapılmış 2.5D film, beş perde, 21 dakika. Joseph Warton serisinin finali: gerçek Joseph bunca zaman duvarın arkasındaymış. Tarayıcıda oynar." },
-  // 2.5D harita filmleri: aynı sayfa ve oynatıcı. Yazıları yalnız Türkçe
-  'korku.html': { page: 'joseph/page.html', ep: 'korku', path: 'korku.html', image: 'onizleme-korku.png', diller: ['tr'], foot: FOOT25, js: [...HARITA, 'korku/assets', SES25, 'korku/sound', 'film25/motor', 'film25/ucleme', 'korku/film', ...OYNAT25],
+  // 2.5D harita filmleri: aynı sayfa ve oynatıcı. Türkçe yazılır, çevirisi src/i18n/film25.json
+  'korku.html': { page: 'joseph/page.html', ep: 'korku', path: 'korku.html', image: 'onizleme-korku.png', diller: ['tr', 'en'], foot: FOOT25, js: [...HARITA, 'korku/assets', SES25, 'korku/sound', 'film25/motor', 'film25/ucleme', 'korku/film', ...OYNAT25],
     search: "Space Station 13 sprite'larıyla yapılmış kısa 2.5D gerilim sahnesi. Karanlık bir oda, asılı atkılar ve Joseph Warton. Tarayıcıda oynar." },
-  'kahraman.html': { page: 'joseph/page.html', ep: 'kahraman', path: 'kahraman.html', image: 'onizleme-kahraman.png', diller: ['tr'], foot: FOOT25, js: [...HARITA, 'kahraman/assets', KAPTAN, SES25, 'kahraman/sound', 'kahraman/film', ...OYNAT25],
+  'kahraman.html': { page: 'joseph/page.html', ep: 'kahraman', path: 'kahraman.html', image: 'onizleme-kahraman.png', diller: ['tr', 'en'], foot: FOOT25, js: [...HARITA, 'kahraman/assets', KAPTAN, SES25, 'kahraman/sound', 'kahraman/film', ...OYNAT25],
     search: "Space Station 13 sprite'larıyla yapılmış 273 saniyelik 2.5D kısa film. Kaptan'ın bombasından sonra küratör Selim gerçek kahramanı arar. Tarayıcıda oynar." },
-  'kahve.html': { page: 'joseph/page.html', ep: 'kahve', path: 'kahve.html', image: 'onizleme-kahve.png', diller: ['tr'], foot: FOOT25, js: [...HARITA, 'kahve/assets', SES25, 'kahve/sound', 'film25/kurgu', 'kahve/film', ...OYNAT25],
+  'kahve.html': { page: 'joseph/page.html', ep: 'kahve', path: 'kahve.html', image: 'onizleme-kahve.png', diller: ['tr', 'en'], foot: FOOT25, js: [...HARITA, 'kahve/assets', SES25, 'kahve/sound', 'film25/kurgu', 'kahve/film', ...OYNAT25],
     search: "Space Station 13 sprite'larıyla yapılmış 2.5D komedi. Klonlama makinesi çalınan genetikçi, istasyondaki bütün kahve makinelerini söker. Tarayıcıda oynar." },
-  'tur.html': { page: 'joseph/page.html', ep: 'tur', gunluk: true, path: 'tur.html', image: 'onizleme-tur.png', diller: ['tr'], foot: FOOT25, js: [...HARITA, 'tur/assets', SES25, 'tur/sound', 'film25/motor', 'film25/ucleme', 'film25/kurgu', 'tur/film', ...OYNAT25],
+  'tur.html': { page: 'joseph/page.html', ep: 'tur', gunluk: true, path: 'tur.html', image: 'onizleme-tur.png', diller: ['tr', 'en'], foot: FOOT25, js: [...HARITA, 'tur/assets', SES25, 'tur/sound', 'film25/motor', 'film25/ucleme', 'film25/kurgu', 'tur/film', ...OYNAT25],
     search: "Space Station 13 sprite'larıyla yapılmış 2.5D komedi. Bir asistan ampul değiştirmek için eldiven arar, arkasında bütün istasyon çöker. Tarayıcıda oynar." },
-  'bes.html': { page: 'joseph/page.html', ep: 'bes', gunluk: true, path: 'bes.html', image: 'onizleme-bes.png', diller: ['tr'], foot: FOOT25, js: [...HARITA, 'tur/assets', SES25, 'bes/sound', 'film25/motor', 'film25/ucleme', 'bes/film', ...OYNAT25],
+  'bes.html': { page: 'joseph/page.html', ep: 'bes', gunluk: true, path: 'bes.html', image: 'onizleme-bes.png', diller: ['tr', 'en'], foot: FOOT25, js: [...HARITA, 'tur/assets', SES25, 'bes/sound', 'film25/motor', 'film25/ucleme', 'bes/film', ...OYNAT25],
     search: "Space Station 13 sprite'larıyla yapılmış 2.5D komedi. Aynı beş dakika dört tanığın gözünden: bir cinayet mi, bir doğum günü mü? Tarayıcıda oynar." },
-  'mekik.html': { page: 'joseph/page.html', ep: 'mekik', gunluk: true, path: 'mekik.html', image: 'onizleme-mekik.png', diller: ['tr'], foot: FOOT25, js: [...HARITA, 'tur/assets', SES25, 'mekik/sound', 'film25/motor', 'film25/ucleme', 'mekik/film', ...OYNAT25],
+  'mekik.html': { page: 'joseph/page.html', ep: 'mekik', gunluk: true, path: 'mekik.html', image: 'onizleme-mekik.png', diller: ['tr', 'en'], foot: FOOT25, js: [...HARITA, 'tur/assets', SES25, 'mekik/sound', 'film25/motor', 'film25/ucleme', 'mekik/film', ...OYNAT25],
     search: "Space Station 13 sprite'larıyla yapılmış 2.5D komedi. Yerdeki bir muz kabuğundan başlayan zincir bütün istasyonu mekiğe koşturur. Tarayıcıda oynar." },
-  'greenshift.html': { page: 'joseph/page.html', ep: 'greenshift', gunluk: true, path: 'greenshift.html', image: 'onizleme-greenshift.png', diller: ['tr'], foot: FOOT25, js: [...HARITA, 'greenshift/assets', SES25, 'greenshift/sound', 'film25/motor', 'film25/ucleme', 'film25/kurgu', 'greenshift/film', ...OYNAT25],
+  'greenshift.html': { page: 'joseph/page.html', ep: 'greenshift', gunluk: true, path: 'greenshift.html', image: 'onizleme-greenshift.png', diller: ['tr', 'en'], foot: FOOT25, js: [...HARITA, 'greenshift/assets', SES25, 'greenshift/sound', 'film25/motor', 'film25/ucleme', 'film25/kurgu', 'greenshift/film', ...OYNAT25],
     search: "Space Station 13 sprite'larıyla yapılmış 2.5D kara komedi. Hiçbir şeyin olmadığı bir vardiya, her şeyi yasaklayan bir güvenlik ve bardağına bakan bir bar. Tarayıcıda oynar." },
-  'tokyo.html': { page: 'joseph/page.html', ep: 'tokyo', gunluk: true, path: 'tokyo.html', image: 'onizleme-tokyo.png', diller: ['tr'], foot: FOOT25, js: [...HARITA, 'tokyo/assets', SES25, 'tokyo/sound', 'film25/motor', 'film25/ucleme', 'tokyo/film', ...OYNAT25],
+  'tokyo.html': { page: 'joseph/page.html', ep: 'tokyo', gunluk: true, path: 'tokyo.html', image: 'onizleme-tokyo.png', diller: ['tr', 'en'], foot: FOOT25, js: [...HARITA, 'tokyo/assets', SES25, 'tokyo/sound', 'film25/motor', 'film25/ucleme', 'tokyo/film', ...OYNAT25],
     search: "Space Station 13 sprite'larıyla yapılmış 2.5D drift komedisi. V8 motorlu golf arabası, altmış saniyelik bir teslimat ve kargocuyu en büyük tehdit sayan bir yapay zekâ. Tarayıcıda oynar." },
-  'baba.html': { page: 'joseph/page.html', ep: 'baba', gunluk: true, path: 'baba.html', image: 'onizleme-baba.png', diller: ['tr'], foot: FOOT25, js: [...HARITA, 'baba/assets', SES25, 'baba/sound', 'film25/motor', 'film25/ucleme', 'baba/film', ...OYNAT25],
+  'baba.html': { page: 'joseph/page.html', ep: 'baba', gunluk: true, path: 'baba.html', image: 'onizleme-baba.png', diller: ['tr', 'en'], foot: FOOT25, js: [...HARITA, 'baba/assets', SES25, 'baba/sound', 'film25/motor', 'film25/ucleme', 'baba/film', ...OYNAT25],
     search: "Space Station 13 sprite'larıyla yapılmış kısa 2.5D film. Morgda bir sedye, bir iyilik borcu ve bir baba. Tarayıcıda oynar." },
-  'fener.html': { page: 'joseph/page.html', ep: 'fener', gunluk: true, path: 'fener.html', image: 'onizleme-fener.png', diller: ['tr'], foot: FOOT25, js: [...HARITA, 'dava/assets', SES25, 'fener/sound', 'film25/motor', 'film25/ucleme', 'fener/film', ...OYNAT25],
+  'fener.html': { page: 'joseph/page.html', ep: 'fener', gunluk: true, path: 'fener.html', image: 'onizleme-fener.png', diller: ['tr', 'en'], foot: FOOT25, js: [...HARITA, 'dava/assets', SES25, 'fener/sound', 'film25/motor', 'film25/ucleme', 'fener/film', ...OYNAT25],
     search: "Space Station 13 sprite'larıyla yapılmış kısa 2.5D dedektif filmi. Elektriği kesik bir oda, bir ceset ve tek bir fener. Dedektif Warton duvardaki gölgeleri sayar. Tarayıcıda oynar." },
-  'perde.html': { page: 'joseph/page.html', ep: 'perde', gunluk: true, path: 'perde.html', image: 'onizleme-perde.png', diller: ['tr'], foot: FOOT25, js: [...HARITA, 'dava/assets', SES25, 'perde/sound', 'film25/motor', 'film25/ucleme', 'perde/film', ...OYNAT25],
+  'perde.html': { page: 'joseph/page.html', ep: 'perde', gunluk: true, path: 'perde.html', image: 'onizleme-perde.png', diller: ['tr', 'en'], foot: FOOT25, js: [...HARITA, 'dava/assets', SES25, 'perde/sound', 'film25/motor', 'film25/ucleme', 'perde/film', ...OYNAT25],
     search: "Space Station 13 sprite'larıyla yapılmış kısa 2.5D dedektif filmi. Buzlu camın arkasında bir gölge oyunu. Lamba yer değiştirdikçe suçlu da değişir. Tarayıcıda oynar." },
-  'lidar.html': { page: 'joseph/page.html', ep: 'lidar', gunluk: true, path: 'lidar.html', image: 'onizleme-lidar.png', diller: ['tr'], foot: FOOT25, js: [...HARITA, 'lidar/assets', SES25, 'lidar/sound', 'film25/motor', 'lidar/film', ...OYNAT25],
+  'lidar.html': { page: 'joseph/page.html', ep: 'lidar', gunluk: true, path: 'lidar.html', image: 'onizleme-lidar.png', diller: ['tr', 'en'], foot: FOOT25, js: [...HARITA, 'lidar/assets', SES25, 'lidar/sound', 'film25/motor', 'lidar/film', ...OYNAT25],
     search: "Space Station 13 sprite'larıyla yapılmış kısa 2.5D film. Kafasına dolap düşen borg yolunu yalnız lidarla buluyor. Tarayıcıda oynar." },
-  'yutak.html': { page: 'joseph/page.html', ep: 'yutak', gunluk: true, path: 'yutak.html', image: 'onizleme-yutak.png', diller: ['tr'], foot: FOOT25, js: [...HARITA, 'yutak/assets', SES25, 'yutak/sound', 'film25/motor', 'yutak/film', ...OYNAT25],
+  'yutak.html': { page: 'joseph/page.html', ep: 'yutak', gunluk: true, path: 'yutak.html', image: 'onizleme-yutak.png', diller: ['tr', 'en'], foot: FOOT25, js: [...HARITA, 'yutak/assets', SES25, 'yutak/sound', 'film25/motor', 'yutak/film', ...OYNAT25],
     search: "Space Station 13 sprite'larıyla yapılmış birinci şahıs 2.5D korku filmi. Bakım koridorunda her köşe aynı yere çıkıyor ve duvarlar nefes alıyor. Tarayıcıda oynar." },
   // Sorgu: yönlü ışık denemesi. Yayımlanmaz: sayfası .gitignore içindedir, yalnız yerelde kurulur
   'sorgu.html': { page: 'joseph/page.html', ep: 'sorgu', gunluk: true, path: 'sorgu.html', image: 'onizleme-sorgu.png', diller: ['tr'], foot: FOOT25, js: [...HARITA, 'sorgu/assets', SES25, 'sorgu/sound', 'film25/motor', 'film25/ucleme', 'sorgu/film', ...OYNAT25],
     search: "Space Station 13 sprite'larıyla yapılmış 2.5D sorgu odası denemesi. Tarayıcıda oynar." },
-  'vardiya.html': { page: 'joseph/page.html', path: 'vardiya.html', image: 'onizleme-vardiya.png', diller: ['tr'], foot: FOOT25, js: [...HARITA, 'vardiya/assets', SES25, 'vardiya/sound', 'vardiya/film', ...OYNAT25],
+  'vardiya.html': { page: 'joseph/page.html', path: 'vardiya.html', image: 'onizleme-vardiya.png', diller: ['tr', 'en'], foot: FOOT25, js: [...HARITA, 'vardiya/assets', SES25, 'vardiya/sound', 'vardiya/film', ...OYNAT25],
     meta: { title: '11454. Vardiya Raporu', role: '11454. Vardiya', desc: '2556, 13 Aralık. Kavgalar, kitap çılgınlığı, Supermadde faciası, uzaylılarla Irish beer, Lavaland palyaçosu ve Malf AI.', intro: 'Kaptan Therius deftere "sakin bir vardiya" yazdı. Sonra biri mutfaktan bir domates aldı.' },
     search: "Space Station 13 sprite'larıyla yapılmış 204 saniyelik 2.5D film: 11454. vardiyanın günlük raporu. Tarayıcıda oynar." },
-  'kurator.html': { page: 'joseph/page.html', path: 'kurator.html', image: 'onizleme-kurator.png', diller: ['tr'], foot: FOOT25, js: [...HARITA, 'kurator/assets', 'kurator/fizik', SES25, 'kurator/sound', 'kurator/film', ...OYNAT25],
+  'kurator.html': { page: 'joseph/page.html', path: 'kurator.html', image: 'onizleme-kurator.png', diller: ['tr', 'en'], foot: FOOT25, js: [...HARITA, 'kurator/assets', 'kurator/fizik', SES25, 'kurator/sound', 'kurator/film', ...OYNAT25],
     meta: { title: 'Cuckold Hikayesi', role: 'Küratör ve Medbay', desc: "Gece vardiyasında sıkılan dört doktor, küratöre beş yüz ciltlik bir kitap bastırıp Medbay'in ortasına yığar.", intro: "Gece vardiyasında sıkılan dört doktor, küratöre beş yüz ciltlik bir kitap bastırıp Medbay'in ortasına yığar." },
     search: "Space Station 13 sprite'larıyla yapılmış 213 saniyelik 2.5D film. Dört doktor Medbay'i beş yüz kitapla doldurur. Tarayıcıda oynar." }
 };
@@ -85,13 +85,13 @@ for (const code of LANG_ORDER) {
 }
 const ACTIVE_LANGS = LANG_ORDER.filter((c) => PACKS[c]);
 const LANG_LIST = ACTIVE_LANGS.map((c) => [c, PACKS[c].name]);
-const TR = PACKS.tr;
+const TR = PACKS.tr, FILM25 = JSON.parse(r(new URL('i18n/film25.json', src), 'utf8'));   // 2.5D filmlerin yazıları: dil → film → { Türkçe: çeviri }, sayılar #
 
 const EPS = Object.entries(FILMS).filter(([, f]) => f.ep && !f.taslak && !f.gunluk);
-const EPS25 = Object.entries(FILMS).filter(([, f]) => f.meta && !f.gunluk).concat(['kahraman.html', 'kahve.html', 'tur.html', 'bes.html', 'mekik.html', 'greenshift.html', 'tokyo.html', 'baba.html', 'fener.html', 'perde.html', 'yutak.html', 'lidar.html'].map((n) => [n, FILMS[n]]));   // seriye girmeyen filmlerin menüsü
+const EPS25 = Object.entries(FILMS).filter(([, f]) => f.meta && !f.gunluk).concat(['kahraman.html', 'kahve.html', 'tur.html', 'bes.html', 'mekik.html', 'greenshift.html', 'tokyo.html', 'baba.html', 'fener.html', 'perde.html', 'yutak.html', 'lidar.html'].map((n) => [n, FILMS[n]]));   // seriye girmeyen filmlerin sırası (Sonraki bölüm)
+const EV = r(new URL('home/page.html', src), 'utf8');   // ana menüye dönüş, bölümün kendi sekmesini açar
 const listOf = (name) => (FILMS[name].meta || FILMS[name].gunluk ? EPS25 : EPS);
-const metaOf = (P, name, f) => f?.meta || P.meta[name] || P.meta[f?.metaKey || FILMS[name]?.metaKey];
-const nav = (name) => listOf(name).map(([n, f]) => { const m = metaOf(TR, n, f); return `<a href="${n}" title="${m.title}"${n === name ? ' aria-current="page"' : ''}>${m.role}</a>`; }).join('');
+const metaOf = (P, name, f) => P.meta[name] || f?.meta || P.meta[f?.metaKey || FILMS[name]?.metaKey];
 const next = (name) => { const L = listOf(name), i = L.findIndex(([k]) => k === name), n = i < 0 ? null : L[i + 1]; return n ? `<a id="next" href="${n[0]}">${TR.ui.next}</a>` : ''; };
 
 // Collect only the translation keys actually referenced in a given episode's JS source
@@ -130,9 +130,9 @@ for (const [name, f] of Object.entries(FILMS)) {
     const langs = ACTIVE_LANGS.filter((c) => !f.diller || f.diller.includes(c));
     for (const code of langs) {
       const P = PACKS[code];
-      const navMap = Object.fromEntries(listOf(name).map(([en, ef]) => { const m = metaOf(P, en, ef); return [en, [m.title, m.role]]; }));
-      const entry = { dir: P.dir || 'ltr', ui: f.foot ? { ...P.ui, foot: f.foot } : P.ui, meta: metaOf(P, name, f), nav: navMap };
-      if (code !== 'tr') {
+      const entry = { dir: P.dir || 'ltr', ui: f.foot ? { ...P.ui, foot: code === 'tr' ? f.foot : FOOT25_EN } : P.ui, meta: metaOf(P, name, f) };
+      if (f.foot && code !== 'tr') entry.str = { ...FILM25[code]?.ortak, ...FILM25[code]?.[name.slice(0, -5)] };      // 2.5D film: kendi sözlüğü
+      else if (code !== 'tr') {
         const str = {};
         for (const k of strKeys) if (P.strings && k in P.strings) str[k] = P.strings[k];
         const pfx = {};
@@ -147,7 +147,7 @@ for (const [name, f] of Object.entries(FILMS)) {
   const oku = (n) => r(new URL(n + '.js', src), 'utf8');
   const icerik = (n) => (n.ic ? `const ${n.ic} = () => {\n${n.js.map((k) => (k.endsWith('/assets') ? sessiz(oku(k)) : oku(k))).join('\n')}\nreturn { ${n.ver} };\n};\n` : oku(n));
   const code = js.map((n) => (n === (f.diller ? 'film25/kopru' : 'joseph/player') ? i18nScript : '') + `<script>\n${icerik(n)}</script>`).join('\n');
-  const out = r(new URL(page, src), 'utf8').replace(/\{\{(\w+)\}\}/g, (_, k) => ({ credit: '', ...text, nav: nav(name), next: next(name) })[k]).replace('/*SCRIPTS*/', () => code);
+  const out = r(new URL(page, src), 'utf8').replace(/\{\{(\w+)\}\}/g, (_, k) => ({ credit: '', ...text, next: next(name), sekme: EV.indexOf(`href="${name}"`) > EV.indexOf('id="panel-joseph"') ? 'joseph' : 'vardiya' })[k]).replace('/*SCRIPTS*/', () => code);
   w(new URL('../' + name, import.meta.url), out);
   console.log(name, Math.round(out.length / 1024), 'KB', f.ep ? `(${f.diller?.length || ACTIVE_LANGS.length} langs)` : '');
 }

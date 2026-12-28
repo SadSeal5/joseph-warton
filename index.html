@@ -49,7 +49,7 @@ body{
 }
 .shell{position:relative;z-index:1;width:min(1160px,100%);margin:0 auto;padding:28px 20px 36px;flex:1;display:flex;flex-direction:column;gap:24px}
 
-header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;padding-bottom:18px;border-bottom:1px solid var(--line)}
 .eyebrow{font:700 12px/1.2 monospace;letter-spacing:2.4px;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
 h1{margin:0;font-size:clamp(26px,4.2vw,44px);line-height:1.08;letter-spacing:-.4px;text-shadow:0 3px 0 #8d1016,0 12px 28px #000}
 .lead{margin:8px 0 0;color:var(--mut);max-width:60ch;font-size:14.5px}
@@ -127,6 +127,9 @@ a.card:focus-visible,.tab-btn:focus-visible,.portal:focus-visible,.back-btn:focu
 .cbody h3{margin:0;font-size:16.5px;line-height:1.25;color:#fff}
 .cbody p{margin:0;font-size:13px;color:var(--mut);flex:1}
 
+#lang{flex:none;align-self:flex-start;min-height:44px;padding:0 12px;border:1px solid #4d4857;background:#1a1822;color:#fff;font:700 14px/1 Verdana,Geneva,sans-serif;cursor:pointer;color-scheme:dark}
+#lang:hover{background:#34303f}#lang:focus-visible{outline:2px solid #ff8f86;outline-offset:2px}
+
 /* Her sekmenin en sonundaki Ana Menüye Geri Dön tuşu */
 .back-row{display:flex;justify-content:center;padding-top:10px;border-top:1px solid var(--line)}
 .back-btn{
@@ -154,6 +157,7 @@ footer a{color:#ff9d95}
       <h1>13. Uzay İstasyonu Arşivi</h1>
       <p class="lead">Gerçek <code>PsychonautStationMy</code> sprite'ları ve birebir <code>.dmm</code> haritalarıyla hazırlanan kısa filmler ve keşfedilebilir 2.5D ortamlar.</p>
     </div>
+    <select id="lang" aria-label="Language"><option value="tr">Türkçe</option><option value="en">English</option></select>
   </header>
 
   <nav class="tabs" role="tablist" aria-label="Ana sekmeler">
@@ -482,6 +486,149 @@ footer a{color:#ff9d95}
 </footer>
 
 <script>
+/* Dil: sayfa Türkçe yazılır, src/home/en.json yazıları yerinde değiştirir. Seçim bölümlerle ortaktır (jw_lang) */
+(() => {
+  const EN = {
+ "13. Uzay İstasyonu — 2.5D Film & Harita Arşivi": "Space Station 13 — 2.5D Film & Map Archive",
+ "13. Uzay İstasyonu Arşivi": "Space Station 13 Archive",
+ "Gerçek": "Short films and explorable 2.5D places, made with real",
+ "sprite'ları ve birebir": "sprites and exact",
+ "haritalarıyla hazırlanan kısa filmler ve keşfedilebilir 2.5D ortamlar.": "maps.",
+ "Vardiya Günlükleri": "Shift Logs",
+ "14 film · ses": "14 films · audio",
+ "Joseph Warton Hikayeleri": "Joseph Warton Stories",
+ "14 bölüm · 1 sahne": "14 episodes · 1 scene",
+ "2.5D Haritalar": "2.5D Maps",
+ "2 harita": "2 maps",
+ "Sekme 1 · Raporlar": "Tab 1 · Reports",
+ "11454. Vardiya Günlük Raporu (Malf AI, 3 uzaylıya Irish beer, Lavaland palyaçosu) Küratör & Medbay hikâyesi ve kaptana saygı duruşu: Bizi Joseph Warton Kurtardı.": "Shift Report 11454 (malfunctioning AI, Irish beer for three aliens, the Lavaland clown), the Curator & Medbay story and a salute to the captain: Joseph Warton Saved Us.",
+ "Vardiya Günlüklerini Aç →": "Open Shift Logs →",
+ "Sekme 2 · Seri": "Tab 2 · Series",
+ "Korkak bilim adamı Joseph Warton'ın klonlarıyla başlayan ve 5 perdelik finalle biten 14 bölümlük 2.5D seri.": "A 14-episode 2.5D series that starts with the clones of cowardly scientist Joseph Warton and ends with a five-act finale.",
+ "14 Bölümü Gör →": "See All 14 Episodes →",
+ "Sekme 3 · Keşfet": "Tab 3 · Explore",
+ "MetaStation ve Lavaland'in ışıklandırılmış, camlı kapılı, 3B dolaplı birebir WebGL2 2.5D harita gezintisi.": "Walk through exact WebGL2 2.5D maps of MetaStation and Lavaland, with lighting, glass doors and 3D lockers.",
+ "Haritaları Aç →": "Open Maps →",
+ "13. Uzay İstasyonu vardiya hikâyeleri ve ses denetim aracı": "Shift stories from Space Station 13, and an audio inspection tool",
+ "Tek sensör · 05.20": "One sensor · 05.20",
+ "Vardiya Hikâyesi · Korku · Yeni": "Shift Story · Horror · New",
+ "Kafasına dolap düşen borgun tek çalışan sensörü lidar. Odada biri var, ama yalnız lidar görüyor.": "A locker falls on a borg's head and only its lidar still works. Someone is in the room, but only the lidar can see them.",
+ "Bakım koridoru · 04.10": "Maintenance · 04.10",
+ "Yutak": "Gullet",
+ "Vardiya Hikâyesi · Korku": "Shift Story · Horror",
+ "Bakım koridorunda her köşe aynı yere çıkıyor. Yutulanların gözünden bir korku filmi.": "In the maintenance tunnels every corner leads to the same place. A horror film through the eyes of the swallowed.",
+ "Elektrik kesik · 02.17": "Power out · 02.17",
+ "Fener": "Flashlight",
+ "Vardiya Hikâyesi": "Shift Story",
+ "Karanlık bir oda, bir ceset ve tek bir fener. Dedektif Warton duvardaki gölgeleri sayar.": "A dark room, a body and a single flashlight. Detective Warton counts the shadows on the wall.",
+ "Revir · 04.52": "Medbay · 04.52",
+ "Perde": "Curtain",
+ "Buzlu camın arkasında bir gölge oyunu. Lamba yer değiştirdikçe suçlu da değişir.": "A shadow play behind frosted glass. Move the lamp and the culprit changes.",
+ "Morg · 23.40": "Morgue · 23.40",
+ "Baba": "Godfather",
+ "Güvenlik Şefi gece yarısına doğru morga bir sedyeyle gelir. Galen'in ona bir iyilik borcu vardır.": "Close to midnight, the Head of Security brings a stretcher to the morgue. Galen owes him a favor.",
+ "V8 Teslimat": "V8 Delivery",
+ "Tokyo Kargo": "Tokyo Cargo",
+ "V8 motorlu bir golf arabası, altmış saniyelik bir teslimat. Kargocunun gözünde bir drift efsanesi. AI'ın gözünde istasyonun en büyük tehdidi.": "A golf cart with a V8 engine and a sixty-second delivery. In the cargo tech's eyes, a drift legend. In the AI's eyes, the biggest threat on the station.",
+ "Kod Yeşil": "Code Green",
+ "Bilinen tehdit yok. Güvenlik koşmayı, kornayı ve alet çantasını yasaklıyor. Barda altı kişi bardağına bakıyor. Saat hâlâ 14.02.": "No known threats. Security bans running, horns and toolboxes. Six people at the bar stare into their glasses. It is still 14.02.",
+ "Üçlemenin ilk filmi": "First of the trilogy",
+ "Asistanın Turu": "The Assistant's Round",
+ "Cemal'in tek işi bir ampul değiştirmek. Eldiven ararken arkasında bütün istasyon çöküyor. O fark etmiyor.": "Cemal only has to change a light bulb. While he looks for gloves the whole station falls apart behind him. He never notices.",
+ "Üçlemenin ikinci filmi": "Second of the trilogy",
+ "Aynı Beş Dakika": "The Same Five Minutes",
+ "Aynı beş dakika, dört tanık. Üçü bir cinayet gördü. Dördüncüsü pastayı taşıyordu.": "The same five minutes, four witnesses. Three of them saw a murder. The fourth was carrying the cake.",
+ "Üçlemenin son filmi": "Last of the trilogy",
+ "Mekik Çağrıldı": "The Shuttle Was Called",
+ "Bir muz kabuğu, bir kova, bir tank ve bir fincan kahve. Mekiği kimin çağırdığını yalnız sen biliyorsun.": "A banana peel, a bucket, a tank and a cup of coffee. Only you know who called the shuttle.",
+ "Tam komedi": "Full comedy",
+ "Kahve Makinesi": "The Coffee Machine",
+ "Genetikçinin klonlama makinesi çalındı. Herkes ona kahve makinesi diyor. O da istasyondaki on dördünü birden söküyor.": "The geneticist's cloning machine was stolen. Everyone calls it a coffee machine, so all fourteen on the station get dismantled.",
+ "Kaptan bölümünden sonra": "After the Captain episode",
+ "Bizi Joseph Warton Kurtardı": "Joseph Warton Saved Us",
+ "Otuz kişi yaşıyor ama bombayı kimin taşıdığını kimse görmedi. Küratör Selim kahramanı ararken aynı yüze üç kez rastlar.": "Thirty people are alive, but nobody saw who carried the bomb. Looking for the hero, Curator Selim meets the same face three times.",
+ "2556 · 13 Aralık": "December 13, 2556",
+ "11454. Vardiya Raporu": "Shift Report 11454",
+ "Vardiya Günlüğü": "Shift Log",
+ "11454. Vardiya Günlük Raporu": "Shift Report 11454",
+ "Kaptan Therius deftere \"sakin bir vardiya\" yazdı. Sonra biri mutfaktan bir domates aldı ve bütün istasyon birbirine girdi.": "Captain Therius wrote \"a quiet shift\" in the log. Then someone took a tomato from the kitchen and the whole station went at each other.",
+ "MetaStation · Gece Vardiyası": "MetaStation · Night Shift",
+ "Küratör ve Medbay": "Curator and Medbay",
+ "Küratör ve Medbay — Cuckold Hikayesi": "Curator and Medbay — A Cuckold Story",
+ "Gece vardiyasında hasta gelmeyince dört doktor küratöre beş yüz ciltlik bir kitap bastırır, Medbay'in ortasına yığar. Sonra başhekim en alttakini çeker.": "With no patients on the night shift, four doctors have the curator print five hundred copies of a book and pile them up in Medbay. Then the chief pulls out the bottom one.",
+ "Denetim İstasyonu": "Inspection Station",
+ "Ses Dinleme & Test": "Audio Listening & Test",
+ "Yardımcı Araç": "Utility",
+ "Ses Dinleme ve Denetim İstasyonu": "Audio Listening and Inspection Station",
+ "Vardiya ve Küratör filmlerindeki tüm gömülü OGG efektlerini dalga formu, tepe/RMS ve kırpılma rozetleriyle tek tıkla dinle.": "Play every OGG effect embedded in the Shift Report and Curator films, with waveform, peak/RMS and clipping badges. (In Turkish)",
+ "← Ana Menüye Geri Dön": "← Back to Main Menu",
+ "14 bölümlük 2.5D seri · 12 dil destekli · kısa sahne: Korku": "14-episode 2.5D series · 12 languages · short scene: Fear",
+ "Bölüm 1 · Giriş": "Episode 1 · Introduction",
+ "Korkak bilim adamı kendini klonlar, korkuyu silen çip takar ve dört klonunun sonunu izler.": "A cowardly scientist clones himself, fits the clones with a chip that erases fear and watches four of them meet their end.",
+ "Bölüm 2 · Hain": "Episode 2 · Traitor",
+ "Hain": "Traitor",
+ "Hain klon, aşçı ve pandomimciyle birlikte güvenlik ekibine saldırır.": "The traitor clone attacks the security team together with the cook and the mime.",
+ "Bölüm 3 · RD": "Episode 3 · RD",
+ "Anomali": "Anomaly",
+ "Korkusuz Araştırma Direktörü klonu, kontrolden çıkan anomaliye fazla yaklaşır.": "The fearless Research Director clone gets too close to an anomaly that is out of control.",
+ "Bölüm 4 · Mühendis": "Episode 4 · Engineer",
+ "Mühendis": "Engineer",
+ "Tembel mühendis klon, istasyonun motoru erirken alarmı susturur.": "The lazy engineer clone silences the alarm while the station's engine melts down.",
+ "Bölüm 5 · Madenci": "Episode 5 · Miner",
+ "Madenci": "Miner",
+ "Açgözlü madenci klon, lav gezegeninde bir ejderhanın hazinesini kaçırmaya çalışır.": "The greedy miner clone tries to make off with a dragon's treasure on the lava planet.",
+ "Bölüm 6 · Rahip": "Episode 6 · Chaplain",
+ "Rahip": "Chaplain",
+ "İyi niyetli rahip klon, şapelde şekil değiştiren bir canavarı affetmeye çalışır.": "The well-meaning chaplain clone tries to forgive a shapeshifting monster in the chapel.",
+ "Bölüm 7 · Kaptan": "Episode 7 · Captain",
+ "Kaptan": "Captain",
+ "Kaptan klon nükleer ajanlara, bir muz kabuğuna ve durmayan bombaya karşı.": "The captain clone against nuclear operatives, a banana peel and a bomb that won't stop.",
+ "Bölüm 8 · Temizlikçi": "Episode 8 · Janitor",
+ "Temizlikçi": "Janitor",
+ "Kuralcı temizlikçi klon, bir kan tarikatının ayinini paspasla bozar.": "The by-the-book janitor clone ruins a blood cult's ritual with a mop.",
+ "Bölüm 9 · Dedektif": "Episode 9 · Detective",
+ "Dedektif": "Detective",
+ "Zombi salgınında paranoyak dedektif klon, Joseph Warton'ın kapısına varır.": "During a zombie outbreak, the paranoid detective clone reaches Joseph Warton's door.",
+ "Bölüm 10 · Asistan": "Episode 10 · Assistant",
+ "Asistan": "Assistant",
+ "Makineden kaçan bir klon, istasyonda asistan olarak kısacık bir hayat kurar.": "A clone that escaped the machine builds a very short life as an assistant on the station.",
+ "Bölüm 11 · Barmen": "Episode 11 · Bartender",
+ "Barmen": "Bartender",
+ "Makineden kaçan barmen klon, bir gece aynı yüzü taşıyan dedektifle karşılaşır.": "One night the escaped bartender clone meets a detective with the same face.",
+ "Bölüm 12 · Mahkum": "Episode 12 · Prisoner",
+ "Mahkum": "Prisoner",
+ "Yanlış yüz yüzünden hapse düşen klon, Beepsky'den kaçar ve ömrünü durdurmaya çalışır.": "Jailed for having the wrong face, a clone escapes Beepsky and tries to stop his clock.",
+ "Bölüm 13 · Doktor": "Episode 13 · Doctor",
+ "Doktor": "Doctor",
+ "Doktor olan klon, hastalığının nedenini ararken morgda kendi yüzünü bulur.": "A clone who became a doctor looks for the cause of his illness and finds his own face in the morgue.",
+ "5 perde": "5 acts",
+ "Bölüm 14 · Final": "Episode 14 · Finale",
+ "Son Kopya": "The Final Copy",
+ "Serinin beş perdelik finali: gerçek Joseph bunca zaman duvarın arkasındaymış.": "The five-act finale of the series: the real Joseph was behind the wall all along.",
+ "Kısa Sahne · Yeni": "Short Scene · New",
+ "Korku": "Fear",
+ "Karanlık bir oda, askıda kanlı atkılar ve gözlüğü parlayan Joseph Warton.": "A dark room, bloodstained scarves on a rail, and Joseph Warton with gleaming glasses.",
+ "WASD / sürükle / tekerlek / Q-E ile tarayıcıda keşfet": "Explore in the browser with WASD / drag / wheel / Q-E",
+ "Birebir .dmm Harita": "Exact .dmm Map",
+ "İstasyon Haritası": "Station Map",
+ "Yeşil APC'ler, yönlendirilmiş vendor/smartfridge ve dolaplar, şeffaf camlı hava kilitleri, gerçek aydınlatma ve tüm bölümler.": "Green APCs, oriented vendors, smart fridges and lockers, see-through glass airlocks, real lighting and every department.",
+ "Maden Gezegeni": "Mining Planet",
+ "Lav nehirleri, volkanik bazalt arazisi ve maden karakolu ile Lavaland'i 2.5D sinematik veya kuşbakışı açıyla gez.": "Tour Lavaland's lava rivers, volcanic basalt and mining outpost from a cinematic 2.5D or bird's-eye view.",
+ "Sprite'lar, haritalar ve sesler:": "Sprites, maps and sounds:",
+ "katkıcıları (": "contributors ("
+}, sec = document.getElementById('lang'), dugum = [], w = document.createTreeWalker(document.documentElement, NodeFilter.SHOW_TEXT);
+  while (w.nextNode()) { const n = w.currentNode, s = n.data.replace(/\s+/g, ' ').trim(); if (s && !/^(SCRIPT|STYLE|OPTION)$/.test(n.parentNode.tagName)) dugum.push([n, n.data, EN[s] || s.replace(/^(\d+) sn$/, '$1 s'), s]); }
+  const kisa = (c) => String(c || '').toLowerCase().split(/[-_]/)[0]; let dil = null, elle = false;
+  try { dil = kisa(new URLSearchParams(location.search).get('lang')) || localStorage.getItem('jw_lang'); elle = !!dil; } catch { /* kayıt kapalı */ }
+  dil = dil || (navigator.languages || [navigator.language]).map(kisa).find((d) => d === 'tr' || d === 'en') || 'en';
+  const uygula = () => {                                                       // seride 12 dil var: menüde karşılığı olmayan dilde İngilizce gösterilir, bağlantılar dili taşır
+    const en = dil !== 'tr'; document.documentElement.lang = sec.value = en ? 'en' : 'tr';
+    for (const [n, asil, ing, s] of dugum) n.data = en ? asil.replace(asil.trim(), () => ing) : asil;
+    if (elle) for (const a of document.querySelectorAll('a.card')) a.setAttribute('href', a.getAttribute('href').split('?')[0] + '?lang=' + dil);
+  };
+  sec.onchange = () => { dil = sec.value; elle = true; try { localStorage.setItem('jw_lang', dil); const u = new URL(location.href); u.searchParams.set('lang', dil); history.replaceState(null, '', u); } catch { /* kaydedilmez */ } uygula(); };
+  uygula();
+})();
 (() => {
   const menu = document.getElementById('menu');
   const tabs = [...document.querySelectorAll('.tab-btn')];

@@ -49,7 +49,7 @@ body{
 }
 .shell{position:relative;z-index:1;width:min(1160px,100%);margin:0 auto;padding:28px 20px 36px;flex:1;display:flex;flex-direction:column;gap:24px}
 
-header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;padding-bottom:18px;border-bottom:1px solid var(--line)}
 .eyebrow{font:700 12px/1.2 monospace;letter-spacing:2.4px;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
 h1{margin:0;font-size:clamp(26px,4.2vw,44px);line-height:1.08;letter-spacing:-.4px;text-shadow:0 3px 0 #8d1016,0 12px 28px #000}
 .lead{margin:8px 0 0;color:var(--mut);max-width:60ch;font-size:14.5px}
@@ -127,6 +127,9 @@ a.card:focus-visible,.tab-btn:focus-visible,.portal:focus-visible,.back-btn:focu
 .cbody h3{margin:0;font-size:16.5px;line-height:1.25;color:#fff}
 .cbody p{margin:0;font-size:13px;color:var(--mut);flex:1}
 
+#lang{flex:none;align-self:flex-start;min-height:44px;padding:0 12px;border:1px solid #4d4857;background:#1a1822;color:#fff;font:700 14px/1 Verdana,Geneva,sans-serif;cursor:pointer;color-scheme:dark}
+#lang:hover{background:#34303f}#lang:focus-visible{outline:2px solid #ff8f86;outline-offset:2px}
+
 /* Her sekmenin en sonundaki Ana Menüye Geri Dön tuşu */
 .back-row{display:flex;justify-content:center;padding-top:10px;border-top:1px solid var(--line)}
 .back-btn{
@@ -154,6 +157,7 @@ footer a{color:#ff9d95}
       <h1>13. Uzay İstasyonu Arşivi</h1>
       <p class="lead">Gerçek <code>PsychonautStationMy</code> sprite'ları ve birebir <code>.dmm</code> haritalarıyla hazırlanan kısa filmler ve keşfedilebilir 2.5D ortamlar.</p>
     </div>
+    <select id="lang" aria-label="Language"><option value="tr">Türkçe</option><option value="en">English</option></select>
   </header>
 
   <nav class="tabs" role="tablist" aria-label="Ana sekmeler">
@@ -482,6 +486,21 @@ footer a{color:#ff9d95}
 </footer>
 
 <script>
+/* Dil: sayfa Türkçe yazılır, src/home/en.json yazıları yerinde değiştirir. Seçim bölümlerle ortaktır (jw_lang) */
+(() => {
+  const EN = /*EN*/, sec = document.getElementById('lang'), dugum = [], w = document.createTreeWalker(document.documentElement, NodeFilter.SHOW_TEXT);
+  while (w.nextNode()) { const n = w.currentNode, s = n.data.replace(/\s+/g, ' ').trim(); if (s && !/^(SCRIPT|STYLE|OPTION)$/.test(n.parentNode.tagName)) dugum.push([n, n.data, EN[s] || s.replace(/^(\d+) sn$/, '$1 s'), s]); }
+  const kisa = (c) => String(c || '').toLowerCase().split(/[-_]/)[0]; let dil = null, elle = false;
+  try { dil = kisa(new URLSearchParams(location.search).get('lang')) || localStorage.getItem('jw_lang'); elle = !!dil; } catch { /* kayıt kapalı */ }
+  dil = dil || (navigator.languages || [navigator.language]).map(kisa).find((d) => d === 'tr' || d === 'en') || 'en';
+  const uygula = () => {                                                       // seride 12 dil var: menüde karşılığı olmayan dilde İngilizce gösterilir, bağlantılar dili taşır
+    const en = dil !== 'tr'; document.documentElement.lang = sec.value = en ? 'en' : 'tr';
+    for (const [n, asil, ing, s] of dugum) n.data = en ? asil.replace(asil.trim(), () => ing) : asil;
+    if (elle) for (const a of document.querySelectorAll('a.card')) a.setAttribute('href', a.getAttribute('href').split('?')[0] + '?lang=' + dil);
+  };
+  sec.onchange = () => { dil = sec.value; elle = true; try { localStorage.setItem('jw_lang', dil); const u = new URL(location.href); u.searchParams.set('lang', dil); history.replaceState(null, '', u); } catch { /* kaydedilmez */ } uygula(); };
+  uygula();
+})();
 (() => {
   const menu = document.getElementById('menu');
   const tabs = [...document.querySelectorAll('.tab-btn')];

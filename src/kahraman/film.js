@@ -647,7 +647,7 @@ const FILM = async () => {
   const party = (i, t) => { const k = (t * 0.55 + hash(i, 5) * 9) % 5; return k < 0.8 ? { dir: WAY[Math.floor(k * 10) % 4] } : k > 3 && k < 3.6 && i % 3 === 0 ? { rot: (k - 3) / 0.6 * 6.283, y: Math.sin((k - 3) / 0.6 * Math.PI) * 0.35 } : {}; };   // oyundaki "spin" ve "flip" hareketleri
   const CONF = [[1, 0.3, 0.3], [1, 0.85, 0.3], [0.4, 0.75, 1], [0.5, 1, 0.6], [1, 0.6, 0.9]];
   function confetti(t, x0, x1, z0, z1, n) { for (let i = 0; i < n; i++) { const k = (t * (0.16 + hash(i, 2) * 0.1) + hash(i, 3)) % 1; vBB('px', lerp(x0, x1, hash(i, 1)) + Math.sin(t * 2 + i) * 0.12, lerp(z0, z1, hash(i, 4)), { y: 2.6 * (1 - k), s: 0.42, tint: CONF[i % 5], e: 0.5, rot: t * 4 + i, a: 0.95, alpha: true }); } }
-  const typing = (txt, k) => txt.slice(0, Math.round(clamp(k) * txt.length));
+  const typing = (tx, k, txt = cev(tx)) => txt.slice(0, Math.round(clamp(k) * txt.length));
   // Kahverengi defter: Selim yazarken kalem oynar
   function selim(x, z, dir, t, o = {}) {
     person({ who: 'kur', x, z, dir, t, item: o.nobook ? null : 'defter', ang: 8, lift: 0.02, ...o });

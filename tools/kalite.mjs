@@ -1,12 +1,14 @@
 // Otomatik kalite kontrol: node tools/kalite.mjs fener perde …   (önce filmler derlenir; NODE_PATH=$(npm root -g) ile playwright bulunur)
 // Bakılan: sayfa hatası, eksik sprite ve ses, okunma süresi, kadraja sığmayan ya da üst üste binen yazı, yanmış beyaz, uzun karanlık, ses patlaması ve boşluğu.
 // --adim=0.5: kare aralığı (varsayılan 0,25 sn; uzun filmde büyüt). --hizli: motor değişince eski filmler için; saniyede bir kare, ses ve okunma süresi bakılmaz.
+// --dil=en: İngilizce hâline bakar; src/i18n/film25.json içinde karşılığı olmayan yazıları da bildirir. --hizli ile kullanılabilir.
 // Göz ve kulak yerine geçmez: kompozisyonu kareye bakarak, miksi dinleyerek onaylamak gerekir.
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 const { chromium } = createRequire(process.env.NODE_PATH ? process.env.NODE_PATH + '/' : import.meta.url)('playwright');
 const kok = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), SINIR = { okuma: 1.2, beyaz: 2, karanlik: 6.5, adim: 0.25, enUzun: 180 }, hizli = process.argv.includes('--hizli'); if (hizli) SINIR.adim = 1; for (const a of process.argv) if (/^--adim=/.test(a)) SINIR.adim = +a.slice(7);
+const DIL = process.argv.find((a) => a.startsWith('--dil='))?.slice(6) || 'tr';
 const aralik = (L, ad) => { const o = []; for (const t of L) { const s = o[o.length - 1]; if (s && t - s[1] <= SINIR.adim * 1.5) s[1] = t; else o.push([t, t]); } return o.map(([a, b]) => ({ a, b, ad })); };
 
 async function bak(b, film) {
@@ -20,7 +22,7 @@ async function bak(b, film) {
       return F.call(this, s, x, y, ...k);
     };
   });
-  await p.goto('file://' + path.join(kok, film + '.html'));
+  await p.goto('file://' + path.join(kok, film + '.html') + '?lang=' + DIL);
   await p.waitForFunction(() => window.seek && !document.getElementById('start').disabled, null, { timeout: 60000 });
   const r = await p.evaluate(async ([adim, hizli]) => {
     const cv = [...document.querySelectorAll('#stage canvas')].find((c) => c.getContext('webgl2')) || document.querySelector('#stage canvas'), k = document.createElement('canvas'); k.width = 160; k.height = 90;
@@ -49,6 +51,7 @@ async function bak(b, film) {
     if (x < -1 || x + w > W + 1 || y < -1 || y + h > H + 1) { if (!disi.has(s)) disi.set(s, []); disi.get(s).push(f.t); }
     f.yazi.slice(i + 1).forEach(([s2, x2, y2, w2, h2]) => { if (s2 !== s && s2.trim().length > 2 && x < x2 + w2 && x2 < x + w && y < y2 + h2 * 0.8 && y2 < y + h * 0.8) kusur.push(`${f.t.toFixed(1)} sn yazılar üst üste: "${s}" / "${s2}"`); });
   });
+  if (DIL !== 'tr') for (const s of gor.keys()) if (/[ğışçĞİŞÇ]/.test(s) && !/█/.test(s)) kusur.push(`çevrilmemiş: "${s}"`);
   for (const [s, L] of disi) for (const { a, b } of aralik(L)) if (b - a >= 0.7) kusur.push(`${a.toFixed(1)} sn yazı kadraj dışında: "${s}"`);      // başlık kartının kayarak girişi sayılmaz
   // okunma süresi: şüpheli yazının başı ve sonu 0,05 sn adımla yeniden aranır; sayaçlar (sonu rakam ya da birim) ve tek ünlemler sayılmaz
   if (!hizli) {
