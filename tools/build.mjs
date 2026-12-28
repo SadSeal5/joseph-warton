@@ -61,6 +61,8 @@ const FILMS = {
     search: "Space Station 13 sprite'larıyla yapılmış kısa 2.5D dedektif filmi. Elektriği kesik bir oda, bir ceset ve tek bir fener. Dedektif Warton duvardaki gölgeleri sayar. Tarayıcıda oynar." },
   'perde.html': { page: 'joseph/page.html', ep: 'perde', gunluk: true, path: 'perde.html', image: 'onizleme-perde.png', diller: ['tr'], foot: FOOT25, js: [...HARITA, 'dava/assets', SES25, 'perde/sound', 'film25/motor', 'film25/ucleme', 'perde/film', ...OYNAT25],
     search: "Space Station 13 sprite'larıyla yapılmış kısa 2.5D dedektif filmi. Buzlu camın arkasında bir gölge oyunu. Lamba yer değiştirdikçe suçlu da değişir. Tarayıcıda oynar." },
+  'yutak.html': { page: 'joseph/page.html', ep: 'yutak', gunluk: true, path: 'yutak.html', image: 'onizleme-yutak.png', diller: ['tr'], foot: FOOT25, js: [...HARITA, 'yutak/assets', SES25, 'yutak/sound', 'film25/motor', 'yutak/film', ...OYNAT25],
+    search: "Space Station 13 sprite'larıyla yapılmış birinci şahıs 2.5D korku filmi. Bakım koridorunda her köşe aynı yere çıkıyor ve duvarlar nefes alıyor. Tarayıcıda oynar." },
   // Sorgu: yönlü ışık denemesi. Yayımlanmaz: sayfası .gitignore içindedir, yalnız yerelde kurulur
   'sorgu.html': { page: 'joseph/page.html', ep: 'sorgu', gunluk: true, path: 'sorgu.html', image: 'onizleme-sorgu.png', diller: ['tr'], foot: FOOT25, js: [...HARITA, 'sorgu/assets', SES25, 'sorgu/sound', 'film25/motor', 'film25/ucleme', 'sorgu/film', ...OYNAT25],
     search: "Space Station 13 sprite'larıyla yapılmış 2.5D sorgu odası denemesi. Tarayıcıda oynar." },

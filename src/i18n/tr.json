@@ -167,6 +167,12 @@
       "desc": "Buzlu camın arkasında bir gölge oyunu, üç anlatım, tek gece. Dedektif Warton lambanın yerini arıyor.",
       "intro": "Buzlu camın arkasında bir gölge oyunu, üç anlatım, tek gece. Dedektif Warton lambanın yerini arıyor."
     },
+    "yutak.html": {
+      "title": "Yutak",
+      "role": "Yutak",
+      "desc": "Bakım koridorunda her köşe aynı yere çıkıyor. Yutulanların gözünden bir korku filmi.",
+      "intro": "Bakım koridorunda her köşe aynı yere çıkıyor. Yutulanların gözünden bir korku filmi. Et, kan ve yanıp sönen ışık içerir."
+    },
     "korku.html": {
       "title": "Korku",
       "role": "Korku",
