@@ -5,18 +5,19 @@
 const FILM = async () => {
   const DUR = 116, KX0 = 8, PX = 46.5;                           // koridorun başı, panelin yeri
   const kur = (x, z, floor, core, rows, o = {}) => ({ rgn: [x - 6, x + rows[0].length + 6, z - 6, z + rows.length + 5], tavan: false, empty: true, kis: 0.92, hale: 0.35, table: [], boost: [], build: { x, z, floor, core, props: [], rows }, ...o });
-  const ODA = ['         #####', '         .....', '#PPPPPPP##D###', ...Array(6).fill('#............#'), '##############'], oda = (table) => kur(20, 10, 's358', [22, 29, 13, 15, 's140'], ODA, { cut: 19, table });
+  const ODA = ['        ############', ...Array(3).fill('        #..........#'), '#PPPPPPP##D#########', ...Array(6).fill('#............#      '), '##############      '];   // kapının arkasında gerçek koridor var
+  const oda = (table) => { const s = kur(20, 8, 's358', [22, 29, 14, 16, 'halı'], ODA, { cut: 19, table }); s.build.alan = [[29, 38, 9, 11, 's58']]; return s; };
   const TOP = ['##PPP####PPP##', ...Array(10).fill('#............#'), '##############'], MASA = [12, 13, 14, 15].flatMap((z) => [[25, z, 'tb_wood_4'], [26, z, 'tb_wood_8']]);
-  const DUVAR = [...Array(50)].map((_, i) => (i % 10 > 5 && i < 36 ? 'P' : '#')).join(''), YOL = Array(4).fill('.'.repeat(50));
+  const DUVAR = [...Array(50)].map((_, i) => (i && i % 10 > 5 && i < 36 ? 'P' : '#')).join(''), YOL = Array(4).fill('#' + '.'.repeat(49));
   const SETS = {
     oda: oda([[23, 14, 'tb_wood_4'], [24, 14, 'tb_wood_12'], [25, 14, 'tb_wood_8']]), odaS: oda([[21, 13, 'tb_wood_0']]),
-    top: kur(19, 8, 's58', [23, 28, 10, 17, 's140'], TOP, { cut: 19, table: MASA }), topA: kur(19, 8, 's58', [23, 28, 10, 17, 's140'], TOP.map((r, i) => (i ? r : ' '.repeat(14))), { table: MASA, tavan: true }),
-    kor: kur(KX0, 10, 's58', [KX0, 57, 12, 13, 's140'], [DUVAR, ...YOL]), korT: kur(KX0, 10, 's58', [KX0, 57, 12, 13, 's140'], [DUVAR, ...YOL, '#'.repeat(50)], { tavan: true }),
-    kapi: kur(19, 8, 's58', [23, 28, 9, 12, 's140'], ['###############', '#.............#', '#.............#', '#.............#', '#.............#', '##PPP#DD#PPP###', ...Array(4).fill('...............')], { saydam: 0.35 }) };
+    top: kur(19, 8, 's58', [23, 28, 10, 17, 'halı'], TOP, { cut: 19, table: MASA }), topA: kur(19, 8, 's58', [23, 28, 10, 17, 'halı'], TOP.map((r, i) => (i ? r : ' '.repeat(14))), { table: MASA, tavan: true }),
+    kor: kur(KX0, 10, 's58', [KX0, 57, 12, 13, 'halı'], [DUVAR, ...YOL]), korT: kur(KX0, 10, 's58', [KX0, 57, 12, 13, 'halı'], [DUVAR, ...YOL, '#'.repeat(50)], { tavan: true }),
+    kapi: kur(19, 8, 's58', [23, 28, 9, 12, 'halı'], ['###############', '#.............#', '#.............#', '#.............#', '#.............#', '##PPP#DD#PPP###', ...Array(4).fill('...............')], { saydam: 0.35 }) };
   const ITEMS = { ...UC_ITEMS, kase: { n: 'kase', g: [12, 8], ax: 0, s: 0.62 }, kagit: { n: 'it_kagit', g: [16, 20], ax: 0, s: 0.6 } };
   const M = await MOTOR25({ assets: IAN_ASSETS, SETS, ITEMS, dur: DUR, isik: true, duz: 0.9 });
   if (!M) return null;
-  const { clamp, lerp, ss, hit, hash, vBB, vFlat, vShadow, vGlow, tell, glide, burst, SPARK, person, airlock, yuz, esya } = M;
+  const { clamp, lerp, ss, hit, hash, vBB, vFlat, vShadow, vGlow, vYuzey, tell, glide, burst, SPARK, person, airlock, yuz, esya } = M;
   const C = { kpt: '#ffd86b', hop: '#8fb4ff', sef: '#ffa04a', rd: '#d0a0ff', hos: '#ff6a5e', ian: '#ffc88a', cmo: '#6fe0d0' }, LAC = [0.42, 0.52, 0.92], KIR = [0.95, 0.34, 0.3];
   const RAD = Math.PI / 180, cam = (R, x, y, z, d, eg, yaw = 0, roll = 0, fov = 22) => { R.cam = { tx: x, ty: y, tz: z, dist: d, tilt: eg * RAD, yaw: yaw * RAD, fov, roll: roll * RAD }; };
   // Gündüz: tek paralel ışık (gölge) + sıcak dolgu. k: genel parlaklık
@@ -28,19 +29,21 @@ const FILM = async () => {
   };
   const koltuk = (x, z, dir = 's', renk = KIR) => { vShadow(x, z, 0.45); vBB('koltuk_' + dir, x, z, { s: 1.15, e: 0.1, tint: renk }); };
   const LED = [];                                               // { x, y, z, txt, col }: kapı ekranları, kart çizer
-  const led = (txt, x, y, z, col, en = 1.1) => { yuz('px', x - en, x + en, y - 0.12, y + 0.12, z, { tint: [0.05, 0.07, 0.1], e: 0.4 }); LED.push({ txt, x, y, z, col }); };
+  const led = (L, x, z, col) => L.forEach((txt, i) => LED.push({ txt, x, y: 0.86 + ((L.length - 1) / 2 - i) * 0.15, z, col })), ekran = (x, z) => yuz('ekran', x - 0.49, x + 0.49, 0.46, 1.22, z, { e: 0.14 });   // oyunun durum ekranı (status_display)
+  const tup = (x, z, k = 1) => { yuz(k > 0.5 ? 'tup' : 'tupB', x - 0.42, x + 0.42, 1.18, 1.32, z, { e: k > 0.5 ? 0.5 : 0.1 }); if (k > 0.5) vGlow(x, 1.25, z + 0.03, 0.42, [1, 0.95, 0.8], 0.3); };   // oyunun duvar lambası
   const kisi = (who, x, z, dir, t, o = {}) => person({ who, x, z, dir, t, ...o });
 
   // --- KAPTAN ODASI
   const odaDekor = (t, kapi, o = {}) => {
-    yuz('px', 30.0, 31.0, 0, 1.4, 11.2, { tint: [0.6, 0.64, 0.7], e: 0.2 }); airlock('kapi', 30, 12, kapi); yuz('afis1', 28.1, 28.86, 0.42, 1.22, 13.02, { e: 0.12 }); yuz('afis2', 31.4, 32.16, 0.42, 1.22, 13.02, { e: 0.12 });
+    ekran(29.42, 13.02); tup(26, 13.02); tup(32.6, 13.02); for (const x of [30.4, 33.4]) tup(x, 9.02); yuz('afis2', 31.4, 32.16, 0.42, 1.22, 9.02, { e: 0.12 }); esya('bitki10', 34.4, 9.5, 1.0); airlock('kapi', 30, 12, kapi); yuz('afis1', 28.1, 28.86, 0.42, 1.22, 13.02, { e: 0.12 }); yuz('afis2', 31.4, 32.16, 0.42, 1.22, 13.02, { e: 0.12 });
     esya('bitki10', 21.6, 13.4, 1.0); esya('bitki5', 32.3, 14.0, 0.8); if (!o.son) { koltuk(24.5, 13.12); esya('kyatak', 28.3, 13.7, 1.0); vBB('lamba', 23.42, 14.4, { y: 0.503, s: 0.62, e: 0.2 }); vFlat('it_kagit', 24.3, 14.3, 24.8, 14.8, 0.506, { e: 0.1 }); }
   };
 
   // --- KORİDOR: dekor ve duvardaki panel
   const korDekor = (t, k = 1) => {
     for (let i = 0; i < 5; i++) { const x = KX0 + 2 + i * 10; yuz(i % 2 ? 'afis1' : 'afis2', x + 0.6, x + 1.36, 0.42, 1.22, 11.02, { e: 0.12 }); esya(['bitki1', 'bitki10', 'bitki21', 'bitki5', 'bitki14'][i], x + 3.3, 11.45, 0.95); }
-    for (let i = 0; i < 12; i++) yuz('px', KX0 + 1.4 + i * 4, KX0 + 2.6 + i * 4, 1.3, 1.36, 11.03, { tint: k > 0.9 ? [1, 0.98, 0.9] : [0.55, 0.55, 0.6], e: k > 0.9 ? 1 : 0.3 });
+    for (let i = 0; i < 12; i++) tup(KX0 + 2 + i * 4, 11.03, k > 0.9 || (k > 0.7 && i % 2) ? 1 : 0);
+    vYuzey('bkapi0', [[KX0 + 1.02, 1.38, 14], [KX0 + 1.02, 1.38, 12], [KX0 + 1.02, 0, 12], [KX0 + 1.02, 0, 14]], { n: [1, 0, 0], e: 0.12 }); vYuzey('bcam0', [[KX0 + 1.03, 1.38, 14], [KX0 + 1.03, 1.38, 12], [KX0 + 1.03, 0, 12], [KX0 + 1.03, 0, 14]], { n: [1, 0, 0], e: 0.2, alpha: true });
   };
   const YON = [['hos', 1.6, 12.4], ['hop', 2.3, 13.0], ['sef', 3.0, 12.2], ['rd', 3.8, 12.9], ['cmo', 4.5, 12.3], ['qm', 5.2, 13.0]];
 
@@ -48,7 +51,7 @@ const FILM = async () => {
   const SOL = [['sef', 12.7], ['cmo', 13.95], ['qm', 15.2]], SAG = [['hos', 12.7], ['rd', 13.95], ['mahsul', 15.2]];
   const toplanti = (t, o = {}) => {
     const yn = (d) => (o.ters ? { e: 'w', w: 'e', n: 's', s: 'n' }[d] : d);
-    if (!o.ters) { yuz('afis1', 25.55, 26.45, 0.36, 1.32, 9.02, { e: 0.14 }); esya('bitki21', 21.0, 9.7, 1.1); esya('bitki21', 31.0, 9.7, 1.1); koltuk(26, 11.5); } else { koltuk(26, 11.5, 'n'); esya('bitki1', 21.2, 18.4, 1); esya('bitki1', 30.8, 18.4, 1); }
+    if (!o.ters) { yuz('afis1', 25.55, 26.45, 0.36, 1.32, 9.02, { e: 0.14 }); tup(24.6, 9.02); tup(27.4, 9.02); esya('bitki21', 21.0, 9.7, 1.1); esya('bitki21', 31.0, 9.7, 1.1); koltuk(26, 11.5); } else { koltuk(26, 11.5, 'n'); esya('bitki1', 21.2, 18.4, 1); esya('bitki1', 30.8, 18.4, 1); }
     for (const [who, z] of SOL) { vBB('sand_' + yn('e'), 24.28, z - 0.02, { s: 1.05, e: 0.1 }); kisi(who, 24.34, z, yn((o.yon || {})[who] || 'e'), t, { ...(o.ek || {})[who] }); }
     for (const [who, z] of SAG) { vBB('sand_' + yn('w'), 27.72, z - 0.02, { s: 1.05, e: 0.1 }); kisi(who, 27.66, z, yn((o.yon || {})[who] || 'w'), t, { ...(o.ek || {})[who] }); }
     if (!o.hopYok) kisi('hop', 27.25, 11.3, yn(o.hop || 's'), t, { item: 'defter', ang: 4, lift: 0.04 });
@@ -58,19 +61,20 @@ const FILM = async () => {
   const SCENES = [
     // 1 — KAPTAN ODASI: kart masada kalır
     { id: 'kart', dur: 18.6, sert: true, card: ['KAPTAN ODASI · 09.00', 'SIRADAN BİR SABAH'], shots: [
-      [0, 'oda', [[0, 26.6, 0.8, 13.6, 10.6, 13, 0], [6.6, 26.6, 0.8, 13.6, 9.2, 12, 0]]],
+      [0, 'oda', [[0, 26.6, 0.8, 13.6, 10.8, 13, 0], [2.6, 26.8, 0.8, 13.6, 10.2, 12, 0], [4.6, 28.1, 0.8, 13.6, 9.0, 11, 0], [6.6, 28.1, 0.8, 13.6, 8.8, 11, 0]]],
       [6.6, 'oda', [[0, 25.1, 0.62, 14.3, 2.9, 18, -8], [2.0, 25.1, 0.62, 14.3, 2.5, 18, -8]]], [8.6, 'oda', [[0, 27.9, 0.78, 13.9, 4.8, 6, -14], [2.8, 27.95, 0.74, 13.9, 4.0, 6, -10]]],
       [11.4, 'oda', [[0, 29.1, 0.84, 13.6, 6.0, 6, -8], [7.2, 28.95, 0.86, 13.6, 5.2, 5, -3]]],
     ],
       draw(lt, t, R) {
-        const ac = ss(4.6, 5.0, lt) * (1 - ss(6.2, 6.6, lt)), ac2 = ss(12.7, 13.15, lt), hopta = lt > 8.0; gun(R, 27, 14); odaDekor(t, Math.max(ac, ac2)); if (ac2 > 0.4) led('HOŞ GELDİNİZ KAPTAN', 30.5, 1.54, 13.06, '#7fe07f');
-        if (lt < 6.4) { const k = glide(lt, [[0, 24.5, 13.3, 's'], [2.7, 24.5, 13.3, 's'], [3.0, 26.2, 13.3, 'e'], [4.7, 30.5, 13.5, 'e'], [5.0, 30.5, 13.5, 'n'], [6.2, 30.5, 11.6, 'n']]); kisi('kpt', k.x, k.z, k.dir, t); }
+        const ac = ss(4.6, 5.0, lt) * (1 - ss(6.3, 6.6, lt)), ac2 = ss(12.7, 13.15, lt), hopta = lt > 8.0; gun(R, 27, 14); odaDekor(t, Math.max(ac, ac2)); if (ac2 > 0.4) led(['HOŞ GELDİNİZ', 'KAPTAN'], 29.42, 13.03, '#7fe07f');
+        if (lt < 6.4) { const k = glide(lt, [[0, 24.5, 13.3, 's'], [2.7, 24.5, 13.3, 's'], [3.0, 26.2, 13.3, 'e'], [4.7, 30.5, 13.5, 'e'], [5.0, 30.5, 13.5, 'n'], [5.9, 30.5, 11.2, 'n'], [6.6, 32.6, 10.9, 'e']]); kisi('kpt', k.x, k.z, k.dir, t); }
         const h = lt < 8.6 ? glide(lt, [[0, 27.0, 14.3, 'w'], [4.4, 27.0, 14.3, 'e'], [6.6, 27.0, 14.3, 'w'], [7.4, 26.6, 13.9, 'w']]) : glide(lt, [[8.6, 27.35, 13.95, 'e'], [13.7, 27.35, 13.95, 'e'], [14.5, 28.35, 14.35, 'e'], [18.6, 28.35, 14.35, 'e']]);
         if (!(lt > 6.6 && lt < 8.6 && lt < 7.0)) kisi('hop', h.x, h.z, h.dir, t);
         if (lt < 8.0) vBB('kimlik', 25.18, 14.62, { y: 0.503, s: 0.3 + (lt > 6.6 ? 0.06 : 0), e: 0.35 });
         const i = lt < 11.6 ? { x: 28.3, z: 13.82, dir: lt < 2 ? 's' : lt < 5 ? 'e' : lt < 8.6 ? 'w' : 's' } : glide(lt, [[11.6, 28.3, 14.0, 'e'], [12.6, 29.9, 13.7, 'e'], [13.4, 30.1, 13.6, 'n'], [14.6, 30.1, 13.6, 'w'], [18.6, 30.1, 13.6, 'w']]); if (lt > 13.4 && lt < 14.6) i.dir = 'n';
         ian(i.x, i.z, i.dir, { sapka: 0, kart: lt > 9.7 ? 1 : 0, y: lt < 11.6 ? 0.06 : 0 }); if (lt < 11.6) vBB('kyatakO', 28.3, 13.98, { s: 1.0, y: -0.02, e: 0.14 });
         if (lt > 8.6 && lt < 9.7) vBB('kimlik', lerp(27.62, 28.3, ss(9.1, 9.7, lt)), 14.1, { y: lerp(0.62, 0.32, ss(9.1, 9.7, lt)), s: 0.26, e: 0.35 });
+        if (lt > 14.4) { const g = glide(lt, [[14.4, 29.6, 10.4, 'e'], [18, 34.5, 10.4, 'e']]); kisi('mely', g.x, g.z, g.dir, t); }
         tell('Saçımı kestirip geliyorum.', 24.5, 13.3, 0.9, 2.6, lt, C.kpt, 1.5); tell('Bir saat hiçbir şeye dokunmayın.', 26.6, 13.4, 2.9, 4.7, lt, C.kpt, 1.55);
         tell('Kaybolmasın.', 27.35, 13.95, 9.9, 11.2, lt, C.hop, 1.38); tell('...Kaptan.', 28.35, 14.35, 16.4, 18.2, lt, C.hop, 1.5);
       } },
@@ -129,28 +133,28 @@ const FILM = async () => {
 
     // 5 — KAPI: eski kaptan
     { id: 'kapi', dur: 21.6, sert: true, card: ['TOPLANTI ODASI · 10.00', 'BİR SAAT SONRA'], shots: [
-      [0, 'kapi', [[0, 26, 0.84, 13.9, 8.4, 3, 0], [4.2, 26, 0.84, 13.9, 7.0, 3, 0]]], [4.2, 'kapi', [[0, 25.5, 0.9, 14.4, 4.9, 3, 6], [5.2, 25.5, 0.92, 14.4, 4.4, 3, 4]]], [9.4, 'kapi', [[0, 26, 0.84, 14.0, 9.4, 3, 0], [3.4, 26, 0.84, 14.0, 8.8, 3, 0]]],
+      [0, 'kapi', [[0, 26, 0.84, 13.9, 8.4, 3, 0], [4.2, 26, 0.84, 13.9, 7.0, 3, 0]]], [4.2, 'kapi', [[0, 24.95, 0.9, 14.4, 5.4, 3, 4], [5.2, 24.95, 0.92, 14.4, 4.9, 3, 3]]], [9.4, 'kapi', [[0, 26, 0.84, 14.0, 9.4, 3, 0], [3.4, 26, 0.84, 14.0, 8.8, 3, 0]]],
       [12.8, 'top', [[0, 26, 0.84, 13.4, 11.4, 15, 0], [5.0, 26, 0.84, 13.2, 10.2, 14, 0]]], [17.8, 'top', [[0, 26, 0.92, 11.7, 3.6, 6, 0], [1.7, 26, 0.92, 11.7, 3.2, 6, 0]]], [19.5, 'top', [[0, 26, 0.96, 16.7, 3.4, 5, 0], [2.1, 26, 0.98, 16.7, 2.9, 5, 0]]],
     ],
       draw(lt, t, R) {
         if (lt < 12.8) {
-          gun(R, 26, 14, 0.94); const red = (lt > 2.2 && lt < 3.3) || (lt > 3.6 && lt < 5.2); yuz('bkapi0', 25, 27, 0, 1.38, 13.86); yuz('bcam0', 25, 27, 0, 1.38, 13.87, { alpha: true }); if (red) led('YETKİ YOK', 26, 1.54, 13.9, '#ff5a50', 0.62);
-          koltuk(26, 10.6); ian(26, 10.72, 's', { y: 0.34, golgesiz: 1 }); kisi('hop', 27.2, 10.5, 's', t); kisi('hos', 24.35, 14.45, lt > 4.6 && lt < 12.4 ? 'e' : 's', t); kisi('guv', 27.75, 14.45, lt > 4.6 ? 'w' : 's', t);
+          gun(R, 26, 14, 0.94); const red = (lt > 2.2 && lt < 3.3) || (lt > 3.6 && lt < 5.2); yuz('bkapi0', 25, 27, 0, 1.38, 13.86); yuz('bcam0', 25, 27, 0, 1.38, 13.87, { alpha: true }); ekran(24.5, 14.02); tup(27.5, 14.02); for (const x of [23, 29]) tup(x, 9.02); if (red) { led(['YETKİ', 'YOK'], 24.5, 14.03, '#ff5a50'); yuz('bret', 25, 27, 0, 1.38, 13.89, { alpha: true, e: 1 }); }
+          koltuk(26, 10.6); ian(26, 10.72, 's', { y: 0.34, golgesiz: 1 }); kisi('hop', 27.2, 10.5, 's', t); kisi('hos', 23.5, 14.45, lt > 4.6 && lt < 12.4 ? 'e' : 's', t); kisi('guv', 27.75, 14.45, lt > 4.6 ? 'w' : 's', t);
           const k = glide(lt, [[0, 32.4, 15.0, 'w'], [1.9, 26.3, 14.7, 'w'], [2.1, 26.2, 14.6, 'n']]), don = lt > 9.0; kisi('kps', k.x, k.z, lt < 1.9 ? 'w' : lt < 4.4 ? 'n' : lt < 7.4 ? 'w' : lt < 8.0 ? 'n' : 'w', t);
           const m = glide(lt, [[4.5, 18.5, 15.4, 'e'], [8.9, 22.7, 15.4, 'e']]), c = glide(lt, [[5, 34, 15.5, 'w'], [8.9, 29.6, 15.5, 'w']]); if (lt > 4.5) { kisi('mely', m.x, m.z, 'e', t); kisi('c4', c.x, c.z, 'w', t); }
-          tell('Kaptan benim!', 26.2, 14.6, 4.6, 5.9, lt, C.kpt, 1.5); tell('Kaptan toplantıda.', 24.6, 14.45, 6.0, 7.5, lt, C.hos, 1.6); tell('O bir köpek!', 26.2, 14.6, 7.9, 9.3, lt, C.kpt, 1.5); tell('Sözlerinize dikkat edin.', 24.35, 14.45, 10.8, 12.6, lt, C.hos, 1.55);
+          tell('Kaptan benim!', 26.2, 14.6, 4.6, 5.9, lt, C.kpt, 1.5); tell('Kaptan toplantıda.', 23.9, 14.45, 6.0, 7.5, lt, C.hos, 1.6); tell('O bir köpek!', 26.2, 14.6, 7.9, 9.3, lt, C.kpt, 1.5); tell('Sözlerinize dikkat edin.', 23.7, 14.45, 10.8, 12.6, lt, C.hos, 1.55);
         } else {
           const bas = lt > 18.6; gun(R, 26, 13.8, 0.94); toplanti(t, { hop: 's', yon: lt < 17.8 ? { sef: 's', cmo: 's', qm: 's', hos: 's', rd: 's', mahsul: 's' } : {} }); ian(26, 11.62 + (lt > 18.3 && lt < 19.5 ? 0.12 : 0), 's', { y: 0.34 + 0.06 * hit(lt, 18.5, 5), golgesiz: 1 }); kisi('kps', 26, 16.9, lt > 19.4 ? 's' : 'n', t);
         }
       } },
 
     // 6 — SON
-    { id: 'son', dur: 11.0, sert: true, card: ['KAPTAN ODASI · 22.00', 'SIRADAN BİR GECE'], shots: [[0, 'odaS', [[0, 26.1, 0.72, 13.9, 7.4, 9, 0], [4.6, 26.1, 0.7, 13.9, 6.0, 8, 0]]], [4.6, 'odaS', [[0, 27.25, 0.72, 14.0, 4.6, 6, -4], [6.4, 27.1, 0.66, 14.0, 3.6, 5, -2]]]],
+    { id: 'son', dur: 11.0, sert: true, card: ['KAPTAN ODASI · 22.00', 'SIRADAN BİR GECE'], shots: [[0, 'odaS', [[0, 27.3, 0.74, 13.9, 10.0, 10, 0], [2.4, 27.3, 0.74, 13.9, 9.6, 10, 0], [4.6, 26.7, 0.72, 13.9, 8.0, 9, 0]]], [4.6, 'odaS', [[0, 27.25, 0.72, 14.0, 4.6, 6, -4], [6.4, 27.1, 0.66, 14.0, 3.6, 5, -2]]]],
       draw(lt, t, R) {
-        gun(R, 26, 14, 0.82, { renk: '#ffdca8' }); odaDekor(t, 0, { son: 1 }); const nf = Math.sin(t * 1.7) * 0.012; vBB('lamba', 21.5, 13.5, { y: 0.503, s: 0.7, e: 0.2 });
+        const kap = ss(1.3, 1.7, lt) * (1 - ss(3.4, 3.8, lt)); gun(R, 26, 14, 0.82, { renk: '#ffdca8' }); odaDekor(t, kap, { son: 1 }); const nf = Math.sin(t * 1.7) * 0.012; vBB('lamba', 21.5, 13.5, { y: 0.503, s: 0.7, e: 0.2 });
         koltuk(24.6, 13.7); vBB('ianU', 24.6, 13.78, { y: 0.4 + nf, s: 0.92, e: 0.16 }); vBB('kimlik', 24.86, 13.82, { y: 0.45 + nf, s: 0.2, e: 0.3 });
         vShadow(26.8, 14.0, 0.5); vBB('kyatak', 26.8, 13.9, { s: 1.35, e: 0.14 }); kisi('kps', 26.8, 13.98, 's', t, { y: -0.17, rot: Math.PI / 2, noShadow: true }); vBB('kyatakO', 26.8, 14.12, { s: 1.35, y: -0.02, e: 0.14 });
-        const h = glide(lt, [[1.6, 33.4, 14.3, 'w'], [4.2, 28.15, 14.1, 'w']]); if (lt > 1.6) kisi('hop', h.x, h.z, 'w', t, { item: 'kase', ang: 0, lift: -0.06 });
+        const h = glide(lt, [[0.8, 33.4, 10.9, 'w'], [1.8, 30.5, 11.0, 's'], [2.7, 30.5, 13.9, 's'], [4.2, 28.15, 14.1, 'w']]); if (lt > 0.8) kisi('hop', h.x, h.z, h.dir, t, { item: 'kase', ang: 0, lift: -0.06 });
         tell('Mama ister misiniz efendim?', 27.9, 14.1, 4.8, 6.8, lt, C.hop, 1.45); tell('...Neli?', 26.55, 13.95, 9.0, 10.7, lt, C.kpt, 0.92);
       } },
     { id: 'defter', dur: 0, sert: true, card: ['', ''], shots: [[0, 'oda', [[0, 26, 0.8, 13.6, 9, 12, 0]]]], draw(lt, t, R) { R.kara = 1; } },

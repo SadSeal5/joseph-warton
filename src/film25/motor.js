@@ -267,8 +267,10 @@ const MOTOR25 = async ({ assets: VARLIK, SETS, ITEMS, dur: DUR, isik: ISIK = fal
   // --- Film setleri: haritadan kopyalanan bölgeler (kaynak META değişmez) ---
   // rgn: [x0, x1, z0, z1]. cut: bu z'den güneydeki duvarlar LOW yüksekliğine iner, eşya/kapı/lamba çizilmez.
   // hide: gizlenen kareler (masa + eşya). build: bölgeyi satır satır yeniden kurar (# duvar, P plazma cam, . zemin).
+  // build.core zemini 'halı' yazılırsa oyunun halısı kenar ve köşe parçalarıyla serilir; build.alan: [[x0, x1, z0, z1, zemin], …] başka zeminli ek alanlar.
   const LOW = 0.3;
   const SPRI = (n) => META.spr.indexOf(n);
+  const hali = (x, z, [x0, x1, z0, z1]) => { const n = z > z0, s = z < z1, e = x < x1, w = x > x0; return 'carpet_' + (n + 2 * s + 4 * e + 8 * w + 16 * (n && e) + 32 * (s && e) + 64 * (s && w) + 128 * (n && w)); };
   function dress(set) {
     const [RX0, RX1, RZ0, RZ1] = set.rgn, cut = set.cut ?? Infinity, b = set.build, hide = new Set(set.hide || []);
     const inB = (x, z) => b && x >= b.x && x < b.x + b.rows[0].length && z >= b.z && z < b.z + b.rows.length;
@@ -287,8 +289,8 @@ const MOTOR25 = async ({ assets: VARLIK, SETS, ITEMS, dur: DUR, isik: ISIK = fal
       const at = (x, z) => (b.rows[z - b.z] || '')[x - b.x], wall = (x, z) => at(x, z) === '#' ? 1 : 0;
       b.rows.forEach((row, j) => [...row].forEach((c, i) => {
         if (c === ' ') return;
-        const x = b.x + i, z = b.z + j, [cx0, cx1, cz0, cz1, cs] = b.core;
-        M.floors.push([x, z, SPRI(x >= cx0 && x <= cx1 && z >= cz0 && z <= cz1 ? cs : b.floor)]);
+        const x = b.x + i, z = b.z + j, alan = [b.core, ...(b.alan || [])].find(([a0, a1, c0, c1]) => x >= a0 && x <= a1 && z >= c0 && z <= c1);
+        M.floors.push([x, z, SPRI(!alan ? b.floor : alan[4] === 'halı' ? hali(x, z, alan) : alan[4])]);
         if (c === '#') M.walls.push([x, z, SPRI('rw' + (wall(x, z - 1) + 2 * wall(x, z + 1) + 4 * wall(x + 1, z) + 8 * wall(x - 1, z))), SPRI('wallR_front')]);
         else if (c === 'P') M.wins.push([x, z, 1]);
       }));

@@ -25,7 +25,7 @@ const IAN_SES = ({ calgi, kayFx, kayNota }) => {
       steps(.1, 2.1, .32, .32); add(2.2, 'red', .5); add(3.55, 'red', .55); add(4.55, 'tslam', .2, 1.2); steps(4.8, 8.8, .5, .14); add(9.45, 'creak', .14, .7); add(10.2, 'tik', .3); add(10.7, 'buckle', .3, .8); add(12.9, 'ding', .3);
       for (let i = 0; i < 9; i++) add(14.3 + i * .2, 'bip', .24, 1 + i * .035); add(16.6, 'creak', .15, .8); add(18.5, 'viyk', .2); add(18.62, 'bip', .5, .8); add(20.3, 'sig', .35, .85);
     },
-    son(add, steps) { for (const t of [.8, 3.6, 7.6]) add(t, 'sig', .08, .7); steps(1.7, 4.2, .36, .26); add(4.4, 'cup', .4); add(5.1, 'creak', .16, .8); add(7.4, 'creak', .14, .7); add(8.2, 'tik', .25); },
+    son(add, steps) { for (const t of [.8, 3.6, 7.6]) add(t, 'sig', .08, .7); steps(.8, 4.2, .36, .24); add(1.3, 'doorO', .32); add(3.4, 'doorC', .3); add(4.4, 'cup', .4); add(5.1, 'creak', .16, .8); add(7.4, 'creak', .14, .7); add(8.2, 'tik', .25); },
     defter(add) { add(.05, 'tslam', .3); add(.95, 'hav', .85); },
   };
   const DONGU = { kart: [['amb', .16, 0, 18.4, 18.6]], tur: [['amb', .2, 0, 9.2, 9.4]], toplanti: [['amb', .14, 0, 28, 28.4]], top: [['amb', .2, 0, 23.8, 24]], kapi: [['amb', .2, 0, 21.4, 21.6]], son: [['amb', .14, 0, 10.8, 11]] };

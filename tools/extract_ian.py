@@ -54,7 +54,18 @@ koy('top', O + 'toys/balls.dmi', 'dodgeball'); koy('afis1', O + 'poster.dmi', 'i
 kart = G(O + 'card.dmi', 'card_gold').copy(); kart.alpha_composite(G(O + 'card.dmi', 'trim_captain')); put('kimlik', kart); trim('kimlik')
 for i in (1, 5, 10, 14, 21): koy(f'bitki{i}', O + 'fluff/flora/plants.dmi', f'plant-{i:02d}')
 WM = O + 'machines/wallmounts.dmi'; koy('pano0', WM, 'apc0'); koy('pano1', WM, 'apcewires'); koy('kablo', O + 'pipes_n_cables/layer_cable.dmi', 'l2-1')
-koy('lamba', O + 'lighting.dmi', 'lampgreen'); koy('kase', O + 'food/soupsalad.dmi', next(s for s in dmi(os.path.join(R, O + 'food/soupsalad.dmi')).states if s == 'bowl')); koy('makas', O + 'tools.dmi', 'cutters')
+LI = O + 'lighting.dmi'
+im, m, g = G(LI, 'tube', 'n').copy(), G(LI, 'tube2', 'n'), Image.new('L', (32, 32)); q, mq, gq = im.load(), m.load(), g.load()      # duvar lambası: 'tube' gövdesi + oyunun boyadığı ampul maskesi ('tube2')
+for y in range(32):
+    for x in range(32):
+        r_, g_, b_, a_ = mq[x, y]
+        if a_ and r_ > g_ + 60 and b_ > g_ + 60: q[x, y] = (255, 250, 232, 255); gq[x, y] = 255
+put('tup', im, g); trim('tup'); koy('tupB', LI, 'tube-burned', d='n'); koy('ekran', O + 'machines/status_display.dmi', 'frame')
+an, ka = G(LI, 'lampgreen-on'), G(LI, 'lampgreen'); g = Image.new('L', an.size); q, k, gq = an.load(), ka.load(), g.load()
+for y in range(32):
+    for x in range(32): gq[x, y] = 255 if q[x, y] != k[x, y] and q[x, y][1] > q[x, y][0] else 0
+put('lamba', an, g); trim('lamba')
+RED = G(O + 'doors/airlocks/multi_tile/public/overlays.dmi', 'lights_denied'); put('bret', RED, RED.getchannel('A')); koy('kase', O + 'food/soupsalad.dmi', next(s for s in dmi(os.path.join(R, O + 'food/soupsalad.dmi')).states if s == 'bowl')); koy('makas', O + 'tools.dmi', 'cutters')
 
 SES = ('step1', 'step2', 'step3', 'step4', 'step5', 'gasp', 'gasp2', 'sig', 'ohh', 'pop', 'bonk', 'clang', 'hisirti', 'sparks', 'flicker', 'doorO', 'doorC', 'amb', 'cup', 'creak', 'beep', 'bip', 'red', 'buzz', 'chime', 'ding', 'tslam', 'click', 'lever', 'boing', 'kutla', 'fall', 'printer', 'buckle', 'megafon', 'viyk')
 YENI = {'hirla': 'mobs/non-humanoids/dog/growl1.ogg', 'page1': 'effects/page_turn/pageturn1.ogg', 'page2': 'effects/page_turn/pageturn2.ogg', 'kalem': 'effects/writing_pen/writing_pen1.ogg', 'tik': 'effects/clock_tick.ogg', 'cogun': 'machines/high_tech_confirm.ogg', 'kartS': 'machines/card_slide.ogg', 'kok': 'mobs/humanoids/human/sniff/male_sniff.ogg', 'attn': 'announcer/default/attention.ogg'}
@@ -63,7 +74,7 @@ for k, f in YENI.items():
     p = os.path.join(R, 'sound', f)
     if os.path.exists(p): snd[k] = base64.b64encode(open(p, 'rb').read()).decode()
     else: print('YOK', k, f)
-snd['hav'] = hav(); snd['hav2'] = hav(1.16, .15, 5)
+snd['hav'] = hav(1, .22); snd['hav2'] = hav(1.1, .17, 5)
 
 PAD, AWID = 2, 1024; x = y = rh = 0; pos = {}
 for k, (im, _) in sorted(OUT.items(), key=lambda t: (-t[1][0].height, t[0])):
