@@ -80,6 +80,8 @@ q.ellipse((24, 24, 39, 39), fill=KOYU, outline=ACIK)
 for x in (3, 49): q.rectangle((x, 24, x + 11, 37), fill=TEN); [q.line((x + 1, y, x + 10, y), fill=(168, 112, 80, 255)) for y in (27, 31, 35)]
 put('direksiyon', im)
 im = new(24, 40); q = ID.Draw(im); q.rectangle((4, 0, 17, 39), fill=KOL); [q.rectangle((x, 0, x + 1, 39), fill=KOL2) for x in (7, 13)]; put('kol', im)
+for i in range(8): put(f'bd{i}', G('icons/obj/doors/blastdoor.dmi', 'closing', 's', i) if i else G('icons/obj/doors/blastdoor.dmi', 'open'))   # AI'ın kapattığı patlama kapısı: oyunun kapanma kareleri
+put('bdK', G('icons/obj/doors/blastdoor.dmi', 'closed'), G('icons/obj/doors/blastdoor.dmi', 'closed').getchannel('A').point(lambda v: 0))
 im = new(32, 8); [im.putpixel((x, y), (232, 180, 30, 255) if (x + y) // 4 % 2 else (28, 28, 32, 255)) for x in range(32) for y in range(8)]; put('kasis', im)
 
 # --- SES: V8 (dört zamanlı, düzensiz sekiz ateşleme), golf arabasının elektrikli vızıltısı ve lastik çığlığı burada üretilir
