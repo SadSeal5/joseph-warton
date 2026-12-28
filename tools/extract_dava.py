@@ -74,12 +74,13 @@ for x in range(32):
 put('cerceve', c)
 
 SES = ('step1', 'step2', 'step3', 'step4', 'sig', 'hisirti', 'flicker', 'amb', 'bip', 'click', 'cuffs', 'doorO', 'buckle', 'kumas', 'fall', 'gasp', 'gasp2', 'cam', 'kilit', 'tslam', 'cup', 'zippo', 'ic')
-YENI = {'fenerS': 'items/click.ogg', 'kalpS': 'effects/singlebeat.ogg', 'duz': 'effects/flatline3.ogg', 'yumruk': 'effects/hit_punch.ogg', 'camK': 'effects/hit_on_shattered_glass.ogg', 'teker': 'effects/roll.ogg', 'atkiS': 'effects/noose_idle.ogg', 'salter': 'machines/lever/lever_start.ogg'}
+YENI = {'fenerS': 'items/click.ogg', 'duz': 'effects/flatline3.ogg', 'yumruk': 'effects/hit_punch.ogg', 'camK': 'effects/hit_on_shattered_glass.ogg', 'teker': 'effects/roll.ogg', 'atkiS': 'effects/noose_idle.ogg', 'salter': 'machines/lever/lever_start.ogg'}
 snd = {k: SND[k] for k in SES if k in SND}; print('eksik ses', [k for k in SES if k not in snd])
 for k, f in YENI.items():
     p = os.path.join(R, 'sound', f)
     if os.path.exists(p): snd[k] = base64.b64encode(open(p, 'rb').read()).decode()
     else: print('yok', f)
+snd['kalpS'] = __import__('kalp').kalp(R)          # küçük hoparlörde de duyulan kalp atışı
 
 PAD, AWID = 2, 512; x = y = rh = 0; pos = {}
 for k, (im, _) in sorted(OUT.items(), key=lambda t: (-t[1][0].height, t[0])):

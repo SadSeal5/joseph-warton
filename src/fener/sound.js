@@ -6,7 +6,7 @@ const FN_SES = ({ calgi }) => ({
     for (let t = .3; t < 52; t += 3) add(t < 10 ? t : t + .1, 'flicker', t < 10 ? .22 : .13, .8);
     steps(1, 3.7, .5, .3); add(1.7, 'hisirti', .25); add(8, 'fenerS', .7); steps(8.1, 9.9, .45, .28);
     // oda (10): fener odada gezer
-    add(10.7, 'click', .35); steps(12.1, 14.8, .55, .24); add(15.7, 'cup', .2, .7); add(17.3, 'ic', .25, .8); steps(23.1, 25.2, .52, .26); add(27.9, 'kumas', .6, .85); add(28.15, 'hisirti', .45, .8); add(32.6, 'sig', .28, .75);
+    add(10.7, 'click', .35); steps(12.1, 14.8, .55, .24); add(15.7, 'cup', .2, .7); steps(23.1, 25.2, .52, .26); add(27.9, 'kumas', .6, .85); add(28.15, 'hisirti', .45, .8); add(32.6, 'sig', .28, .75);
     // duvar (37.4): ikinci gölge
     for (const t of [38.4, 41.4, 44.4, 47.4, 50.4]) add(t, 'flicker', .3, .7);
     add(41.5, 'atkiS', .3, .8); add(44.6, 'step2', .3, .7); add(45.4, 'hisirti', .2, .7); add(48.4, 'step1', .28, .7); add(49.6, 'step3', .3, .7); add(50.7, 'atkiS', .35, .85);

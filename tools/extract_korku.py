@@ -64,7 +64,7 @@ def joseph(yanan):
     return m, g
 for i in range(3): put(f'jos{i}', *joseph(i))
 
-snd = {k: A['snd'][k] for k in ('amb', 'bip', 'click', 'flicker', 'hisirti', 'kalpS', 'gasp', 'gasp2', 'ic', 'kumas', 'salter', 'step2') if k in A['snd']}
+snd = {k: A['snd'][k] for k in ('amb', 'bip', 'click', 'flicker', 'hisirti', 'kalpS', 'gasp2', 'salter', 'step2') if k in A['snd']}
 for k, f in {'gicir': 'effects/doorcreaky.ogg'}.items():
     p = os.path.join(R, 'sound', f)
     if os.path.exists(p): snd[k] = base64.b64encode(open(p, 'rb').read()).decode()
