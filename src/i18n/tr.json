@@ -167,6 +167,12 @@
       "desc": "Buzlu camın arkasında bir gölge oyunu, üç anlatım, tek gece. Dedektif Warton lambanın yerini arıyor.",
       "intro": "Buzlu camın arkasında bir gölge oyunu, üç anlatım, tek gece. Dedektif Warton lambanın yerini arıyor."
     },
+    "lidar.html": {
+      "title": "Lidar",
+      "role": "Lidar",
+      "desc": "Kafasına dolap düşen borgun tek çalışan sensörü lidar.",
+      "intro": "Kafasına dolap düşen borgun tek çalışan sensörü lidar. Yanıp sönen ışık içerir."
+    },
     "yutak.html": {
       "title": "Yutak",
       "role": "Yutak",
