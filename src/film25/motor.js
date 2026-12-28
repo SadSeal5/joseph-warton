@@ -283,7 +283,7 @@ const MOTOR25 = async ({ assets: VARLIK, SETS, ITEMS, dur: DUR, isik: ISIK = fal
       // Işık bölge kenarının dışından da girer; ışınlar yalnızca setin kendi duvarlarına takılır
       lights: set.empty ? [] : META.lights.filter(([x, z]) => x > RX0 - 8 && x < RX1 + 8 && z > RZ0 - 8 && z < RZ1 + 8 && !inB(Math.floor(x), Math.floor(z))),
     };
-    for (const [x, z, sn] of set.table || []) M.tables.push([x, z, SPRI(sn), 0, 0]);
+    for (const [x, z, sn, komsu] of set.table || []) M.tables.push([x, z, SPRI(sn), komsu || 0, 0]);   // komsu: bitişik masa biti (1 kuzey, 2 güney, 4 doğu, 8 batı); o yana ayak çizilmez
     for (const [x, z] of set.wall || []) M.walls.push([x, z, SPRI('rw0'), SPRI('wallR_front')]);
     if (b) {
       const at = (x, z) => (b.rows[z - b.z] || '')[x - b.x], wall = (x, z) => at(x, z) === '#' ? 1 : 0;
@@ -816,7 +816,7 @@ const MOTOR25 = async ({ assets: VARLIK, SETS, ITEMS, dur: DUR, isik: ISIK = fal
     cam.tx += Math.sin(t * 29) * shake; cam.ty += Math.cos(t * 33) * shake * 0.6;
     const ct = Math.cos(cam.tilt) * cam.dist;
     cam.x = cam.tx + Math.sin(cam.yaw) * ct; cam.y = cam.ty + Math.sin(cam.tilt) * cam.dist; cam.z = cam.tz + Math.cos(cam.yaw) * ct;
-    return { cam, stage: STAGES[sh[1]], tavan: SETS[sh[1]].tavan, isik: R.isik, harita: R.harita, oz: R.oz, duz: R.duz, taban: R.taban, amb: R.amb, tint: R.tint, kis: SETS[sh[1]].kis ?? 1, hale: SETS[sh[1]].hale ?? 1, flash: R.flash, fade, redAlarm: R.red, lavaBg: R.lava, bulut: R.bulut, bulutGuc: R.bulutGuc ?? 1, vOpCount: vOp.length / F, vBkCount: vBk.length / F, vAlCount: vAl.length / F };
+    return { cam, stage: STAGES[sh[1]], tavan: SETS[sh[1]].tavan, isik: R.isik, harita: R.harita, oz: R.oz, duz: R.duz, taban: R.taban, amb: R.amb, tint: R.tint, kis: SETS[sh[1]].kis ?? 1, hale: SETS[sh[1]].hale ?? 1, flash: R.flash, fade, redAlarm: R.red, lavaBg: R.lava, gok: R.gok || 0, bulut: R.bulut, bulutGuc: R.bulutGuc ?? 1, vOpCount: vOp.length / F, vBkCount: vBk.length / F, vAlCount: vAl.length / F };
   }
 
   // --- Overlay (AGENTS.md Kural 7: konuşma yazılarında ASLA arka plan kutusu yok!) ---
@@ -933,7 +933,7 @@ const MOTOR25 = async ({ assets: VARLIK, SETS, ITEMS, dur: DUR, isik: ISIK = fal
     gl.clearColor(0.01, 0.01, 0.02, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
     if (!S.tavan) fs(space, T.main.f, W, H, (q) => {
-      gl.uniform2f(q.uR, W, H); gl.uniform2f(q.uOff, cam.tx * 0.5, cam.tz * 0.5); gl.uniform1f(q.uTime, t); gl.uniform1f(q.uLavaBg, S.lavaBg);
+      gl.uniform2f(q.uR, W, H); gl.uniform2f(q.uOff, cam.tx * 0.5 + S.gok, cam.tz * 0.5); gl.uniform1f(q.uTime, t); gl.uniform1f(q.uLavaBg, S.lavaBg);
       bind(q.uS1, tPar[0], 0); bind(q.uS2, tPar[1], 1); bind(q.uS3, tPar[2], 2); bind(q.uPl, tPar[3], 3);
     });
 

@@ -12,6 +12,26 @@
    "Hain": "Traitor",
    "%#": "#%"
   },
+  "standoff": {
+   "KÖPRÜ · 23.47": "BRIDGE · 23:47",
+   "KİMSE KIPIRDAMASIN": "NOBODY MOVE",
+   "Acil mekik kırk saniye içinde kalkacak.": "The emergency shuttle departs in forty seconds.",
+   "Mekik on saniye içinde kalkacak.": "Shuttle departs in ten seconds.",
+   "Mekik kalktı.": "The shuttle has departed.",
+   "GÜVENLİK ŞEFİ": "HEAD OF SECURITY",
+   "HAİN": "TRAITOR",
+   "NİNJA": "NINJA",
+   "HERETİK": "HERETIC",
+   "Diski geri istiyor.": "Wants the disk back.",
+   "Diski patlatmak istiyor.": "Wants to use the disk.",
+   "Diski çalmak istiyor.": "Wants to steal the disk.",
+   "Diskin ne olduğunu bilmiyor.": "Has no idea what the disk is.",
+   "Silahını indir.": "Lower your weapon.",
+   "Önce o.": "Them first.",
+   "...Anlaşıldı.": "...Understood.",
+   "...Plastik bu.": "...It's plastic.",
+   "MEKİK  #": "SHUTTLE  #"
+  },
   "ian": {
    "KAPTAN ODASI · 09.00": "CAPTAIN'S OFFICE · 09:00",
    "SIRADAN BİR SABAH": "AN ORDINARY MORNING",

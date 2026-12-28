@@ -180,6 +180,12 @@
       "desc": "A locker falls on a borg's head. The only sensor still working is its lidar.",
       "intro": "A locker falls on a borg's head. The only sensor still working is its lidar. Contains flashing lights."
     },
+    "standoff.html": {
+      "title": "Nobody Move",
+      "role": "Nobody Move",
+      "desc": "Four people on the bridge, four weapons and a single disk. Everyone is waiting for the next one to lower their weapon first.",
+      "intro": "Four people on the bridge, four weapons and a single disk. Everyone is waiting for the next one to lower their weapon first."
+    },
     "ian.html": {
       "title": "Captain Ian",
       "role": "Captain Ian",

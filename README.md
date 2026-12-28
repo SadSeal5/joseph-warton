@@ -68,6 +68,7 @@ Yeni film ve ses araçları:
 - [tur.html](tur.html) — *Asistanın Turu*: Cemal bir ampul değiştirmek için eldiven ararken arkasında istasyon çöküyor, komedi, üçlemenin ilki (168 sn) (`python3 tools/extract_tur.py <PsychonautStationMy>` + `node tools/build_tur.mjs`)
 - [bes.html](bes.html) — *Aynı Beş Dakika*: aynı beş dakika dört tanığın gözünden: polisiye, korku, güvenlik kamerası ve aslında olan; üçlemenin ikincisi (125 sn) (`node tools/build_bes.mjs`)
 - [mekik.html](mekik.html) — *Mekik Çağrıldı*: muz kabuğundan mekiğe uzanan zincir, üçlemenin sonu (140 sn) (`node tools/build_mekik.mjs`)
+- [standoff.html](standoff.html) — *Kimse Kıpırdamasın*: köprüde güvenlik şefi, hain, ninja ve heretik; dört silah, tek disk, kalkmak üzere olan bir mekik (73 sn) (`python3 tools/extract_standoff.py <PsychonautStationMy>` + `node tools/build_standoff.mjs`)
 - [ian.html](ian.html) — *Kaptan Ian*: kaptan kimliğini unutur, kart köpeğin tasmasına takılır ve istasyon yeni kaptanını hiç sorgulamaz (116 sn) (`node tools/build_ian.mjs`)
 - [tokyo.html](tokyo.html) — *Tokyo Kargo*: V8 takılmış golf arabası, altmış saniyelik teslimat, kargocunun ve AI'ın gözünden aynı sürüş (158 sn) (`node tools/build_tokyo.mjs`)
 - [greenshift.html](greenshift.html) — *Greenshift*: hiçbir şeyin olmadığı bir vardiya; güvenliğin suça, kaptanın gerekçeye ihtiyacı var (108 sn) (`node tools/build_greenshift.mjs`)
