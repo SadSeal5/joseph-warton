@@ -12,7 +12,7 @@ const FILM = async () => {
   const pist = { rgn: [55, 101, 82, 99], cut: 95, kis: 0.8, hale: 0.5, boost: isik(93.2, 6, 0.7) }, kuzey = { rgn: [58, 101, 54, 70], cut: 66, kis: 0.8, hale: 0.5, boost: isik(64.2, 6, 0.7) };
   const SETS = { ...UC_SEC('kargo', 'kopru'), bar, cekirdek, pist, pistG: { ...pist, cut: 98 }, kuzey, kuzeyG: { ...kuzey, cut: 69 }, uzay: { rgn: [16, 36, 7, 24], empty: true, hale: 0.6 } };
   const ITEMS = { ...UC_ITEMS, v8: { n: 'it_v8', g: [16, 22], ax: 0, s: 0.95 }, kontak: { n: 'it_kontak', g: [14, 12], ax: 0, s: 0.8 }, kalkan: { n: 'it_kalkan', g: [16, 16], ax: 0, s: 1.15 }, paket: { n: 'it_paket', g: [16, 20], ax: 0, s: 0.9 } };
-  const M = await MOTOR25({ assets: TK_ASSETS, SETS, ITEMS, dur: DUR, isik: true });
+  const M = await MOTOR25({ assets: TK_ASSETS, SETS, ITEMS, dur: DUR, isik: true, duz: 0.9 });
   if (!M) return null;
   const { clamp, lerp, ss, hit, hash, vBB, vFlat, vShadow, vGlow, vYuzey, tell, glide, burst, SPARK, person, yuz, esya, hud, YS } = M;
   const { C: C0 } = UCLEME(M), C = { ...C0, gal: '#e8e4d8', c0: '#cfe0ff', riot: '#ff9a7a' };
@@ -31,7 +31,7 @@ const FILM = async () => {
     if (!y) { vFlat('blob', x - (yan ? 1.25 : 0.62), z - 0.36, x + (yan ? 1.25 : 0.62), z + 0.36, 0.04, { alpha: true, a: 0.75 }); if (o.neon) vFlat('halo', x - 1.9, z - 0.95, x + 1.9, z + 0.95, 0.046, { alpha: true, a: 0.5 * o.neon, tint: NEON, e: 1 }); }
     vBB(`${v}${o.bos ? '' : 'D'}_${dir}${o.dur ? 0 : Math.floor(t * 16) % 2}`, x + tr, z, { y, s, rot: o.rot, e: o.e ?? 0.2, tint: o.tint });
     if ((o.neon || o.far) && !y && o.isik !== 0) { const K = o.neon ?? 0.55, z0 = z + (dir === 'n' ? -0.6 : dir === 's' ? 0.6 : 0), bx = dir === 'e' ? 1 : dir === 'w' ? -1 : 0, bz = dir === 's' ? 1 : dir === 'n' ? -1 : 0; AX = AX ?? x;
-      RR.isik.push({ p: [x + bx * 1.35, 0.5, z0], hedef: [x + bx * 6, 0.12, z0 + bz * 5 + (bx ? -0.25 : 0)], aci: 27, yum: 0.8, renk: '#ffe9c2', guc: (bz ? 2.2 : 6) * K, r: 11, golge: 1, huzme: bz ? 0.3 : 0.7 }); if (o.neon) RR.isik.push({ p: [x, 0.3, z + 0.5], renk: '#ff38c6', guc: (bz ? 0.7 : 1.4) * o.neon, r: 2.6 }, { p: [x + bx * 1.1, 0.95, z + 1.5], renk: '#ffd9b8', guc: 1.5 * o.neon, r: 2.9 }); }
+      RR.isik.push({ p: [x + bx * 1.35, 0.5, z0], hedef: [x + bx * 6, 0.12, z0 + bz * 5 + (bx ? -0.25 : 0)], aci: 27, yum: 0.8, renk: '#ffe9c2', guc: (bz ? 2.2 : 6) * K, r: 11, golge: 1, huzme: bz ? 0.15 : 0.4 }); if (o.neon) RR.isik.push({ p: [x, 0.3, z + 0.5], renk: '#ff38c6', guc: (bz ? 0.7 : 1.4) * o.neon, r: 2.6 }, { p: [x + bx * 1.1, 0.95, z + 1.5], renk: '#ffd9b8', guc: 1.5 * o.neon, r: 2.9 }); }
     if (o.rot) return;
     if (yan && o.paket !== 0) vBB('paket', x - 0.72 * m + tr, z + 0.02, { y: y + 0.49, s: 0.78, e: 0.15 });
     if (o.far) { const fx = x + (yan ? 1.18 * m : 0); vGlow(fx, y + 0.42, z + 0.05, 0.5, [1, 0.9, 0.6], 0.5); }
@@ -44,7 +44,7 @@ const FILM = async () => {
   const kuyruk = (yer, a, b) => { const N = 12, L = Math.min(0.75, b - a); for (let i = 0; i < N; i++) { const p = yer(b - L * (1 - i / N)), q = yer(b - L * (1 - (i + 1) / N)), k = ((i + 1) / N) ** 2; if (Math.hypot(q[0] - p[0], q[1] - p[1]) < 0.004) continue;
       for (const [y, h, c, w] of [[0.44, 0.035, [1, 0.08, 0.12], 0.9], [0.52, 0.012, [1, 0.5, 0.35], 0.8], [0.09, 0.03, NEON, 0.8]]) vYuzey('px', [[p[0], y + h, p[1] - 0.12], [q[0], y + h, q[1] - 0.12], [q[0], y - h, q[1] - 0.12], [p[0], y - h, p[1] - 0.12]], { alpha: true, a: w * k, tint: c, e: 1.5, n: [0, 0, 1] }); } };
   // Yaklaşan araba: kadraja girmeden önce farı girer, gölgeler uzar
-  const yaklas = (R, x, z, k, s = 1) => { if (k > 0.01) R.isik.push({ p: [x, 0.5, z], hedef: [x + s * 9, 0.3, z - 0.2], aci: 24, yum: 0.8, renk: '#ffe6bc', guc: 9 * k, r: 20, golge: 1, huzme: 0.5 * k }); };
+  const yaklas = (R, x, z, k, s = 1) => { if (k > 0.01) R.isik.push({ p: [x, 0.5, z], hedef: [x + s * 9, 0.3, z - 0.2], aci: 24, yum: 0.8, renk: '#ffe6bc', guc: 9 * k, r: 20, golge: 1, huzme: 0.3 * k }); };
   const los = (R, amb, harita = 0.4, oz = 0.6) => { R.amb = amb; R.harita = harita; R.oz = oz; };
   // Patlama kapısı (icons/obj/doors/blastdoor.dmi): koridorun üç karosunda üç kapı, oyunun sekiz kapanma karesi. k: 0 açık, 1 kapalı
   const patlama = (X, k, dogudan = 0) => { const n = k >= 1 ? 'bdK' : 'bd' + Math.min(7, Math.floor(k * 8)); for (const z of [63, 64, 65]) for (const d of [0, 0.16]) { const x = X + d, a = dogudan ? z + 1 : z, b = dogudan ? z : z + 1; vYuzey(n, [[x, 1.4, a], [x, 1.4, b], [x, 0, b], [x, 0, a]], { n: [dogudan ? 1 : -1, 0, 0], e: 0.14 }); } if (k >= 1) for (const z of [63.5, 64.5, 65.5]) vGlow(X + (dogudan ? 0.3 : -0.12), 1.25, z, 0.22, [1, 0.12, 0.08], 0.5); };
@@ -66,7 +66,7 @@ const FILM = async () => {
   // Gece sürüşü: pişmiş ışık kısılır, koridoru araba farı, alt neon ve üstten geçen pembe-mavi lambalar boyar
   const neon = (R, t, k = 1) => { NK = Math.max(NK, k); R.harita = lerp(1, 0.2, k); R.oz = lerp(1, 0.42, k); R.amb = [lerp(0.46, 0.17, k), lerp(0.48, 0.13, k), lerp(0.56, 0.27, k)]; R.tint = [lerp(1, 1.06, k), lerp(1, 0.94, k), lerp(1, 1.12, k)]; R.punch = Math.max(R.punch, vurus(t) * 0.03 * k); OV.push((c) => hizCiz(c, k)); };
   const PEMBE = '#ff43c4', CAM = '#35c4ff', ARA = 6;
-  const sokak = (R, x, zc) => { const i0 = Math.round(x / ARA); for (const i of [i0, i0 + 1, i0 - 1]) R.isik.push({ p: [i * ARA, 1.9, zc - 0.2], hedef: [i * ARA, 0, zc + 0.1], aci: 62, yum: 0.85, renk: i % 2 ? PEMBE : CAM, guc: 4.4 * NK, r: 5.4, golge: i === i0 ? 1 : 0, huzme: 0.16 }); };
+  const sokak = (R, x, zc) => { const i0 = Math.round(x / ARA); for (const i of [i0, i0 + 1, i0 - 1]) R.isik.push({ p: [i * ARA, 1.9, zc - 0.2], hedef: [i * ARA, 0, zc + 0.1], aci: 62, yum: 0.85, renk: i % 2 ? PEMBE : CAM, guc: 4.4 * NK, r: 5.4, golge: i === i0 ? 1 : 0, huzme: 0.08 }); };
   // Tavan: birinci şahısta koridorun üstü kapalıdır; neon borular kameraya doğru akar
   const tavan = (x, z0, z1) => { const Y = 1.4, a = Math.floor(x) - 1; vYuzey('px', [[a, Y, z0], [a + 44, Y, z0], [a + 44, Y, z1], [a, Y, z1]], { n: [0, -1, 0], tint: [0.05, 0.045, 0.075], e: 0.3 }); for (let i = Math.floor(a / 3); i * 3 < a + 40; i++) { const X = i * 3, c = i % 2 ? [1, 0.22, 0.78] : [0.16, 0.78, 1], zc = (z0 + z1) / 2; vYuzey('px', [[X, Y - 0.02, zc - 0.9], [X + 0.16, Y - 0.02, zc - 0.9], [X + 0.16, Y - 0.02, zc + 0.9], [X, Y - 0.02, zc + 0.9]], { n: [0, -1, 0], tint: c, e: 1.3 }); if (X - x < 14 && X > x) vGlow(X, Y - 0.05, zc, 0.5, c, 0.3); } };
   const hizCiz = ({ g, u, W, H, t }, k) => {                     // hız çizgileri ve pembe-mavi kenar
