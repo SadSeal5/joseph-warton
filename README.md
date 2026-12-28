@@ -65,13 +65,13 @@ node tools/build.mjs                                          # bütün bölüml
 Film çekimi, karakter/asset inşası ve harita modelleme kuralları için [AGENTS.md](AGENTS.md), [prop.md](prop.md) (`sprites/`) ve [docs/ss13_25d_principles.md](docs/ss13_25d_principles.md) belgelerine bak.
 
 Yeni film ve ses araçları:
-- [tur.html](tur.html) — *Asistanın Turu*: Cemal bir ampul değiştirmek için eldiven ararken arkasında istasyon çöküyor, komedi, üçlemenin ilki (211 sn) (`python3 tools/extract_tur.py <PsychonautStationMy>` + `node tools/build_tur.mjs`)
+- [tur.html](tur.html) — *Asistanın Turu*: Cemal bir ampul değiştirmek için eldiven ararken arkasında istasyon çöküyor, komedi, üçlemenin ilki (168 sn) (`python3 tools/extract_tur.py <PsychonautStationMy>` + `node tools/build_tur.mjs`)
 - [bes.html](bes.html) — *Aynı Beş Dakika*: aynı beş dakika dört tanığın gözünden, cinayet sanılan bir doğum günü, üçlemenin ikincisi (173 sn) (`node tools/build_bes.mjs`)
-- [mekik.html](mekik.html) — *Mekik Çağrıldı*: muz kabuğundan mekiğe uzanan zincir, üçlemenin sonu (167 sn) (`node tools/build_mekik.mjs`)
+- [mekik.html](mekik.html) — *Mekik Çağrıldı*: muz kabuğundan mekiğe uzanan zincir, üçlemenin sonu (140 sn) (`node tools/build_mekik.mjs`)
 - [tokyo.html](tokyo.html) — *Tokyo Kargo*: V8 takılmış golf arabası, altmış saniyelik teslimat, kargocunun ve AI'ın gözünden aynı sürüş (166 sn) (`node tools/build_tokyo.mjs`)
 - [greenshift.html](greenshift.html) — *Greenshift*: hiçbir şeyin olmadığı bir vardiya, her şeyi yasaklayan güvenlik, bardağına bakan bar (179 sn) (`node tools/build_greenshift.mjs`)
-- [kahve.html](kahve.html) — *Kahve Makinesi*: klonlama makinesi çalınan genetikçi bütün kahve makinelerini söküyor, komedi (207 sn) (`python3 tools/extract_kahve.py <PsychonautStationMy>` + `node tools/build_kahve.mjs`)
-- [kahraman.html](kahraman.html) — *Bizi Joseph Warton Kurtardı*: Kaptan bölümünden sonra, küratör Selim gerçek kahramanı arıyor (273 sn) (`python3 tools/extract_kahraman.py <PsychonautStationMy>` + `node tools/build_kahraman.mjs`)
+- [kahve.html](kahve.html) — *Kahve Makinesi*: klonlama makinesi çalınan genetikçi bütün kahve makinelerini söküyor, komedi (161 sn) (`python3 tools/extract_kahve.py <PsychonautStationMy>` + `node tools/build_kahve.mjs`)
+- [kahraman.html](kahraman.html) — *Bizi Joseph Warton Kurtardı*: Kaptan bölümünden sonra, küratör Selim gerçek kahramanı arıyor (180 sn) (`python3 tools/extract_kahraman.py <PsychonautStationMy>` + `node tools/build_kahraman.mjs`)
 - [vardiya.html](vardiya.html) — *2556, 13 Aralık — 13. Uzay İstasyonu, 11454. Vardiya* (204 sn) (`node tools/build_vardiya.mjs`)
 - [ses-test.html](ses-test.html) — Ses Dinleme ve Denetim İstasyonu (`node tools/build_ses_test.mjs`)
 - [tools/audio_audit.py](tools/audio_audit.py) — CLI ses/WAV/dB/clip denetim aracı (`python3 tools/audio_audit.py <film.html>`)

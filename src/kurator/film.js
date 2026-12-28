@@ -1309,5 +1309,15 @@ const FILM = async () => {
   }
 
   // Oynatıcı: src/joseph/player.js (köprü: src/film25/kopru.js)
-  return { dur: DUR, kapak: SCENES[5].t0 + 6.0, resize, render: renderAt, overlay: (t) => drawOverlay(t, VP), nota: KURATOR_SES };
+  // Kurgu: tutulan aralıklar (sahne saati). Basım sahnesi kesilmez (kullanıcı kararı); okuma saatinden yalnız son başlık kalır
+  return KURGU({ dur: DUR, kapak: SCENES[5].t0 + 6.0, resize, render: renderAt, overlay: (t) => drawOverlay(t, VP), nota: KURATOR_SES }, SCENES, {
+    medbay: [[0, 16.3]],
+    siparis: [[0, 2.7, 1.5], [3.4, 16.8], [17.3, 19.3], [21.7, 25.1]],
+    baski: [[0, 24, 1]],
+    koridor: [[0, 2.9], [9.0, 18.8], [20.9, 26.7]],
+    dag: [[0, 3.0], [4.6, 8.7], [14.8, 18.4], [18.9, 23.1]],
+    cmo: [[0, 1.4, 1.5], [1.4, 9.2], [9.7, 13.4], [17.3, 24.9], [25.6, 34.2]],
+    cig: [[0, 10.0], [11.1, 17.5], [18.6, 20.6], [21.0, 26.8]],
+    final: [[23.2, 30.6, 1]],
+  }, 1.14);
 };

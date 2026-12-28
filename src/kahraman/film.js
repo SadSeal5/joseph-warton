@@ -1149,5 +1149,15 @@ const FILM = async () => {
   }
 
   // Oynatıcı: src/joseph/player.js (köprü: src/film25/kopru.js)
-  return { dur: DUR, kapak: SCENES[2].t0 + 1.6, resize, render: renderAt, overlay: (t) => drawOverlay(t, VP), nota: KAHRAMAN_SES };
+  // Kurgu: tutulan aralıklar (sahne saati). "Alçakgönüllü" şakası bir kez yapılır, tanıktan sonrası olduğu gibi kalır
+  return KURGU({ dur: DUR, kapak: SCENES[2].t0 + 1.6, resize, render: renderAt, overlay: (t) => drawOverlay(t, VP), nota: KAHRAMAN_SES }, SCENES, {
+    manset: [[0, 4.6, 1.2], [5.0, 6.9, 1.2], [10.0, 13.3, 1.2], [15.0, 20.8, 1.2]],
+    kapi: [[0, 2.8, 1.5], [4.0, 9.3, 1.2], [11.1, 18.5, 1.2], [23.2, 26.9, 1.2]],
+    efsane: [[0, 8.95, 1.25]],
+    tanik: [[0, 2.9, 1.5], [3.7, 21.7], [23.2, 32.8]],
+    kayit: [[0, 2.9, 1.3], [3.3, 22.7], [23.0, 44.6]],
+    iki: [[0, 6.7, 1.25], [6.9, 22.2], [23.4, 28.4]],
+    acilis: [[0, 4.1], [6.8, 19.5], [19.8, 23.2], [24.6, 33.4], [35.0, 41.6]],
+    son: [[0, 5.6, 1.2], [5.6, 11.4], [15.0, 27.0], [28.4, 38]],
+  }, 1.17);
 };

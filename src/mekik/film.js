@@ -179,5 +179,10 @@ const FILM = async () => {
     txt('MEKİK ÇAĞRILDI', 0.5, 0.22, 52, '#ffffff', 900, 'center', ss(0.3, 0.9, d) * e); txt('TUR RAPORU', 0.5, 0.36, 18, '#ffd86b', 700, 'center', ss(1.2, 1.6, d) * e);
     [['Hain', 'Yoktu'], ['Mekiği çağıran', 'Bir fincan kahve'], ['İstasyonu patlatan', 'Bir ampul'], ['Kaçan balık', '1, cam kenarı'], ['Muz kabuğu', 'Yerinde']].forEach(([a, b], i) => { const k = ss(1.9 + i * 0.8, 2.2 + i * 0.8, d) * e, y = 0.45 + i * 0.075; txt(a, 0.485, y, 20, '#a8acb8', 700, 'right', k); txt(b, 0.515, y, 20, i === 4 ? '#ffd86b' : '#ffffff', 700, 'left', k); });
   } });
-  return { ...film, kapak: SCENES[3].t0 + 16.2, SCENES };
+  // Kurgu: tutulan aralıklar (sahne saati)
+  return KURGU({ ...film, kapak: SCENES[3].t0 + 16.2, SCENES }, SCENES, {
+    kopru: [[0, 8.0], [8.6, 20.0], [21.4, 28.3]],
+    mekik: [[0, 4.6], [4.6, 8.95, 1], [12.4, 18.05], [20.9, 22.9], [24.8, 27.6], [28.4, 32.9], [33.4, 35.6, 1.4], [36.4, 41.6], [42.9, 50.4]],
+    son: [[0, 10, 1]],
+  }, 1.1);
 };
