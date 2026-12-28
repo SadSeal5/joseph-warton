@@ -66,7 +66,7 @@ Film çekimi, karakter/asset inşası ve harita modelleme kuralları için [AGEN
 
 Yeni film ve ses araçları:
 - [tur.html](tur.html) — *Asistanın Turu*: Cemal bir ampul değiştirmek için eldiven ararken arkasında istasyon çöküyor, komedi, üçlemenin ilki (168 sn) (`python3 tools/extract_tur.py <PsychonautStationMy>` + `node tools/build_tur.mjs`)
-- [bes.html](bes.html) — *Aynı Beş Dakika*: aynı beş dakika dört tanığın gözünden, cinayet sanılan bir doğum günü, üçlemenin ikincisi (173 sn) (`node tools/build_bes.mjs`)
+- [bes.html](bes.html) — *Aynı Beş Dakika*: aynı beş dakika dört tanığın gözünden: polisiye, korku, güvenlik kamerası ve aslında olan; üçlemenin ikincisi (125 sn) (`node tools/build_bes.mjs`)
 - [mekik.html](mekik.html) — *Mekik Çağrıldı*: muz kabuğundan mekiğe uzanan zincir, üçlemenin sonu (140 sn) (`node tools/build_mekik.mjs`)
 - [tokyo.html](tokyo.html) — *Tokyo Kargo*: V8 takılmış golf arabası, altmış saniyelik teslimat, kargocunun ve AI'ın gözünden aynı sürüş (158 sn) (`node tools/build_tokyo.mjs`)
 - [greenshift.html](greenshift.html) — *Greenshift*: hiçbir şeyin olmadığı bir vardiya; güvenliğin suça, kaptanın gerekçeye ihtiyacı var (108 sn) (`node tools/build_greenshift.mjs`)
