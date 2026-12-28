@@ -17,7 +17,7 @@ const LD_SES = ({ calgi }) => ({
     add(48.8, 'kalpS', .5, .8); add(49.9, 'kalpS', .65, .8); add(51.2, 'kalpS', .85, .85); add(52.3, 'kalpS', .9, .9); add(52.2, 'nefes2', .4, .7); add(53.1, 'islem', .4); add(53.7, 'flicker', .4); add(54.5, 'flicker', .5, .9);
     // 3. Kamera
     add(55, 'ac', .6); add(55.7, 'bip', .3); add(58, 'sonar', .5, .8); add(58.7, 'uclu', .4, .8); add(60.2, 'nefes2', .35, .8); add(61.9, 'sonar', .5, .8); add(62.7, 'gicir2', .6, .85); add(62.75, 'bip2', .3); add(63.45, 'inle', .5, 1.2);
-    add(63.88, 'clang', 1, .8); add(63.9, 'agir', .7, .8); add(64.5, 'hata', .5);
+    add(63.88, 'clang', 1, .8); add(63.9, 'agir', .7, .8); add(64.5, 'hata', .5); add(65.1, 'kapan', .5, .8);
   },
   score: (I) => { const C = calgi(I); C.pad(29.6, [33, 40], 6, .03); C.pad(36.9, [32, 33, 39], 5.6, .035); C.pad(45.8, [31, 32, 38], 4.6, .04); C.riser(48.4, 2.3); C.pad(58, [31, 32, 38], 4.4, .03); },
 });

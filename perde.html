@@ -55,7 +55,7 @@ footer{padding:10px 14px;font-size:13px;color:#a9a3a8}footer a{color:#ff9d95}
   <canvas id="gl"></canvas>
   <canvas id="ov" aria-label="Animasyon"></canvas>
   <div id="ui"><button id="play">Oynat</button><input id="bar" type="range" min="0" step="0.05" value="0" aria-label="Zaman"><span id="time"></span><div id="ses"><button id="mute" aria-label="Sesi kapat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9z"/><path class="d1" d="M14 8.2v7.6a4.3 4.3 0 0 0 0-7.6z"/><path class="d2" d="M14 3.4v2.1a6.8 6.8 0 0 1 0 13v2.1a8.8 8.8 0 0 0 0-17.2z"/><path class="x" d="m15 9.4 1.4-1.4 2.6 2.6L21.6 8 23 9.4 20.4 12 23 14.6 21.6 16 19 13.4 16.4 16 15 14.6 17.6 12z"/></svg></button><input id="vol" type="range" min="0" max="100" step="1" value="100" aria-label="Ses düzeyi"></div><button id="full">Tam ekran</button></div>
-  <nav id="eps" aria-label="Bölümler"><div id="eplist"><a href="vardiya.html" title="11454. Vardiya Raporu">11454. Vardiya</a><a href="kurator.html" title="Cuckold Hikayesi">Küratör ve Medbay</a><a href="kahraman.html" title="Bizi Joseph Warton Kurtardı">Kahraman</a><a href="kahve.html" title="Kahve Makinesi">Kahve</a><a href="tur.html" title="Asistanın Turu">Tur</a><a href="bes.html" title="Aynı Beş Dakika">Beş Dakika</a><a href="mekik.html" title="Mekik Çağrıldı">Mekik</a><a href="greenshift.html" title="Greenshift">Greenshift</a><a href="tokyo.html" title="Tokyo Kargo">Tokyo Kargo</a><a href="baba.html" title="Baba">Baba</a><a href="fener.html" title="Fener">Fener</a><a href="perde.html" title="Perde" aria-current="page">Perde</a><a href="yutak.html" title="Yutak">Yutak</a></div><select id="lang" aria-label="Language"></select><a class="home-btn" href="index.html">← Ana Menüye Geri Dön</a></nav>
+  <nav id="eps" aria-label="Bölümler"><div id="eplist"><a href="vardiya.html" title="11454. Vardiya Raporu">11454. Vardiya</a><a href="kurator.html" title="Cuckold Hikayesi">Küratör ve Medbay</a><a href="kahraman.html" title="Bizi Joseph Warton Kurtardı">Kahraman</a><a href="kahve.html" title="Kahve Makinesi">Kahve</a><a href="tur.html" title="Asistanın Turu">Tur</a><a href="bes.html" title="Aynı Beş Dakika">Beş Dakika</a><a href="mekik.html" title="Mekik Çağrıldı">Mekik</a><a href="greenshift.html" title="Greenshift">Greenshift</a><a href="tokyo.html" title="Tokyo Kargo">Tokyo Kargo</a><a href="baba.html" title="Baba">Baba</a><a href="fener.html" title="Fener">Fener</a><a href="perde.html" title="Perde" aria-current="page">Perde</a><a href="yutak.html" title="Yutak">Yutak</a><a href="lidar.html" title="Lidar">Lidar</a></div><select id="lang" aria-label="Language"></select><a class="home-btn" href="index.html">← Ana Menüye Geri Dön</a></nav>
   <div id="intro"><h1>Perde</h1><p id="msg">Buzlu camın arkasında bir gölge oyunu, üç anlatım, tek gece. Dedektif Warton lambanın yerini arıyor.</p><button id="start" disabled>İzle</button></div>
   <div id="end"><button id="again" hidden>Baştan izle</button><a id="next" href="yutak.html">Sonraki bölüm</a></div>
 </div>
@@ -245,8 +245,9 @@ const PR_SES = ({ calgi }) => ({
    Pozlama: sete kis (genel parlaklık, 1 = eski) ve hale (ışık taşması, 1 = eski) yazılır; beyazlayan sahne böyle kısılır, renk ve ışık yönü değişmez.
    Hareketli kamera: draw içinde R.cam = { tx, ty, tz, dist, tilt, yaw, fov, roll } (açılar radyan) o karenin kamerasını ezer; sahneye sert: true yazılırsa kararmadan kesilir; kart, sahne noktasını ekrana çeviren yer(x, y, z) alır.
    Yönlü ışık (MOTOR25({ …, isik: true })): R.isik.push({ p: [x, y, z], hedef: [x, y, z], aci, yum, renk, guc, r, golge, huzme, yon }) — ayrıntı aşağıda, "Yönlü ışıklar" başlığında.
+   Nokta bulutu (MOTOR25({ …, nokta: true })): const b = M.bulut(dizi) — nokta başına [x, y, z, an, parlaklık, tür, uzaklık]; draw içinde R.bulut = [b, …] yazılınca o ana dek gelmiş noktalar çizilir, yaşlandıkça söner. Örnek: src/lidar/film.js
    Yeni: build satırında boşluk (' ') zemin koymaz, arkasında uzay görünür; bitir(SCENES, { yazi }) filmi oynatıcının istediği biçimde döndürür. */
-const MOTOR25 = async ({ assets: VARLIK, SETS, ITEMS, dur: DUR, isik: ISIK = false }) => {
+const MOTOR25 = async ({ assets: VARLIK, SETS, ITEMS, dur: DUR, isik: ISIK = false, nokta: NOKTA = false }) => {
   const $ = (id) => document.getElementById(id);
   const cv = $('gl'), ov = $('ov'), g = ov.getContext('2d');
   const gl = cv.getContext('webgl2', { antialias: false, alpha: false, preserveDrawingBuffer: true });
@@ -386,6 +387,17 @@ const MOTOR25 = async ({ assets: VARLIK, SETS, ITEMS, dur: DUR, isik: ISIK = fal
     }`, `
     in vec2 vUV; uniform sampler2D uT; uniform vec2 uAtlasSize; out vec4 o;
     void main(){ if (texture(uT, (floor(vUV) + .5) / uAtlasSize).a < .5) discard; o = vec4(1.); }`);
+  // Nokta bulutu: her noktanın geliş anı vardır; yeni nokta parlar, eskisi söner. Renk uzaklıktan gelir, tür 1 (canlı) kırmızıdır
+  const noktaP = NOKTA && prog(`
+    in vec3 aP; in vec2 aUV; in vec2 aN; uniform mat4 uVP; uniform float uZ, uBoy, uGuc; out vec3 vC; out float vP;
+    void main(){
+      float yas = uZ - aUV.x; if (yas < 0.) { gl_Position = vec4(2., 2., 2., 1.); gl_PointSize = 0.; return; }
+      float par = exp(-yas * 4.5), tab = mix(.95, .26, smoothstep(2., 9., yas)), d = clamp(aN.y / 9., 0., 1.);
+      vec3 c = d < .35 ? mix(vec3(.75, 1., .82), vec3(.1, .85, .95), d / .35) : mix(vec3(.1, .85, .95), vec3(.16, .26, .95), (d - .35) / .65); if (aN.x > .5) c = vec3(1., .24, .1);
+      vC = c * (tab * min(aUV.y, 1.15) + par * .4) * uGuc; vP = par * .25 + aN.x * tab * .3;
+      vec4 q = uVP * vec4(aP, 1.); gl_PointSize = clamp(uBoy / max(q.w, .2), uBoy * .13, uBoy * .85); q.z += min(yas, 20.) * .0004 * q.w; gl_Position = q;
+    }`, 'in vec3 vC; in float vP; out vec4 o; void main(){ o = vec4(vC, vP * .8); }');
+  const bulut = (d) => { const vao = gl.createVertexArray(), vbo = gl.createBuffer(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(d), gl.STATIC_DRAW); [[0, 3, 0], [1, 2, 12], [2, 2, 20]].forEach(([l, n, o]) => { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, n, gl.FLOAT, false, 28, o); }); return { vao, n: d.length / 7 }; };
   const FSV = 'out vec2 v; void main(){ v=vec2((gl_VertexID<<1)&2,gl_VertexID&2); gl_Position=vec4(v*2.-1.,0.,1.); }';
   const space = prog(FSV, `
     in vec2 v; out vec4 o; uniform vec2 uR, uOff; uniform float uTime, uLavaBg;
@@ -1038,7 +1050,7 @@ const MOTOR25 = async ({ assets: VARLIK, SETS, ITEMS, dur: DUR, isik: ISIK = fal
     cam.tx += Math.sin(t * 29) * shake; cam.ty += Math.cos(t * 33) * shake * 0.6;
     const ct = Math.cos(cam.tilt) * cam.dist;
     cam.x = cam.tx + Math.sin(cam.yaw) * ct; cam.y = cam.ty + Math.sin(cam.tilt) * cam.dist; cam.z = cam.tz + Math.cos(cam.yaw) * ct;
-    return { cam, stage: STAGES[sh[1]], tavan: SETS[sh[1]].tavan, isik: R.isik, harita: R.harita, oz: R.oz, amb: R.amb, tint: R.tint, kis: SETS[sh[1]].kis ?? 1, hale: SETS[sh[1]].hale ?? 1, flash: R.flash, fade, redAlarm: R.red, lavaBg: R.lava, vOpCount: vOp.length / F, vBkCount: vBk.length / F, vAlCount: vAl.length / F };
+    return { cam, stage: STAGES[sh[1]], tavan: SETS[sh[1]].tavan, isik: R.isik, harita: R.harita, oz: R.oz, amb: R.amb, tint: R.tint, kis: SETS[sh[1]].kis ?? 1, hale: SETS[sh[1]].hale ?? 1, flash: R.flash, fade, redAlarm: R.red, lavaBg: R.lava, bulut: R.bulut, bulutGuc: R.bulutGuc ?? 1, vOpCount: vOp.length / F, vBkCount: vBk.length / F, vAlCount: vAl.length / F };
   }
 
   // --- Overlay (AGENTS.md Kural 7: konuşma yazılarında ASLA arka plan kutusu yok!) ---
@@ -1186,6 +1198,8 @@ const MOTOR25 = async ({ assets: VARLIK, SETS, ITEMS, dur: DUR, isik: ISIK = fal
       gl.depthMask(true); gl.colorMask(false, false, false, false); gl.drawArrays(gl.TRIANGLES, 0, S.vBkCount); gl.colorMask(true, true, true, true);
     }
 
+    if (NOKTA && S.bulut && S.bulut.length) { gl.useProgram(noktaP.p); const q = noktaP.u; gl.uniformMatrix4fv(q.uVP, false, vp); gl.uniform1f(q.uZ, t); gl.uniform1f(q.uGuc, S.bulutGuc); gl.uniform1f(q.uBoy, H * 0.5 / Math.tan(cam.fov * Math.PI / 360) * 0.0115); for (const b of S.bulut) { gl.bindVertexArray(b.vao); gl.drawArrays(gl.POINTS, 0, b.n); } gl.useProgram(world.p); }
+
     // 2) Alfa geçişi (yarı saydam camlar, kesit duvarlar, kan, rün, halo)
     gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
     gl.uniform1i(u.uMode, 1);
@@ -1217,7 +1231,7 @@ const MOTOR25 = async ({ assets: VARLIK, SETS, ITEMS, dur: DUR, isik: ISIK = fal
   return { dur: DUR, kapak, resize, render: renderAt, overlay: (t) => drawOverlay(t, VP), nota };
   }
 
-  return { clamp, lerp, ss, hit, hash, vBB, vFlat, vShadow, vGlow, tell, glide, drawItem, beam, burst, SPARK, person, sip, steam, cup, airlock, yuz, vYuzey, boyut, esya, hud: (s, c) => hudList.push([s, c]), VPOS, YS, bitir };
+  return { clamp, lerp, ss, hit, hash, vBB, vFlat, vShadow, vGlow, tell, glide, drawItem, beam, burst, SPARK, person, sip, steam, cup, airlock, yuz, vYuzey, boyut, esya, bulut, hud: (s, c) => hudList.push([s, c]), VPOS, YS, bitir };
 };
 </script>
 <script>
@@ -1447,7 +1461,7 @@ const FILM = async () => {
 };
 </script>
 <script>
-const HAS_SNEEZE = false, LANG_LIST = [["tr","Türkçe"]], I18N_DATA = {"tr":{"dir":"ltr","ui":{"play":"Oynat","pause":"Duraklat","prep":"Ses hazırlanıyor","mute":"Sesi kapat","unmute":"Sesi aç","volLabel":"Ses düzeyi","full":"Tam ekran","watch":"İzle","again":"Baştan izle","next":"Sonraki bölüm","sec":"sn","ovLabel":"Animasyon","barLabel":"Zaman","navLabel":"Bölümler","langLabel":"Dil","webglErr":"Bu tarayıcı WebGL2 açamadı. Güncel Chrome, Edge veya Firefox ile dene.","foot":"Harita ve sprite'lar: <a href=\"https://github.com/SadSeal5/PsychonautStationMy\">PsychonautStationMy</a> (CC BY-SA 3.0). MetaStation 2.5D motoru üzerinde koşar. Müzik bu hikâye için kodla üretildi.","sneeze":"Hapşırma sesi: InspectorJ, <a href=\"https://freesound.org/s/352177/\">CC BY 4.0</a>."},"meta":{"title":"Perde","role":"Perde","desc":"Buzlu camın arkasında bir gölge oyunu, üç anlatım, tek gece. Dedektif Warton lambanın yerini arıyor.","intro":"Buzlu camın arkasında bir gölge oyunu, üç anlatım, tek gece. Dedektif Warton lambanın yerini arıyor."},"nav":{"vardiya.html":["11454. Vardiya Raporu","11454. Vardiya"],"kurator.html":["Cuckold Hikayesi","Küratör ve Medbay"],"kahraman.html":["Bizi Joseph Warton Kurtardı","Kahraman"],"kahve.html":["Kahve Makinesi","Kahve"],"tur.html":["Asistanın Turu","Tur"],"bes.html":["Aynı Beş Dakika","Beş Dakika"],"mekik.html":["Mekik Çağrıldı","Mekik"],"greenshift.html":["Greenshift","Greenshift"],"tokyo.html":["Tokyo Kargo","Tokyo Kargo"],"baba.html":["Baba","Baba"],"fener.html":["Fener","Fener"],"perde.html":["Perde","Perde"],"yutak.html":["Yutak","Yutak"]}}};
+const HAS_SNEEZE = false, LANG_LIST = [["tr","Türkçe"]], I18N_DATA = {"tr":{"dir":"ltr","ui":{"play":"Oynat","pause":"Duraklat","prep":"Ses hazırlanıyor","mute":"Sesi kapat","unmute":"Sesi aç","volLabel":"Ses düzeyi","full":"Tam ekran","watch":"İzle","again":"Baştan izle","next":"Sonraki bölüm","sec":"sn","ovLabel":"Animasyon","barLabel":"Zaman","navLabel":"Bölümler","langLabel":"Dil","webglErr":"Bu tarayıcı WebGL2 açamadı. Güncel Chrome, Edge veya Firefox ile dene.","foot":"Harita ve sprite'lar: <a href=\"https://github.com/SadSeal5/PsychonautStationMy\">PsychonautStationMy</a> (CC BY-SA 3.0). MetaStation 2.5D motoru üzerinde koşar. Müzik bu hikâye için kodla üretildi.","sneeze":"Hapşırma sesi: InspectorJ, <a href=\"https://freesound.org/s/352177/\">CC BY 4.0</a>."},"meta":{"title":"Perde","role":"Perde","desc":"Buzlu camın arkasında bir gölge oyunu, üç anlatım, tek gece. Dedektif Warton lambanın yerini arıyor.","intro":"Buzlu camın arkasında bir gölge oyunu, üç anlatım, tek gece. Dedektif Warton lambanın yerini arıyor."},"nav":{"vardiya.html":["11454. Vardiya Raporu","11454. Vardiya"],"kurator.html":["Cuckold Hikayesi","Küratör ve Medbay"],"kahraman.html":["Bizi Joseph Warton Kurtardı","Kahraman"],"kahve.html":["Kahve Makinesi","Kahve"],"tur.html":["Asistanın Turu","Tur"],"bes.html":["Aynı Beş Dakika","Beş Dakika"],"mekik.html":["Mekik Çağrıldı","Mekik"],"greenshift.html":["Greenshift","Greenshift"],"tokyo.html":["Tokyo Kargo","Tokyo Kargo"],"baba.html":["Baba","Baba"],"fener.html":["Fener","Fener"],"perde.html":["Perde","Perde"],"yutak.html":["Yutak","Yutak"],"lidar.html":["Lidar","Lidar"]}}};
 </script>
 <script>
 'use strict';

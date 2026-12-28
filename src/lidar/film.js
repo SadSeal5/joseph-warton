@@ -122,7 +122,7 @@ const FILM = async () => {
     R.isik.push({ p: P3(12, 1.46, 0), hedef: P3(12, 0, 0.05), aci: 78, yum: 0.8, renk: '#ffeccd', guc: 2.6, r: 7, golge: 1, huzme: 0.08 }, { p: P3(4, 1.4, 0), renk: '#ffd9a0', guc: 1.8, r: 5 }, { p: P3(9.8, 1.35, 1.6), renk: '#cfe0ff', guc: 0.9, r: 4 }, { p: P3(14.2, 1.3, 0.3), renk: '#dfe8ff', guc: 0.8, r: 4 });
     R.bulut = TARAMA.filter((z) => z.an > 57 && t >= z.an && !(z.an < 60 && t > 61.9)).map((z) => z.b); R.bulutGuc = 1.15; const kar = 1 - ss(55, 55.6, t); if (kar > 0) OV.push(({ g, W, H }) => karlan(g, W, H, 0.7 * kar, t));
     satir(t, 55.7, 57.7, 'KAMERA: KİMSE YOK.', '#ffffff'); satir(t, 58.7, 60.4, 'LIDAR: 1 KİŞİ.', KIR); tell('Eldiven alıp çıkacağım.', X0 + 12.7, Z0 + 0.05, 60.2, 62, t, CEM, 1.42); satir(t, 62.7, 63.7, 'TİTREŞİM ALGILANDI.', BORG);
-    R.shake = 0.05 * hit(t, 63.88, 8); R.kara = t > 63.92 ? 1 : 0; yaz(t, 64.5, 67.4, 'KAFA DARBESİ: 2 DOLAP', 0.33, 0.48, KIR, 27);
+    R.shake = 0.05 * hit(t, 63.88, 8); R.kara = t > 63.92 ? 1 : 0; yaz(t, 64.5, 67.4, 'SENSÖRLER KAPALI', 0.37, 0.48, KIR, 27);
   };
 
   const cek = [[0, 'bos', [[0, X0, 1, Z0, 1, 0, 0]]]], dis = [[0, 'bos', [[0, X0 + 1.5, 0.72, Z0 - 0.4, 6.4, 13, -10], [4.7, X0 + 1.5, 0.72, Z0 - 0.4, 5.4, 13, -4]]], [4.7, 'bos', [[0, X0 + 1.25, 0.78, Z0 - 0.4, 4.3, 9, 10], [4.4, X0 + 1.35, 0.78, Z0 - 0.4, 3.9, 9, 6]]]];

@@ -113,7 +113,7 @@ Kaynak kod: `code/game/objects/items.dm:21-25, 65-67`, `code/modules/mob/living/
   node tools/build_korku.mjs
   python3 tools/extract_yutak.py <PsychonautStationMy_dir>        # extract_metastation ve extract_tur'dan sonra
   node tools/build_yutak.mjs
-  python3 tools/extract_lidar.py <PsychonautStationMy_dir>       # nokta bulutu denemesi; extract_tur ve extract_yutak'tan sonra, sitede listelenmez
+  python3 tools/extract_lidar.py <PsychonautStationMy_dir>       # nokta bulutu; extract_tur ve extract_yutak'tan sonra
   node tools/build_lidar.mjs
   NODE_PATH=$(npm root -g) node tools/kalite.mjs fener perde      # otomatik kalite kontrol; motor değişince eski filmlere --hizli
   # yalnızca kitap kulesi/çığı değişecekse: npm i --prefix <geçici> @dimforge/rapier3d-compat && node tools/bake_kitap.mjs <geçici>
@@ -124,7 +124,7 @@ Kaynak kod: `code/game/objects/items.dm:21-25, 65-67`, `code/modules/mob/living/
 - **Ses adına güvenme:** `ic` içme sesidir (`items/drink.ogg`), nefes değildir; nefes `gasp2` / `sig`'dir. Kalp atışı `tools/kalp.py`'den gelir (`kalpS`): oyunun ham kaydı 120 Hz altında kaldığı için telefon ve dizüstü hoparlöründe duyulmaz.
 - Eski bir bölümden görüntü gerekiyorsa yeniden çekilmez: bölümün motoru ve sahneleri gömülüp canlı oynatılır (`tools/build.mjs :: KAPTAN`, `src/kahraman/film.js :: kayit`).
 - **Eşya ve makine oyundan alınır (kullanıcı kararı):** Oyunda karşılığı olan nesne elle çizilmez (bilet makinesi `bureaucracy.dmi :: ticketmachine`, ışık düğmesi `machines/wallmounts.dmi :: light-on/off`, duvar ampulü `lighting.dmi :: tube*`, elde `ltube`). Duvara takılan nesne duvarda durur. Nesne ateşi `effects/fire.dmi :: fire`'dır; `onfire.dmi` yalnız yanan insanlar içindir.
-- **Vardiya Günlükleri (kullanıcı kararı):** Asistanın Turu, Aynı Beş Dakika, Mekik Çağrıldı, Greenshift, Tokyo Kargo, Baba, Fener, Perde ve Yutak Joseph Warton filmi değildir; ana sayfada **Vardiya Günlükleri** sekmesinde, "Joseph Warton" etiketi olmadan, `tools/build.mjs` içinde `gunluk: true` ile durur. Korku ise Joseph'in kendi sahnesidir: **Joseph Warton Hikayeleri** sekmesinde, Final'den sonra durur (`gunluk` yazılmaz).
+- **Vardiya Günlükleri (kullanıcı kararı):** Asistanın Turu, Aynı Beş Dakika, Mekik Çağrıldı, Greenshift, Tokyo Kargo, Baba, Fener, Perde, Yutak ve Lidar Joseph Warton filmi değildir; ana sayfada **Vardiya Günlükleri** sekmesinde, "Joseph Warton" etiketi olmadan, `tools/build.mjs` içinde `gunluk: true` ile durur. Korku ise Joseph'in kendi sahnesidir: **Joseph Warton Hikayeleri** sekmesinde, Final'den sonra durur (`gunluk` yazılmaz).
 - **Uzun telsiz cızırtısı yok (kullanıcı kararı):** `items/radiostatic.ogg` 12 saniye sürer ve radyasyon sayacı gibi tıkırdar; telsiz ve anons için kısa `bip` / `megafon` kullanılır.
 - **Film kısa olur (kullanıcı kararı):** Yeni 2.5D film 3 dakikayı aşmaz; tekrar eden şaka, boş yürüyüş ve replik arası bekleme yazılmaz. Çekilmiş film `src/film25/kurgu.js` ile kısalır: film sonunda `KURGU(film, SCENES, { sahne: [[a, b, hız?], …] })` yalnız tutulan aralıkları verir; görüntü, efekt ve müzik birlikte kesilir, sahne saatleri değişmez. Örnek: `src/tur/film.js`, `src/kahve/film.js`. Kesim replik bittikten sonra yapılır, replik en az ~1,2 sn ekranda kalır.
 - `PsychonautStationMy` deposu salt okunurdur; hiçbir script o klasöre yazmaz.
