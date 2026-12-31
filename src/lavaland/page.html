@@ -28,6 +28,9 @@ button.active{background:#8d1218;border-color:#ff6a5e;color:#fff}
 #loading{position:absolute;inset:0;display:grid;place-content:center;gap:10px;text-align:center;background:#07070d;z-index:9}
 #loading h2{margin:0;font-size:22px;text-shadow:0 2px 0 #a50f14}
 #loading p{margin:0;color:#b8b0b8;font-size:13px}
+#presets{display:flex;gap:4px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
+#top h1{flex:none}
+@media (max-width:820px){#presets{flex:none;overflow:visible}#top{gap:5px;padding:6px 8px}#top h1{font-size:13px}#top #home{order:-1}button{min-height:34px}#hint{display:none}#err{width:calc(100% - 32px)}}
 </style>
 </head>
 <body>
@@ -41,7 +44,7 @@ button.active{background:#8d1218;border-color:#ff6a5e;color:#fff}
     <button id="mLit" class="active" title="İstasyon ışıklarını aç/kapat">Işık</button>
     <button id="mLbl" class="active" title="Bölüm etiketlerini göster/gizle">Etiket</button>
     <span class="sep"></span>
-    <span id="presets" style="display:flex;gap:4px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none"></span>
+    <span id="presets"></span>
     <span class="sep"></span>
     <a id="home" href="index.html" style="flex:none;display:inline-flex;align-items:center;min-height:28px;padding:0 11px;border:1px solid #ff6a5e;background:#23141a;color:#fff;font-size:12px;font-weight:700;text-decoration:none;white-space:nowrap">← Ana Menüye Geri Dön</a>
   </div>
@@ -52,6 +55,15 @@ button.active{background:#8d1218;border-color:#ff6a5e;color:#fff}
   <div id="loading"><h2>Lavaland 2.5D</h2><p id="lmsg">Harita ve sprite atlası yükleniyor…</p></div>
   <div id="err" hidden></div>
 </div>
+<script>
+// Yükleme hatası sonsuz "yükleniyor" ekranında kalmasın: ne olduğunu yaz
+(() => {
+  const hata = (m) => { const e = document.getElementById('err'); document.getElementById('loading').hidden = true; if (!e.hidden) return; e.hidden = false; e.textContent = 'Harita açılamadı: ' + m + ' '; const b = document.createElement('button'); b.textContent = 'Yeniden dene'; b.style.marginTop = '10px'; b.onclick = () => location.reload(); e.append(document.createElement('br'), b); };
+  addEventListener('error', (e) => hata(e.message || 'bilinmeyen hata'));
+  addEventListener('unhandledrejection', (e) => hata((e.reason && e.reason.message) || 'görseller yüklenemedi'));
+  document.getElementById('gl').addEventListener('webglcontextlost', () => hata('ekran kartı bağlantısı koptu'));
+})();
+</script>
 /*SCRIPTS*/
 </body>
 </html>
