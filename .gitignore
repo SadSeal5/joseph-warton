@@ -1,3 +1,6 @@
 # Sorgu: yalnız yerelde kurulan ışık denemesi, yayımlanmaz
 /sorgu.html
 /onizleme-sorgu.png
+# Vurgun: gizli film, kaynağı src/vurgun içinde durur, yayımlanmaz
+/vurgun.html
+/onizleme-vurgun.png

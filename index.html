@@ -105,7 +105,6 @@ a.card:focus-visible,.tab-btn:focus-visible,.portal:focus-visible,.back-btn:focu
 .thumb.banner .b-title{font:800 22px/1.15 Verdana,Geneva,sans-serif;color:#fff;text-shadow:0 2px 0 #000000aa}
 .b-kahraman{background:linear-gradient(135deg,#5b0f14 0%,#150d16 55%,#15304f 100%)}
 .b-tur{background:linear-gradient(135deg,#5a4a12 0%,#12131f 55%,#4a1712 100%)}
-    .b-vurgun { background: linear-gradient(180deg, #10131c 15%, #c08a28 100%); }
     .b-standoff { background: linear-gradient(180deg, #0a1024 15%, #a8242a 100%); }
     .b-ian { background: linear-gradient(180deg, #16305c 15%, #e08a1e 100%); }
     .b-lidar { background: linear-gradient(180deg, #03080c 15%, #0f5a5c 100%); }
@@ -164,7 +163,7 @@ footer a{color:#ff9d95}
 
   <nav class="tabs" role="tablist" aria-label="Ana sekmeler">
     <button class="tab-btn" role="tab" id="tab-vardiya" data-tab="vardiya" aria-selected="false">
-      <span>Vardiya Günlükleri</span><span class="cnt">16 film · ses</span>
+      <span>Vardiya Günlükleri</span><span class="cnt">15 film · ses</span>
     </button>
     <button class="tab-btn" role="tab" id="tab-joseph" data-tab="joseph" aria-selected="false">
       <span>Joseph Warton Hikayeleri</span><span class="cnt">14 bölüm · 1 sahne</span>
@@ -203,24 +202,13 @@ footer a{color:#ff9d95}
       <span>13. Uzay İstasyonu vardiya hikâyeleri ve ses denetim aracı</span>
     </div>
     <div class="grid-2">
-      <a class="card" href="vurgun.html">
-        <div class="thumb banner b-vurgun">
-          <div><div class="b-kicker">Teknik Depo · 03.12</div><div class="b-title">Vurgun</div></div>
-          <span class="badge">116 sn</span>
-        </div>
-        <div class="cbody">
-          <div class="crole">Vardiya Hikâyesi · Soygun · Yeni</div>
-          <h3>Vurgun</h3>
-          <p>Dört kişilik bir ekip, iyi korunan bir depodan tek bir İngiliz anahtarı çalacak. Üç kapı, bir gardiyan, tek şans.</p>
-        </div>
-      </a>
       <a class="card" href="standoff.html">
         <div class="thumb banner b-standoff">
           <div><div class="b-kicker">Köprü · 23.47</div><div class="b-title">Kimse Kıpırdamasın</div></div>
           <span class="badge">73 sn</span>
         </div>
         <div class="cbody">
-          <div class="crole">Vardiya Hikâyesi · Düello</div>
+          <div class="crole">Vardiya Hikâyesi · Düello · Yeni</div>
           <h3>Kimse Kıpırdamasın</h3>
           <p>Köprüde dört kişi, dört silah ve tek bir disk. Herkes önce yanındakinin silahını indirmesini bekliyor.</p>
         </div>
@@ -638,16 +626,12 @@ footer a{color:#ff9d95}
  "Lav nehirleri, volkanik bazalt arazisi ve maden karakolu ile Lavaland'i 2.5D sinematik veya kuşbakışı açıyla gez.": "Tour Lavaland's lava rivers, volcanic basalt and mining outpost from a cinematic 2.5D or bird's-eye view.",
  "Sprite'lar, haritalar ve sesler:": "Sprites, maps and sounds:",
  "katkıcıları (": "contributors (",
- "16 film · ses": "16 films · audio",
- "Vardiya Hikâyesi · Düello": "Shift Story · Standoff",
- "Vardiya Hikâyesi · Soygun · Yeni": "Shift Story · Heist · New",
- "Teknik Depo · 03.12": "Tech Storage · 03:12",
- "Vurgun": "The Heist",
- "116 sn": "116 s",
- "Dört kişilik bir ekip, iyi korunan bir depodan tek bir İngiliz anahtarı çalacak. Üç kapı, bir gardiyan, tek şans.": "A crew of four is about to steal a single wrench from a well-guarded storage room. Three doors, one guard, one chance.",
  "MetaStation'ın içinde tavanlı 3D koridorlarda yürü ya da istasyonu ve Lavaland'i yukarıdan gez. Oyunun haritalarından birebir.": "Walk MetaStation's 3D corridors under real ceilings, or tour the station and Lavaland from above. Exact copies of the game's maps.",
  "MetaStation 3D": "MetaStation 3D",
- "İstasyonun içinde göz hizasında yürü: tavanlar, açılan kapılar, camlar ve gerçek aydınlatma. İstersen 2.5D ya da üstten bak.": "Walk the station at eye level: ceilings, opening doors, glass and the real lighting. Or switch to 2.5D or top view."
+ "İstasyonun içinde göz hizasında yürü: tavanlar, açılan kapılar, camlar ve gerçek aydınlatma. İstersen 2.5D ya da üstten bak.": "Walk the station at eye level: ceilings, opening doors, glass and the real lighting. Or switch to 2.5D or top view.",
+ "116 sn": "116 s",
+ "15 film · ses": "15 films · audio",
+ "Vardiya Hikâyesi · Düello · Yeni": "Shift Story · Standoff · New"
 }, sec = document.getElementById('lang'), dugum = [], w = document.createTreeWalker(document.documentElement, NodeFilter.SHOW_TEXT);
   while (w.nextNode()) { const n = w.currentNode, s = n.data.replace(/\s+/g, ' ').trim(); if (s && !/^(SCRIPT|STYLE|OPTION)$/.test(n.parentNode.tagName)) dugum.push([n, n.data, EN[s] || s.replace(/^(\d+) sn$/, '$1 s'), s]); }
   const kisa = (c) => String(c || '').toLowerCase().split(/[-_]/)[0]; let dil = null, elle = false;
