@@ -16,6 +16,7 @@ from PIL import Image, ImageChops, ImageEnhance
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from dmi import dmi, DIRS
+import ss13_dm
 
 import argparse
 _ap = argparse.ArgumentParser(add_help=False)
@@ -61,6 +62,10 @@ DM_COLOR_NAMES = {
     'LIGHT_COLOR_SLIME_LAMP': '#77ff88',
 }
 
+# Oyunun kendi renk adları elle yazılan karşılıkların önüne geçer (kablo, boru, yağ, kumaş renkleri)
+DM_COLOR_NAMES.update(ss13_dm.color_defines(CODE_ROOT))
+DM_COLOR_NAMES.update({k: DM_COLOR_NAMES.get(v, v) for k, v in ss13_dm.blood_colors(CODE_ROOT).items()})
+
 def parse_str(v):
     if not v: return None
     v = v.strip()
@@ -78,6 +83,10 @@ def parse_hex_color(v):
     if not v: return None
     s = parse_str(v)
     if not s: return None
+    s = s.split(' //')[0].strip()
+    m = re.match(r'^rgb\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)', s)
+    if m:
+        return '#%02x%02x%02x' % tuple(min(255, int(g)) for g in m.groups())
     if s in DM_COLOR_NAMES:
         s = DM_COLOR_NAMES[s]
     if s.startswith('#'):
@@ -190,7 +199,6 @@ def strip_dm_comments(text):
 
 def parse_all_dm():
     props = {}
-    tile_decal_macros = []
     dm_files = []
     for root, _, files in os.walk(CODE_ROOT):
         for fn in files:
@@ -203,9 +211,6 @@ def parse_all_dm():
             raw = open(fp, 'r', encoding='utf-8', errors='ignore').read()
         except Exception:
             continue
-        if 'TILE_DECAL_SUBTYPE_HELPER(' in raw:
-            for m in re.finditer(r'TILE_DECAL_SUBTYPE_HELPER\(\s*(/[a-zA-Z0-9_/]+)\s*\)', raw):
-                tile_decal_macros.append(m.group(1))
         if '/*' in raw:
             raw = strip_dm_comments(raw)
         stack = []
@@ -264,7 +269,7 @@ def parse_all_dm():
                     stack.append((indent, cur_path, False))
                     continue
 
-    # Expand TILE_DECAL_SUBTYPE_HELPER macro subtypes
+    # Makroların derlemede ürettiği alt türler: karo/trimline çizgileri, renkli borular, /directional/*
     sub_states = {
         '/opposingcorners': '"tile_opposing_corners"',
         '/half': '"tile_half"',
@@ -277,11 +282,7 @@ def parse_all_dm():
         '/diagonal_edge': '"diagonal_edge"',
         '/tram': '"tile_tram"',
     }
-    for base in tile_decal_macros:
-        for suf, st in sub_states.items():
-            p = base + suf
-            props.setdefault(p, {})
-            props[p]['icon_state'] = st
+    ss13_dm.expand_macros(CODE_ROOT, props, sub_states)
 
     return props
 
@@ -496,6 +497,10 @@ add_spr('winFrameP', fr_p); add_spr('glassP', gl_p)
 fr_s, gl_s = build_win_pair('icons/obj/smooth_structures/shuttle_window.dmi', 'shuttle_window', (75, 145, 195), (190, 225, 250))
 add_spr('winFrameS', fr_s); add_spr('glassS', gl_s)
 
+# Karartılmış (tinted) pencere: çerçeve güçlendirilmiş camla ortak, cam koyu
+_, gl_t = build_win_pair('icons/obj/smooth_structures/reinforced_window.dmi', 'reinforced_window', (24, 32, 40), (78, 98, 112))
+add_spr('glassT', gl_t.point(lambda v: v) if gl_t.mode != 'RGBA' else Image.merge('RGBA', (*gl_t.split()[:3], gl_t.getchannel('A').point(lambda a: min(255, a * 2)))))
+
 # Thin 2.5D vertical glass pane sprites (for directional counter/booth windows!)
 def build_dir_pane(tint_glass=(110, 190, 225), hi_glass=(225, 248, 255), frame_col=(58, 76, 88, 255)):
     im = Image.new('RGBA', (32, 32), (0, 0, 0, 0))
@@ -516,6 +521,26 @@ add_spr('paneN', build_dir_pane((115, 195, 230), (225, 248, 255), (68, 88, 102, 
 add_spr('paneR', build_dir_pane((95, 175, 215), (210, 240, 255), (52, 64, 74, 255)))
 add_spr('paneP', build_dir_pane((175, 75, 210), (242, 185, 255), (78, 48, 92, 255)))
 add_spr('paneT', build_dir_pane((35, 48, 58), (95, 120, 138), (38, 44, 52, 255)))
+
+# Cam kapı (windoor): karonun kenarında duran sürgülü cam; oyunda `windoor.dmi` üstten görünen 7 px'lik şerittir
+def build_windoor(secure):
+    im = build_dir_pane((105, 185, 220), (225, 248, 255), (96, 108, 122, 255) if not secure else (122, 62, 58, 255))
+    px = im.load()
+    fr = px[0, 10]
+    for y in range(4, 30):
+        for x in (15, 16):
+            px[x, y] = fr                                   # iki kanadın birleştiği dikme
+    for y in range(15, 20):
+        for x in (18, 19):
+            px[x, y] = (214, 220, 228, 255)                 # kol
+    for x in range(2, 30):
+        px[x, 26] = px[x, 27] = fr                          # alt kayıt
+        if secure:
+            px[x, 9] = fr
+    return im
+
+add_spr('paneD', build_windoor(False))
+add_spr('paneDS', build_windoor(True))
 
 # Soft contact shadow blob sprite (matching src/sprites.js)
 import math as _math
@@ -586,6 +611,7 @@ def wall_kind_of(path):
 def window_kind_of(path):
     if 'plasma' in path: return 'P'
     if 'shuttle' in path: return 'S'
+    if 'tinted' in path: return 'T'
     if 'reinforced' in path or 'rwindow' in path: return 'R'
     return 'N'
 
@@ -634,6 +660,9 @@ for ck in ('carpet', 'carpet_royalblue', 'carpet_red', 'carpet_purple', 'carpet_
 
 # Generic sprite extractor with smart compositing & caching
 _sig_to_name = {}
+# Filmler (build.floor / core / alan) bu zeminleri adıyla çağırır: harita değişip sıra kaysa da ad aynı kalır, başka sprite bu adı alamaz
+SABIT_AD = {'floor': 's12', 'white': 's58', 'freezer': 's72', 'darkfull': 's88', 'wood': 's358', 'engine': 's373'}
+SABIT_AD = {('icons/turf/floors.dmi', st, 2, None, 255, (), (), 'none', False, 0): ad for st, ad in SABIT_AD.items()}
 def ensure_sprite(dmi_path, state, dir_num=2, color=None, alpha=255, extra_overlays=(), glow_mode='auto', trim=False, force_name=None, frame=0, glow_overlays=()):
     sig = (dmi_path, state, dir_num, color, int(alpha), tuple(extra_overlays), tuple(glow_overlays), glow_mode, trim, frame)
     if sig in _sig_to_name:
@@ -717,7 +746,9 @@ def ensure_sprite(dmi_path, state, dir_num=2, color=None, alpha=255, extra_overl
     if im.width == 0 or im.height == 0:
         return None
 
-    name = force_name or f's{len(_sig_to_name)}'
+    name = force_name or SABIT_AD.get(sig) or f's{len(_sig_to_name)}'
+    if not force_name and sig not in SABIT_AD and name in SABIT_AD.values():
+        name += 'x'
     add_spr(name, im, g)
     _sig_to_name[sig] = name
     return name
@@ -744,7 +775,7 @@ floor_kind_grid = {}  # (x, y) -> 'space' | 'wall' | 'plating' | 'glass' | 'floo
 
 SKIP_PREFIXES = (
     '/obj/effect/landmark',
-    '/obj/effect/spawner/random',
+    '/obj/effect/spawner',
     '/obj/effect/mapping_helpers/airlock',
     '/obj/effect/mapping_helpers/custom_icon',
     '/obj/effect/mapping_helpers/no_lava',
@@ -758,7 +789,6 @@ SKIP_PREFIXES = (
     '/obj/docking_port',
     '/obj/effect/baseturf_helper',
     '/obj/effect/mob_spawn',
-    '/obj/item/radio/intercom/directional', # handled separately if wallmount
     '/obj/effect/decal/remains',
     '/obj/machinery/navbeacon',
 )
@@ -862,6 +892,70 @@ def is_pipe_comp(path):
 def is_disp_node(path):
     return path.startswith('/obj/structure/disposalpipe/') or '/machinery/disposal/bin' in path or '/deliveryChute' in path
 
+# ------------------------------------------------------------------ rastgele üreticiler
+# `/obj/effect/spawner/random` vardiya başında ganimet listesinden gerçek eşya üretir. Aynı liste, aynı ağırlıklar;
+# tohum karonun konumudur, bu yüzden harita her üretimde aynı çıkar.
+ELDE_ISLENEN = ('/obj/effect/spawner/random/entertainment/arcade', '/obj/effect/spawner/random/entertainment/slot_machine',
+                '/obj/effect/spawner/random/entertainment/gambling')
+HAZIR_URETICI = {
+    '/obj/effect/spawner/holiday/bar_keg': '/obj/effect/spawner/random/food_or_drink/keg',
+    '/obj/effect/spawner/surgery_tray/full': '/obj/item/surgery_tray/full',
+    '/obj/effect/spawner/surgery_tray/full/morgue': '/obj/item/surgery_tray/full/morgue',
+}
+GRAFITI = ('rune1', 'rune3', 'rune5', 'amyjon', 'face', 'matt', 'revolution', 'engie', 'guy', 'end', 'dwarf', 'uboa', 'body', 'star',
+           'prolizard', 'antilizard', 'danger', 'biohazard', 'peace', 'like', 'skull', 'nay', 'heart', 'carp', 'ghost', 'clown', 'corgi', 'cat')
+SPAWN = ss13_dm.Spawners(CODE_ROOT, DM_PROPS)
+cell_items = {}
+def items_at(x, y):
+    return cell_items.get((x, y)) or defs.get(full_grid.get((OX + x, OY + y)), ())
+
+def _acik_yol(x0, y0, x1, y1):
+    n = max(abs(x1 - x0), abs(y1 - y0))
+    for i in range(1, n + 1):
+        t = next((p for p, _ in items_at(round(x0 + (x1 - x0) * i / n), round(y0 + (y1 - y0) * i / n)) if p.startswith('/turf/')), '/turf/closed')
+        if t.startswith('/turf/closed') or '/space' in t:
+            return False
+    return True
+
+_sac = []
+uretilen = Counter()
+for cy in range(GH):
+    for cx in range(GW):
+        its = items_at(cx, cy)
+        if not any('/obj/effect/spawner/' in p and p not in ELDE_ISLENEN for p, _ in its):
+            continue
+        out = []
+        for i, (p, pr) in enumerate(its):
+            if p in HAZIR_URETICI:
+                p = HAZIR_URETICI[p]
+            if not p.startswith('/obj/effect/spawner/random/') or p in ELDE_ISLENEN:
+                out.append((p, pr))
+                continue
+            for q, qr, rad in SPAWN.expand(p, pr, ss13_dm.seeded(cx + OX, cy + OY, i, p)):
+                if q.startswith('/obj/effect/decal/cleanable/crayon') and '/graffiti' in p:
+                    g = ss13_dm.seeded(cx, cy, 'grafiti')
+                    qr = dict(qr, icon_state=f'"{g.choice(GRAFITI)}"', color='"#%s"' % ''.join(g.choice('3456789abc') for _ in range(3)))
+                uretilen[q] += 1
+                if rad:
+                    _sac.append((cx, cy, q, qr, rad))
+                else:
+                    out.append((q, qr))
+        cell_items[(cx, cy)] = out
+for n, (x, y, q, qr, rad) in enumerate(_sac):                # saçılanlar: duvar aşmadan yakın bir karoya
+    g = ss13_dm.seeded(x, y, n, q)
+    aday = [(x + dx, y + dy) for dx in range(-rad, rad + 1) for dy in range(-rad, rad + 1)
+            if 0 <= x + dx < GW and 0 <= y + dy < GH and _acik_yol(x, y, x + dx, y + dy)]
+    c = g.choice(aday) if aday else (x, y)
+    cell_items[c] = list(items_at(*c)) + [(q, qr)]
+print(f'   Rastgele üreticiler: {sum(uretilen.values())} eşya ({len(uretilen)} tür)')
+
+ATMOS = ss13_dm.Atmos()
+atmos_node = {}      # (cx, cy, sıra) -> düğüm
+
+def is_smooth_table(path):
+    # Ameliyat ve tekerlekli masalar birbirine eklenmez; kendi sprite'larıyla durur
+    return path.startswith('/obj/structure/table') and not path.startswith(('/obj/structure/table/optable', '/obj/structure/table/rolling'))
+
 # First pass: grid classification
 for cy in range(GH):
     gy = OY + cy
@@ -871,7 +965,7 @@ for cy in range(GH):
         if not k:
             floor_kind_grid[(cx, cy)] = 'space'
             continue
-        items = defs.get(k, ())
+        items = items_at(cx, cy)
         turf_p = next((p for p, _ in items if p.startswith('/turf/')), '/turf/open/space/basic')
         if turf_p.startswith('/turf/closed/wall') or turf_p.startswith('/turf/closed/mineral') or turf_p.startswith('/turf/closed/indestructible'):
             wall_grid[(cx, cy)] = wall_kind_of(turf_p)
@@ -897,17 +991,21 @@ for cy in range(GH):
             elif 'cyan' in turf_p: carpet_grid[(cx, cy)] = 'carpet_cyan'
             else: carpet_grid[(cx, cy)] = 'carpet'
 
-        for p, pr in items:
+        for ii, (p, pr) in enumerate(items):
+            if p.startswith('/obj/machinery/atmospherics/'):
+                bp = resolve(p)
+                atmos_node[(cx, cy, ii)] = ATMOS.add(cx, cy, p, {**bp, **pr}, get_dir(p, pr, bp),
+                                                     parse_hex_color(pr.get('color') or bp.get('color')) if '/pipe/' in p or '/pump/o' in p else None)
             if p.startswith('/obj/effect/spawner/structure/window') or (p.startswith('/obj/structure/window/') and 'fulltile' in p):
                 win_grid[(cx, cy)] = window_kind_of(p)
-            elif p.startswith('/obj/structure/table'):
+            elif is_smooth_table(p):
                 table_grid[(cx, cy)] = table_kind_of(p)
             elif p.startswith('/obj/structure/falsewall'):
                 wall_grid[(cx, cy)] = wall_kind_of(p)
                 floor_kind_grid[(cx, cy)] = 'wall'
             elif p.startswith('/obj/structure/cable'):
                 lp = 'l3' if 'layer3' in p else ('l1' if 'layer1' in p else 'l2')
-                col = parse_hex_color(pr.get('color') or resolve(p).get('color')) or '#d83828'
+                col = parse_hex_color(pr.get('color') or resolve(p).get('color')) or '#ffff00'
                 cable_grid.setdefault((cx, cy), []).append((lp, col))
             elif is_power_node(p):
                 power_nodes.add((cx, cy))
@@ -1287,11 +1385,12 @@ def aid(name):
 # tile_type: 0=space, 1=floor, 2=wall, 3=win_full
 # floors: [x, y, sprId]
 # walls:  [x, y, topSprId, frontSprId, kind]
-# wins:   [x, y, kindCode]  (0=N, 1=R, 2=P, 3=S)
+# wins:   [x, y, kindCode]  (0=N, 1=R, 2=P, 3=S, 4=T karartılmış)
 # flats:  [x, y, sprId, layerOff, dirCode, alpha255]  (decals, carpets, lattice, catwalk, exposed pipes/cables, vents, holopads, blood, dirt)
 # tables: [x, y, sprId, mask, skirtHexIdx]
 # doors:  [x, y, sprId, isEW]
-# wallm:  [x, y, sprId, dirCode, glow]  (directional wall mounts: lights, cameras, apc, firealarm, intercom, signs, posters, extinguishers)
+# wallm:  [x, y, sprId, dirCode, kind, onWall, yanalKayma]  (directional wall mounts: lights, cameras, apc, firealarm, intercom, signs, posters, extinguishers)
+# mobs:   props ile aynı biçim; yalnız harita gezgini çizer
 # props:  [x, y, sprId, yOff, scale, dirFlip, hasShadow, isGlassPane]  (upright 2.5D machines/furniture/items/panes)
 floors = []
 walls = []
@@ -1312,11 +1411,144 @@ def sk_id(h):
         skirt_pal.append(h)
     return skirt_map[h]
 
-WIN_CODES = {'N': 0, 'R': 1, 'P': 2, 'S': 3}
+WIN_CODES = {'N': 0, 'R': 1, 'P': 2, 'S': 3, 'T': 4}
 WALL_FRONT_MAP = {wk: wf for wk, (_, _, wf) in WALL_KINDS.items()}
 
 skipped_counts = Counter()
 missing_spr = Counter()
+
+# ------------------------------------------------------------------ atmos: çalışma anındaki görünüm
+AT = 'icons/obj/machines/atmospherics/'
+PC = 'icons/obj/pipes_n_cables/'
+_atm_cache = {}
+def _yapistir(o, path, st, d=2, col=None, dx=0, dy=0):
+    im = get_dmi_frame(path, st, d)
+    if im is not None:
+        o.alpha_composite(ImageChops.offset(tint_im(im, col), dx, dy) if (dx or dy) else tint_im(im, col))
+    return im is not None
+
+def _on(p, base):
+    return parse_str(base.get('on')) in ('TRUE', '1') or '/on' in p
+
+def comp_state(p, base, node, con):
+    """update_icon_nopipes(): (dmi, state) ya da None (kendi dalında/dik makine olarak çizilir)."""
+    on, l = _on(p, base), node['layer']
+    o2 = 2 if l in (2, 4) else 1
+    for k, stem in (('vent_pump', None), ('airlock_pump', None), ('vent_scrubber', None), ('outlet_injector', 'inje'),):
+        if k in p:
+            if k == 'vent_scrubber': return AT + 'unary_devices.dmi', 'scrub_on' if on else 'scrub_off'
+            if k == 'outlet_injector': return AT + 'unary_devices.dmi', 'inje_on' if on else 'inje_off'
+            return AT + 'unary_devices.dmi', ('vent_in' if '/siphon' in p else 'vent_out') if on else 'vent_off'
+    if '/passive_vent' in p: return AT + 'unary_devices.dmi', 'passive_vent'
+    if '/portables_connector' in p: return AT + 'unary_devices.dmi', 'connector'
+    if '/components/binary/' in p:
+        for k, stem in (('volume_pump', 'volpump'), ('temperature_pump', 'tpump'), ('temperature_gate', 'tgate'), ('pressure_valve', 'pvalve'),
+                        ('passive_gate', 'passgate'), ('valve/digital', 'dvalve'), ('binary/valve', 'mvalve'), ('binary/pump', 'pump')):
+            if k in p: return AT + 'binary_devices.dmi', f"{stem}_{'on' if on else 'off'}-{o2}"
+        return None
+    if '/trinary/filter' in p or '/trinary/mixer' in p:
+        stem = 'filter' if '/filter' in p else 'mixer'
+        run = _on(p, base) and len(con) == 3
+        return AT + 'trinary_devices.dmi', f"{stem}_{'on' if run else 'off'}-{l if l in (1, 5) else 0}{'_f' if '/flipped' in p else ''}"
+    return None
+
+def atmos_sprite(p, pr, cx, cy, n, acik):
+    """→ (sprite adı | None, katman) ya da None (genel dal çizsin). Boru yalnız zemin karosu yokken görünür."""
+    con, d, l, col = ATMOS.links(cx, cy, n), n['dir'], n['layer'], n['color']
+    base = resolve(p)
+    layers = []                                         # (dmi, state, yön, renk, dx, dy)
+    sh = (l - 3) * 5
+    if '/pipe/' in p:
+        if ('/hidden' in p or '/visible' not in p and '/heat_exchanging/' not in p and '/color_adapter' not in p) and not acik:
+            return None, 0
+        kat = 5 if '/visible' in p or n['he'] else 2
+        if n['he']:
+            has = lambda b: '1' if b in con else '0'
+            if '/simple' in p or '/junction' in p:
+                a, b = ((1, 2) if d in (1, 2) else (4, 8)) if d in (1, 2, 4, 8) else [x for x in (1, 2, 4, 8) if d & x]
+                if '/junction' in p: a, b = ss13_dm.REV[d], d
+                layers.append((PC + ('he-junction.dmi' if '/junction' in p else 'he-simple.dmi'), f'pipe11-{max(2, min(4, l))}', d, col, 0, 0))
+            else:
+                layers.append((PC + 'he-manifold.dmi', f"manifold{'4w' if '4w' in p else ''}-{max(2, min(4, l))}", d, col, 0, 0))
+        elif n['all']:
+            for bit, os_ in con.items():
+                for o in os_:
+                    layers.append((PC + 'layer_manifold_underlays.dmi', f"intact_{bit}_{o['layer']}", 2, col if o['color'] == ss13_dm.OMNI else o['color'], 0, 0))
+            layers.append((PC + 'manifold.dmi', 'manifoldlayer_center', d, col, 0, 0))
+        else:
+            layers.append((PC + '!pipes_bitmask.dmi', ATMOS.smart_state(n, con), 2, col, 0, 0))
+            if '/bridge_pipe' in p or '/color_adapter' in p:
+                nm = 'bridge_center' if '/bridge_pipe' in p else 'adapter_center'
+                layers.append((PC + ('bridge_pipe.dmi' if '/bridge_pipe' in p else 'color_adapter.dmi'), nm, d, col if '/bridge_pipe' in p else None, sh, -sh))
+                kat = 5
+    else:
+        cs = comp_state(p, base, n, con)
+        if cs is None:
+            return None
+        kat = 5
+        trin = '/trinary/' in p
+        # Pompa, vana ve süzgeç zemin karosunun üstünde durur: boru uçları her yerde görünür; menfezlerinki karonun altında kalır
+        gizli = '/visible' not in p and any(k in p for k in ('passive_vent', 'vent_pump', 'vent_scrubber', 'outlet_injector', 'portables_connector', 'airlock_pump'))
+        if acik or not gizli:
+            for bit in (1, 2, 4, 8):
+                if n['dirs'] & bit:
+                    o = con.get(bit)
+                    c = o[0]['color'] if o else ss13_dm.OMNI
+                    ex = 0 if (trin or '/airlock_pump' in p) else sh
+                    layers.append((PC + 'pipe_underlays.dmi', f"{'intact' if o else 'exposed'}_{bit}_{l if not ex else 3}", 2, c,
+                                   ex if d in (1, 2) else 0, -ex if d in (4, 8) else 0))
+        cd = 0 if (trin or '/airlock_pump' in p) else sh
+        layers.append((cs[0], cs[1], d, parse_hex_color(pr.get('color') or base.get('color')), cd if d in (1, 2) else 0, -cd if d in (4, 8) else 0))
+    key = tuple(layers)
+    if key not in _atm_cache:
+        o = Image.new('RGBA', (32, 32))
+        ok = [_yapistir(o, *t) for t in layers]
+        if not ok[-1]:
+            missing_spr[layers[-1][:2]] += 1
+        nm = f'atm{len(_atm_cache)}' if any(ok) else None
+        if nm:
+            add_spr(nm, o)
+        _atm_cache[key] = nm
+    return _atm_cache[key], kat
+
+# ------------------------------------------------------------------ canlılar (yalnız harita gezgini çizer; filmler kendi oyuncusunu koyar)
+mobs = []
+def add_mob(p, pr, cx, cy):
+    base = resolve(p)
+    icon = parse_str(pr.get('icon') or base.get('icon'))
+    state = parse_str(pr.get('icon_state') or base.get('icon_state'))
+    if '/species/monkey' in p:
+        icon, state = 'icons/mob/human/human.dmi', 'monkey'
+    if not icon or not state:
+        return
+    sn = ensure_sprite(icon, state, get_dir(p, pr, base), parse_hex_color(pr.get('color') or base.get('color')), glow_mode='none', trim=True)
+    if sn:
+        mobs.append([cx, cy, sid(sn), 0.0, 1.0, 0, 1, 0])
+    else:
+        missing_spr[(icon, state)] += 1
+
+# ------------------------------------------------------------------ duvar ekipmanının hangi duvarda olduğu
+def ofset(p, pr, base):
+    return (parse_num(pr.get('pixel_x') or base.get('pixel_x'), 0.0), parse_num(pr.get('pixel_y') or base.get('pixel_y'), 0.0))
+
+def duvar_yani(p, pr, base, cx, cy):
+    """Yön (`dir`) değil piksel ofseti belirler: +y kuzey, -y güney, +x doğu, -x batı duvarı. → (yan, yanal kayma)"""
+    d = get_dir(p, pr, base)
+    ox, oy = ofset(p, pr, base)
+    if '/machinery/camera' in p:
+        return d, 0
+    aday = []
+    if abs(oy) >= 14: aday.append((abs(oy), 1 if oy > 0 else 2))
+    if abs(ox) >= 14: aday.append((abs(ox), 4 if ox > 0 else 8))
+    if aday:
+        def dolu(k):
+            dx, dy = {1: (0, -1), 2: (0, 1), 4: (1, 0), 8: (-1, 0)}[k]
+            c = (cx + dx, cy + dy)
+            return c in wall_grid or c in win_grid
+        aday.sort(key=lambda t: (not dolu(t[1]), -t[0], t[1] != d))
+        d = aday[0][1]
+    lat = ox if d in (1, 2) else -oy
+    return d, round(max(-0.4, min(0.4, lat / 32.0)), 3)
 
 for cy in range(GH):
     gy = OY + cy
@@ -1325,7 +1557,7 @@ for cy in range(GH):
         k = full_grid.get((gx, gy))
         if not k:
             continue
-        items = defs.get(k, ())
+        items = items_at(cx, cy)
         area_p = next((p for p, _ in items if p.startswith('/area/')), '/area/space')
         a_i = aid(area_p)
         area_grid[cy * GW + cx] = a_i
@@ -1478,7 +1710,9 @@ for cy in range(GH):
         if is_burnt:
             flats.append([cx, cy, sid('burnt_floor'), 1, 0, 230])
 
-        for p, pr in items:
+        for ii, (p, pr) in enumerate(items):
+            if p.startswith('/mob/'):
+                add_mob(p, pr, cx, cy)
             if not p.startswith('/obj/'):
                 continue
             # Entertainment spawners: arcade cabinets, slot machines & gambling valuables (before SKIP_PREFIXES!)
@@ -1501,14 +1735,14 @@ for cy in range(GH):
                 if sn:
                     props_out.append([cx, cy, sid(sn), 0.516 if has_table else 0.02, 0.62, 0, 0, 0, 0, 0, 1 if has_table else 0])
                 continue
-            if any(p.startswith(sp) for sp in SKIP_PREFIXES):
-                skipped_counts[p.split('/')[2]] += 1
-                continue
             # Full-tile window spawner / fulltile window already emitted in wins
             if p.startswith('/obj/effect/spawner/structure/window') or (p.startswith('/obj/structure/window/') and 'fulltile' in p):
                 continue
+            if any(p.startswith(sp) for sp in SKIP_PREFIXES):
+                skipped_counts[p.split('/')[2]] += 1
+                continue
             # Table emitted cleanly with auto-tiling below
-            if p.startswith('/obj/structure/table'):
+            if is_smooth_table(p):
                 continue
 
             # Cables: ONLY render when NO floor tile on top, and auto-connect to neighboring cables/power nodes!
@@ -1516,13 +1750,15 @@ for cy in range(GH):
                 if not open_for_pipes:
                     continue
                 lp = 'l3' if 'layer3' in p else ('l1' if 'layer1' in p else 'l2')
-                col = parse_hex_color(pr.get('color') or resolve(p).get('color')) or '#d83828'
+                col = parse_hex_color(pr.get('color') or resolve(p).get('color')) or '#ffff00'
                 dirs = []
                 for bit, dx, dy in ((1, 0, -1), (2, 0, 1), (4, 1, 0), (8, -1, 0)):
                     nb = (cx + dx, cy + dy)
-                    if nb in cable_grid or nb in power_nodes:
+                    if any(o[0] == lp for o in cable_grid.get(nb, ())):     # yalnız aynı katmandaki kabloya
                         dirs.append(str(bit))
                 st = f'{lp}-{"-".join(dirs)}' if dirs else f'{lp}-noconnection'
+                if len(dirs) > 1 and any(q.startswith('/obj/machinery/power/') or q.startswith('/obj/structure/grille') for q, _ in items):
+                    st += '-node'
                 sn = ensure_sprite('icons/obj/pipes_n_cables/layer_cable.dmi', st, 2, col, glow_mode='none')
                 if not sn:
                     sn = ensure_sprite('icons/obj/pipes_n_cables/layer_cable.dmi', 'l2-1-2-4-8', 2, col, glow_mode='none')
@@ -1530,65 +1766,23 @@ for cy in range(GH):
                     flats.append([cx, cy, sid(sn), 2, 0, 255])
                 continue
 
-            # Pipes (atmospherics): exact 4-neighbor auto-connect per layer using !pipes_bitmask.dmi!
-            if p.startswith('/obj/machinery/atmospherics/pipe/'):
-                if '/hidden' in p and not open_for_pipes:
+            # Atmos boruları ve parçaları: oyunun bağlantı kuralı ve çalışma anındaki sprite'lar (harita editörü okları değil)
+            if (cx, cy, ii) in atmos_node:
+                r = atmos_sprite(p, pr, cx, cy, atmos_node[(cx, cy, ii)], open_for_pipes)
+                if r is not None:
+                    if r[0]:
+                        flats.append([cx, cy, sid(r[0]), r[1], 0, 255])
                     continue
-                pl = pipe_layer_of(p)
-                layer_num = '3' if pl == 'he' else pl
-                peers = pipe_grid.get(pl, set())
-                mask = 0
-                for bit, dx, dy in ((1, 0, -1), (2, 0, 1), (4, 1, 0), (8, -1, 0)):
-                    nb = (cx + dx, cy + dy)
-                    if nb in peers or nb in pipe_comp_grid:
-                        mask |= bit
-                if mask in (0, 1, 2): mask = 3
-                elif mask in (4, 8): mask = 12
-                base = resolve(p)
-                col = pipe_color_of(p, parse_hex_color(pr.get('color') or base.get('color')))
-                st = f'{mask}_{layer_num}'
-                sn = ensure_sprite('icons/obj/pipes_n_cables/!pipes_bitmask.dmi', st, 2, col, alpha=225 if '/hidden' in p else 255, glow_mode='none')
-                if not sn:
-                    sn = ensure_sprite('icons/obj/pipes_n_cables/!pipes_bitmask.dmi', f'{mask}_3', 2, col, alpha=225 if '/hidden' in p else 255, glow_mode='none')
-                if sn:
-                    flats.append([cx, cy, sid(sn), 2 if '/hidden' in p else 5, 0, 225 if '/hidden' in p else 255])
-                continue
 
-            # Disposal pipes: exact 4-neighbor auto-connect using disposal.dmi!
+            # Atık boruları: haritadaki gerçek parça ve gerçek yön
             if p.startswith('/obj/structure/disposalpipe/'):
-                if 'segment' in p or 'junction' in p:
-                    if not open_for_pipes:
-                        continue
-                    nb_bits = 0
-                    for bit, dx, dy in ((1, 0, -1), (2, 0, 1), (4, 1, 0), (8, -1, 0)):
-                        if (cx + dx, cy + dy) in disp_grid:
-                            nb_bits |= bit
-                    st, dd = 'conpipe', 2
-                    if nb_bits == 15: st, dd = 'conpipe-y', 2
-                    elif nb_bits == 7: st, dd = 'conpipe-t', 4
-                    elif nb_bits == 11: st, dd = 'conpipe-t', 8
-                    elif nb_bits == 13: st, dd = 'conpipe-t', 1
-                    elif nb_bits == 14: st, dd = 'conpipe-t', 2
-                    elif nb_bits in (5,): st, dd = 'conpipe-j1', 1
-                    elif nb_bits in (6,): st, dd = 'conpipe-j1', 4
-                    elif nb_bits in (10,): st, dd = 'conpipe-j1', 2
-                    elif nb_bits in (9,): st, dd = 'conpipe-j1', 8
-                    elif nb_bits in (12, 4, 8): st, dd = 'conpipe', 4
-                    else: st, dd = 'conpipe', 2
-                    sn = ensure_sprite('icons/obj/pipes_n_cables/disposal.dmi', st, dd, glow_mode='none')
-                    if sn:
-                        flats.append([cx, cy, sid(sn), 2, 0, 225])
-                    continue
                 if not open_for_pipes:
                     continue
                 base = resolve(p)
-                icon = parse_str(pr.get('icon') or base.get('icon'))
-                state = parse_str(pr.get('icon_state') or base.get('icon_state'))
-                d = get_dir(p, pr, base)
-                if icon and state and not icon.startswith('icons/map_icons/'):
-                    sn = ensure_sprite(icon, state, d, glow_mode='none')
-                    if sn:
-                        flats.append([cx, cy, sid(sn), 2 if 'trunk' not in p else 5, 0, 255])
+                sn = ensure_sprite(parse_str(base.get('icon')) or 'icons/obj/pipes_n_cables/disposal.dmi',
+                                   parse_str(pr.get('icon_state') or base.get('icon_state')) or 'pipe', get_dir(p, pr, base), glow_mode='none')
+                if sn:
+                    flats.append([cx, cy, sid(sn), 5 if 'trunk' in p else 2, 0, 255])
                 continue
 
             # Conveyors: always flat on floor, replace editor preview arrow states with real in-game belt sprites!
@@ -1661,11 +1855,17 @@ for cy in range(GH):
             # Grille (skip if inside a full-tile window so glass reads cleanly, show standalone grilles)
             if p.startswith('/obj/structure/grille') or p.startswith('/obj/effect/spawner/random/structure/grille'):
                 if not is_full_win:
-                    props_out.append([cx, cy, sid('grille'), 0.0, 1.0, 0, 0, 0])
+                    kirik = '/broken' in p
+                    props_out.append([cx, cy, sid(ensure_sprite('icons/obj/structures.dmi', 'brokengrille', 2, glow_mode='none') if kirik else 'grille'), 0.0, 1.0, 0, 0, 0])
                 continue
 
             # Firedoors & preopen shutters: skip closed sprite when preopen so hallways/rooms are clear
-            if p.startswith('/obj/machinery/door/firedoor') or 'preopen' in p:
+            if p.startswith('/obj/machinery/door/firedoor') or (p.startswith('/obj/machinery/door/') and 'preopen' in p):
+                continue
+
+            # Cam kapı (windoor): karonun ortasında değil, baktığı kenarda duran ince cam
+            if p.startswith('/obj/machinery/door/window'):
+                props_out.append([cx, cy, sid('paneDS' if '/brigdoor' in p else 'paneD'), 0.0, 1.0, 0, 0, get_dir(p, pr, resolve(p))])
                 continue
 
             # Airlocks & poddoors & glass doors
@@ -1710,10 +1910,10 @@ for cy in range(GH):
                     elif '/cold' in p: lc = '#cfe6ff'
                     elif '/warm' in p: lc = '#ffd9a0'
                     lx, ly = cx + 0.5, cy + 0.5
-                    if d == 1: ly += 0.35
-                    elif d == 2: ly -= 0.35
-                    elif d == 4: lx -= 0.35
-                    elif d == 8: lx += 0.35
+                    if d == 1: ly -= 0.35                   # lamba kuzey duvarında: ışık da o duvarın dibinde
+                    elif d == 2: ly += 0.35
+                    elif d == 4: lx += 0.35
+                    elif d == 8: lx -= 0.35
                     lights.append([round(lx, 2), round(ly, 2), 1.15, 4.2 if is_small else 6.8, lc, 0.55 if is_small else 0.92])
                 continue
 
@@ -1731,31 +1931,14 @@ for cy in range(GH):
                         flats.append([cx, cy, sid(sn), 3 if ('turf_decal' in p or 'stone_tile' in p) else 4, 0, alp])
                 continue
 
-            # Floor vents, scrubbers, holopads, mechpads, pipe valves/pumps (flat!)
-            if any(k in p for k in ('vent_pump', 'vent_scrubber', '/holopad', '/machinery/mechpad', '/machinery/piratepad', '/atmospherics/components/binary', '/atmospherics/components/trinary', '/atmospherics/components/unary/outlet_injector', '/atmospherics/components/unary/passive_vent', '/atmospherics/components/unary/portables_connector', '/atmospherics/components/unary/vent_')):
+            # Holopads, mechpads (flat!)
+            if any(k in p for k in ('/holopad', '/machinery/mechpad', '/machinery/piratepad')):
                 base = resolve(p)
                 icon = parse_str(pr.get('icon') or base.get('icon'))
                 state = parse_str(pr.get('icon_state') or base.get('icon_state'))
-                d = get_dir(p, pr, base)
-                if icon and state and not icon.startswith('icons/map_icons/'):
-                    gm = 'soft' if 'holopad' in p else 'none'
-                    sn = ensure_sprite(icon, state, d, parse_hex_color(pr.get('color') or base.get('color')), glow_mode=gm)
-                    if sn:
-                        # Align inline layered pipe components (pumps, valves, mixers) onto the exact !pipes_bitmask centerline (+/-5px per layer)
-                        if '/atmospherics/components/binary' in p or '/atmospherics/components/trinary' in p:
-                            pl = pipe_layer_of(p)
-                            if pl in ('1', '2', '4', '5'):
-                                shift_px = (3 - int(pl)) * 5
-                                fr = get_dmi_frame(icon, state, d, 0)
-                                if fr is not None:
-                                    off_im = Image.new('RGBA', fr.size, (0, 0, 0, 0))
-                                    if d in (4, 8):
-                                        off_im.paste(fr, (0, shift_px), fr)
-                                    else:
-                                        off_im.paste(fr, (-shift_px, 0), fr)
-                                    sn = f'pipe_cmp_{len(SPR_OUT)}_{pl}_{d}'
-                                    add_spr(sn, off_im)
-                        flats.append([cx, cy, sid(sn), 5, 0, 255])
+                sn = ensure_sprite(icon, state, get_dir(p, pr, base), parse_hex_color(pr.get('color') or base.get('color')), glow_mode='soft' if 'holopad' in p else 'none')
+                if sn:
+                    flats.append([cx, cy, sid(sn), 5, 0, 255])
                 continue
 
             # Reflectors: real in-game sprite without yellow map-editor arrow!
@@ -1778,11 +1961,11 @@ for cy in range(GH):
                 continue
 
             # Wall-mounted equipment (cameras, signs, posters, mirrors, clocks, safes, medical wall devices, alarms, displays, mining monitor, etc.)
-            if any(k in p for k in ('/machinery/camera', '/structure/sign', '/structure/mirror', '/machinery/power/apc', '/machinery/firealarm', '/machinery/airalarm', '/radio/intercom', '/structure/extinguisher_cabinet', '/structure/reagent_dispensers/wall', '/machinery/button', '/machinery/door_buttons', '/machinery/status_display', '/machinery/newscaster', '/machinery/requests_console', '/machinery/computer/security/telescreen', '/machinery/light_switch', '/machinery/wall_healer', '/machinery/defibrillator_mount', '/machinery/vitals_reader', '/machinery/digital_clock', '/structure/secure_safe', '/structure/noticeboard', '/machinery/flasher', '/machinery/keycard_auth', '/machinery/incident_display', '/machinery/mining_weather_monitor', '/machinery/sparker', '/structure/fireaxecabinet', '/structure/urinal', '/machinery/shower')) and not ('/structure/secure_safe' in p and has_table):
+            if any(k in p for k in ('/machinery/camera', '/structure/sign', '/structure/mirror', '/machinery/power/apc', '/machinery/firealarm', '/machinery/airalarm', '/radio/intercom', '/structure/extinguisher_cabinet', '/structure/reagent_dispensers/wall', '/machinery/button', '/machinery/door_buttons', '/machinery/status_display', '/machinery/newscaster', '/machinery/requests_console', '/machinery/computer/security/telescreen', '/machinery/light_switch', '/machinery/wall_healer', '/machinery/defibrillator_mount', '/machinery/vitals_reader', '/machinery/digital_clock', '/structure/secure_safe', '/structure/noticeboard', '/machinery/flasher', '/machinery/keycard_auth', '/machinery/incident_display', '/machinery/mining_weather_monitor', '/machinery/sparker', '/structure/fireaxecabinet', '/structure/urinal', '/machinery/shower', '/structure/detectiveboard', '/structure/fish_mount', '/machinery/ticket_machine/directional')) and '/flasher/portable' not in p and not ('/structure/secure_safe' in p and has_table) and not ('/machinery/button' in p and has_table and max(map(abs, ofset(p, pr, resolve(p)))) < 14):
                 base = resolve(p)
                 icon = parse_str(pr.get('icon') or base.get('icon'))
                 state = parse_str(pr.get('icon_state') or base.get('icon_state'))
-                d = get_dir(p, pr, base)
+                d, lat = duvar_yani(p, pr, base, cx, cy)
                 col = parse_hex_color(pr.get('color') or base.get('color'))
                 if '/poster' in p:
                     icon, state = resolve_poster_state(p, pr, base, cx, cy)
@@ -1814,7 +1997,7 @@ for cy in range(GH):
                     sn = ensure_sprite(icon, state, spr_d, col, extra_overlays=ovs, glow_mode='none' if is_map_sign else 'soft', trim=not is_map_sign)
                     if sn:
                         wkind = 5 if is_map_sign else (3 if '/machinery/camera' in p else (2 if '/light_switch' in p else 0))
-                        wallm.append([cx, cy, sid(sn), d, wkind, 0])
+                        wallm.append([cx, cy, sid(sn), d, wkind, 0, lat])
                 continue
 
             # Stairs: use real 2D game sprite flat on the floor (anchored cleanly to tile!)
@@ -1861,7 +2044,7 @@ for cy in range(GH):
 
             # Solar panels -> clean flat/angled
             if p == '/obj/machinery/power/solar':
-                sn = ensure_sprite('icons/obj/machines/solar.dmi', 'solar_panel_glass', 2, glow_mode='none', trim=True)
+                sn = ensure_sprite('icons/obj/machines/solar.dmi', 'sp_base', 2, extra_overlays=[('icons/obj/machines/solar.dmi', 'solar_panel_glass_edge', 2, None, 0), ('icons/obj/machines/solar.dmi', 'solar_panel_glass', 2, None, 0)], glow_mode='none')
                 if sn:
                     flats.append([cx, cy, sid(sn), 5, 0, 255])
                 continue
@@ -1917,7 +2100,8 @@ for cy in range(GH):
             base = resolve(p)
             icon = parse_str(pr.get('icon') or base.get('icon'))
             state = parse_str(pr.get('icon_state') or base.get('icon_state'))
-            if not icon or not state or icon.startswith('icons/map_icons/'):
+            # `icons/map_icons/` GAGS eşyanın oyundaki boyanmış hâlidir (tornavida, tulum, bere…): doğrudan kullanılır
+            if not icon or not state:
                 continue
             d = get_dir(p, pr, base)
             col = parse_hex_color(pr.get('color') or base.get('color'))
@@ -2019,6 +2203,7 @@ for cy in range(GH):
             # Items & tabletop machinery sitting on table vs rack vs floor (respect real pixel_x/pixel_y + flat vs upright!)
             is_item = p.startswith('/obj/item/')
             is_tabletop_mach = (has_table or has_rack) and any(kw in p for kw in (
+                '/machinery/button',
                 '/machinery/fax', '/machinery/recharger', '/machinery/cell_charger',
                 '/machinery/microwave', '/machinery/reagentgrinder', '/machinery/processor',
                 '/machinery/icecream_vat', '/laptop', '/modular_computer',
@@ -2026,9 +2211,13 @@ for cy in range(GH):
             ))
             on_table_top = has_table and (is_item or is_tabletop_mach)
             on_rack_top = (not has_table) and has_rack and (is_item or is_tabletop_mach)
-            px_raw = parse_num(pr.get('pixel_x'), 0.0)
-            py_raw = parse_num(pr.get('pixel_y'), 0.0)
-            px_off = max(-0.34, min(0.34, px_raw / 32.0))
+            # Mobilya ve makinede türün kendi ofseti de sayılır (lavabo ±14 px); 32 px'den geniş sprite ofsetiyle birlikte ortalanır
+            px_raw, py_raw = ofset(p, pr, {} if is_item else base)
+            genis = (load_dmi(icon).w if load_dmi(icon) else 32) - 32
+            if genis > 0 and not is_item:
+                px_raw += genis / 2.0
+            lim = 0.34 if genis <= 0 or is_item else 1.5
+            px_off = max(-lim, min(lim, px_raw / 32.0))
             py_off = max(-0.28, min(0.28, -py_raw / 32.0))
             FLAT_ITEM_KW = (
                 '/paper', '/folder', '/book', '/clipboard', '/pen', '/stamp', '/disk', '/card',
@@ -2039,7 +2228,7 @@ for cy in range(GH):
                 '/scalpel', '/hemostat', '/retractor', '/circular_saw', '/bone_gel', '/cautery',
                 '/bone_setter', '/surgical', '/gauze', '/ointment', '/brute', '/burn', '/bandaid',
             )
-            is_flat_item = 1 if (is_item and (has_table or has_rack) and any(kw in p for kw in FLAT_ITEM_KW)) else 0
+            is_flat_item = 1 if ('/machinery/button' in p) or (is_item and (has_table or has_rack) and any(kw in p for kw in FLAT_ITEM_KW)) else 0
             if box_kind == 6:
                 y_off = 0.36
             elif on_rack_top:
@@ -2108,8 +2297,8 @@ if missing_spr:
 print('4) Packing sprite atlas PNG...')
 FORCE_PACK = {
     'winFrame', 'winFrameR', 'winFrameP', 'winFrameS',
-    'glass', 'glassR', 'glassP', 'glassS',
-    'paneN', 'paneR', 'paneP', 'paneT',
+    'glass', 'glassR', 'glassP', 'glassS', 'glassT',
+    'paneN', 'paneR', 'paneP', 'paneT', 'paneD', 'paneDS',
     'blob', 'whitepx', 'cabSide', 'cabTop', 'cabBack',
 }
 used_names = set(spr_pal) | FORCE_PACK
@@ -2194,6 +2383,7 @@ meta = dict(
     doors=doors,
     wallm=wallm,
     props=props_out,
+    mobs=mobs,
     dirProps=dir_props,
     lights=lights,
 )

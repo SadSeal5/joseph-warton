@@ -88,3 +88,15 @@ Bu belge, `SadSeal5/joseph-warton` WebGL2 2.5D sanat tarzıyla `SadSeal5/Psychon
   - `/obj/structure/falsewall` ilk geçişte `wall_grid`'e eklenip normal 2.5D duvar olarak çizilir.
   - `/obj/structure/broken_flooring` (`corner`, `pile`, `singular`) `flats` (`layer 4`) katmanında zemine düz çizilir.
   - `/obj/machinery/mechpad` ve `/obj/machinery/piratepad` `flats` (`layer 5`) katmanında zemine düz çizilir.
+
+## 8. tgstation ile Karşılaştırmadan Çıkan Kurallar (`tools/ss13_dm.py`)
+Harita dosyası editör görünümüdür; oyunda görünen, kodun çalışınca kurduğudur. Çıkarıcı bu yüzden yalnız `.dmm` + `icon_state` okumaz, aşağıdaki kuralları da uygular. Kaynak hep `PsychonautStationMy`'dir; tgstation yalnız karşılaştırma içindir (iki `.dmm` arasında 65.025 karodan 139'u farklıdır, hepsi Mühendislik çevresinde: tg oradaki güvenli depoyu yeniden kurmuş).
+- **Makrolar açılır:** `TRIMLINE_*`, `TILE_DECAL*`, `MAPPING_DIRECTIONAL_HELPERS` ve renkli boru `HELPER` tipleri `expand_macros` ile gerçek tipe çevrilir; renkler `code/__DEFINES` içindeki tanımdan ve `rgb()` çağrısından okunur, tahmin edilmez.
+- **Rastgele spawner'lar doldurulur:** `/obj/effect/spawner/random/*` ve kostüm spawner'ları `Spawners` ile gerçek listeden bir eşyaya çözülür (tohum karo koordinatıdır, her çıkarımda aynı sonuç). Spawner'ın kendi editör ikonu çizilmez.
+- **Borular gerçek bağlantıyla çizilir:** `Atmos`, komşuyu katman + yön + renk kuralıyla (`is_connectable`) bağlar; `manifold4w` yazan akıllı boru gerçekte bağlı olduğu kadar uç alır. Menfez, süzgeç ve pompalar `*_map*` ikonu yerine oyundaki hâliyle ve kendi katman kaymasıyla durur. Menfezin boru ucu yalnız karo açıkken görünür; pompa ve vananınki hep görünür.
+- **Kablo:** Yalnız aynı katmandaki kabloya bağlanır, varsayılan rengi sarıdır; terminal/düğüm varsa `-node` state'i kullanılır.
+- **Küçük cam kapı (windoor) kapı değil kenar camıdır:** `META.doors` içinde değil, `META.props` içinde `winDir` ile `paneD` / `paneDS` olarak durur; karonun ortasına değil baktığı kenara çizilir.
+- **Duvar montajının yanı piksel kaymasından bulunur:** `pixel_x/pixel_y` hangi duvara itiyorsa oradadır (`duvar_yani`); `dir` yalnız sprite yönüdür. Duvar boyunca kalan kayma `META.wallm` 7. elemanındadır.
+- **Füme cam ayrı türdür:** `META.wins` türü `4` (`winFrameR` + `glassT`).
+- **Canlılar `META.mobs` içindedir** (`props` biçiminde; Ian, Runtime, maymunlar…). Yalnız harita görüntüleyicisi çizer; filmler kendi kadrosunu koyduğu için almaz.
+- **Zemin adları sabittir:** Filmler zemini `s12`, `s58`, `s72`, `s88`, `s358`, `s373` adıyla çağırır. Bu adlar `SABIT_AD` ile gerçek `floors.dmi` state'ine kilitlidir; başka `sNNN` adı filmde kullanılmaz, gerekirse önce `SABIT_AD`'a eklenir.

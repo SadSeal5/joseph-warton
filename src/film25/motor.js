@@ -413,8 +413,8 @@ const MOTOR25 = async ({ assets: VARLIK, SETS, ITEMS, dur: DUR, isik: ISIK = fal
     if (open(x + 1, z)) faceX(m, frN, z + 1, z, 0, h, x + 1, EAST, { crop, a });
     if (open(x - 1, z)) faceX(m, frN, z, z + 1, 0, h, x, WEST, { crop, a });
   }
-  const winFrames = ['winFrame', 'winFrameR', 'winFrameP', 'winFrameS'];
-  const winGlass = ['glass', 'glassR', 'glassP', 'glassS'];
+  const winFrames = ['winFrame', 'winFrameR', 'winFrameP', 'winFrameS', 'winFrameR'];
+  const winGlass = ['glass', 'glassR', 'glassP', 'glassS', 'glassT'];
   for (const [x, z, wk] of M.wins) {
     const ca = set.saydam ?? 1;   // arkasında oyun olan camda: pencere tam boy kalır, cam yüzeyi incelir, arka çerçeve çizilmez
     const WH = hAt(x, z);   // ön kesitte alçak pencere eşiği

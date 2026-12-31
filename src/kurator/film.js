@@ -299,8 +299,8 @@ const FILM = async () => {
     if (open(x + 1, z)) faceX(0, frN, z + 1, z, 0, h, x + 1, EAST, { crop });
     if (open(x - 1, z)) faceX(0, frN, z, z + 1, 0, h, x, WEST, { crop });
   }
-  const winFrames = ['winFrame', 'winFrameR', 'winFrameP', 'winFrameS'];
-  const winGlass = ['glass', 'glassR', 'glassP', 'glassS'];
+  const winFrames = ['winFrame', 'winFrameR', 'winFrameP', 'winFrameS', 'winFrameR'];
+  const winGlass = ['glass', 'glassR', 'glassP', 'glassS', 'glassT'];
   for (const [x, z, wk] of M.wins) {
     const WH = hAt(x, z);   // ön kesitte alçak pencere eşiği
     const wf = winFrames[wk] || 'winFrameR', wg = winGlass[wk] || 'glassR';

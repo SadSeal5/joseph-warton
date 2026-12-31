@@ -246,8 +246,8 @@
     if (!isWall(x - 1, z)) faceX(0, frN, z, z + 1, 0, WH, x, WEST);
   }
   // 4) Tam kare cam pencereler (gerçek winFrame + yarı saydam parlak cam)
-  const winFrames = ['winFrame', 'winFrameR', 'winFrameP', 'winFrameS'];
-  const winGlass = ['glass', 'glassR', 'glassP', 'glassS'];
+  const winFrames = ['winFrame', 'winFrameR', 'winFrameP', 'winFrameS', 'winFrameR'];
+  const winGlass = ['glass', 'glassR', 'glassP', 'glassS', 'glassT'];
   for (const [x, z, wk] of META.wins) {
     const wf = winFrames[wk] || 'winFrameR', wg = winGlass[wk] || 'glassR';
     // Sleek translucent glass top (no opaque striped roof slab!) + slight offset above WH
@@ -497,7 +497,7 @@
     wmStack.set(wk, k + 1);
     const shift = k * 0.032;
     // Cameras sit off-center toward the wall corner and angle diagonally outward into the room so they never overlap APCs!
-    const camLat = isCam ? (k % 2 === 0 ? -0.30 : 0.30) : 0;
+    const camLat = isCam ? (k % 2 === 0 ? -0.30 : 0.30) : (wm[6] || 0);
     const camAng = isCam ? 0.11 : 0;
     if (onWall) {
       if (d === 1 && !isWall(x, z - 1)) {
@@ -536,7 +536,7 @@
   const winPaneSeen = new Set();
   const upPropStack = new Map();
   const flatItemStack = new Map();
-  for (const pr of META.props) {
+  for (const pr of META.props.concat(META.mobs || [])) {
     const [x, z, si, yOff, sc, , hasSh, winDir] = pr;
     const pxOff = pr[8] || 0, pyOff = pr[9] || 0, isFlatItem = pr[10] || 0;
     const boxKind = pr[11] || 0, boxDir = pr[12] || 0;
@@ -560,10 +560,10 @@
       }
       const ry = yOff || 0.36, lc = [0.30, 0.33, 0.38], lw = 0.055;
       flat(0, sn, x + 0.08, z + 0.12, x + 0.92, z + 0.88, ry, { e: 0.04 });
-      solidBox(x + 0.10, 0, z + 0.14, x + 0.10 + lw, ry, z + 0.14 + lw, lc);
-      solidBox(x + 0.90 - lw, 0, z + 0.14, x + 0.90, ry, z + 0.14 + lw, lc);
-      solidBox(x + 0.10, 0, z + 0.86 - lw, x + 0.10 + lw, ry, z + 0.86, lc);
-      solidBox(x + 0.90 - lw, 0, z + 0.86 - lw, x + 0.90, ry, z + 0.86, lc);
+      solidBox3D(x + 0.10, 0, z + 0.14, x + 0.10 + lw, ry, z + 0.14 + lw, lc);
+      solidBox3D(x + 0.90 - lw, 0, z + 0.14, x + 0.90, ry, z + 0.14 + lw, lc);
+      solidBox3D(x + 0.10, 0, z + 0.86 - lw, x + 0.10 + lw, ry, z + 0.86, lc);
+      solidBox3D(x + 0.90 - lw, 0, z + 0.86 - lw, x + 0.90, ry, z + 0.86, lc);
       continue;
     }
     if (boxKind === 1 || boxKind === 2) {
