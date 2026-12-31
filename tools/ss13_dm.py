@@ -384,3 +384,69 @@ class Atmos:
 
 def seeded(*k):
     return random.Random('|'.join(map(str, k)))
+
+def read_dmm(path):
+    """.dmm dosyasını okur: (anahtar → [(tip, özellikler)], (x, y) → anahtar). Yalnız z = 1."""
+    defs = {}
+    full_grid = {}
+    cur_key = cur_items = cur_item = None
+    depth = 0
+    in_grid = False
+    bx = 0
+    rows = []
+
+    with open(path, 'r', encoding='utf-8') as f:
+        for raw in f:
+            line = raw.rstrip('\n')
+            if line.startswith('//'): continue
+            if in_grid:
+                if line == '"}':
+                    for ri, k in enumerate(rows):
+                        full_grid[(bx, ri)] = k
+                    in_grid = False
+                    rows = []
+                else:
+                    rows.append(line)
+                continue
+            if cur_key is not None:
+                s = line.strip()
+                if depth == 0 and s == ')':
+                    if cur_item is not None: cur_items.append(cur_item)
+                    defs[cur_key] = cur_items
+                    cur_key = cur_items = cur_item = None
+                    continue
+                if depth == 0 and s.startswith('/'):
+                    if cur_item is not None: cur_items.append(cur_item)
+                    end_i = len(s)
+                    for ch in ('{', ',', ')'):
+                        i = s.find(ch)
+                        if 0 <= i < end_i: end_i = i
+                    cur_item = [s[:end_i].strip(), {}]
+                opens = s.count('{')
+                closes = s.count('}')
+                if opens:
+                    depth += opens
+                if depth > 0 and '=' in s and opens == 0 and closes == 0:
+                    k, v = s.split('=', 1)
+                    if cur_item is not None:
+                        cur_item[1][k.strip()] = v.strip().rstrip(';')
+                if closes:
+                    depth = max(0, depth - closes)
+                if depth == 0 and s.endswith(')'):
+                    if cur_item is not None: cur_items.append(cur_item)
+                    defs[cur_key] = cur_items
+                    cur_key = cur_items = cur_item = None
+                    depth = 0
+                continue
+            if line.startswith('"') and '" = (' in line:
+                cur_key = line.split('"', 2)[1]
+                cur_items = []
+                cur_item = None
+                depth = 0
+            elif line.startswith('(') and '= {"' in line:
+                coords = line[1:line.index(')')].split(',')
+                bx = int(coords[0])
+                if int(coords[2]) == 1:
+                    in_grid = True
+                    rows = []
+    return defs, full_grid
