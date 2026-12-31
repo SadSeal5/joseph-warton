@@ -105,6 +105,7 @@ a.card:focus-visible,.tab-btn:focus-visible,.portal:focus-visible,.back-btn:focu
 .thumb.banner .b-title{font:800 22px/1.15 Verdana,Geneva,sans-serif;color:#fff;text-shadow:0 2px 0 #000000aa}
 .b-kahraman{background:linear-gradient(135deg,#5b0f14 0%,#150d16 55%,#15304f 100%)}
 .b-tur{background:linear-gradient(135deg,#5a4a12 0%,#12131f 55%,#4a1712 100%)}
+    .b-vurgun { background: linear-gradient(180deg, #10131c 15%, #c08a28 100%); }
     .b-standoff { background: linear-gradient(180deg, #0a1024 15%, #a8242a 100%); }
     .b-ian { background: linear-gradient(180deg, #16305c 15%, #e08a1e 100%); }
     .b-lidar { background: linear-gradient(180deg, #03080c 15%, #0f5a5c 100%); }
@@ -163,7 +164,7 @@ footer a{color:#ff9d95}
 
   <nav class="tabs" role="tablist" aria-label="Ana sekmeler">
     <button class="tab-btn" role="tab" id="tab-vardiya" data-tab="vardiya" aria-selected="false">
-      <span>Vardiya Günlükleri</span><span class="cnt">15 film · ses</span>
+      <span>Vardiya Günlükleri</span><span class="cnt">16 film · ses</span>
     </button>
     <button class="tab-btn" role="tab" id="tab-joseph" data-tab="joseph" aria-selected="false">
       <span>Joseph Warton Hikayeleri</span><span class="cnt">14 bölüm · 1 sahne</span>
@@ -190,7 +191,7 @@ footer a{color:#ff9d95}
     <button class="portal p-cyan" data-open="haritalar">
       <span class="tag">Sekme 3 · Keşfet</span>
       <h2>Haritalar</h2>
-      <p>MetaStation ve Lavaland'in ışıklandırılmış, camlı kapılı, 3B dolaplı birebir WebGL2 2.5D harita gezintisi.</p>
+      <p>MetaStation'ın içinde tavanlı 3D koridorlarda yürü ya da istasyonu ve Lavaland'i yukarıdan gez. Oyunun haritalarından birebir.</p>
       <span class="go">Haritaları Aç →</span>
     </button>
   </main>
@@ -202,13 +203,24 @@ footer a{color:#ff9d95}
       <span>13. Uzay İstasyonu vardiya hikâyeleri ve ses denetim aracı</span>
     </div>
     <div class="grid-2">
+      <a class="card" href="vurgun.html">
+        <div class="thumb banner b-vurgun">
+          <div><div class="b-kicker">Teknik Depo · 03.12</div><div class="b-title">Vurgun</div></div>
+          <span class="badge">116 sn</span>
+        </div>
+        <div class="cbody">
+          <div class="crole">Vardiya Hikâyesi · Soygun · Yeni</div>
+          <h3>Vurgun</h3>
+          <p>Dört kişilik bir ekip, iyi korunan bir depodan tek bir İngiliz anahtarı çalacak. Üç kapı, bir gardiyan, tek şans.</p>
+        </div>
+      </a>
       <a class="card" href="standoff.html">
         <div class="thumb banner b-standoff">
           <div><div class="b-kicker">Köprü · 23.47</div><div class="b-title">Kimse Kıpırdamasın</div></div>
           <span class="badge">73 sn</span>
         </div>
         <div class="cbody">
-          <div class="crole">Vardiya Hikâyesi · Düello · Yeni</div>
+          <div class="crole">Vardiya Hikâyesi · Düello</div>
           <h3>Kimse Kıpırdamasın</h3>
           <p>Köprüde dört kişi, dört silah ve tek bir disk. Herkes önce yanındakinin silahını indirmesini bekliyor.</p>
         </div>
@@ -466,23 +478,23 @@ footer a{color:#ff9d95}
     <div class="grid-2">
       <a class="card" href="metastation.html">
         <div class="thumb banner b-meta">
-          <div><div class="b-kicker">Birebir .dmm Harita</div><div class="b-title">MetaStation 2.5D</div></div>
+          <div><div class="b-kicker">Birebir .dmm Harita</div><div class="b-title">MetaStation 3D</div></div>
           <span class="badge">WebGL2</span>
         </div>
         <div class="cbody">
           <div class="crole">İstasyon Haritası</div>
-          <h3>MetaStation 2.5D</h3>
-          <p>Yeşil APC'ler, yönlendirilmiş vendor/smartfridge ve dolaplar, şeffaf camlı hava kilitleri, gerçek aydınlatma ve tüm bölümler.</p>
+          <h3>MetaStation 3D</h3>
+          <p>İstasyonun içinde göz hizasında yürü: tavanlar, açılan kapılar, camlar ve gerçek aydınlatma. İstersen 2.5D ya da üstten bak.</p>
         </div>
       </a>
       <a class="card" href="lavaland.html">
         <div class="thumb banner b-lava">
-          <div><div class="b-kicker">Birebir .dmm Harita</div><div class="b-title">Lavaland 2.5D</div></div>
+          <div><div class="b-kicker">Birebir .dmm Harita</div><div class="b-title">Lavaland</div></div>
           <span class="badge">WebGL2</span>
         </div>
         <div class="cbody">
           <div class="crole">Maden Gezegeni</div>
-          <h3>Lavaland 2.5D</h3>
+          <h3>Lavaland</h3>
           <p>Lav nehirleri, volkanik bazalt arazisi ve maden karakolu ile Lavaland'i 2.5D sinematik veya kuşbakışı açıyla gez.</p>
         </div>
       </a>

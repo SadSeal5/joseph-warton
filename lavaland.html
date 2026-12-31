@@ -10,7 +10,7 @@
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07070d;color:#e9e6e4;font:13px/1.35 Verdana,Geneva,sans-serif}
 #app{position:relative;width:100%;height:100%;overflow:hidden}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-#gl{cursor:grab}#gl:active{cursor:grabbing}
+#gl{cursor:grab;touch-action:none}#gl:active{cursor:grabbing}
 #ov{pointer-events:none}
 #top{position:absolute;inset:0 0 auto;display:flex;align-items:center;gap:6px;padding:6px 10px;background:#0b0b12e0;border-bottom:1px solid #2c2838;overflow-x:auto;scrollbar-width:none;z-index:2}
 #top h1{margin:0 8px 0 2px;font-size:14px;white-space:nowrap;color:#fff;text-shadow:0 1px 0 #a50f14;letter-spacing:.3px}
@@ -30,7 +30,7 @@ button.active{background:#8d1218;border-color:#ff6a5e;color:#fff}
 #loading p{margin:0;color:#b8b0b8;font-size:13px}
 #presets{display:flex;gap:4px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
 #top h1{flex:none}
-@media (max-width:820px){#presets{flex:none;overflow:visible}#top{gap:5px;padding:6px 8px}#top h1{font-size:13px}#top #home{order:-1}button{min-height:34px}#hint{display:none}#err{width:calc(100% - 32px)}}
+@media (max-width:820px){#presets{flex:none;overflow:visible}#top{gap:5px;padding:6px 8px}#top h1{font-size:13px}#top #home{order:-1}button{min-height:34px}#hint,#stats{display:none}#err{width:calc(100% - 32px)}}
 </style>
 </head>
 <body>
@@ -1056,7 +1056,9 @@ META.getArea = (prefix) => {
 
   // --- giriş kontrolleri ---
   let drag = null;
-  cv.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, cx: targetCam.x, cz: targetCam.z, yaw: targetCam.yaw, tilt: targetCam.tilt, btn: e.button }; cv.setPointerCapture(e.pointerId); });
+  // Dokunmatik ekran: tek parmak gezdirir, iki parmak yakınlaştırır
+  const par = new Map(); let kis = null;
+  cv.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') { par.set(e.pointerId, [e.clientX, e.clientY]); if (par.size === 2) { const [p, q] = [...par.values()]; kis = { d: Math.hypot(p[0] - q[0], p[1] - q[1]) || 1, dist: targetCam.dist }; } } drag = { x: e.clientX, y: e.clientY, cx: targetCam.x, cz: targetCam.z, yaw: targetCam.yaw, tilt: targetCam.tilt, btn: e.button }; cv.setPointerCapture(e.pointerId); });
   cv.addEventListener('pointermove', (e) => {
     // Update hover tile info
     const r = cv.getBoundingClientRect();
@@ -1079,6 +1081,8 @@ META.getArea = (prefix) => {
         $('coord').textContent = `(${wx + META.ox}, ${wz + META.oy})`;
       }
     }
+    if (par.has(e.pointerId)) par.set(e.pointerId, [e.clientX, e.clientY]);
+    if (kis && par.size > 1) { const [p, q] = [...par.values()]; targetCam.dist = clamp(kis.dist * kis.d / (Math.hypot(p[0] - q[0], p[1] - q[1]) || 1), 7, 290); return; }
     if (!drag) return;
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
     if (drag.btn === 2 || e.shiftKey) {
@@ -1091,7 +1095,7 @@ META.getArea = (prefix) => {
       targetCam.z = clamp(drag.cz - (dy * cw + dx * sw) * sp / Math.max(0.35, Math.sin(cam.tilt * Math.PI / 180)), 0, MH);
     }
   });
-  cv.addEventListener('pointerup', () => (drag = null));
+  for (const ad of ['pointerup', 'pointercancel']) cv.addEventListener(ad, (e) => { par.delete(e.pointerId); if (par.size < 2) kis = null; drag = null; });
   cv.addEventListener('contextmenu', (e) => e.preventDefault());
   cv.addEventListener('wheel', (e) => {
     e.preventDefault();

@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<title>MetaStation 2.5D — Birebir Harita</title>
+<title>MetaStation — 3D Harita</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
 :root{color-scheme:dark}
@@ -10,7 +10,7 @@
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07070d;color:#e9e6e4;font:13px/1.35 Verdana,Geneva,sans-serif}
 #app{position:relative;width:100%;height:100%;overflow:hidden}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-#gl{cursor:grab}#gl:active{cursor:grabbing}
+#gl{cursor:grab;touch-action:none}#gl:active{cursor:grabbing}
 #ov{pointer-events:none}
 #top{position:absolute;inset:0 0 auto;display:flex;align-items:center;gap:6px;padding:6px 10px;background:#0b0b12e0;border-bottom:1px solid #2c2838;overflow-x:auto;scrollbar-width:none;z-index:2}
 #top h1{margin:0 8px 0 2px;font-size:14px;white-space:nowrap;color:#fff;text-shadow:0 1px 0 #a50f14;letter-spacing:.3px}
@@ -30,7 +30,7 @@ button.active{background:#8d1218;border-color:#ff6a5e;color:#fff}
 #loading p{margin:0;color:#b8b0b8;font-size:13px}
 #presets{display:flex;gap:4px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
 #top h1{flex:none}
-@media (max-width:820px){#presets{flex:none;overflow:visible}#top{gap:5px;padding:6px 8px}#top h1{font-size:13px}#top #home{order:-1}button{min-height:34px}#hint{display:none}#err{width:calc(100% - 32px)}}
+@media (max-width:820px){#presets{flex:none;overflow:visible}#top{gap:5px;padding:6px 8px}#top h1{font-size:13px}#top #home{order:-1}button{min-height:34px}#hint,#stats{display:none}#err{width:calc(100% - 32px)}}
 </style>
 </head>
 <body>
@@ -38,8 +38,9 @@ button.active{background:#8d1218;border-color:#ff6a5e;color:#fff}
   <canvas id="gl"></canvas>
   <canvas id="ov"></canvas>
   <div id="top">
-    <h1>MetaStation 2.5D</h1>
-    <button id="m25" class="active" title="2.5D sinematik bakış">2.5D</button>
+    <h1>MetaStation</h1>
+    <button id="m3d" class="active" title="İstasyonun içinde yürü (tavanlı 3D)">3D Gez</button>
+    <button id="m25" title="2.5D sinematik bakış">2.5D</button>
     <button id="mTop" title="Kuşbakışı tam harita">Üstten</button>
     <button id="mLit" class="active" title="İstasyon ışıklarını aç/kapat">Işık</button>
     <button id="mLbl" class="active" title="Bölüm etiketlerini göster/gizle">Etiket</button>
@@ -52,7 +53,7 @@ button.active{background:#8d1218;border-color:#ff6a5e;color:#fff}
     <div id="info"><span id="area">MetaStation</span><span id="coord">—</span><span id="stats"></span></div>
     <div id="hint">Sürükle / WASD: gez · Tekerlek: yakınlaş · Q/E: döndür · R/F: eğim</div>
   </div>
-  <div id="loading"><h2>MetaStation 2.5D</h2><p id="lmsg">Harita ve sprite atlası yükleniyor…</p></div>
+  <div id="loading"><h2>MetaStation</h2><p id="lmsg">Harita ve sprite atlası yükleniyor…</p></div>
   <div id="err" hidden></div>
 </div>
 <script>
@@ -293,7 +294,7 @@ META.getArea = (prefix) => {
 </script>
 <script>
 'use strict';
-/* MetaStation 2.5D — Birebir Harita Görüntüleyicisi (joseph-warton sanat tarzı).
+/* MetaStation — birebir harita: tavanlı 3D gezinti (birinci şahıs), 2.5D bakış ve üstten görünüş (joseph-warton sanat tarzı).
    WebGL2: 2.5D duvarlar + otomatik döşeme + cam pencereler + hava kilitleri + masalar +
    raycast gölgeli 979 gerçek istasyon ışıklı lightmap + bloom + uzay parallax. */
 (async () => {
@@ -480,15 +481,17 @@ META.getArea = (prefix) => {
 
   const F = 15, ORD = [0, 1, 2, 0, 2, 3], ONE = [1, 1, 1];
   const CH = 16, CX = Math.ceil(MW / CH), CZ = Math.ceil(MH / CH);
-  const chunkBuckets = Array.from({ length: CX * CZ }, () => [[], []]); // [opaque, alpha]
+  const chunkBuckets = Array.from({ length: CX * CZ }, () => [[], [], []]); // [opaque, alpha, tavan (yalnız 3D gezinti)]
 
   const getChunk = (x, z, m) => chunkBuckets[Math.floor(clamp(z, 0, MH - 1) / CH) * CX + Math.floor(clamp(x, 0, MW - 1) / CH)][m];
   const getPos = (sprName) => POS[sprName] || null;
 
+  let kapiArr = null;                                                         // kapılar ayrı tamponda: 3D gezintide yaklaşınca açılır
+  const kapiDizi = [[], []], kapiYer = [[], []];                              // [opak, cam]; yer: [x, z, ilk köşe]
   function pushQuad(m, name, p, o = {}) {
     const s = getPos(name); if (!s) return;
     const [sx, sy, sw, sh_] = s;
-    const arr = getChunk(p[0][0], p[0][2], m);
+    const arr = kapiArr ? kapiArr[m] : getChunk(p[0][0], p[0][2], m);
     let [x0, y0, x1, y1] = o.crop || [0, 0, sw, sh_];
     if (o.flip) [x0, x1] = [x1, x0];
     const u = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
@@ -561,6 +564,29 @@ META.getArea = (prefix) => {
     if (!isWall(x - 1, z) && !isWin(x - 1, z)) {
       faceX(0, wf, z, z + 1, 0, WH, x, WEST);
       faceX(1, wg, z, z + 1, 0, WH, x + 0.025, WEST, { e: 0.14 });
+    }
+  }
+  // 5) 3D gezinti: tavan ve üst duvarlar. Duvarlar TAVAN'a kadar çıkar, kapı ve pencerelerin üstü kapanır (src/film25/motor.js `ic` ile aynı ölçüler)
+  const TAVAN = 1.95, zemVar = new Uint8Array(MW * MH);
+  for (const [x, z] of META.floors) zemVar[z * MW + x] = 1;
+  {
+    const T = TAVAN, DH = 1.18, ust = { crop: [0, 0, 32, 13], tint: [0.86, 0.88, 0.94] };
+    const yan = (n, x, z, y0, y1, ok) => {
+      if (ok(x, z + 1)) faceZ(2, n, x, x + 1, y0, y1, z + 1, ust);
+      if (ok(x, z - 1)) pushQuad(2, n, [[x + 1, y1, z], [x, y1, z], [x, y0, z], [x + 1, y0, z]], { n: NORTH, ...ust });
+      if (ok(x + 1, z)) faceX(2, n, z + 1, z, y0, y1, x + 1, EAST, ust);
+      if (ok(x - 1, z)) faceX(2, n, z, z + 1, y0, y1, x, WEST, ust);
+    };
+    const bos = (x, z) => !isWall(x, z) && !isWin(x, z) && !isDoor(x, z);
+    for (const [x, z, , fi] of META.walls) yan(SPRN[fi], x, z, WH, T, (a, b) => !isWall(a, b));
+    for (const [x, z] of META.wins) yan('wallR_front', x, z, WH, T, bos);
+    const alt = (n, x0, z0, x1, z1, y, tint) => pushQuad(2, n, [[x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1]], { n: [0, -1, 0], tint });
+    for (const [x, z] of META.doors) { yan('wallR_front', x, z, DH, T, bos); alt('whitepx', x, z, x + 1, z + 1, DH, [0.2, 0.21, 0.24]); }
+    for (const [x, z] of META.floors) {
+      if (isWall(x, z)) continue;
+      const panel = (x + z * 2) % 5 === 0, k = [0.24, 0.26, 0.31], a = T - 0.13;
+      alt(panel ? 's827' : 's12', x, z, x + 1, z + 1, T, panel ? [0.42, 0.45, 0.52] : [0.56, 0.59, 0.66]);
+      if (z % 3 === 0 && z && zemVar[(z - 1) * MW + x]) { faceZ(2, 'whitepx', x, x + 1, a, T, z + 0.07, { tint: k }); pushQuad(2, 'whitepx', [[x + 1, T, z - 0.07], [x, T, z - 0.07], [x, a, z - 0.07], [x + 1, a, z - 0.07]], { n: NORTH, tint: k }); alt('whitepx', x, z - 0.07, x + 1, z + 0.07, a, k); }
     }
   }
   // Sample sprite dominant color once from atlas for matching 3D locker/vendor cabinet sides
@@ -767,6 +793,7 @@ META.getArea = (prefix) => {
     const bump = isWin(x, z) ? 0.05 : 0;
     const dm = isGlass ? 1 : 0;
     const de = isGlass ? 0.05 : 0.06;
+    kapiArr = kapiDizi; kapiYer[dm].push([x + 0.5, z + 0.5, kapiDizi[dm].length / F]);
     if (isEW) {
       faceX(dm, sn, z + 1, z, 0, 1.18, x + 0.505 + bump, EAST, { e: de });
       faceX(dm, sn, z, z + 1, 0, 1.18, x + 0.495 + bump, WEST, { e: de });
@@ -774,6 +801,7 @@ META.getArea = (prefix) => {
       faceZ(dm, sn, x, x + 1, 0, 1.18, z + 0.855 + bump, { n: SOUTH, e: de });
       pushQuad(dm, sn, [[x + 1, 1.18, z + 0.845 + bump], [x, 1.18, z + 0.845 + bump], [x, 0, z + 0.845 + bump], [x + 1, 0, z + 0.845 + bump]], { n: NORTH, e: de });
     }
+    kapiArr = null;
   }
   // 7) Duvara monteli ekipman, posterler, aynalar, kameralar & ışıklar
   const wmStack = new Map();
@@ -961,24 +989,25 @@ META.getArea = (prefix) => {
   // Upload chunk VBOs to GPU
   const chunks = [];
   let totalVerts = 0;
+  const yukle = (arr) => {
+    if (!arr.length) return null;
+    const vbo = gl.createBuffer(), vao = gl.createVertexArray();
+    gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW);
+    [[3, 0], [2, 3], [3, 5], [4, 8], [1, 12], [2, 13]].forEach(([sz, o], i) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, sz, gl.FLOAT, false, F * 4, o * 4); });
+    totalVerts += arr.length / F;
+    return { vao, count: arr.length / F };
+  };
+  const kapilar = kapiDizi.map(yukle);
+  const kapiCiz = (m) => {
+    if (!kapilar[m]) return; gl.bindVertexArray(kapilar[m].vao);
+    if (viewMode !== '3d') { gl.drawArrays(gl.TRIANGLES, 0, kapilar[m].count); return; }
+    for (const [x, z, i] of kapiYer[m]) { const d = Math.hypot(x - cam.x, z - cam.z); if (d > 1.7 && d < 45) gl.drawArrays(gl.TRIANGLES, i, 12); }
+  };
   for (let cz = 0; cz < CZ; cz++) {
     for (let cx = 0; cx < CX; cx++) {
-      const [op, al] = chunkBuckets[cz * CX + cx];
-      if (!op.length && !al.length) continue;
-      const mk = (arr) => {
-        if (!arr.length) return null;
-        const vbo = gl.createBuffer(), vao = gl.createVertexArray();
-        gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
-        const f32 = new Float32Array(arr);
-        gl.bufferData(gl.ARRAY_BUFFER, f32, gl.STATIC_DRAW);
-        [[3, 0], [2, 3], [3, 5], [4, 8], [1, 12], [2, 13]].forEach(([sz, o], i) => {
-          gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, sz, gl.FLOAT, false, F * 4, o * 4);
-        });
-        const count = arr.length / F;
-        totalVerts += count;
-        return { vao, count };
-      };
-      chunks.push({ cx: cx * CH + CH / 2, cz: cz * CH + CH / 2, op: mk(op), al: mk(al) });
+      const [op, al, tv] = chunkBuckets[cz * CX + cx];
+      if (!op.length && !al.length && !tv.length) continue;
+      chunks.push({ cx: cx * CH + CH / 2, cz: cz * CH + CH / 2, op: yukle(op), al: yukle(al), tv: yukle(tv) });
     }
   }
   $('stats').textContent = `${MW}×${MH} kare · ${META.walls.length} duvar · ${META.lights.length} ışık · ${Math.round((totalVerts + dpCount) / 3000)}K üçgen`;
@@ -1028,7 +1057,7 @@ META.getArea = (prefix) => {
     { id: 'bar', label: 'Bar', area: '/area/station/service/bar', dist: 14, tilt: 36 },
     { id: 'lounge', label: 'Salon', area: '/area/station/commons/lounge', dist: 16, tilt: 36 },
     { id: 'kitchen', label: 'Mutfak', area: '/area/station/service/kitchen', dist: 15, tilt: 36 },
-    { id: 'sm', label: 'Supermatter', area: '/area/station/engineering/supermatter/room', dist: 15, tilt: 35 },
+    { id: 'sm', label: 'Supermatter', area: '/area/station/engineering/supermatter/room', dist: 15, tilt: 35, gez: [135.5, 54.5] },
     { id: 'brig', label: 'Güvenlik', area: '/area/station/security/brig', dist: 20, tilt: 40 },
     { id: 'rd', label: 'Bilim', area: '/area/station/science/research', dist: 18, tilt: 38 },
     { id: 'cargo', label: 'Kargo', area: '/area/station/cargo/storage', dist: 18, tilt: 38 },
@@ -1064,14 +1093,30 @@ META.getArea = (prefix) => {
     ['AI UYDU', '/area/station/ai/satellite/chamber'],
   ].map(([txt, pre]) => ({ txt, p: findArea(pre) })).filter((l) => l.p);
 
+  // --- 3D gezinti: göz hizasında, tavanlı, duvarlardan geçmeyen birinci şahıs kamera ---
+  const GOZ = 1.08, HINT = $('hint').textContent, DOKUN = matchMedia('(pointer: coarse)').matches;
+  const dolu = (x, z) => { const a = Math.floor(x), b = Math.floor(z); return a < 0 || b < 0 || a >= MW || b >= MH || !zemVar[b * MW + a] || isWall(a, b) || isWin(a, b) || isTable(a, b) || isCab(a, b); };
+  const sigar = (x, z) => !dolu(x - 0.22, z - 0.22) && !dolu(x + 0.22, z - 0.22) && !dolu(x - 0.22, z + 0.22) && !dolu(x + 0.22, z + 0.22);
+  const yuru = (dx, dz) => { if (sigar(cam.x + dx, cam.z)) cam.x += dx; if (sigar(cam.x, cam.z + dz)) cam.z += dz; targetCam.x = cam.x; targetCam.z = cam.z; };
+  const kipYaz = (m) => {
+    viewMode = m; for (const [id, k] of [['m3d', '3d'], ['m25', '25d'], ['mTop', 'top']]) $(id).classList.toggle('active', m === k);
+    $('hint').textContent = m === '3d' ? (DOKUN ? 'Sol yarı: yürü · Sağ yarı: etrafa bak' : 'WASD: yürü · Shift: koş · Sürükle: etrafa bak · Q/E: dön') : HINT;
+  };
+  // Verilen noktaya en yakın boş karoya iner ve en açık yöne bakar
+  function gir3D(x, z) {
+    let en = null, ed = 1e9;
+    for (let b = 0; b < MH; b++) for (let a = 0; a < MW; a++) { const d = Math.hypot(a + 0.5 - x, b + 0.5 - z); if (d < ed && sigar(a + 0.5, b + 0.5) && !isDoor(a, b)) { ed = d; en = [a + 0.5, b + 0.5]; } }
+    if (!en) return;
+    let yon = 0, uz = -1; for (const y of [0, 90, 180, 270]) { const r = y * Math.PI / 180; let d = 0; while (d < 20 && !dolu(en[0] - Math.sin(r) * d, en[1] - Math.cos(r) * d)) d += 0.5; if (d > uz) { uz = d; yon = y; } }
+    Object.assign(targetCam, { x: en[0], z: en[1], dist: 4, tilt: 4, yaw: yon }); Object.assign(cam, targetCam); kipYaz('3d');
+  }
   function goPreset(p, instant = false) {
     const pos = p.area ? findArea(p.area) : { x: p.x, z: p.z };
     if (!pos) return;
     targetCam.x = pos.x; targetCam.z = pos.z;
     targetCam.dist = p.dist; targetCam.tilt = p.tilt; targetCam.yaw = p.yaw ?? 0;
-    viewMode = p.mode || '25d';
-    $('m25').classList.toggle('active', viewMode === '25d');
-    $('mTop').classList.toggle('active', viewMode === 'top');
+    if (viewMode === '3d' && p.id !== 'all') { gir3D(...(p.gez || [pos.x, pos.z])); return; }
+    kipYaz(p.mode || '25d');
     if (instant) Object.assign(cam, targetCam);
   }
 
@@ -1083,21 +1128,22 @@ META.getArea = (prefix) => {
     presetWrap.appendChild(b);
   }
   // Start directly on an iconic 2.5D view of the Bridge!
-  goPreset(PRESETS[1], true);
+  goPreset(PRESETS[2], true); gir3D(cam.x, cam.z);
+  $('m3d').onclick = () => { if (viewMode !== '3d') gir3D(cam.x, cam.z); };
 
-  $('m25').onclick = () => { viewMode = '25d'; targetCam.tilt = 38; targetCam.dist = Math.min(targetCam.dist, 34); $('m25').classList.add('active'); $('mTop').classList.remove('active'); };
-  $('mTop').onclick = () => { viewMode = 'top'; targetCam.tilt = 84; targetCam.yaw = 0; targetCam.dist = Math.max(targetCam.dist, 120); $('mTop').classList.add('active'); $('m25').classList.remove('active'); };
+  $('m25').onclick = () => { if (viewMode === '3d') Object.assign(targetCam, { dist: 16, yaw: 0 }); kipYaz('25d'); targetCam.tilt = 38; targetCam.dist = Math.min(targetCam.dist, 34); };
+  $('mTop').onclick = () => { kipYaz('top'); targetCam.tilt = 84; targetCam.yaw = 0; targetCam.dist = Math.max(targetCam.dist, 120); };
   $('mLit').onclick = () => { litMode = !litMode; $('mLit').classList.toggle('active', litMode); };
   $('mLbl').onclick = () => { showLabels = !showLabels; $('mLbl').classList.toggle('active', showLabels); };
 
   function makeVP(c, asp) {
-    const dist = c.dist * 1.378;
+    const ic = viewMode === '3d', dist = ic ? 0 : c.dist * 1.378;
     const t = c.tilt * Math.PI / 180, w = c.yaw * Math.PI / 180;
     const ct = Math.cos(t), st = Math.sin(t), cw = Math.cos(w), sw = Math.sin(w);
     const f = [-sw * ct, -st, -cw * ct], r = [cw, 0, -sw], u = [-sw * st, ct, -cw * st];
-    const e = [c.x - f[0] * dist, c.y - f[1] * dist, c.z - f[2] * dist];
+    const e = [c.x - f[0] * dist, ic ? GOZ : c.y - f[1] * dist, c.z - f[2] * dist];
     const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-    const k = 1 / Math.tan(11 * Math.PI / 180), n = 1, fr = 700, A = (fr + n) / (n - fr), B = 2 * fr * n / (n - fr);
+    const k = 1 / Math.tan((ic ? Math.min(39, 32 / Math.min(1, Math.sqrt(asp))) : 11) * Math.PI / 180), n = ic ? 0.08 : 1, fr = ic ? 140 : 700, A = (fr + n) / (n - fr), B = 2 * fr * n / (n - fr);
     const X = [...r, -dot(r, e)], Y = [...u, -dot(u, e)], Z = [-f[0], -f[1], -f[2], dot(f, e)];
     const m = new Float32Array(16);
     for (let col = 0; col < 4; col++) {
@@ -1111,8 +1157,18 @@ META.getArea = (prefix) => {
 
   // --- giriş kontrolleri ---
   let drag = null;
-  cv.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, cx: targetCam.x, cz: targetCam.z, yaw: targetCam.yaw, tilt: targetCam.tilt, btn: e.button }; cv.setPointerCapture(e.pointerId); });
+  // Dokunmatik ekran: tek parmak gezdirir, iki parmak yakınlaştırır
+  const par = new Map(); let kis = null;
+  cv.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') { par.set(e.pointerId, [e.clientX, e.clientY]); if (par.size === 2) { const [p, q] = [...par.values()]; kis = { d: Math.hypot(p[0] - q[0], p[1] - q[1]) || 1, dist: targetCam.dist }; } } drag = { x: e.clientX, y: e.clientY, cx: targetCam.x, cz: targetCam.z, yaw: targetCam.yaw, tilt: targetCam.tilt, btn: e.button }; cv.setPointerCapture(e.pointerId); });
+  const adim = new Map();                                                     // 3D: ekrana değen parmaklar { yürü mü, başlangıç, son }
+  cv.addEventListener('pointerdown', (e) => { if (viewMode === '3d') adim.set(e.pointerId, { yur: e.pointerType === 'touch' && e.clientX < innerWidth / 2, x: e.clientX, y: e.clientY, dx: 0, dy: 0 }); });
+  for (const ad of ['pointerup', 'pointercancel']) cv.addEventListener(ad, (e) => adim.delete(e.pointerId));
   cv.addEventListener('pointermove', (e) => {
+    if (viewMode === '3d') {
+      const a = adim.get(e.pointerId); if (!a) return;
+      if (a.yur) { a.dx = clamp((e.clientX - a.x) / 60, -1, 1); a.dy = clamp((e.clientY - a.y) / 60, -1, 1); return; }
+      targetCam.yaw += (e.clientX - a.x) * 0.25; targetCam.tilt = clamp(targetCam.tilt - (e.clientY - a.y) * 0.2, -55, 60); a.x = e.clientX; a.y = e.clientY; return;
+    }
     // Update hover tile info
     const r = cv.getBoundingClientRect();
     const nx = ((e.clientX - r.left) / r.width) * 2 - 1;
@@ -1134,6 +1190,8 @@ META.getArea = (prefix) => {
         $('coord').textContent = `(${wx + META.ox}, ${wz + META.oy})`;
       }
     }
+    if (par.has(e.pointerId)) par.set(e.pointerId, [e.clientX, e.clientY]);
+    if (kis && par.size > 1) { const [p, q] = [...par.values()]; targetCam.dist = clamp(kis.dist * kis.d / (Math.hypot(p[0] - q[0], p[1] - q[1]) || 1), 7, 290); return; }
     if (!drag) return;
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
     if (drag.btn === 2 || e.shiftKey) {
@@ -1146,15 +1204,17 @@ META.getArea = (prefix) => {
       targetCam.z = clamp(drag.cz - (dy * cw + dx * sw) * sp / Math.max(0.35, Math.sin(cam.tilt * Math.PI / 180)), 0, MH);
     }
   });
-  cv.addEventListener('pointerup', () => (drag = null));
+  for (const ad of ['pointerup', 'pointercancel']) cv.addEventListener(ad, (e) => { par.delete(e.pointerId); if (par.size < 2) kis = null; drag = null; });
   cv.addEventListener('contextmenu', (e) => e.preventDefault());
   cv.addEventListener('wheel', (e) => {
-    e.preventDefault();
+    e.preventDefault(); if (viewMode === '3d') return;
     targetCam.dist = clamp(targetCam.dist * (1 + Math.sign(e.deltaY) * 0.14), 7, 290);
   }, { passive: false });
   const keys = {};
   addEventListener('keydown', (e) => { keys[e.code] = true; });
   addEventListener('keyup', (e) => { keys[e.code] = false; });
+  addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
+  let sonAn = 0;
 
   const bind = (u, t, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(u, i); };
   const fs = (pr, dst, w, h, set) => { gl.useProgram(pr.p); gl.bindFramebuffer(gl.FRAMEBUFFER, dst); gl.viewport(0, 0, w, h); set(pr.u); gl.bindVertexArray(empty); gl.drawArrays(gl.TRIANGLES, 0, 3); };
@@ -1163,6 +1223,15 @@ META.getArea = (prefix) => {
     resize();
     const dt = 0.016, spd = targetCam.dist * 0.9 * dt;
     const cw = Math.cos(cam.yaw * Math.PI / 180), sw = Math.sin(cam.yaw * Math.PI / 180);
+    const gecen = clamp(rt - sonAn, 0, 0.05); sonAn = rt;
+    if (viewMode === '3d') {
+      const v = (keys.ShiftLeft || keys.ShiftRight ? 6.5 : 3.4) * gecen; let ile = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0), yan = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
+      for (const a of adim.values()) if (a.yur) { ile -= a.dy; yan += a.dx; }
+      const L = Math.max(1, Math.hypot(ile, yan)); if (ile || yan) yuru((-sw * ile + cw * yan) / L * v, (-cw * ile - sw * yan) / L * v);
+      if (keys.KeyQ) targetCam.yaw += 110 * gecen; if (keys.KeyE) targetCam.yaw -= 110 * gecen;
+      const a = META.getAreaAt(Math.floor(cam.x), Math.floor(cam.z)).replace('/area/station/', '').replace('/area/', '').replace(/\//g, ' › '); if ($('area').textContent !== a) $('area').textContent = a;
+      $('coord').textContent = `(${Math.floor(cam.x) + META.ox}, ${Math.floor(cam.z) + META.oy})`;
+    } else {
     if (keys.KeyW || keys.ArrowUp) { targetCam.x -= sw * spd; targetCam.z -= cw * spd; }
     if (keys.KeyS || keys.ArrowDown) { targetCam.x += sw * spd; targetCam.z += cw * spd; }
     if (keys.KeyA || keys.ArrowLeft) { targetCam.x -= cw * spd; targetCam.z += sw * spd; }
@@ -1171,9 +1240,10 @@ META.getArea = (prefix) => {
     if (keys.KeyE) targetCam.yaw -= 60 * dt;
     if (keys.KeyR) targetCam.tilt = clamp(targetCam.tilt + 45 * dt, 16, 86);
     if (keys.KeyF) targetCam.tilt = clamp(targetCam.tilt - 45 * dt, 16, 86);
+    }
     targetCam.x = clamp(targetCam.x, 0, MW); targetCam.z = clamp(targetCam.z, 0, MH);
 
-    for (const k of ['x', 'z', 'dist', 'tilt', 'yaw']) cam[k] += (targetCam[k] - cam[k]) * 0.18;
+    for (const k of ['x', 'z', 'dist', 'tilt', 'yaw']) cam[k] += (targetCam[k] - cam[k]) * (viewMode === '3d' ? 0.4 : 0.18);
 
     const vp = makeVP(cam, W / H);
 
@@ -1195,14 +1265,16 @@ META.getArea = (prefix) => {
     gl.uniform1f(u.uYaw, cam.yaw * Math.PI / 180);
     bind(u.uT, tCol, 0); bind(u.uG, tGlow, 1); bind(u.uLM, tLM, 2);
     gl.uniform2f(u.uMapSize, MW, MH);
-    gl.uniform3f(u.uAmb, 0.21, 0.22, 0.27);
+    if (viewMode === '3d') gl.uniform3f(u.uAmb, 0.36, 0.37, 0.42); else gl.uniform3f(u.uAmb, 0.21, 0.22, 0.27);
     gl.uniform1f(u.uLitMix, litMode ? 1.0 : 0.0);
 
-    const viewR = cam.dist * 0.65 + 24;
+    const ic = viewMode === '3d', viewR = ic ? 56 : cam.dist * 0.65 + 24;
     const vis = chunks.filter((ch) => Math.abs(ch.cx - cam.x) < viewR && Math.abs(ch.cz - cam.z) < viewR);
 
     gl.uniform1i(u.uMode, 0);
     for (const ch of vis) if (ch.op) { gl.bindVertexArray(ch.op.vao); gl.drawArrays(gl.TRIANGLES, 0, ch.op.count); }
+    if (ic) for (const ch of vis) if (ch.tv) { gl.bindVertexArray(ch.tv.vao); gl.drawArrays(gl.TRIANGLES, 0, ch.tv.count); }
+    kapiCiz(0);
     const cq = ((Math.round(cam.yaw / 90) % 4) + 4) % 4;
     if (cq !== lastCamQuad) rebuildDirProps(cq);
     if (dpCount > 0) { gl.bindVertexArray(dpVao); gl.drawArrays(gl.TRIANGLES, 0, dpCount); }
@@ -1211,6 +1283,7 @@ META.getArea = (prefix) => {
     gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE);
     gl.uniform1i(u.uMode, 1);
     for (const ch of vis) if (ch.al) { gl.bindVertexArray(ch.al.vao); gl.drawArrays(gl.TRIANGLES, 0, ch.al.count); }
+    kapiCiz(1);
 
     // 3) Dual-pass bloom & composite (exact joseph-warton look)
     gl.depthMask(true); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST);
@@ -1221,7 +1294,7 @@ META.getArea = (prefix) => {
 
     // 4) Overlay department labels
     g.clearRect(0, 0, W, H);
-    if (showLabels) {
+    if (showLabels && viewMode !== '3d') {
       const k = Math.max(1, H / 900 * (cam.dist > 90 ? 1.05 : 1.0));
       g.font = `700 ${Math.round(11 * k)}px Verdana,sans-serif`;
       g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -1247,7 +1320,7 @@ META.getArea = (prefix) => {
     setLit: (v) => { litMode = v; $('mLit').classList.toggle('active', v); renderFrame(0); },
     setLabels: (v) => { showLabels = v; $('mLbl').classList.toggle('active', v); renderFrame(0); },
     go: (id) => { const p = PRESETS.find((x) => x.id === id); if (p) { goPreset(p, true); renderFrame(0); } },
-    presets: PRESETS,
+    presets: PRESETS, gir3D, sigar, mod: () => viewMode,
     cam,
   };
 

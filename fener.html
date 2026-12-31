@@ -502,10 +502,12 @@ const MOTOR25 = async ({ assets: VARLIK, SETS, ITEMS, dur: DUR, isik: ISIK = fal
     return { vao, count: arr.length / F };
   }
   // --- Film setleri: haritadan kopyalanan bölgeler (kaynak META değişmez) ---
+  // ic: true → gerçek 3B iç mekân: duvarlar tavana (TAVAN) kadar çıkar, kapı ve pencere üstü kapanır, tavan döşenir; kesit yoktur, kamera odanın içinde durur
+  // (duvara gelince yaklaşır ve açısını genişletir). R.cam.goz: true çarpışma sınamasını atlar (göz kamerası).
   // rgn: [x0, x1, z0, z1]. cut: bu z'den güneydeki duvarlar LOW yüksekliğine iner, eşya/kapı/lamba çizilmez.
   // hide: gizlenen kareler (masa + eşya). build: bölgeyi satır satır yeniden kurar (# duvar, P plazma cam, . zemin).
   // build.core zemini 'halı' yazılırsa oyunun halısı kenar ve köşe parçalarıyla serilir; build.alan: [[x0, x1, z0, z1, zemin], …] başka zeminli ek alanlar.
-  const LOW = 0.3;
+  const LOW = 0.3, TAVAN = 1.95;
   const SPRI = (n) => META.spr.indexOf(n);
   const hali = (x, z, [x0, x1, z0, z1]) => { const n = z > z0, s = z < z1, e = x < x1, w = x > x0; return 'carpet_' + (n + 2 * s + 4 * e + 8 * w + 16 * (n && e) + 32 * (s && e) + 64 * (s && w) + 128 * (n && w)); };
   function dress(set) {
@@ -650,6 +652,29 @@ const MOTOR25 = async ({ assets: VARLIK, SETS, ITEMS, dur: DUR, isik: ISIK = fal
     if (open(x + 1, z)) faceX(m, frN, z + 1, z, 0, h, x + 1, EAST, { crop, a });
     if (open(x - 1, z)) faceX(m, frN, z, z + 1, 0, h, x, WEST, { crop, a });
   }
+  const tvArr = [];
+  if (set.ic) {                                                                // tavan ve üst duvar ayrı durur: gölge haritasına girmez, yoksa oda kararır
+    const tv = (n, p, o) => pushTo(tvArr, POS, n, p, o), T = TAVAN, DH = 1.18;
+    const yan = (n, x, z, y0, y1, ok, o) => {
+      if (ok(x, z + 1)) tv(n, [[x, y1, z + 1], [x + 1, y1, z + 1], [x + 1, y0, z + 1], [x, y0, z + 1]], { n: SOUTH, ...o });
+      if (ok(x, z - 1)) tv(n, [[x + 1, y1, z], [x, y1, z], [x, y0, z], [x + 1, y0, z]], { n: NORTH, ...o });
+      if (ok(x + 1, z)) tv(n, [[x + 1, y1, z + 1], [x + 1, y1, z], [x + 1, y0, z], [x + 1, y0, z + 1]], { n: EAST, ...o });
+      if (ok(x - 1, z)) tv(n, [[x, y1, z], [x, y1, z + 1], [x, y0, z + 1], [x, y0, z]], { n: WEST, ...o });
+    };
+    const kapilar = META.doors.filter(([x, z]) => x >= RX0 && x <= RX1 && z >= RZ0 && z <= RZ1), kap = new Set(kapilar.map((d) => d[0] + ',' + d[1]));
+    const bos = (x, z) => !isWallOrWin(x, z) && !kap.has(x + ',' + z), ust = { crop: [0, 0, 32, 13], tint: [0.86, 0.88, 0.94] };
+    for (const [x, z, , fi] of M.walls) yan(SPRN[fi], x, z, WH, T, (a, b) => !isWall(a, b), ust);
+    for (const [x, z] of M.wins) yan('wallR_front', x, z, WH, T, bos, ust);
+    for (const [x, z] of kapilar) { yan('wallR_front', x, z, DH, T, bos, ust); tv('whitepx', [[x, DH, z], [x + 1, DH, z], [x + 1, DH, z + 1], [x, DH, z + 1]], { n: [0, -1, 0], tint: [0.2, 0.21, 0.24] }); }
+    for (const pr of M.props) if (pr[7] === 1 || pr[7] === 2) { const [x, z] = pr, q = z + (pr[7] === 1 ? 0.06 : 0.94); for (const [d, n] of [[0.03, SOUTH], [-0.03, NORTH]]) tv('wallR_front', [[x, T, q + d], [x + 1, T, q + d], [x + 1, 1.3, q + d], [x, 1.3, q + d]], { n, ...ust }); }
+    const zem = new Set(M.floors.map((f) => f[0] + ',' + f[1]));
+    for (const [x, z] of M.floors) {
+      if (isWall(x, z)) continue;
+      const panel = (x + z * 2) % 5 === 0;                                     // düz levha, arada havalandırma ızgarası
+      tv(panel ? 's827' : 's12', [[x, T, z], [x + 1, T, z], [x + 1, T, z + 1], [x, T, z + 1]], { n: [0, -1, 0], tint: panel ? [0.42, 0.45, 0.52] : [0.56, 0.59, 0.66] });
+      if (z % 3 === 0 && zem.has(x + ',' + (z - 1))) { const k = [0.24, 0.26, 0.31], a = T - 0.13; for (const [q, n] of [[z + 0.07, SOUTH], [z - 0.07, NORTH]]) tv('whitepx', [[x, T, q], [x + 1, T, q], [x + 1, a, q], [x, a, q]], { n, tint: k }); tv('whitepx', [[x, a, z - 0.07], [x + 1, a, z - 0.07], [x + 1, a, z + 0.07], [x, a, z + 0.07]], { n: [0, -1, 0], tint: k }); }
+    }
+  }
   const winFrames = ['winFrame', 'winFrameR', 'winFrameP', 'winFrameS', 'winFrameR'];
   const winGlass = ['glass', 'glassR', 'glassP', 'glassS', 'glassT'];
   for (const [x, z, wk] of M.wins) {
@@ -764,10 +789,11 @@ const MOTOR25 = async ({ assets: VARLIK, SETS, ITEMS, dur: DUR, isik: ISIK = fal
     const sn = SPRN[si], s = POS[sn]; if (!s) continue;
     if (winDir) {
       const pk = `${x},${z},${winDir}`; if (winPaneSeen.has(pk)) continue; winPaneSeen.add(pk);
-      if (winDir === 1) faceZ(1, sn, x, x + 1, 0, 1.08, z + 0.06, { e: 0.12 });
-      else if (winDir === 2) faceZ(1, sn, x, x + 1, 0, 1.08, z + 0.94, { e: 0.12 });
-      else if (winDir === 4) faceX(1, sn, z + 1, z, 0, 1.08, x + 0.94, EAST, { e: 0.12 });
-      else if (winDir === 8) faceX(1, sn, z, z + 1, 0, 1.08, x + 0.06, WEST, { e: 0.12 });
+      const PH = set.ic ? 1.3 : 1.08;
+      if (winDir === 1) faceZ(1, sn, x, x + 1, 0, PH, z + 0.06, { e: 0.12 });
+      else if (winDir === 2) faceZ(1, sn, x, x + 1, 0, PH, z + 0.94, { e: 0.12 });
+      else if (winDir === 4) faceX(1, sn, z + 1, z, 0, PH, x + 0.94, EAST, { e: 0.12 });
+      else if (winDir === 8) faceX(1, sn, z, z + 1, 0, PH, x + 0.06, WEST, { e: 0.12 });
       continue;
     }
     if (boxKind === 1 || boxKind === 2) {
@@ -833,7 +859,13 @@ const MOTOR25 = async ({ assets: VARLIK, SETS, ITEMS, dur: DUR, isik: ISIK = fal
     sPush(0, sn, [[cx, yOff + h, cz], [cx, yOff + h, cz], [cx, yOff, cz], [cx, yOff, cz]], { e: 0.06, bill: [-w / 2, w / 2, w / 2, -w / 2, 1.0] });
   }
 
-  return { statOp: makeVao(opArr), statAl: makeVao(alArr), tLM };
+  // Kamera duvara girmesin: hedeften göze yürür, ilk duvar/cam/kapalı kapıda durur; kadraj aynı kalsın diye açı genişler
+  const sigdir = set.ic && ((c) => {
+    const ct = Math.cos(c.tilt), dx = Math.sin(c.yaw) * ct, dy = Math.sin(c.tilt), dz = Math.cos(c.yaw) * ct, dolu = (x, z) => isWallOrWin(Math.floor(x), Math.floor(z)) || isDoor(Math.floor(x), Math.floor(z)); let d = 0;
+    while (d < c.dist) { const q = d + 0.04, x = c.tx + dx * (q + 0.22), z = c.tz + dz * (q + 0.22); if (dolu(x, z) || c.ty + dy * q > TAVAN - 0.12) break; d = q; }
+    d = Math.max(0.7, Math.min(d, c.dist)); c.fov = Math.min(74, 2 * Math.atan(Math.tan(c.fov * Math.PI / 360) * c.dist / d) * 180 / Math.PI); c.dist = d;
+  });
+  return { statOp: makeVao(opArr), statAl: makeVao(alArr), statTv: makeVao(tvArr), sigdir, tLM };
   }
   const STAGES = Object.fromEntries(Object.entries(SETS).map(([id, set]) => [id, buildStage(set)]));
   const dynGeo = () => {
@@ -1051,6 +1083,7 @@ const MOTOR25 = async ({ assets: VARLIK, SETS, ITEMS, dur: DUR, isik: ISIK = fal
     // Hedefin çevresindeki küresel konumdan göz noktası; sarsıntı hedefle gözü birlikte kaydırır
     const shake = Math.min(0.16, R.shake); cam.dist *= 1 - Math.min(0.16, R.punch);
     cam.tx += Math.sin(t * 29) * shake; cam.ty += Math.cos(t * 33) * shake * 0.6;
+    if (STAGES[sh[1]].sigdir && !cam.goz) STAGES[sh[1]].sigdir(cam);
     const ct = Math.cos(cam.tilt) * cam.dist;
     cam.x = cam.tx + Math.sin(cam.yaw) * ct; cam.y = cam.ty + Math.sin(cam.tilt) * cam.dist; cam.z = cam.tz + Math.cos(cam.yaw) * ct;
     return { cam, stage: STAGES[sh[1]], tavan: SETS[sh[1]].tavan, isik: R.isik, harita: R.harita, oz: R.oz, duz: R.duz, taban: R.taban, amb: R.amb, tint: R.tint, kis: SETS[sh[1]].kis ?? 1, hale: SETS[sh[1]].hale ?? 1, flash: R.flash, fade, redAlarm: R.red, lavaBg: R.lava, gok: R.gok || 0, bulut: R.bulut, bulutGuc: R.bulutGuc ?? 1, vOpCount: vOp.length / F, vBkCount: vBk.length / F, vAlCount: vAl.length / F };
@@ -1149,7 +1182,7 @@ const MOTOR25 = async ({ assets: VARLIK, SETS, ITEMS, dur: DUR, isik: ISIK = fal
   let VP = null;
   function renderAt(t) {
     const S = buildScene(t);
-    const { cam } = S, { statOp, statAl, tLM } = S.stage;
+    const { cam } = S, { statOp, statAl, statTv, tLM } = S.stage;
     const look = mLook([cam.x, cam.y, cam.z], [cam.tx, cam.ty, cam.tz], cam.roll);
     const vp = mMul(mPersp(cam.fov * Math.PI / 180, W / H, 0.2, 220), look.m);
     VP = vp;
@@ -1192,6 +1225,7 @@ const MOTOR25 = async ({ assets: VARLIK, SETS, ITEMS, dur: DUR, isik: ISIK = fal
       gl.uniform2f(u.uAtlasSize, AW, AH);
       bind(u.uT, tCol, 0); bind(u.uG, tGlow, 1); kab(tNo);
       gl.bindVertexArray(statOp.vao); gl.drawArrays(gl.TRIANGLES, 0, statOp.count);
+      if (statTv.count) { gl.bindVertexArray(statTv.vao); gl.drawArrays(gl.TRIANGLES, 0, statTv.count); }
     }
     gl.uniform2f(u.uAtlasSize, VW, VH);
     bind(u.uT, tVCol, 0); bind(u.uG, tVGlow, 1); kab(tVNo);

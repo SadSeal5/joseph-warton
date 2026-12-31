@@ -762,7 +762,9 @@
 
   // --- giriş kontrolleri ---
   let drag = null;
-  cv.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, cx: targetCam.x, cz: targetCam.z, yaw: targetCam.yaw, tilt: targetCam.tilt, btn: e.button }; cv.setPointerCapture(e.pointerId); });
+  // Dokunmatik ekran: tek parmak gezdirir, iki parmak yakınlaştırır
+  const par = new Map(); let kis = null;
+  cv.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') { par.set(e.pointerId, [e.clientX, e.clientY]); if (par.size === 2) { const [p, q] = [...par.values()]; kis = { d: Math.hypot(p[0] - q[0], p[1] - q[1]) || 1, dist: targetCam.dist }; } } drag = { x: e.clientX, y: e.clientY, cx: targetCam.x, cz: targetCam.z, yaw: targetCam.yaw, tilt: targetCam.tilt, btn: e.button }; cv.setPointerCapture(e.pointerId); });
   cv.addEventListener('pointermove', (e) => {
     // Update hover tile info
     const r = cv.getBoundingClientRect();
@@ -785,6 +787,8 @@
         $('coord').textContent = `(${wx + META.ox}, ${wz + META.oy})`;
       }
     }
+    if (par.has(e.pointerId)) par.set(e.pointerId, [e.clientX, e.clientY]);
+    if (kis && par.size > 1) { const [p, q] = [...par.values()]; targetCam.dist = clamp(kis.dist * kis.d / (Math.hypot(p[0] - q[0], p[1] - q[1]) || 1), 7, 290); return; }
     if (!drag) return;
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
     if (drag.btn === 2 || e.shiftKey) {
@@ -797,7 +801,7 @@
       targetCam.z = clamp(drag.cz - (dy * cw + dx * sw) * sp / Math.max(0.35, Math.sin(cam.tilt * Math.PI / 180)), 0, MH);
     }
   });
-  cv.addEventListener('pointerup', () => (drag = null));
+  for (const ad of ['pointerup', 'pointercancel']) cv.addEventListener(ad, (e) => { par.delete(e.pointerId); if (par.size < 2) kis = null; drag = null; });
   cv.addEventListener('contextmenu', (e) => e.preventDefault());
   cv.addEventListener('wheel', (e) => {
     e.preventDefault();

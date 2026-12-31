@@ -180,6 +180,12 @@
       "desc": "A locker falls on a borg's head. The only sensor still working is its lidar.",
       "intro": "A locker falls on a borg's head. The only sensor still working is its lidar. Contains flashing lights."
     },
+    "vurgun.html": {
+      "title": "The Heist",
+      "role": "The Heist",
+      "desc": "A crew of four is about to steal a single wrench from a well-guarded storage room. Three doors, one guard, one chance.",
+      "intro": "A crew of four is about to steal a single wrench from a well-guarded storage room. Three doors, one guard, one chance."
+    },
     "standoff.html": {
       "title": "Nobody Move",
       "role": "Nobody Move",
