@@ -186,6 +186,12 @@
       "desc": "A crew of four is about to steal a single wrench from a well-guarded storage room. Three doors, one guard, one chance.",
       "intro": "A crew of four is about to steal a single wrench from a well-guarded storage room. Three doors, one guard, one chance."
     },
+    "raunt.html": {
+      "title": "The Last Round",
+      "role": "The Clown and the Mime",
+      "desc": "Head office left one entertainment job. A double act of twenty years, the clown and the mime, step into the ring for it.",
+      "intro": "Head office left one entertainment job. A double act of twenty years, the clown and the mime, step into the ring for it."
+    },
     "tanik.html": {
       "title": "The Only Witness",
       "role": "The Mime and the Detective",

@@ -1,0 +1,16 @@
+{
+  "ad": "RN_NET",
+  "sesler": {
+    "mAntr": {"url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Evening%20Melodrama.mp3", "sayfa": "https://incompetech.com/music/royalty-free/", "eser": "Evening Melodrama", "yazar": "Kevin MacLeod (incompetech.com)", "lisans": "CC BY 4.0", "muzik": true, "bas": 5.0, "sure": 23.4, "gir": 0.1, "cik": 0.08, "db": -14},
+    "mDovus": {"url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Take%20a%20Chance.mp3", "sayfa": "https://incompetech.com/music/royalty-free/", "eser": "Take a Chance", "yazar": "Kevin MacLeod (incompetech.com)", "lisans": "CC BY 4.0", "muzik": true, "bas": 0, "sure": 10.8, "cik": 0.06, "db": -15},
+    "mDovusB": {"url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Take%20a%20Chance.mp3", "sayfa": "https://incompetech.com/music/royalty-free/", "eser": "Take a Chance", "yazar": "Kevin MacLeod (incompetech.com)", "lisans": "CC BY 4.0", "muzik": true, "bas": 22.0, "sure": 14.5, "gir": 0.1, "cik": 1.2, "db": -14},
+    "mNakavt": {"url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Reign.mp3", "sayfa": "https://incompetech.com/music/royalty-free/", "eser": "Reign", "yazar": "Kevin MacLeod (incompetech.com)", "lisans": "CC BY 4.0", "muzik": true, "bas": 111.0, "sure": 9.2, "gir": 0.1, "cik": 1.6, "db": -13},
+    "mSon": {"url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Touching%20Moments%20Four%20-%20Melody.mp3", "sayfa": "https://incompetech.com/music/royalty-free/", "eser": "Touching Moments Four - Melody", "yazar": "Kevin MacLeod (incompetech.com)", "lisans": "CC BY 4.0", "muzik": true, "bas": 0, "sure": 19.5, "gir": 0.1, "cik": 2.2, "db": -17},
+    "gong": {"url": "https://cdn.freesound.org/previews/571/571096_97550-hq.mp3", "sayfa": "https://freesound.org/s/571096/", "eser": "180820 Boxing bell", "yazar": "TRP", "lisans": "CC0", "bas": 1.4, "sure": 3.4, "cik": 1.5, "alt": 5500, "db": -4},
+    "salon": {"url": "https://cdn.freesound.org/previews/629/629884_612689-hq.mp3", "sayfa": "https://freesound.org/s/629884/", "eser": "crowd large cheer arena", "yazar": "kyles", "lisans": "CC0", "muzik": true, "bas": 0.5, "sure": 9, "gir": 0.3, "cik": 0.3, "alt": 5000, "db": -20},
+    "cosku": {"url": "https://cdn.freesound.org/previews/397/397434_4019029-hq.mp3", "sayfa": "https://freesound.org/s/397434/", "eser": "Crowd Cheer", "yazar": "FoolBoyMedia", "lisans": "CC0", "bas": 1.0, "sure": 4.6, "gir": 0.15, "cik": 2.2, "alt": 5500, "db": -5},
+    "yuh": {"url": "https://cdn.freesound.org/previews/752/752707_9250976-hq.mp3", "sayfa": "https://freesound.org/s/752707/", "eser": "Crowd small expression boo", "yazar": "Nox_Sound", "lisans": "CC0", "alt": 5000, "db": -4},
+    "hih": {"url": "https://cdn.freesound.org/previews/264/264376_1654262-hq.mp3", "sayfa": "https://freesound.org/s/264376/", "eser": "small crowd gasp shock surprise", "yazar": "HowardV", "lisans": "CC0", "sure": 2.4, "cik": 1.4, "alt": 4500, "db": -6},
+    "torbaS": {"url": "https://cdn.freesound.org/previews/497/497916_10783560-hq.mp3", "sayfa": "https://freesound.org/s/497916/", "eser": "Punching bag", "yazar": "16FPanskaLipovska_Katerina", "lisans": "CC0", "bas": 1.9, "sure": 0.7, "cik": 0.1, "alt": 4000}
+  }
+}

@@ -180,6 +180,12 @@
       "desc": "Dört kişilik bir ekip, iyi korunan bir depodan tek bir İngiliz anahtarı çalacak. Üç kapı, bir gardiyan, tek şans.",
       "intro": "Dört kişilik bir ekip, iyi korunan bir depodan tek bir İngiliz anahtarı çalacak. Üç kapı, bir gardiyan, tek şans."
     },
+    "raunt.html": {
+      "title": "Son Raunt",
+      "role": "Palyaço ve Mim",
+      "desc": "Merkez tek eğlence kadrosu bıraktı. Yirmi yıllık ikili, palyaço ile mim, kadro için ringe çıkıyor.",
+      "intro": "Merkez tek eğlence kadrosu bıraktı. Yirmi yıllık ikili, palyaço ile mim, kadro için ringe çıkıyor."
+    },
     "tanik.html": {
       "title": "Tek Tanık",
       "role": "Mim ve Dedektif",
