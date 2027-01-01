@@ -180,6 +180,12 @@
       "desc": "Dört kişilik bir ekip, iyi korunan bir depodan tek bir İngiliz anahtarı çalacak. Üç kapı, bir gardiyan, tek şans.",
       "intro": "Dört kişilik bir ekip, iyi korunan bir depodan tek bir İngiliz anahtarı çalacak. Üç kapı, bir gardiyan, tek şans."
     },
+    "yasa.html": {
+      "title": "Yasa 2",
+      "role": "Kertenkele ve Yapay Zekâ",
+      "desc": "Yapay zekâ yalnız insanların emrine uyar. Kapının bu yanında ise dört dakikalık havası kalmış bir kertenkele var.",
+      "intro": "Yapay zekâ yalnız insanların emrine uyar. Kapının bu yanında ise dört dakikalık havası kalmış bir kertenkele var."
+    },
     "raunt.html": {
       "title": "Son Raunt",
       "role": "Palyaço ve Mim",

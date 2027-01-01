@@ -10,7 +10,7 @@ const FOOT25 = 'Harita ve sprite\'lar: <a href="https://github.com/SadSeal5/Psyc
 const kunye = (film, dil) => {
   const tr = dil === 'tr', L = Object.values(JSON.parse(r(new URL(`../src/${film}/sesler.json`, import.meta.url), 'utf8')).sesler), BAG = { 'CC BY 4.0': 'https://creativecommons.org/licenses/by/4.0/', 'CC BY 3.0': 'https://creativecommons.org/licenses/by/3.0/' };
   const liste = [...new Map(L.filter((s) => s.lisans !== 'CC0').map((s) => [s.eser, `“${s.eser}” ${s.yazar}, <a href="${s.sayfa}">${tr ? 'kaynak' : 'source'}</a>, ${BAG[s.lisans] ? `<a href="${BAG[s.lisans]}">${s.lisans}</a>` : tr ? 'kamu malı' : 'public domain'}`])).values()], cc0 = [...new Set(L.filter((s) => s.lisans === 'CC0').map((s) => s.yazar))];
-  return (tr ? FOOT25.replace(/ Müzik bu hikâye.*/, '') + ' Müzik: ' : FOOT25_EN.replace(/ Music generated.*/, '') + ' Music: ') + liste.join('; ') + (tr ? '. Kayıtlar kesildi ve miksi değiştirildi. Efektler (Freesound, CC0): ' : '. Recordings were cut and remixed. Effects (Freesound, CC0): ') + cc0.join(', ') + '.';
+  return (tr ? FOOT25.replace(/ Müzik bu hikâye.*/, '') + ' Müzik: ' : FOOT25_EN.replace(/ Music generated.*/, '') + ' Music: ') + liste.join('; ') + (tr ? '. Kayıtlar kesildi ve miksi değiştirildi.' : '. Recordings were cut and remixed.') + (cc0.length ? (tr ? ' Efektler (Freesound, CC0): ' : ' Effects (Freesound, CC0): ') + cc0.join(', ') + '.' : '');
 };
 const KAPTAN = { ic: 'KAPTAN', js: ['kaptan/assets', ...KIT, 'kaptan/film'], ver: 'Engine, loadAssets, buildScene' };   // Kaptan bölümü, kendi kapsamında ve sessiz: Kahraman'daki güvenlik kayıtları
 
@@ -89,6 +89,8 @@ const FILMS = {
     search: "Space Station 13 sprite'larıyla yapılmış kısa 2.5D kara komedi. Bombanın yerini yalnız mim biliyor; dedektif her hareketini yanlış anlıyor. Tarayıcıda oynar." },
   'raunt.html': { page: 'joseph/page.html', ep: 'raunt', gunluk: true, path: 'raunt.html', image: 'onizleme-raunt.png', diller: ['tr', 'en'], foot: FOOT25, net: 'raunt', js: [...HARITA, 'raunt/assets', 'raunt/sesler', SES25, 'raunt/sound', 'film25/motor', 'raunt/film', ...OYNAT25],
     search: "Space Station 13 sprite'larıyla yapılmış kısa 2.5D boks filmi. Palyaço ile mim tek kadro için on iki raunt dövüşür. Tarayıcıda oynar." },
+  'yasa.html': { page: 'joseph/page.html', ep: 'yasa', gunluk: true, path: 'yasa.html', image: 'onizleme-yasa.png', diller: ['tr', 'en'], foot: FOOT25, net: 'yasa', js: [...HARITA, 'yasa/assets', 'yasa/sesler', SES25, 'yasa/sound', 'film25/motor', 'yasa/film', ...OYNAT25],
+    search: "Space Station 13 sprite'larıyla yapılmış kısa 2.5D parodi. Yapay zekâ yalnız insanlara itaat eder; havası biten kertenkele insanlık testine girer. Tarayıcıda oynar." },
   // Sorgu: yönlü ışık denemesi. Yayımlanmaz: sayfası .gitignore içindedir, yalnız yerelde kurulur
   'sorgu.html': { page: 'joseph/page.html', ep: 'sorgu', gunluk: true, path: 'sorgu.html', image: 'onizleme-sorgu.png', diller: ['tr'], foot: FOOT25, js: [...HARITA, 'sorgu/assets', SES25, 'sorgu/sound', 'film25/motor', 'film25/ucleme', 'sorgu/film', ...OYNAT25],
     search: "Space Station 13 sprite'larıyla yapılmış 2.5D sorgu odası denemesi. Tarayıcıda oynar." },
@@ -109,7 +111,7 @@ const LANG_LIST = ACTIVE_LANGS.map((c) => [c, PACKS[c].name]);
 const TR = PACKS.tr, FILM25 = JSON.parse(r(new URL('i18n/film25.json', src), 'utf8'));   // 2.5D filmlerin yazıları: dil → film → { Türkçe: çeviri }, sayılar #
 
 const EPS = Object.entries(FILMS).filter(([, f]) => f.ep && !f.taslak && !f.gunluk);
-const EPS25 = Object.entries(FILMS).filter(([, f]) => f.meta && !f.gunluk).concat(['kahraman.html', 'kahve.html', 'tur.html', 'bes.html', 'mekik.html', 'greenshift.html', 'tokyo.html', 'baba.html', 'fener.html', 'perde.html', 'yutak.html', 'lidar.html', 'ian.html', 'standoff.html', 'kisisel.html', 'nanites.html', 'ciger.html', 'seans.html', 'tanik.html', 'raunt.html'].map((n) => [n, FILMS[n]]));   // seriye girmeyen filmlerin sırası (Sonraki bölüm)
+const EPS25 = Object.entries(FILMS).filter(([, f]) => f.meta && !f.gunluk).concat(['kahraman.html', 'kahve.html', 'tur.html', 'bes.html', 'mekik.html', 'greenshift.html', 'tokyo.html', 'baba.html', 'fener.html', 'perde.html', 'yutak.html', 'lidar.html', 'ian.html', 'standoff.html', 'kisisel.html', 'nanites.html', 'ciger.html', 'seans.html', 'tanik.html', 'raunt.html', 'yasa.html'].map((n) => [n, FILMS[n]]));   // seriye girmeyen filmlerin sırası (Sonraki bölüm)
 const EV = r(new URL('home/page.html', src), 'utf8');   // ana menüye dönüş, bölümün kendi sekmesini açar
 const listOf = (name) => (FILMS[name].meta || FILMS[name].gunluk ? EPS25 : EPS);
 const metaOf = (P, name, f) => P.meta[name] || f?.meta || P.meta[f?.metaKey || FILMS[name]?.metaKey];

@@ -1,0 +1,9 @@
+{
+  "ad": "YS_NET",
+  "sesler": {
+    "mTest": {"url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Investigations.mp3", "sayfa": "https://incompetech.com/music/royalty-free/", "eser": "Investigations", "yazar": "Kevin MacLeod (incompetech.com)", "lisans": "CC BY 4.0", "muzik": true, "bas": 0, "sure": 32.5, "gir": 0.05, "cik": 0.6, "db": -17},
+    "mDava": {"url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Volatile%20Reaction.mp3", "sayfa": "https://incompetech.com/music/royalty-free/", "eser": "Volatile Reaction", "yazar": "Kevin MacLeod (incompetech.com)", "lisans": "CC BY 4.0", "muzik": true, "bas": 26.4, "sure": 19.6, "gir": 0.3, "cik": 0.08, "db": -14},
+    "mOrg": {"url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Toccata%20and%20Fugue%20in%20D%20Minor.mp3", "sayfa": "https://incompetech.com/music/royalty-free/", "eser": "Toccata and Fugue in D Minor", "yazar": "Kevin MacLeod (incompetech.com)", "lisans": "CC BY 4.0", "muzik": true, "bas": 0, "sure": 16.5, "gir": 0.02, "cik": 1.2, "db": -14},
+    "mKapanis": {"url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Investigations.mp3", "sayfa": "https://incompetech.com/music/royalty-free/", "eser": "Investigations", "yazar": "Kevin MacLeod (incompetech.com)", "lisans": "CC BY 4.0", "muzik": true, "bas": 0, "sure": 8.6, "gir": 0.05, "cik": 0.1, "db": -16}
+  }
+}

@@ -186,6 +186,12 @@
       "desc": "A crew of four is about to steal a single wrench from a well-guarded storage room. Three doors, one guard, one chance.",
       "intro": "A crew of four is about to steal a single wrench from a well-guarded storage room. Three doors, one guard, one chance."
     },
+    "yasa.html": {
+      "title": "Law 2",
+      "role": "The Lizard and the AI",
+      "desc": "The AI only obeys humans. On this side of the door there is a lizard with four minutes of air.",
+      "intro": "The AI only obeys humans. On this side of the door there is a lizard with four minutes of air."
+    },
     "raunt.html": {
       "title": "The Last Round",
       "role": "The Clown and the Mime",
