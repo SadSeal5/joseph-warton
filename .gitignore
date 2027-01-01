@@ -4,3 +4,5 @@
 # Vurgun: gizli film, kaynağı src/vurgun içinde durur, yayımlanmaz
 /vurgun.html
 /onizleme-vurgun.png
+# İnternet ses sistemi: kullanıcının kendi ses dosyaları (tools/internet_ses.py)
+/sesler/ozel/

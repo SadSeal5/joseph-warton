@@ -186,6 +186,12 @@
       "desc": "A crew of four is about to steal a single wrench from a well-guarded storage room. Three doors, one guard, one chance.",
       "intro": "A crew of four is about to steal a single wrench from a well-guarded storage room. Three doors, one guard, one chance."
     },
+    "nanites.html": {
+      "title": "Nanites",
+      "role": "Ninja vs. Captain",
+      "desc": "On a burning bridge, a ninja strikes the captain. Nothing happens. Nanites, son.",
+      "intro": "On a burning bridge, a ninja strikes the captain. Nothing happens. Nanites, son."
+    },
     "standoff.html": {
       "title": "Nobody Move",
       "role": "Nobody Move",

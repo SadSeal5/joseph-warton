@@ -6,6 +6,12 @@ const LANG_ORDER = ['tr', 'en', 'es', 'fr', 'de', 'pt', 'it', 'ru', 'ja', 'zh', 
 const HARITA = ['metastation/assets', 'metastation/mapdata'], OYNAT25 = ['film25/kopru', 'joseph/player'];
 const SES25 = { ic: 'SES25', js: ['film25/ses', 'joseph/synth'], ver: 'bagla, yapimci, cues, calgi, kayFx, kayNota' };   // serinin ses motoru, kendi kapsamında
 const FOOT25 = 'Harita ve sprite\'lar: <a href="https://github.com/SadSeal5/PsychonautStationMy">PsychonautStationMy</a> (CC BY-SA 3.0). MetaStation 2.5D motoru üzerinde koşar. Müzik bu hikâye için kodla üretildi.', FOOT25_EN = 'Map and sprites: <a href="https://github.com/SadSeal5/PsychonautStationMy">PsychonautStationMy</a> (CC BY-SA 3.0). Runs on the MetaStation 2.5D engine. Music generated in code for this story.';
+/* İnternetten ses alan film (net: '<film>'): künye src/<film>/sesler.json'dan yazılır (CC BY bunu şart koşar) */
+const kunye = (film, dil) => {
+  const tr = dil === 'tr', L = Object.values(JSON.parse(r(new URL(`../src/${film}/sesler.json`, import.meta.url), 'utf8')).sesler), BAG = { 'CC BY 4.0': 'https://creativecommons.org/licenses/by/4.0/', 'CC BY 3.0': 'https://creativecommons.org/licenses/by/3.0/' };
+  const liste = [...new Map(L.filter((s) => s.lisans !== 'CC0').map((s) => [s.eser, `“${s.eser}” ${s.yazar}, <a href="${s.sayfa}">${tr ? 'kaynak' : 'source'}</a>, ${BAG[s.lisans] ? `<a href="${BAG[s.lisans]}">${s.lisans}</a>` : tr ? 'kamu malı' : 'public domain'}`])).values()], cc0 = [...new Set(L.filter((s) => s.lisans === 'CC0').map((s) => s.yazar))];
+  return (tr ? FOOT25.replace(/ Müzik bu hikâye.*/, '') + ' Müzik: ' : FOOT25_EN.replace(/ Music generated.*/, '') + ' Music: ') + liste.join('; ') + (tr ? '. Kayıtlar kesildi ve miksi değiştirildi. Efektler (Freesound, CC0): ' : '. Recordings were cut and remixed. Effects (Freesound, CC0): ') + cc0.join(', ') + '.';
+};
 const KAPTAN = { ic: 'KAPTAN', js: ['kaptan/assets', ...KIT, 'kaptan/film'], ver: 'Engine, loadAssets, buildScene' };   // Kaptan bölümü, kendi kapsamında ve sessiz: Kahraman'daki güvenlik kayıtları
 
 const FILMS = {
@@ -71,6 +77,8 @@ const FILMS = {
     search: "Space Station 13 sprite'larıyla yapılmış kısa 2.5D film. Köprüde güvenlik şefi, hain, ninja ve heretik: dört silah, tek disk. Tarayıcıda oynar." },
   'vurgun.html': { page: 'joseph/page.html', ep: 'vurgun', gunluk: true, path: 'vurgun.html', image: 'onizleme-vurgun.png', diller: ['tr', 'en'], foot: FOOT25, js: [...HARITA, 'vurgun/assets', SES25, 'vurgun/sound', 'film25/motor', 'vurgun/film', ...OYNAT25],
     search: "Space Station 13 sprite'larıyla yapılmış kısa 2.5D soygun komedisi. Dört kişilik bir ekip, mühendislik deposundan bir İngiliz anahtarı çalar. Tarayıcıda oynar." },
+  'nanites.html': { page: 'joseph/page.html', ep: 'nanites', gunluk: true, path: 'nanites.html', image: 'onizleme-nanites.png', diller: ['tr', 'en'], foot: FOOT25, net: 'nanites', js: [...HARITA, 'nanites/assets', 'nanites/sesler', SES25, 'nanites/sound', 'film25/motor', 'nanites/film', ...OYNAT25],
+    search: "Space Station 13 sprite'larıyla yapılmış kısa 2.5D dövüş parodisi. Ninja kaptana vurur, hiçbir şey olmaz: nanites, evlat. Tarayıcıda oynar." },
   // Sorgu: yönlü ışık denemesi. Yayımlanmaz: sayfası .gitignore içindedir, yalnız yerelde kurulur
   'sorgu.html': { page: 'joseph/page.html', ep: 'sorgu', gunluk: true, path: 'sorgu.html', image: 'onizleme-sorgu.png', diller: ['tr'], foot: FOOT25, js: [...HARITA, 'sorgu/assets', SES25, 'sorgu/sound', 'film25/motor', 'film25/ucleme', 'sorgu/film', ...OYNAT25],
     search: "Space Station 13 sprite'larıyla yapılmış 2.5D sorgu odası denemesi. Tarayıcıda oynar." },
@@ -91,7 +99,7 @@ const LANG_LIST = ACTIVE_LANGS.map((c) => [c, PACKS[c].name]);
 const TR = PACKS.tr, FILM25 = JSON.parse(r(new URL('i18n/film25.json', src), 'utf8'));   // 2.5D filmlerin yazıları: dil → film → { Türkçe: çeviri }, sayılar #
 
 const EPS = Object.entries(FILMS).filter(([, f]) => f.ep && !f.taslak && !f.gunluk);
-const EPS25 = Object.entries(FILMS).filter(([, f]) => f.meta && !f.gunluk).concat(['kahraman.html', 'kahve.html', 'tur.html', 'bes.html', 'mekik.html', 'greenshift.html', 'tokyo.html', 'baba.html', 'fener.html', 'perde.html', 'yutak.html', 'lidar.html', 'ian.html', 'standoff.html'].map((n) => [n, FILMS[n]]));   // seriye girmeyen filmlerin sırası (Sonraki bölüm)
+const EPS25 = Object.entries(FILMS).filter(([, f]) => f.meta && !f.gunluk).concat(['kahraman.html', 'kahve.html', 'tur.html', 'bes.html', 'mekik.html', 'greenshift.html', 'tokyo.html', 'baba.html', 'fener.html', 'perde.html', 'yutak.html', 'lidar.html', 'ian.html', 'standoff.html', 'nanites.html'].map((n) => [n, FILMS[n]]));   // seriye girmeyen filmlerin sırası (Sonraki bölüm)
 const EV = r(new URL('home/page.html', src), 'utf8');   // ana menüye dönüş, bölümün kendi sekmesini açar
 const listOf = (name) => (FILMS[name].meta || FILMS[name].gunluk ? EPS25 : EPS);
 const metaOf = (P, name, f) => P.meta[name] || f?.meta || P.meta[f?.metaKey || FILMS[name]?.metaKey];
@@ -133,7 +141,7 @@ for (const [name, f] of Object.entries(FILMS)) {
     const langs = ACTIVE_LANGS.filter((c) => !f.diller || f.diller.includes(c));
     for (const code of langs) {
       const P = PACKS[code];
-      const entry = { dir: P.dir || 'ltr', ui: f.foot ? { ...P.ui, foot: code === 'tr' ? f.foot : FOOT25_EN } : P.ui, meta: metaOf(P, name, f) };
+      const entry = { dir: P.dir || 'ltr', ui: f.foot ? { ...P.ui, foot: f.net ? kunye(f.net, code) : code === 'tr' ? f.foot : FOOT25_EN } : P.ui, meta: metaOf(P, name, f) };
       if (f.foot && code !== 'tr') entry.str = { ...FILM25[code]?.ortak, ...FILM25[code]?.[name.slice(0, -5)] };      // 2.5D film: kendi sözlüğü
       else if (code !== 'tr') {
         const str = {};

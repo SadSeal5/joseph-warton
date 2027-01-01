@@ -6,6 +6,7 @@
    Hareketli kamera: draw içinde R.cam = { tx, ty, tz, dist, tilt, yaw, fov, roll } (açılar radyan) o karenin kamerasını ezer; sahneye sert: true yazılırsa kararmadan kesilir; kart, sahne noktasını ekrana çeviren yer(x, y, z) alır.
    Yönlü ışık (MOTOR25({ …, isik: true })): R.isik.push({ p: [x, y, z], hedef: [x, y, z], aci, yum, renk, guc, r, golge, huzme, yon }) — ayrıntı aşağıda, "Yönlü ışıklar" başlığında.
    Nokta bulutu (MOTOR25({ …, nokta: true })): const b = M.bulut(dizi) — nokta başına [x, y, z, an, parlaklık, tür, uzaklık]; draw içinde R.bulut = [b, …] yazılınca o ana dek gelmiş noktalar çizilir, yaşlandıkça söner. Örnek: src/lidar/film.js
+   R.gri (0..1): siyah beyaz, sert karşıtlıklı kare. Örnek: src/nanites/film.js
    Yeni: build satırında boşluk (' ') zemin koymaz, arkasında uzay görünür; bitir(SCENES, { yazi }) filmi oynatıcının istediği biçimde döndürür. */
 const MOTOR25 = async ({ assets: VARLIK, SETS, ITEMS, dur: DUR, isik: ISIK = false, duz: DUZ = 0, nokta: NOKTA = false }) => {
   const $ = (id) => document.getElementById(id);
@@ -185,10 +186,11 @@ const MOTOR25 = async ({ assets: VARLIK, SETS, ITEMS, dur: DUR, isik: ISIK = fal
     void main(){ if(uFirst==1){ vec4 s=vec4(0.); for(int y=0;y<2;y++)for(int x=0;x<2;x++){ vec4 t=texture(uT,v+(vec2(x,y)-.5)*uD); s.rgb+=t.rgb*t.a+max(t.rgb-.96,0.)*.5; } o=s*.25; return; }
       vec4 c=texture(uT,v)*.227; float w[4]=float[](.194,.121,.054,.016);
       for(int i=1;i<5;i++) c+=(texture(uT,v+uD*float(i))+texture(uT,v-uD*float(i)))*w[i-1]; o=c; }`);
-  const comp = prog(FSV, `in vec2 v; out vec4 o; uniform sampler2D uT, uB, uB2; uniform float uFade, uFlash, uRedAlarm, uHale;${ISIK ? 'uniform sampler2D uHz;' : ''}
+  const comp = prog(FSV, `in vec2 v; out vec4 o; uniform sampler2D uT, uB, uB2; uniform float uFade, uFlash, uRedAlarm, uHale, uGri;${ISIK ? 'uniform sampler2D uHz;' : ''}
     void main(){ vec3 c=texture(uT,v).rgb + ${ISIK ? 'texture(uHz,v).rgb +' : ''} (texture(uB,v).rgb*.72 + texture(uB2,v).rgb*.58)*uHale;
       vec2 q=v-.5; float vig = 1.-dot(q,q)*(.44 + uRedAlarm*.25);
       c *= vig; c += vec3(uFlash*.36); c = mix(c, c + vec3(.32,.02,.03), uRedAlarm*.65);
+      if (uGri > 0.) { float gr = dot(c, vec3(.3,.59,.11)); c = mix(c, vec3(clamp((gr-.3)*1.55+.34, 0., 1.)), uGri); }
       c *= uFade; o=vec4(c,1.); }`);
 
   // Havadaki ışık sütunu: göz ışını boyunca örneklenir, gölge haritası sütunu keser
@@ -833,7 +835,7 @@ const MOTOR25 = async ({ assets: VARLIK, SETS, ITEMS, dur: DUR, isik: ISIK = fal
     vOp = []; vBk = []; vAl = []; sayList = []; hudList = [];
     const sc = SCENES.findLast((s) => t >= s.t0) || SCENES[0], lt = t - sc.t0;
     const sh = sc.shots.findLast((s) => lt >= s[0]) || sc.shots[0], cam = camAt(sh[2], lt - sh[0]);
-    const R = { amb: [0.46, 0.48, 0.56], tint: [1, 1, 1], kara: 0, flash: 0, shake: 0, punch: 0, red: 0, lava: 0, isik: [...(SETS[sh[1]].isik || [])], harita: 1, oz: 1, duz: SETS[sh[1]].duz ?? DUZ, taban: 0.42 };
+    const R = { amb: [0.46, 0.48, 0.56], tint: [1, 1, 1], kara: 0, flash: 0, shake: 0, punch: 0, red: 0, gri: 0, lava: 0, isik: [...(SETS[sh[1]].isik || [])], harita: 1, oz: 1, duz: SETS[sh[1]].duz ?? DUZ, taban: 0.42 };
     if (ISIK) { bakX = Math.sin(cam.yaw); bakZ = Math.cos(cam.yaw); }
     sc.draw(lt, t, R);
     if (R.cam) Object.assign(cam, R.cam);
@@ -849,7 +851,7 @@ const MOTOR25 = async ({ assets: VARLIK, SETS, ITEMS, dur: DUR, isik: ISIK = fal
     if (STAGES[sh[1]].sigdir && !cam.goz) STAGES[sh[1]].sigdir(cam);
     const ct = Math.cos(cam.tilt) * cam.dist;
     cam.x = cam.tx + Math.sin(cam.yaw) * ct; cam.y = cam.ty + Math.sin(cam.tilt) * cam.dist; cam.z = cam.tz + Math.cos(cam.yaw) * ct;
-    return { cam, stage: STAGES[sh[1]], tavan: SETS[sh[1]].tavan, isik: R.isik, harita: R.harita, oz: R.oz, duz: R.duz, taban: R.taban, amb: R.amb, tint: R.tint, kis: SETS[sh[1]].kis ?? 1, hale: SETS[sh[1]].hale ?? 1, flash: R.flash, fade, redAlarm: R.red, lavaBg: R.lava, gok: R.gok || 0, bulut: R.bulut, bulutGuc: R.bulutGuc ?? 1, vOpCount: vOp.length / F, vBkCount: vBk.length / F, vAlCount: vAl.length / F };
+    return { cam, stage: STAGES[sh[1]], tavan: SETS[sh[1]].tavan, isik: R.isik, harita: R.harita, oz: R.oz, duz: R.duz, taban: R.taban, amb: R.amb, tint: R.tint, kis: SETS[sh[1]].kis ?? 1, hale: SETS[sh[1]].hale ?? 1, flash: R.flash, fade, redAlarm: R.red, gri: R.gri, lavaBg: R.lava, gok: R.gok || 0, bulut: R.bulut, bulutGuc: R.bulutGuc ?? 1, vOpCount: vOp.length / F, vBkCount: vBk.length / F, vAlCount: vAl.length / F };
   }
 
   // --- Overlay (AGENTS.md Kural 7: konuşma yazılarında ASLA arka plan kutusu yok!) ---
@@ -1023,7 +1025,7 @@ const MOTOR25 = async ({ assets: VARLIK, SETS, ITEMS, dur: DUR, isik: ISIK = fal
         pass(T.h1, T.h2, 1 / T.h1.w, 0); pass(T.h2, T.h1, 0, 1 / T.h1.h);
       } else { gl.bindFramebuffer(gl.FRAMEBUFFER, T.h1.f); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); }
     }
-    fs(comp, null, W, H, (q) => { if (I) bind(q.uHz, T.h1.t, 3); bind(q.uT, T.main.t, 0); bind(q.uB, T.a.t, 1); bind(q.uB2, T.c.t, 2); gl.uniform1f(q.uFade, S.fade); gl.uniform1f(q.uHale, S.hale); gl.uniform1f(q.uFlash, S.flash); gl.uniform1f(q.uRedAlarm, S.redAlarm); });
+    fs(comp, null, W, H, (q) => { if (I) bind(q.uHz, T.h1.t, 3); bind(q.uT, T.main.t, 0); bind(q.uB, T.a.t, 1); bind(q.uB2, T.c.t, 2); gl.uniform1f(q.uFade, S.fade); gl.uniform1f(q.uHale, S.hale); gl.uniform1f(q.uFlash, S.flash); gl.uniform1f(q.uRedAlarm, S.redAlarm); gl.uniform1f(q.uGri, S.gri); });
 
   }
 

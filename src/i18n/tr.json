@@ -180,6 +180,12 @@
       "desc": "Dört kişilik bir ekip, iyi korunan bir depodan tek bir İngiliz anahtarı çalacak. Üç kapı, bir gardiyan, tek şans.",
       "intro": "Dört kişilik bir ekip, iyi korunan bir depodan tek bir İngiliz anahtarı çalacak. Üç kapı, bir gardiyan, tek şans."
     },
+    "nanites.html": {
+      "title": "Nanites",
+      "role": "Ninja ve Kaptan",
+      "desc": "Ninja alarmdaki köprüde kaptana vurur. Hiçbir şey olmaz. Nanites, evlat.",
+      "intro": "Ninja alarmdaki köprüde kaptana vurur. Hiçbir şey olmaz. Nanites, evlat."
+    },
     "standoff.html": {
       "title": "Kimse Kıpırdamasın",
       "role": "Kimse Kıpırdamasın",
