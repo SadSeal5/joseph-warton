@@ -51,7 +51,16 @@ koy('it_hf', SW, 'hfrequency0', 0, kizil); koy('it_hf1', SW, 'hfrequency1', 0, k
 # ---------------------------------------------------------------- "büyü yok, hile yok": yere bırakılanlar
 MG = O + 'weapons/guns/magic.dmi'; LB = O + 'service/library.dmi'; GR = O + 'weapons/grenade.dmi'
 for s in ('staffofchange', 'staffofanimation', 'staffofhealing', 'staffofchaos', 'staffofdoor', 'broom', 'firewand', 'polywand', 'deathwand', 'telewand', 'pizzawand', 'bananawand', 'staffofwipe'): koy('b_' + s, MG, s)
-for s in ('bookfireball', 'booksmoke', 'bookhorses', 'bookcheese', 'chuuni_manga', 'stealthmanual'): koy('b_' + s, LB, s)
+for s in ('bookfireball', 'bookknock', 'booksmoke', 'bookhorses', 'bookcheese', 'chuuni_manga', 'stealthmanual'): koy('b_' + s, LB, s)
+SP = OUT['b_bookknock'][0]
+for n, sol in (('it_kn1', 1), ('it_kn2', 0)):                # Ian'ın parçaladığı Knock kitabı: iki yarı, dişli kenar
+    o = SP.copy(); q = o.load()
+    for y in range(o.height):
+        for x in range(o.width):
+            k = o.width * .5 + (0, 1, 2, 1, -1, -2, 0, 1)[y % 8]
+            if (x < k) != bool(sol): q[x, y] = (0, 0, 0, 0)
+            elif abs(x - k) <= 1 and q[x, y][3]: q[x, y] = (236, 230, 214, 255)
+    put(n, o)
 koy('b_rulo', O + 'scrolls.dmi', 'scroll'); koy('n_yildiz', O + 'weapons/thrown.dmi', 'throwingstar'); koy('n_eyildiz', O + 'weapons/thrown.dmi', 'eshuriken', 1, hep)
 koy('n_ordek', O + 'watercloset.dmi', 'rubberducky'); koy('n_c4', GR, 'plastic-explosive0'); koy('n_ninjac4', GR, 'ninja-explosive0'); koy('n_duman', GR, 'smokewhite'); koy('n_emp', GR, 'emp'); koy('n_mayin', GR, 'landmine')
 
@@ -103,7 +112,7 @@ def kaya():                                                 # büyücünün çı
 kaya()
 
 SES = {'tur': ('step1', 'step2', 'step3', 'step4', 'step5', 'gasp', 'sig', 'ohh', 'fall', 'sparks', 'bip', 'click', 'hisirti', 'clang', 'doorO', 'megafon', 'agir', 'kutla', 'cup', 'ic', 'laugh', 'pop', 'bonk', 'zip', 'mantar', 'ates', 'scream1'), 'ian': ('hav',), 'standoff': ('kin', 'isin', 'kes', 'ruzgar'), 'nanites': ('parry', 'parry2', 'blok', 'rapier', 'sav', 'iska', 'meteor', 'firla')}
-YENI = {'tavuk': 'mobs/non-humanoids/chicken/bagawk.ogg', 'ari': 'mobs/non-humanoids/bee/bee.ogg', 'asaT': 'effects/magic/fireball.ogg', 'isinA': 'effects/magic/teleport_app.ogg', 'isinD': 'effects/magic/teleport_diss.ogg', 'asa': 'effects/magic/staff_change.ogg', 'kaya': 'effects/rock/rocktap1.ogg', 'kaya2': 'effects/break_stone.ogg', 'kaydir': 'effects/stonedoor_openclose.ogg', 'viyk': 'items/toy_squeak/toysqueak1.ogg', 'kitap': 'effects/page_turn/pageturn1.ogg', 'tahta': 'items/weapons/genhit1.ogg'}
+YENI = {'knock': 'effects/magic/knock.ogg', 'tavuk': 'mobs/non-humanoids/chicken/bagawk.ogg', 'ari': 'mobs/non-humanoids/bee/bee.ogg', 'asaT': 'effects/magic/fireball.ogg', 'isinA': 'effects/magic/teleport_app.ogg', 'isinD': 'effects/magic/teleport_diss.ogg', 'asa': 'effects/magic/staff_change.ogg', 'kaya': 'effects/rock/rocktap1.ogg', 'kaya2': 'effects/break_stone.ogg', 'kaydir': 'effects/stonedoor_openclose.ogg', 'viyk': 'items/toy_squeak/toysqueak1.ogg', 'kitap': 'effects/page_turn/pageturn1.ogg', 'tahta': 'items/weapons/genhit1.ogg'}
 snd = {k: paket(p)['snd'][k] for p, L in SES.items() for k in L if k in paket(p)['snd']}; print('eksik ses', [k for L in SES.values() for k in L if k not in snd])
 for k, f in YENI.items():
     p = os.path.join(R, 'sound', f)

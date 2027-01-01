@@ -140,8 +140,8 @@ const FILM = async () => {
     /* 3 — "Büyü yok, hile yok": iki yığın */
     kusan: { card: ['', ''], draw(lt, t, R) {
       const N = [28.3, 30], B = [31.9, 30];
-      const AT = [['b_staffofchange', 7.3], ['b_staffofchaos', 7.95], ['b_staffofhealing', 8.45], ['b_bookfireball', 8.8], ['b_staffofdoor', 9.1], ['b_broom', 9.35], ['b_rulo', 9.57], ['b_bookhorses', 9.76], ['b_polywand', 9.94], ['b_staffofanimation', 10.1], ['b_deathwand', 10.25], ['b_bookcheese', 10.4], ['b_staffofwipe', 10.54], ['b_booksmoke', 10.67], ['b_bananawand', 10.8], ['b_telewand', 10.92], ['b_chuuni_manga', 11.04], ['b_firewand', 11.16]];
-      const YD = 15.05, DK = 18.0;
+      const AT = [['b_staffofchange', 7.3], ['b_staffofchaos', 7.95], ['b_staffofhealing', 8.45], ['b_bookfireball', 8.8], ['b_staffofdoor', 9.1], ['b_broom', 9.35], ['b_rulo', 9.57], ['b_bookhorses', 9.76], ['b_polywand', 9.94], ['b_staffofanimation', 10.1], ['b_deathwand', 10.25], ['b_bookcheese', 10.4], ['b_staffofwipe', 10.54], ['b_bookknock', 10.67], ['b_bananawand', 10.8], ['b_telewand', 10.92], ['b_chuuni_manga', 11.04], ['b_firewand', 11.16]];
+      const YD = 15.05, DK = 18.0, IK = 21.2;
       kes(lt, Object.assign([
         [0, (u) => cam(R, 30.1, 0.95, 30, lerp(4.3, 4.0, u), 1, -4)],
         [1.75, (u) => cam(R, 31.8, 1.02, 30, lerp(2.1, 1.95, u), -3, 20)],
@@ -154,15 +154,25 @@ const FILM = async () => {
         [14.7, (u) => cam(R, 28.1, 0.72, 30.3, lerp(2.5, 3.3, u), 7, lerp(-14, -4, u))],
         [18.35, (u) => cam(R, 30.1, 0.95, 30.2, 4.0, 2, 0)],
         [19.75, (u) => cam(R, 28.4, 1.02, 30.1, lerp(1.7, 1.5, u), -4, -14)],
-      ], { son: 21.2 }));
-      lav(R, t); ian(33.9, 29.6, 'w');
+        [IK, (u, q) => cam(R, 33.05, 0.66, 30.5, lerp(2.5, 2.2, u), 4, lerp(6, -2, u), { roll: q > 0.9 && q < 1.5 ? Math.sin(q * 40) * 0.8 : 0 })],
+      ], { son: 25.8 }));
+      const iq = lt - IK, YR = 1.55, OG = 2.05, yrt = iq > 0 && iq < YR, IX = 33.75, IZ = 30.62;      // Ian: kitabı parçalar, büyüyü öğrenir
+      lav(R, t); if (iq < 0) ian(33.9, 29.6, 'w'); else ian(IX + (yrt ? Math.sin(iq * 34) * 0.035 : 0), IZ, iq > 3.3 ? 's' : 'w', { y: iq > OG && iq < OG + 0.25 ? 0.08 : 0 });
       const at = AT.find(([, a]) => lt > a - 0.2 && lt < a + 0.1);
-      nin(N[0], N[1], lt > 18.3 && lt < 18.9 ? 's' : 'e', { el: 'kat', ang: 158, t }); buy(B[0], B[1], 'w', { el: 'hf', ang: 156, t, rot: at ? 5 : 0 });
-      AT.forEach(([n, a], i) => { const d = lt - a + 0.24; if (d < 0) return; const u = clamp(d / 0.34), h = hash(i, 4), px = 32.75 + (h - 0.5) * 1.0, pz = 30.45 + hash(i, 5) * 0.45, ust = Math.min(0.42, i * 0.024); esya(n, lerp(B[0] + 0.1, px, u), lerp(0.75, ust, u * u) + Math.sin(u * 3.14) * 0.35, pz, (1 - u) * 300 + (hash(i, 6) - 0.5) * 100, n[2] === 'b' ? 0.55 : 0.72, { e: 0.14 }); });
+      nin(N[0], N[1], lt > 18.3 && lt < 18.9 ? 's' : 'e', { el: 'kat', ang: 158, t }); buy(B[0], B[1], iq > 0.25 ? 'e' : 'w', { el: 'hf', ang: 156, t, rot: at ? 5 : 0 });
+      AT.forEach(([n, a], i) => { const d = lt - a + 0.24; if (d < 0 || (iq > 0 && n === 'b_bookknock')) return; const u = clamp(d / 0.34), h = hash(i, 4), px = 32.75 + (h - 0.5) * 1.0, pz = 30.45 + hash(i, 5) * 0.45, ust = Math.min(0.42, i * 0.024); esya(n, lerp(B[0] + 0.1, px, u), lerp(0.75, ust, u * u) + Math.sin(u * 3.14) * 0.35, pz, (1 - u) * 300 + (hash(i, 6) - 0.5) * 100, n[2] === 'b' ? 0.55 : 0.72, { e: 0.14 }); });
       // pizza değneği elde kalır
       if (lt > 11.5 && lt < 15) { const [a, b] = one(B[0] - 0.3, B[1], 0.08); esya('b_pizzawand', a, 0.62 + 0.03 * Math.sin(t * 5), b, 12, 0.9, { e: 0.35 }); }
       const yil = lt - YD; if (yil > 0) { const say = yil < 0.75 ? 1 : 1 + Math.floor((yil - 0.75) * 32); for (let i = 0; i < Math.min(64, say); i++) { const a = i ? YD + 0.75 + i / 32 : YD, u = clamp((lt - a) / 0.3), h = hash(i, 7), r = (hash(i, 8) - 0.5) * 1.15, ust = Math.max(0, 0.4 * (1 - Math.abs(r) * 1.7)) * Math.min(1, i / 50); esya(i % 11 === 7 ? ['n_c4', 'n_duman', 'n_emp', 'n_mayin', 'n_ninjac4', 'b_stealthmanual'][(i / 11 | 0) % 6] : i % 5 === 4 ? 'n_eyildiz' : 'n_yildiz', lerp(N[0] - 0.1, 27.3 + r, u), lerp(0.8, ust * h + 0.01, u * u), 30.45 + hash(i, 9) * 0.5, (1 - u) * 400 + h * 360, i % 11 === 7 ? 0.7 : 0.62, { e: 0.2, tint: i % 5 === 4 ? [0.8, 0.85, 0.8] : [1.5, 1.5, 1.6] }); } }
       const dk = lt - DK; if (dk > 0) { const u = clamp(dk / 0.4); esya('n_ordek', lerp(N[0], 28.75, u), lerp(0.8, 0.02, u * u) + (dk > 0.4 && dk < 0.6 ? Math.sin((dk - 0.4) * 15.7) * 0.07 : 0), 30.62, (1 - u) * 200, 0.95, { e: 0.3 }); }
+      if (iq > 0) {
+        const ax = IX - 0.42, sal = Math.sin(iq * 34), w = clamp((iq - YR) / 0.45);
+        if (yrt) { const [a, b] = one(ax + sal * 0.07, IZ, 0.07); esya('b_bookknock', a, 0.2 + Math.abs(sal) * 0.05, b, sal * 22, 0.7, { e: 0.3 }); }
+        else { esya('it_kn1', lerp(ax, ax - 0.5, w), lerp(0.24, 0.02, w * w) + Math.sin(w * 3.14) * 0.3, IZ + 0.2, w * 250, 0.7, { e: 0.25 }); esya('it_kn2', lerp(ax, ax + 0.2, w), lerp(0.24, 0.02, w * w) + Math.sin(w * 3.14) * 0.16, IZ + 0.28, w * -110, 0.7, { e: 0.25 }); }
+        for (let i = 0; i < 13; i++) { const a = i < 7 ? 0.3 + i * 0.18 : YR + hash(i, 1) * 0.08, d = iq - a; if (d < 0) continue; const s = 1.1 + hash(i, 2) * 1.1, u = clamp(d / s), yon = hash(i, 3) - 0.8; esya('it_kagit', ax + yon * 2.0 * u + Math.sin(d * 5 + i) * 0.06 * (1 - u), 0.25 + Math.sin(u * 2.75) * (0.5 + 0.5 * hash(i, 5)) * (1 - u * 0.35) - 0.24 * u, IZ + 0.1 + 0.25 * hash(i, 4) * u, (1 - u) * 420 * yon + i * 47, 0.25, { e: 0.1, tint: [0.85, 0.82, 0.78] }); }
+        const o = iq - OG; if (o > 0) { halka(o, IX, 0.45, IZ + 0.1, 1.5, [0.5, 0.9, 1.9], 0.7, 0.8); ani(R, IX - 0.2, 0.8, IZ + 0.5, '#7ab8ff', 2.4, o, 1.8); for (let i = 0; i < 16; i++) { const d = o - i * 0.05; if (d > 0 && d < 1.1) vBB('px', IX + Math.cos(i * 2.4) * (0.15 + 0.35 * d), IZ + 0.15, { y: 0.1 + d * 0.9 + hash(i, 6) * 0.3, s: 0.6, e: 1.4, tint: [0.6, 1.0, 1.9], alpha: true, a: 1 - d / 1.1 }); } }
+      }
+      byc('Ian! Kapı açma kitabını yeme!', B[0], B[1], 21.35, 23.0, lt); byc('...İyi. Patisi kola yetişmiyordu.', B[0], B[1], 23.8, 25.7, lt);
       nnj('Yalnız kılıç. Büyü yok.', N[0], N[1], 0.2, 1.7, lt); byc('Ateş topu da mı yok?', B[0], B[1], 1.9, 3.25, lt); nnj('Büyü yok.', N[0], N[1], 3.35, 4.3, lt); byc('Küçük bir ateş topu?', B[0], B[1], 4.5, 5.9, lt);
       byc('Bu sadece pizza yapıyor.', B[0], B[1], 11.6, 13.05, lt); nnj('...Onu sonra konuşuruz.', N[0], N[1], 13.25, 14.65, lt); byc('Ördek?', B[0], B[1], 18.5, 19.7, lt); nnj('O kişisel.', N[0], N[1], 19.85, 21.1, lt);
     } },
@@ -303,23 +313,23 @@ const FILM = async () => {
       const gun = 1 - ss(14, 21, lt), B = [30.1, 30], N = [31.25, 30.1], git = ss(15.6, 17.4, lt), kal = lt < 17.5;
       kes(lt, Object.assign([
         [0, (u) => cam(R, 30.6, 0.72, 30, lerp(2.9, 2.6, u), 2, lerp(-8, -3, u))],
-        [4.35, (u) => cam(R, 30.2, 0.55, 30, lerp(1.9, 1.7, u), 4, 14)],
+        [4.35, (u) => cam(R, 30.1, 0.42, 30, lerp(1.9, 1.7, u), 4, 14)],
         [6.4, (u) => cam(R, 31.25, 1.0, 30.1, lerp(1.9, 1.35, u), -2, -16)],
-        [9.1, (u) => cam(R, 29.75, 0.55, 30.1, lerp(2.5, 2.3, u), 4, 6)],
-        [13.2, (u) => cam(R, 30.5, 0.75, 30, lerp(2.7, 3.0, u), 2, 0)],
+        [9.1, (u) => cam(R, 29.65, 0.5, 30.1, lerp(2.5, 2.3, u), 4, 6)],
+        [13.2, (u) => cam(R, 29.95, 0.72, 30, lerp(3.0, 3.2, u), 2, 0)],
         [15.5, (u) => cam(R, 30.6, 1.05, 29.9, lerp(3.4, 6.2, u), 1, 0)],
       ], { son: 22.6 }));
       lav(R, t, { el: lerp(0.06, -0.05, ss(8, 21, lt)), k: lerp(1, 0.42, 1 - gun), gunes: 0.35 + 0.65 * gun });
       nin(N[0], N[1], 'w', { t, el: 'kat', ang: 164, y: -0.02, rot: lt > 19.3 ? 10 * ss(19.3, 19.8, lt) : 0 });
-      if (kal) { buy(B[0], B[1], 'e', { t, yat: 0.5 + 0.22 * ss(14.9, 15.6, lt), sapkasiz: 1, ...(git > 0 ? { a: 1 - git } : {}) }); }
+      if (kal) { buy(B[0], B[1], 'e', { t, yat: 1, y: -0.05, sapkasiz: 1, ...(git > 0 ? { a: 1 - git } : {}) }); }
       if (git > 0) for (let i = 0; i < 46; i++) { const a = 15.6 + hash(i, 1) * 1.7, d = lt - a; if (d < 0 || d > 3.2) continue; const u = d / 3.2; vBB('px', B[0] - 0.4 + hash(i, 2) * 0.9 + u * u * 1.6 + Math.sin(d * 3 + i) * 0.1, 30.1, { y: 0.15 + hash(i, 3) * 0.4 + u * 2.3, s: 0.2, a: 0.95 * (1 - u), alpha: true, e: 1.5, tint: i % 3 ? BUYU : [1.2, 1.2, 1.4] }); }
       if (git > 0 && git < 1) ani(R, B[0], 0.6, 30.4, '#86a8ff', 2.4 * Math.sin(git * Math.PI), 0);
-      ian(28.95, 30.25, 'e', { kilic: lt > 12.5, y: lt > 13.0 && lt < 13.2 ? 0.07 : 0 });
-      sapkaYerde(29.5, 30.5, 'it_sap1', 12); if (lt < 20.4) sapkaYerde(30.95, 30.75, 'it_sap2', -20);
+      ian(lerp(28.72, 28.35, ss(12.95, 13.3, lt)), 30.25, 'e', { kilic: lt > 12.5, y: lt > 13.0 && lt < 13.2 ? 0.07 : 0 });
+      sapkaYerde(29.3, 30.85, 'it_sap1', 12); if (lt < 20.4) sapkaYerde(30.95, 30.75, 'it_sap2', -20);
       if (lt < 12.5) yerKilic(30.15, 30.85);
       if (lt >= 20.4) { const [a, b] = one(N[0] - 0.32, N[1], 0.08); esya('it_sap2', a, 0.46, b, -6, 0.74); }
-      nnj('Temiz kesik miydi?', N[0], N[1], 0.5, 2.1, lt); byc('Gördüğüm en temizi.', B[0], 30, 2.3, 4.2, lt, 0.95); byc('Kişisel değildi, değil mi?', B[0], 30, 4.5, 6.3, lt, 0.95); nnj('...Artık öyle.', N[0], N[1], 7.1, 9.0, lt);
-      byc('Sen bir büyücüsün, Ian.', B[0], 30, 9.3, 11.0, lt, 0.95); byc('Kılıcı al. Lazım olana atarsın.', B[0], 30, 11.3, 12.95, lt, 0.95); tell('Hav.', 29.1, 30.25, 12.95, 14.25, lt, C.i, 1.05); byc('Talimi aksatma, evlat.', B[0], 30, 14.3, 15.8, lt, 0.95);
+      nnj('Temiz kesik miydi?', N[0], N[1], 0.5, 2.1, lt); byc('Gördüğüm en temizi.', B[0], 30, 2.3, 4.2, lt, 0.66); byc('Kişisel değildi, değil mi?', B[0], 30, 4.5, 6.3, lt, 0.62); nnj('...Artık öyle.', N[0], N[1], 7.1, 9.0, lt);
+      byc('Sen bir büyücüsün, Ian.', B[0], 30, 9.3, 11.0, lt, 0.66); byc('Kılıcı al. Lazım olana atarsın.', B[0], 30, 11.3, 12.95, lt, 0.66); tell('Hav.', 28.5, 30.25, 12.95, 14.25, lt, C.i, 1.05); byc('Talimi aksatma, evlat.', B[0], 30, 14.3, 15.8, lt, 0.66);
     } },
 
     /* 10 — İki kişiyiz */
@@ -340,6 +350,7 @@ const FILM = async () => {
   };
 
   const kart = ({ t, g, u, W, H, txt }) => {
+    const kn = t - T0.kusan - 23.25; if (kn > 0 && kn < 2.45) txt('IAN YENİ BİR BÜYÜ ÖĞRENDİ: KNOCK', 0.5, 0.85, 28, '#8fd0ff', 700, 'center', ss(0, 0.1, kn) * (1 - ss(2.2, 2.45, kn)));
     const v = t - T0.veda;
     if (v > 17.0 && v < 19.1) txt('GÖREV TAMAMLANDI', 0.5, 0.3, 40, '#3dff5a', 700, 'center', ss(17.0, 17.1, v) * (1 - ss(18.8, 19.1, v)));
     if (v > 18.7 && v < 20.9) { const a = ss(18.7, 19.0, v) * (1 - ss(20.6, 20.9, v)), bas = v > 19.3 && v < 19.55 ? 2 : 0; g.save(); g.globalAlpha = a; g.strokeStyle = '#ffffff'; g.lineWidth = 2.5 * u; g.strokeRect(0.5 * W - 104 * u, 0.79 * H - 17 * u + bas * u, 34 * u, 34 * u); g.restore(); txt('F', 0.5 - 87 / 1280, 0.79 + bas / 720 + 0.002, 21, bas ? '#7dff8a' : '#ffffff', 700, 'center', a); txt('Saygı göster', 0.5 - 56 / 1280, 0.79, 20, '#ffffff', 700, 'left', a); }

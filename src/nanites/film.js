@@ -1,5 +1,5 @@
 'use strict';
-/* Nanites: ninja kaptana vurur, hiçbir şey olmaz. Metal Gear Rising'in Armstrong-Raiden dövüşünün SS13 parodisi; araya JoJo yürüyüşü, Giga Chad karesi ve "yöneten" jeneriği girer.
+/* Nanites: ninja kaptana vurur, hiçbir şey olmaz. Metal Gear Rising'in Armstrong-Raiden dövüşünün SS13 parodisi; araya JoJo yürüyüşü, büyüyle kapı açan bir köpek girer.
    Espri ağırlıktan gelir: kimse şaka yaptığını bilmez, kamera ve ışık dövüşü ciddiye alır.
    Set: yeni MetaStation haritasının gerçek köprüsü (tavanlı 3B iç mekân, ic: true); ortadaki cam bölme ve tabureler dövüş için kaldırılır. Kamera hep dışarıdadır, göz kamerası yoktur.
    Motor: src/film25/motor.js (isik + duz + gri), sprite: tools/extract_nanites.py, ses: src/nanites/sound.js (sahne süreleri iki dosyada aynıdır: NN_S) */
@@ -177,29 +177,27 @@ const FILM = async () => {
       nnj('Yaklaşmadan seni kesemem.', nx, z, 7.2, 8.95, lt, 1.46); kpt('O zaman istediğin kadar yaklaş.', kx, z, 9.15, 10.95, lt, 1.84);
     } },
 
-    /* 5 — Yağmur gibi darbe, kırılan kılıç, Giga Chad */
+    /* 5 — Yağmur gibi darbe, kırılan kılıç */
     kirik: { card: ['', ''], draw(lt, t, R) {
-      const N = 11, B = 2.55, G = 4.3, CH = 6.3, d = lt - B, agir = lt < B - 0.35 ? lt : 0, K = [78.75, 71.9], n0 = [80.05, 72];
-      const i = Math.floor(lt / 0.2), v = (lt % 0.2) / 0.2, chad = lt >= CH;
+      const N = 11, B = 2.55, G = 4.3, d = lt - B, agir = lt < B - 0.35 ? lt : 0, K = [78.75, 71.9], n0 = [80.05, 72];
+      const i = Math.floor(lt / 0.2), v = (lt % 0.2) / 0.2;
       kes(lt, [
         [0, (u, q) => cam(R, 79.35, 0.92, 71.95, 2.5, 1, [-8, 20, -28, 12][Math.floor(q / 0.55) % 4], { roll: [3, -6, 7, -4][Math.floor(q / 0.55) % 4] })],
         [B - 0.4, (u) => cam(R, 79.3, 1.1, 71.95, lerp(1.9, 1.35, u), -6, lerp(-12, 10, u), { roll: lerp(-3, 4, u) })],
         [G, (u) => cam(R, 80.2, 1.02, 72, lerp(1.65, 1.4, u), 2, 22, { roll: -3 })],
-        [CH, (u) => cam(R, 78.72, 1.28, 71.9, lerp(1.75, 1.18, ss(0, 1, u)), -9, lerp(-5, 7, u), { roll: 2 })],
       ]);
-      isik(R, t, 1); if (!chad) kopru(t);
+      isik(R, t, 1); kopru(t);
       if (lt < B - 0.4) {
         nin(n0[0] + (i % 2 ? 0.1 : -0.12), 72 + 0.16 * (i % 3 - 1), 'w', { el: 'kat', ang: lerp([-50, 140][i % 2], [135, -20][i % 2], ss(0, 0.5, v)), iz: v < 0.6 ? [-50, 140][i % 2] : 0, kal: 0.14, it: 0.1, rot: 8 });
         kap(K[0] + 0.05 * (i % 2), K[1], 'e', { t, rot: (i % 2 ? 4 : -4) });
         for (let j = 0; j < N; j++) { const q = lt - j * 0.2 - 0.06; fx('slash', 6, q, 0.2, 79.3, 71.95, { y: 0.1 + 0.3 * hash(j, 1), s: 1.5, rot: hash(j, 2) * 6.28, tint: [0.7, 1.5, 0.8] }); burst(lt, j * 0.2 + 0.06, 79.3, 0.6 + 0.5 * hash(j, 3), 72.1, 9, SPARK, { v: 4, life: 0.4, e: 1.4, size: 0.32, seed: j }); sars(R, q, 0.035, 14); ani(R, 79.3, 1, 72.5, '#e8ffd0', 3.5, q, 16); }
       } else {
         const hav = clamp((lt - B + 0.4) / 0.4), kir = d >= 0;
-        kap(K[0], K[1], 'e', { t, rot: kir ? 0 : 3 * hav, beyaz: d >= 0 && d < 0.05 }); if (!chad) nin(n0[0] - 0.1 * hav, 72, 'w', { el: kir ? 'katS' : 'kat', ang: lerp(-75, 62, kir ? 1 : ss(0.55, 1, hav)), iz: !kir && hav > 0.55 ? -75 : 0, kal: 0.2, it: 0.08, t, shake: kir ? 0.006 : 0, rot: kir ? 0 : 10 });
+        kap(K[0], K[1], 'e', { t, rot: kir ? 0 : 3 * hav, beyaz: d >= 0 && d < 0.05 }); nin(n0[0] - 0.1 * hav, 72, 'w', { el: kir ? 'katS' : 'kat', ang: lerp(-75, 62, kir ? 1 : ss(0.55, 1, hav)), iz: !kir && hav > 0.55 ? -75 : 0, kal: 0.2, it: 0.08, t, shake: kir ? 0.006 : 0, rot: kir ? 0 : 10 });
         if (kir) { const u = d * 0.42, uy = d < 1.75; if (uy) serbest('it_katU', 79.25 + 0.5 * u, 1.1 + 1.25 * u - 1.3 * u * u, 72.2, 900 * u, 0.95, { e: 0.6 }); burst(lt, B, 79.25, 1.1, 72.15, 34, [...SPARK, [0.5, 1.5, 0.6]], { v: 3.2, up: 1.9, g: 2.2, life: 1.5, e: 1.5, size: 0.4 }); halka(d, 79.25, 1.1, 72.1, 1.7, [1.3, 1.6, 1.1], 0.35); }
         sars(R, d, 0.12, 6); vur(R, d, 1); ani(R, 79.3, 1.2, 72.6, '#f0ffd8', 8, d, 3);
       }
-      if (chad) { const q = lt - CH; R.gri = 1; R.isik.length = 0; R.amb = [0.1, 0.1, 0.1]; R.harita = 0; R.taban = 0.2; R.oz = 0.2; R.isik.push({ p: [81.4, 2.3, 73.2], hedef: [78.7, 1.1, 71.9], aci: 40, yum: 0.7, renk: '#ffffff', guc: 5, r: 8, huzme: 0.4 }, { p: [77.9, 1.9, 69.6], renk: '#ffffff', guc: 2, r: 4 }); for (let p = 0; p < 4.9; p += 0.5) { R.punch = Math.max(R.punch, (p % 2 ? 0.03 : 0.05) * Math.exp(-Math.max(0, q - p) * 11) * (q >= p)); } const u = clamp((q - 1.5) / 0.55); if (u > 0 && u < 1) { const [a, b] = one(78.88, 71.9, 0.08); vGlow(a, 1.17, b, 0.13 * Math.sin(u * Math.PI), [2, 2, 2], 1); vGlow(a, 1.17, b, 0.34 * Math.sin(u * Math.PI), [1, 1, 1], 0.4); } }
-      else if (lt > G) { R.tint = [1.05, 1, 0.95]; }
+      if (lt > G) { R.tint = [1.05, 1, 0.95]; }
     } },
 
     /* 6 — Nutuk: boğazından tutup kaldırır, bayrak gibi aydınlatılır */
@@ -228,40 +226,39 @@ const FILM = async () => {
       nnj('Yanılmışım. Açgözlü değilsin.', K[0] - 0.62, K[1], 16.85, 18.15, lt, 1.94); nnj('Kafayı yemişsin!', K[0] - 0.62, K[1], 18.25, 19.55, lt, 1.94);
     } },
 
-    /* 7 — Yumruk inerken film biter; kaptan jeneriği yumruklar */
-    jenerik: { card: ['', ''], draw(lt, t, R) {
-      const D = 1.25, BT = 7.1, don = lt >= D && lt < BT, zt = T0.jenerik + (lt < D ? lt : lt < BT ? D : lt - BT + D), g = lt < BT ? 0 : lt - BT, V = BT + 0.12, vd = lt - V, K = [80.15, 71.5];
+    /* 7 — Yumruk iner, yer çatlar */
+    yumruk: { card: ['', ''], draw(lt, t, R) {
+      const BT = 1.25, V = BT + 0.12, vd = lt - V, K = [80.15, 71.5];
       kes(lt, [
-        [0, (u) => cam(R, 79.8, 1.0, 71.5, lerp(2.5, 2.05, ss(0, 1, clamp(lt / D))), -7, lerp(-20, -10, clamp(lt / D)), { roll: -4 })],
-        [D, () => cam(R, 79.8, 1.0, 71.5, 2.05, -7, -10, { roll: -4 })],
-        [4.55, (u, q) => cam(R, 79.8, lerp(1.0, 1.06, ss(0, 0.5, q)), 71.5, 2.05, lerp(-7, -4, ss(0, 0.5, q)), -10, { roll: lerp(-4, 0, ss(0, 0.5, q)) })],
+        [0, (u) => cam(R, 79.8, 1.0, 71.5, lerp(2.5, 2.05, ss(0, 1, clamp(lt / BT))), -7, lerp(-20, -10, clamp(lt / BT)), { roll: -4 })],
         [BT, (u, q) => cam(R, 79.5, lerp(1, 0.55, ss(0.1, 0.4, q)), 71.7, lerp(2.1, 2.9, ss(0.1, 0.5, q)), lerp(-6, 12, ss(0.1, 0.4, q)), 8, { roll: 5 })],
         [BT + 1.3, (u) => cam(R, 79.9, 1.15, 71.8, lerp(2.2, 1.9, u), -13, -18, { roll: -3 })],
       ]);
-      isik(R, zt, 1, { guc: 1.1, alarm: 0.6 }); R.isik[4] = { p: [79.9, 0.5, 68.6], hedef: [79.9, 1.25, 72], aci: 58, yum: 0.9, renk: '#ffc050', guc: 5, r: 8, huzme: 0.45 }; kopru(zt);
-      const uyan = lt > 4.5 && lt < BT, yum = ss(5.95, 6.1, lt) * (1 - ss(6.35, 6.7, lt)), hz = ss(0.15, 1.1, lt);
-      // Donmuş karede yalnız kaptan kıpırdar: önce gözü jeneriğe kayar, sonra bütün gövdesi döner
-      const yon = lt > 4.75 && lt < 6.85 ? 's' : 'w', [ka, kb] = one(K[0], K[1], yum * 0.75);
-      if (vd < 0) kap(lt < BT && !uyan ? K[0] + 0.1 * hz : ka, kb, yon, { t: zt, rot: yon === 'w' ? -9 * hz : 0, s: KS * (1 + 0.1 * yum), golgesiz: yum > 0 }); else kap(K[0] - 0.1 - 0.1 * ss(0, 0.1, vd) * (1 - ss(0.5, 0.9, vd)), K[1] + 0.1, 'w', { t, rot: 14 * (1 - ss(0.4, 0.9, vd)) });
-      if (vd < 0) nin(K[0] - 0.62, K[1] + 0.06, 'e', { y: 0.44, rot: 6, t: zt }); else { const u = clamp(vd / 0.16); nin(lerp(K[0] - 0.62, 79.15, u), 71.9, 'e', { y: lerp(0.44, 0, u), yat: lerp(0.3, 1, u), t, shake: vd > 1 ? 0.004 : 0 }); }
-      if (don) { R.gri = 0.35 * (1 - ss(4.5, 4.8, lt)); R.tint = [1, 0.96, 0.86]; }
+      isik(R, t, 1, { guc: 1.1, alarm: 0.6 }); R.isik[4] = { p: [79.9, 0.5, 68.6], hedef: [79.9, 1.25, 72], aci: 58, yum: 0.9, renk: '#ffc050', guc: 5, r: 8, huzme: 0.45 }; kopru(t);
+      const hz = ss(0.15, 1.1, lt);
+      if (vd < 0) kap(K[0] + 0.1 * hz, K[1], 'w', { t, rot: -9 * hz }); else kap(K[0] - 0.1 - 0.1 * ss(0, 0.1, vd) * (1 - ss(0.5, 0.9, vd)), K[1] + 0.1, 'w', { t, rot: 14 * (1 - ss(0.4, 0.9, vd)) });
+      if (vd < 0) nin(K[0] - 0.62, K[1] + 0.06, 'e', { y: 0.44, rot: 6, t }); else { const u = clamp(vd / 0.16); nin(lerp(K[0] - 0.62, 79.15, u), 71.9, 'e', { y: lerp(0.44, 0, u), yat: lerp(0.3, 1, u), t, shake: vd > 1 ? 0.004 : 0 }); }
       if (vd > 0.1) { const r = 1.15 * ss(0.14, 0.3, vd); vFlat('cokuk', 79.15 - r, 71.95 - r, 79.15 + r, 71.95 + r, 0.05, { alpha: true, a: 0.9 }); }
-      const c = vd - 0.16; fx('smash', 3, c, 0.35, 79.15, 71.9, { y: 0, s: 1, a: 0.5 });  burst(lt, V + 0.16, 79.15, 0.2, 72.1, 40, [[0.5, 0.48, 0.5], [0.3, 0.3, 0.34], ...SPARK], { v: 5.5, up: 3.6, life: 1.1, e: 0.7, size: 0.6 }); duman(79.15, 0.05, 72, c, 12, { v: 1.6 }); sars(R, c, 0.16, 3.5); vur(R, c, 1); ani(R, 79.2, 0.8, 72.5, '#ffb060', 4, c, 4); sars(R, lt - 6.08, 0.14, 5); vur(R, lt - 6.08, 0.9);
-      kpt('Daha bitmedi!', K[0], K[1], 5.0, 5.95, lt, 1.9); kpt('Koca bir omlet yapıyorum evlat!', K[0], K[1], BT + 1.35, BT + 2.95, lt, 1.84); kpt('Her yumurtaya üzülemem!', K[0], K[1], BT + 3.05, BT + 4.45, lt, 1.84);
+      const c = vd - 0.16; fx('smash', 3, c, 0.35, 79.15, 71.9, { y: 0, s: 1, a: 0.5 });  burst(lt, V + 0.16, 79.15, 0.2, 72.1, 40, [[0.5, 0.48, 0.5], [0.3, 0.3, 0.34], ...SPARK], { v: 5.5, up: 3.6, life: 1.1, e: 0.7, size: 0.6 }); duman(79.15, 0.05, 72, c, 12, { v: 1.6 }); sars(R, c, 0.16, 3.5); vur(R, c, 1); ani(R, 79.2, 0.8, 72.5, '#ffb060', 4, c, 4);
+      kpt('Koca bir omlet yapıyorum evlat!', K[0], K[1], BT + 1.35, BT + 2.95, lt, 1.84); kpt('Her yumurtaya üzülemem!', K[0], K[1], BT + 3.05, BT + 4.45, lt, 1.84);
     } },
 
     /* 8 — Ian: kapıda bir köpek, ağzında büyücünün Kişisel Değil'de bıraktığı kılıç */
     ian: { card: ['', ''], draw(lt, t, R) {
+      lt -= NN_KN;                                     // önce kapalı kapının ardından büyünün sözü gelir: Ian onu Kişisel Değil'de öğrendi
       const AC = 0.5, at = 5.25, ya = 6.55, d = lt - at, u = clamp(d / (ya - at)), K = [80.6, 71.4], kapk = ss(AC, AC + 0.45, lt) * (1 - ss(3.2, 3.6, lt));
       const ix = 79.5, iz = lerp(77.5, 73.9, ss(1.3, 2.9, lt)), yakala = lt > ya;
       kes(lt, [
-        [0, (u) => cam(R, 79.5, 0.5, 75, lerp(3.2, 1.9, ss(0.2, 1, u)), 2, 180)],
+        [-NN_KN, (u) => cam(R, 79.5, lerp(0.95, 0.85, u), 75, lerp(3.9, 3.5, u), 2, 180)],
+        [0.45, (u) => cam(R, 79.5, lerp(0.85, 0.5, ss(0, 0.5, u)), 75, lerp(3.5, 2.1, ss(0.05, 1, u)), 2, 180)],
         [2.9, (u) => cam(R, 80.4, 1.2, 71.6, lerp(2.0, 1.8, u), -5, 10, { roll: 2 })],
         [4.9, (u, q) => cam(R, lerp(79.5, 78.6, ss(0.3, 1.6, q)), lerp(0.4, 1.0, ss(0.2, 0.8, q)), lerp(73.8, 72, ss(0.3, 1.6, q)), 2.1, 0, lerp(200, 155, ss(0, 1.6, q)), { roll: 3 })],
         [ya + 0.05, (u) => cam(R, 78.5, 0.95, 71.9, lerp(1.75, 2.15, u), -8, lerp(-26, -8, u), { roll: -3 })],
       ]);
-      isik(R, t, 1, { alarm: 0.5, amb: [0.3, 0.27, 0.36] }); if (lt < 2.9 || (lt > 4.9 && !yakala)) R.isik[5] = { p: [79.5, 1.8, 73.6], hedef: [79.5, 0.3, 75.4], aci: 62, yum: 0.9, renk: '#a8c0ff', guc: 1.8, r: 5 }; R.isik[4] = lt < 4.9 ? { p: [79.5, 1.0, 79.3], hedef: [79.5, 0.25, 73.5], aci: 30, yum: 0.6, renk: '#dfeaff', guc: 9 * kapk, r: 9, golge: 1, huzme: 0.8 * kapk } : { p: [78.5, 1.9, 70.4], hedef: [78.5, 0.6, 72], aci: 40, yum: 0.8, renk: '#cfe0ff', guc: yakala ? 3 : 1.6, r: 6, huzme: yakala ? 0.35 : 0.2 };
-      kopru(t, { kapi: kapk });
+      isik(R, t, 1, { alarm: 0.5, amb: [0.3, 0.27, 0.36] }); if (lt < 2.9 || (lt > 4.9 && !yakala)) R.isik[5] = { p: [79.5, 1.8, 73.6], hedef: [79.5, 0.3, 75.4], aci: 62, yum: 0.9, renk: '#a8c0ff', guc: 1.4, r: 5 }; R.isik[4] = lt < 4.9 ? { p: [79.5, 1.0, 79.3], hedef: [79.5, 0.25, 73.5], aci: 30, yum: 0.6, renk: '#dfeaff', guc: 9 * kapk, r: 9, golge: 1, huzme: 0.8 * kapk } : { p: [78.5, 1.9, 70.4], hedef: [78.5, 0.6, 72], aci: 40, yum: 0.8, renk: '#cfe0ff', guc: yakala ? 3 : 1.6, r: 6, huzme: yakala ? 0.35 : 0.2 };
+      kopru(t, { kapi: kapk, ret: lt > -1.95 && lt < -1.5 });
+      const kb = lt - 0.3; if (kb > 0 && kb < 1.1) { const [kx, kz] = KAPI; halka(kb, kx + 0.5, 0.6, kz + 0.35, 2.2, [0.5, 0.9, 1.9], 0.8); ani(R, kx + 0.5, 0.9, kz - 0.5, '#7ab8ff', 6, kb, 2.2); for (let i = 0; i < 26; i++) { const d = kb - hash(i, 2) * 0.25; if (d > 0 && d < 0.8) vBB('px', kx + hash(i, 1) + (hash(i, 3) - 0.5) * d, kz + 0.4, { y: hash(i, 4) * 1.1 + d * 0.5, s: 0.7, e: 1.5, tint: [0.6, 1.0, 1.9], alpha: true, a: 1 - d / 0.8 }); } }
+      tell('AULIE OXIN FIERA!', 79.5, 75.2, -1.35, 0.4, lt, '#ffc88a', 1.5);
       const [ia, ib] = one(ix, iz, 0.06), yd = lt > 4.9 ? 'w' : 'n'; vShadow(ix, iz, 0.3, 0.55); vBB('ian_' + gor(yd) + '0', ix, iz, { s: 1, y: Math.abs(Math.sin(clamp(d / 0.2) * Math.PI)) * 0.06, e: 0.2 });
       if (d < 0) { const yan = gor(yd); if (yan === 'e' || yan === 'w') drawItem('hf', ia + 0.02, 0.36, ib, 90, yan === 'e' ? 1 : -1, { dx: yan === 'e' ? 0.1 : -0.1 }); else serbest('it_hf1', ia, -0.12, ib, -45, 0.95); }
       else if (!yakala) { serbest('it_hf1', lerp(ix, 78.45, u), 0.35 + 1.35 * Math.sin(u * Math.PI * 0.82), lerp(iz, 72, u), 1080 * u, 1, { e: 0.6 }); }
@@ -269,7 +266,7 @@ const FILM = async () => {
       const yk = ss(5.5, 6.2, lt); nin(78.5, 72, lt > 4.9 && !yakala ? 's' : yakala ? 'e' : 'e', { yat: 1 - yk, el: yakala ? 'hf' : null, ang: yakala ? lerp(-30, 52, ss(ya + 0.15, ya + 0.6, lt)) : 0, kal: yakala ? 0.14 : 0, t });
       const q = lt - ya; burst(lt, ya, 78.7, 0.9, 72.1, 14, SPARK, { v: 2.6, e: 1.3 }); halka(q, 78.7, 0.9, 71.95, 1.3, [1.1, 1.3, 1.8], 0.4); vur(R, q, 0.5); sars(R, q, 0.03, 9);
       if (lt > 0.9 && lt < 1.5) R.flash = Math.max(R.flash, 0.05);
-      tell('Hav.', ix, iz, 2.0, 2.85, lt, '#ffc88a', 0.75); kpt('Ian?', K[0], K[1], 3.2, 4.7, lt, 1.84); nnj('İyi çocuk.', 78.5, 72, 7.15, 8.5, lt, 1.5);
+      tell('Hav.', ix, iz, 1.62, 2.88, lt, '#ffc88a', 0.75); kpt('Ian?', K[0], K[1], 3.2, 4.7, lt, 1.84); nnj('İyi çocuk.', 78.5, 72, 7.15, 8.5, lt, 1.5);
     } },
 
     /* 9 — Son hamle: zaman durur, nanites kesilir, kalp sökülür */
@@ -327,22 +324,12 @@ const FILM = async () => {
     } },
   };
 
-  // --- Ekrana çizilenler: büyük replik, menacing yazıları, Giga Chad başlıkları, jenerik ve kırıkları, kesik çizgileri
+  // --- Ekrana çizilenler: büyük replik, menacing yazıları, kesik çizgileri
   const harf = (g, x, y, s, a) => { g.save(); g.translate(x, y); g.rotate(a); g.lineJoin = 'miter'; for (const [w, c] of [[0.3, '#12061c'], [0.16, '#c77dff']]) { g.lineWidth = s * w; g.strokeStyle = c; g.beginPath(); g.moveTo(-0.45 * s, -0.4 * s); g.lineTo(0.4 * s, -0.4 * s); g.lineTo(0.4 * s, 0.42 * s); g.moveTo(-0.5 * s, 0.34 * s); g.lineTo(0.44 * s, 0.34 * s); g.moveTo(0.56 * s, -0.74 * s); g.lineTo(0.68 * s, -0.5 * s); g.moveTo(0.8 * s, -0.8 * s); g.lineTo(0.92 * s, -0.56 * s); g.stroke(); } g.restore(); };
   const kart = ({ t, g, u, W, H, txt }) => {
     const sc = S_.findLast(([id]) => t >= T0[id])[0], lt = t - T0[sc];
     if (sc === 'nanites') { const d = lt - 2.42, k = ss(0, 0.08, d) * (1 - ss(2.3, 2.5, d)); if (k > 0) { const s = 1 + 0.9 * (1 - ss(0, 0.16, d)), j = 0.004 * Math.exp(-d * 2.5); txt('NANITES, EVLAT!', 0.5 + Math.sin(t * 71) * j, 0.79 + Math.cos(t * 63) * j, 78 * s, '#ffd86b', 900, 'center', k); } }
     if (sc === 'jojo') { const a = ss(1.9, 2.3, lt) * (1 - ss(12.9, 13.2, lt)); if (a > 0) { g.save(); g.globalAlpha = a * 0.9; [[0.12, 0.3], [0.19, 0.44], [0.1, 0.58], [0.88, 0.28], [0.81, 0.43], [0.9, 0.58]].forEach(([x, y], i) => harf(g, (x + Math.sin(t * 2.1 + i) * 0.006) * W, (y + Math.sin(t * 9 + i * 2) * 0.006) * H, (46 + 9 * (i % 3)) * u * (1 + 0.06 * Math.sin(t * 7 + i)), 0.12 * Math.sin(i * 2 + t))); g.restore(); } }
-    if (sc === 'kirik') {
-      if (lt > 4.45 && lt < 6.25) txt('ORTALAMA KATANA HAYRANI', 0.5, 0.8, 38, '#ffffff', 900, 'center', ss(4.45, 4.6, lt));
-      if (lt > 6.9) txt('ORTALAMA NANITES KULLANICISI', 0.5, 0.8, 42, '#ffffff', 900, 'center', ss(6.9, 7.05, lt) * (1 - ss(10.9, 11.1, lt)));
-    }
-    if (sc === 'jenerik' && lt > 1.5) {
-      const KR = 6.08, yaz = [['YÖNETEN', 0.44, 30, 1.6], ['JOSEPH WARTON', 0.53, 58, 1.6]], d = lt - KR;
-      if (d < 0) for (const [s, y, px, a] of yaz) txt(s, 0.5, y, px, '#ffffff', 700, 'center', lt > a ? 1 : 0);
-      else if (d < 1.3) for (const [s0, y, px] of yaz) { const s = cev(s0); g.font = `700 ${Math.round(px * u)}px Verdana,Geneva,sans-serif`; const top = g.measureText(s).width; let x = -top / 2; [...s].forEach((c, i) => { const w = g.measureText(c).width, a = (x + w / 2) / (W / 2), h = hash(i, px), X = W / 2 + x + w / 2 + (a * 1.5 + (h - 0.5) * 0.8) * W * 0.7 * d, Y = y * H + ((hash(i, px + 1) - 0.72) * 1.3 * d + 1.5 * d * d) * H; x += w; g.save(); g.translate(X, Y); g.rotate((h - 0.5) * 16 * d); g.scale(1 + d * 1.6, 1 + d * 1.6); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 ${Math.round(px * u)}px Verdana,Geneva,sans-serif`; g.lineWidth = px * 0.11 * u; g.strokeStyle = '#07070df2'; g.strokeText(c, 0, 0); g.fillStyle = '#ffffff'; g.fillText(c, 0, 0); g.restore(); }); }
-      if (d >= 0 && d < 0.5) { g.save(); g.globalAlpha = 1 - d / 0.5; g.strokeStyle = '#ffffff'; g.lineWidth = 2.2 * u; for (let i = 0; i < 15; i++) { let x = W / 2, y = H / 2; const a = i / 15 * 6.28; g.beginPath(); g.moveTo(x, y); for (let j = 1; j < 6; j++) { const q = a + (hash(i, j) - 0.5) * 0.7; x += Math.cos(q) * H * 0.13; y += Math.sin(q) * H * 0.13; g.lineTo(x, y); } g.stroke(); } g.restore(); }
-    }
     if (sc === 'kalp' && lt > 1.5 && lt < 3.95) { const k = ss(1.5, 1.7, lt) * (1 - ss(3.8, 3.95, lt)); g.save(); g.lineCap = 'round'; [1.7, 1.95, 2.2, 2.42, 2.62, 2.8, 2.96, 3.1, 3.24, 3.38].forEach((b, i) => { const q = lt - b; if (q < -0.18) return; const a = (hash(i, 9) - 0.5) * 2.6, cx = W * (0.53 + (hash(i, 2) - 0.5) * 0.1), cy = H * (0.38 + hash(i, 3) * 0.3), r = H * 0.62 * ss(-0.18, 0, q); g.globalAlpha = k * (q < 0 ? 0.5 : 0.75 * Math.exp(-q * 1.1)); g.strokeStyle = q < 0 ? '#7fd0ff' : '#e8fbff'; g.lineWidth = (q < 0 ? 1.2 : 2.6 * Math.exp(-q * 2) + 0.8) * u; g.beginPath(); g.moveTo(cx - Math.cos(a) * r, cy - Math.sin(a) * r); g.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); g.stroke(); }); g.restore(); }
   };
   const SCENES = S_.map(([id, dur]) => ({ id, dur, sert: true, card: SC[id].card, draw: SC[id].draw, shots: [[0, 'kop', [[0, CX, 0.8, CZ, 3, 4, 0], [1, CX, 0.8, CZ, 3, 4, 0]]]] }));

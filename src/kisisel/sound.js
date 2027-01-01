@@ -2,7 +2,7 @@
 /* Kişisel Değil: müzik internetten (src/kisisel/sesler.json → tools/internet_ses.py → KD_NET), kılıç ve büyü sesleri çoğunlukla oyundan (KD_ASSETS.snd).
    Kural: düelloda gitar ilk kılıç temasıyla girer ve bütün vuruşlar onun vuruşundadır (180 vuruş/dk, KD_VUR üçte bir saniyelik ızgaradadır); son hamlede müzik yoktur, yalnız rüzgâr ve kalp duyulur.
    Sahne süreleri (KD_S) ve vuruşlar (KD_VUR) filmle ortaktır; buradaki zamanlar sahne içi saniyedir. */
-const KD_S = [['ufuk', 15], ['gorev', 9.6], ['kusan', 21.2], ['okul', 26.8], ['dans', 20.2], ['isin', 15.6], ['kaya', 10.4], ['son', 15.4], ['veda', 22.6], ['iki', 14.4]];
+const KD_S = [['ufuk', 15], ['gorev', 9.6], ['kusan', 25.8], ['okul', 26.8], ['dans', 20.2], ['isin', 15.6], ['kaya', 10.4], ['son', 15.4], ['veda', 22.6], ['iki', 14.4]];
 const KD_VUR = [[8, 'n', 1.6], [10, 'b'], [11, 'n'], [12, 'n'], [14, 'b'], [15, 'n'], [16, 'b', 1.3], [18, 'n'], [19, 'b'], [20, 'n'], [21, 'b'], [22, 'n'], [23, 'b'], [28, 'n', 1.4], [29, 'b'], [30, 'n'], [32, 'b', 1.5], [44, 'n', 1.3], [45, 'b'], [46, 'n'], [47, 'b'], [48, 'n', 1.3], [49, 'b'], [50, 'n'], [51, 'b'], [52, 'n'], [52.5, 'b'], [53, 'n'], [53.5, 'b'], [54, 'n'], [54.5, 'b'], [56, 'n', 2]].map(([v, k, g]) => [v / 3, k, g]);
 const KD_SES = ({ calgi }) => {
   const T = {}; { let a = 0; for (const [id, d] of KD_S) { T[id] = a; a += d; } }
@@ -22,9 +22,11 @@ const KD_SES = ({ calgi }) => {
       const pof = (a, t, v = .5) => { a(t, 'isinD', v, 1); a(t, 'asa', v * .35, 1.05); }, blink = (a, t, v = .4, r = .9) => { a(t, 'isin', v, r); };
       { const a = sc('ufuk'); a(.5, 'flut', .22, .8); pof(a, 6.0, .6); a(6.05, 'pop', .25); a(6.45, 'hisirti', .25, .8); a(8.55, 'vinn', .2, .9); a(11.1, 'hisirti', .25, .9); a(13.5, 'hav', .5); }
       { const a = sc('gorev'); a(.32, 'hisirti', .45, 1); a(.45, 'kitap', .5); a(4.0, 'vinn', .15, .9); a(7.9, 'kitap', .4, 1.1); a(7.95, 'hisirti', .35, 1.1); }
-      { const a = sc('kusan'), AT = [7.3, 7.95, 8.45, 8.8, 9.1, 9.35, 9.57, 9.76, 9.94, 10.1, 10.25, 10.4, 10.54, 10.67, 10.8, 10.92, 11.04, 11.16];
-        a(5.95, 'cirik', .3); AT.forEach((t, i) => a(t + .08, ['tahta', 'clang', 'kitap', 'bonk'][i % 4], [.45, .2, .5, .22][i % 4], .85 + (i % 5) * .07)); a(11.55, 'hisirti', .25);
-        a(15.3, 'ting', .28, 1.1); for (let i = 0; i < 24; i++) a(15.95 + i * .083, 'carp1', .2 + .1 * ((i * 7) % 3) / 2, 1 + ((i * 5) % 7) * .07); a(17.2, 'clang', .2, 1.1); a(17.9, 'clang', .15, .9); a(18.38, 'ordek', .6); }
+      { const a = sc('kusan');                                                  // dökülen eşya: büyücüde de ninjanın metal tıkırtısı çıkar (kullanıcı kararı); ördek öter
+        const tik = (t, i) => a(t, 'carp1', .2 + .1 * ((i * 7) % 3) / 2, 1 + ((i * 5) % 7) * .07);
+        a(5.95, 'cirik', .3); [7.3, 7.95, 8.45, 8.8, 9.1, 9.35, 9.57, 9.76, 9.94, 10.1, 10.25, 10.4, 10.54, 10.67, 10.8, 10.92, 11.04, 11.16].forEach((t, i) => tik(t + .08, i));
+        a(15.3, 'ting', .28, 1.1); for (let i = 0; i < 24; i++) tik(15.95 + i * .083, i); a(17.2, 'clang', .2, 1.1); a(17.9, 'clang', .15, .9); a(18.38, 'ordek', .6);
+        for (let i = 0; i < 6; i++) a(21.45 + i * .21, 'kitap', .4, .9 + (i % 3) * .1); a(22.0, 'hav', .22, .8); a(22.75, 'hisirti', .5, .9); a(23.25, 'knock', .5); a(23.3, 'ting', .25); }
       { const a = sc('okul');
         a(6.5, 'asaT', .5, .8); a(8.4, 'patla', .95); a(8.42, 'scream1', .28, .95);
         for (const t of [9.75, 14.75, 18.75]) { a(t - .06, 'iska', .5, .85); a(t, 'kesN', .22, .9); } a(11.3, 'tavuk', .45, 1); a(12.9, 'tavuk', .4, 1.1); a(13.3, 'laugh', .25, 1); for (const t of [16.1, 16.6, 17.15, 17.55]) a(t, 'tavuk', .5, .9 + (t % 1) * .4); a(17.9, 'plak', .3);
@@ -44,7 +46,7 @@ const KD_SES = ({ calgi }) => {
       const { kick, sub, pad, pluck, bell, riser, drop, badum, heart } = calgi(I), K = (id) => (t) => T[id] + t;
       { const o = K('ufuk'); drop(o(6.0), .6, 1); pad(o(6.9), [33, 40, 45], 7.6, .02); }
       { const o = K('gorev'); pad(o(.2), [33, 40, 47], 9, .024); [[6.2, 57], [6.6, 60], [7.0, 59]].forEach(([t, m]) => bell(o(t), m, .12)); }
-      { const o = K('kusan'); pad(o(.1), [33, 39], 5.6, .02); [7.3, 7.95, 8.45, 8.8, 9.1, 9.35, 9.57, 9.76, 9.94, 10.1, 10.25, 10.4, 10.54, 10.67, 10.8, 10.92, 11.04, 11.16].forEach((t, i) => pluck(o(t), 45 + i, .12, .25)); [[19.9, 57], [20.3, 52]].forEach(([t, m]) => bell(o(t), m, .14)); }
+      { const o = K('kusan'); pad(o(.1), [33, 39], 5.6, .02); [[19.9, 57], [20.3, 52]].forEach(([t, m]) => bell(o(t), m, .14)); }
       { const o = K('okul'); riser(o(1.2), 1.35); drop(o(8.42), 1.1, 1.8); pad(o(14), [33, 40], 1.9, .016); pad(o(18), [33, 40], 2.4, .018); pad(o(20.6), [33, 40, 45], 4, .024); [[22.8, 57], [23.2, 56], [23.6, 52]].forEach(([t, m]) => bell(o(t), m, .13)); pad(o(24.3), [36, 43, 48, 52], 2.4, .03); }
       { const o = K('dans'); pad(o(0), [33, 40, 45], 2.2, .03); [0, .667, 1.333, 1.667, 2.0].forEach((t, i) => kick(o(t), .5 + i * .08)); riser(o(.9), 1.72); drop(o(8 / 3), 1.1, 1.2); drop(o(56 / 3), 1.1, 1.5); heart(o(12), .3); }
       { const o = K('isin'); [8.3, 8.95, 9.45, 9.85, 10.15, 10.4, 10.6, 10.8, 11.14, 11.65, 11.99].forEach((t, i) => { kick(o(t), .6); pluck(o(t), 45 + i * 2, .2, .2); }); badum(o(12.42), .7); }
