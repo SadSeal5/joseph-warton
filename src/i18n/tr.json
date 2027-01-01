@@ -180,6 +180,12 @@
       "desc": "Dört kişilik bir ekip, iyi korunan bir depodan tek bir İngiliz anahtarı çalacak. Üç kapı, bir gardiyan, tek şans.",
       "intro": "Dört kişilik bir ekip, iyi korunan bir depodan tek bir İngiliz anahtarı çalacak. Üç kapı, bir gardiyan, tek şans."
     },
+    "seans.html": {
+      "title": "Seans",
+      "role": "Hain ve Hedefi",
+      "desc": "İlk görev: psikoloğu öldür. Asansör iki kat arasında durdu. Zamanımız var.",
+      "intro": "İlk görev: psikoloğu öldür. Asansör iki kat arasında durdu. Zamanımız var."
+    },
     "ciger.html": {
       "title": "Kaçak Ciğer",
       "role": "Dedektif ve Doktor",

@@ -186,6 +186,12 @@
       "desc": "A crew of four is about to steal a single wrench from a well-guarded storage room. Three doors, one guard, one chance.",
       "intro": "A crew of four is about to steal a single wrench from a well-guarded storage room. Three doors, one guard, one chance."
     },
+    "seans.html": {
+      "title": "The Session",
+      "role": "The Traitor and the Target",
+      "desc": "First assignment: kill the psychologist. The elevator stopped between two floors. We have time.",
+      "intro": "First assignment: kill the psychologist. The elevator stopped between two floors. We have time."
+    },
     "ciger.html": {
       "title": "The Hot Liver",
       "role": "Detective vs. Doctor",

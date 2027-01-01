@@ -1,0 +1,8 @@
+{
+  "ad": "SE_NET",
+  "sesler": {
+    "mA": {"url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Local%20Forecast%20-%20Elevator.mp3", "sayfa": "https://incompetech.com/music/royalty-free/", "eser": "Local Forecast - Elevator", "yazar": "Kevin MacLeod (incompetech.com)", "lisans": "CC BY 4.0", "muzik": true, "bas": 0, "sure": 84, "gir": 0.02, "cik": 0.02, "db": -19},
+    "mB": {"url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Local%20Forecast%20-%20Elevator.mp3", "sayfa": "https://incompetech.com/music/royalty-free/", "eser": "Local Forecast - Elevator", "yazar": "Kevin MacLeod (incompetech.com)", "lisans": "CC BY 4.0", "muzik": true, "bas": 83.5, "sure": 32, "gir": 0.02, "cik": 0.4, "db": -19},
+    "yaziN": {"url": "https://cdn.freesound.org/previews/376/376705_3302313-hq.mp3", "sayfa": "https://freesound.org/s/376705/", "eser": "Writing with pencil 2", "yazar": "fthgurdy", "lisans": "CC0", "bas": 1, "sure": 0.6, "gir": 0.05, "cik": 0.1, "alt": 4500}
+  }
+}
