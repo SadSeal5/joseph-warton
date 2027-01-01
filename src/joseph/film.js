@@ -57,7 +57,7 @@ const FILM = [
     return { amb: mix3([.24, .25, .33], [.22, .1, .13], sh), set: 'room', shake: sh * .25, flash: hit(t, 1.5, 8) * .4, fade: 1 - ss(3.45, 3.5, t) }; } },
 
   { t: [28, 32], cam: [[0, 11.5, .6, 2.6, 7.4, 26, 0], [1.95, 11.5, .65, 3.2, 5.2, 24, 0], [2, 11.5, .82, 3.2, 2.9, 20, 0], [4, 11.5, .82, 3.2, 2.5, 20, 0]], draw(K, t) {   // kapıdan çıkış, kanayan boyunlar
-    corridor(K, { door: 1, doorCol: DOORLIT, lamp: .22 }); K.light(11.5, 1, 1.5, 9, DOORLIT, 1.7); K.light(11.5, 1.4, 5, 7, [1, .3, .25], .7); K.glow(11.5, .7, 1.05, 1.7, DOORLIT, .35);
+    corridor(K, { door: 1, doorCol: [.66, .63, .57], lamp: .22 }); K.light(11.5, 1, 1.5, 9, DOORLIT, 1.5); K.light(11.5, 1.4, 5, 7, [1, .3, .25], .7); K.glow(11.5, .7, 1.05, 1.7, DOORLIT, .16);
     [['bot', -1.2, .25], ['sci', -.4, .1], ['cap', .4, 0], ['sec', 1.2, .18]].forEach(([n, dx, d], i) => { const k = ss(d, 1.6 + d, t), P = [[0, 11.5 + dx * .55, 1.3], [1.8, 11.5 + dx, 3.2 + (i % 3 ? .16 : 0), 's'], [9, 11.5 + dx, 3.2 + (i % 3 ? .16 : 0), 's']], p = at(P, t);
       K.actor(n, p.x, p.z, 's', { sc: ss(1.6, 4.4, t) * .5}); K.drips([[0, p.x, p.z]], 1.9 + i * .13, t, .42, i); });
     return { amb: [.2, .18, .24], set: 'corr', punch: hit(t, 0) + hit(t, 2) }; } },

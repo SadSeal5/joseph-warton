@@ -15,7 +15,7 @@ const FILM = async () => {
   const M = await MOTOR25({ assets: TUR_ASSETS, SETS, ITEMS: { ...UC_ITEMS, bicak: { ...UC_ITEMS.bicak, s: 0.62 }, eldiven: { ...UC_ITEMS.eldiven, s: 0.55 } }, dur: DUR, isik: true, duz: 0.9 });
   if (!M) return null;
   const { clamp, lerp, ss, hit, hash, vBB, vFlat, vShadow, vGlow, vYuzey, tell, glide, burst, SPARK, person, airlock, yuz, esya, hud } = M;
-  const { C, gozler, masada } = UCLEME(M);
+  const { C, gozler, masada, yatan: serili_ } = UCLEME(M);
   const SOS = [[0.8, 0.08, 0.1], [0.6, 0.04, 0.08], [0.95, 0.2, 0.2]], RENK = [[1, 0.36, 0.32], [1, 0.85, 0.42], [0.5, 0.88, 0.5], [0.44, 0.85, 1], [1, 0.48, 0.82]], GOLGE = '#e4dcd0';
   const los = (R, amb, o = {}) => { R.amb = amb; R.harita = o.harita ?? 0; R.oz = o.oz ?? 0.3; R.taban = o.taban ?? 0.16; };
   const siyah = (x, z) => yuz('px', x + 0.03, x + 0.97, 0, 1.36, z + 0.1, { tint: [0.02, 0.02, 0.04], e: 0 });
@@ -76,7 +76,7 @@ const FILM = async () => {
   };
 
   // Yere yatan: başı sağa (1) ya da sola (-1)
-  const yatan = (who, x, z, y, t) => { vShadow(x, z, 0.6, 0.5); vBB(`${who}_s0`, x, z, { s: 1.12, y: -0.24, rot: 1.5 * y, e: 0.14 }); };
+  const yatan = (who, x, z, y) => serili_(`${who}_s0`, x, z, y, 0.14);
   const konfeti = (u, omur = 7) => { for (let i = 0; i < 70; i++) { const d = u - hash(i, 1) * 0.5; if (d > 0 && d < omur) vBB('px', 21.2 + hash(i, 2) * 9 + Math.sin(d * 3 + i) * 0.15, 13.4 + hash(i, 3) * 3.6, { y: Math.max(0.04, 1.8 + hash(i, 5) * 0.5 - d * (0.45 + hash(i, 4) * 0.35)), s: 0.55, tint: RENK[i % 5], e: 0.15 }); } };
 
   const SCENES = [
@@ -142,7 +142,7 @@ const FILM = async () => {
 
     // 5 — BASKIN: üç film aynı kapıdan girer
     { id: 'baskin', dur: 12.4, sert: true, card: ['TOPLANTI ODASI · 08.05', 'HEP BERABER'], shots: [
-      [0, 'salon', [[0, 25.4, 0.86, 14.6, 7.2, 11, 8], [4.6, 26.2, 0.86, 14.4, 6.6, 10, 4]]], [4.6, 'salon', [[0, 27.2, 0.88, 13.8, 6.4, 7, -14], [2.7, 27.3, 0.9, 13.8, 5.4, 7, -10]]], [7.3, 'salon', [[0, 26.2, 0.86, 14.4, 8.8, 12, 0], [5, 26.2, 0.86, 14.4, 8.0, 12, 0]]],
+      [0, 'salon', [[0, 25.4, 0.86, 14.6, 7.2, 11, 8], [4.6, 26.2, 0.86, 14.4, 6.6, 10, 4]]], [4.6, 'salon', [[0, 27.2, 0.88, 13.8, 6.4, 7, -14], [2.7, 27.3, 0.9, 13.8, 5.4, 7, -10]]], [7.3, 'salon', [[0, 26.2, 0.8, 14.4, 8.8, 14, 0], [1, 26.2, 0.7, 14.5, 8.6, 22, 0], [5, 26.2, 0.7, 14.5, 8.0, 24, 0]]],
     ],
       draw(lt, t, R) {
         const mum = 1 - ss(1.7, 1.9, lt), ac = ss(4.7, 5.1, lt), SUR = 7.3, u = lt - SUR, kaos = u > 0 && u < 3.4, cak = kaos ? Math.pow(Math.max(0, Math.sin(u * 13) * Math.sin(u * 5.1 + 1)), 0.6) : 0;
@@ -162,15 +162,15 @@ const FILM = async () => {
 
     // 6 — IŞIK YANAR: ayakta yalnız kaptan var
     { id: 'isik', dur: 15.6, sert: true, card: ['', ''], shots: [
-      [0, 'salon', [[0, 25.8, 0.5, 14.7, 9.0, 27, 0], [4.0, 25.8, 0.55, 14.7, 7.8, 24, 0]]], [4.0, 'salon', [[0, 25.7, 0.66, 14.8, 6.4, 14, -8], [5.0, 25.7, 0.68, 14.8, 5.6, 13, -5]]], [9.0, 'salon', [[0, 26.2, 0.94, 14.6, 3.6, 7, 8], [3.6, 26.2, 0.94, 14.6, 3.2, 7, 5]]], [12.6, 'salon', [[0, 25.6, 0.62, 14.8, 5.8, 14, -6], [3, 25.6, 0.62, 14.8, 5.4, 14, -4]]],
+      [0, 'salon', [[0, 25.8, 0.3, 15.0, 9.2, 33, 0], [4.0, 25.8, 0.25, 15.25, 8.4, 32, 0]]], [4.0, 'salon', [[0, 25.5, 0.42, 15.3, 8.0, 27, -8], [5.0, 25.5, 0.44, 15.3, 7.6, 26, -5]]], [9.0, 'salon', [[0, 26.2, 0.94, 14.6, 3.6, 7, 8], [3.6, 26.2, 0.94, 14.6, 3.2, 7, 5]]], [12.6, 'salon', [[0, 25.5, 0.44, 15.3, 7.6, 26, -6], [3, 25.5, 0.44, 15.3, 7.3, 26, -4]]],
     ],
       draw(lt, t, R) {
         const k = lt < 0.5 ? (Math.floor(lt * 14) % 2 ? 0.9 : 0.06) : 1; los(R, [0.18 * k, 0.16 * k, 0.145 * k], { taban: 0.05 + 0.45 * k, oz: 0.55 });
         R.isik.push({ p: [26.2, 2.7, 14.6], hedef: [26.2, 0, 14.6], aci: 30, yum: 0.7, renk: '#fff0d4', guc: 3.8 * k, r: 6, golge: 1, huzme: 0.12 }, { p: [22.6, 2.6, 14.8], hedef: [22.6, 0, 14.8], aci: 50, yum: 0.9, renk: '#ffdcb0', guc: 2.8 * k, r: 6.5 }, { p: [29.0, 2.6, 14.8], hedef: [29, 0, 14.8], aci: 50, yum: 0.9, renk: '#ffdcb0', guc: 2.8 * k, r: 6.5 });
         siyah(28, 12); airlock('kapi', 28, 12, 1); sus(t); konfeti(lt + 2.6, 60); serili(t); yatan('palK', PX + 0.3, 16.3, 1, t); yatan('guv', 27.9, 16.2, -1, t); yatan('mahsul', 29.1, 14.9, 1, t); vFlat('leke0', 24.6, 15.1, 25.5, 15.8, 0.506, { alpha: true, a: 0.95 }); ezik();
         person({ who: 'kpt', x: 26.2, z: 14.9, dir: lt < 1.6 ? 's' : lt < 2.4 ? 'w' : lt < 3.2 ? 'e' : lt > 9 && lt < 13 ? 's' : 'w', t, item: lt > 9.2 ? 'eldiven' : null, ang: 0, lift: 0.16 });
-        tell('...İyi ki doğdunuz.', PX + 0.3, 16.3, 2.6, 4.4, lt, C.pal, 0.7); tell('Doğum günüm yarın.', 26.2, 14.9, 4.9, 6.6, lt, C.kpt, 1.5); tell('O zaman sürpriz oldu.', PX + 0.3, 16.3, 7.1, 8.9, lt, C.pal, 0.7);
-        tell('Yalıtkan eldiven.', 26.2, 14.9, 9.4, 10.8, lt, C.kpt, 1.46); tell('Ne işime yarayacak?', 26.2, 14.9, 11.0, 12.5, lt, C.kpt, 1.46); tell('Belli olmaz.', PX + 0.3, 16.3, 13.1, 14.6, lt, C.pal, 0.7);
+        tell('...İyi ki doğdunuz.', PX + 0.3, 16.3, 2.6, 4.4, lt, C.pal, 0.4); tell('Doğum günüm yarın.', 26.2, 14.9, 4.9, 6.6, lt, C.kpt, 1.5); tell('O zaman sürpriz oldu.', PX + 0.3, 16.3, 7.1, 8.9, lt, C.pal, 0.4);
+        tell('Yalıtkan eldiven.', 26.2, 14.9, 9.4, 10.8, lt, C.kpt, 1.46); tell('Ne işime yarayacak?', 26.2, 14.9, 11.0, 12.5, lt, C.kpt, 1.46); tell('Belli olmaz.', PX + 0.3, 16.3, 13.1, 14.6, lt, C.pal, 0.4);
       } },
 
     // 7 — ÇİLEK

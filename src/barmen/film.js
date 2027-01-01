@@ -41,7 +41,7 @@ function bar(K, o = {}) {
   K.prop('icki', 1.7, 1.35, { s: 1.1 }); K.light(1.7, .7, 1.9, 2.4, [.5, .9, 1], .4); K.prop('table', 2.7, 1.5, { s: .98 }); for (const [n, x, z] of [['votka', 2.42, 1.52], ['rom', 2.7, 1.53], ['viski', 2.98, 1.52]]) K.bb(n, x, z, { y: .6, s: .72, e: .24 });
   K.prop(mz ? 'muzikA' + (K.calm ? 0 : Math.floor(T * 7) % 7) : 'muzik', 3.72, 1.4, { s: 1.12 }); if (mz) { K.light(3.72, .8, 2, 3, [1, .72, .4], .8); K.glow(3.72, .75, 1.45, .8, [1, .7, .35], .14); }
   for (const x of [9.2, 11.8]) K.light(x, 1.1, 1.9, 4, STAR, .55); K.prop('plant5', 15.5, 1.5); K.prop('plant1', 15.4, 4.9); K.prop('table', 12.5, 1.55, {}); on(K, 'bBos', 12.55, 1.6, { y: .62 });
-  tezgah(K); for (const z of [Z, 4.15]) K.prop('tabure', DX, z - .04, { s: 1 }); if (!o.bezYok) on(K, 'bez', 5.3, 4.05, BEZ);
+  tezgah(K); for (const [x, z] of [[DX, Z], [DX + .5, 4.15]]) K.prop('tabure', x, z - .04, { s: 1 }); if (!o.bezYok) on(K, 'bez', 5.3, 4.05, BEZ);
   K.light(5.55, 1.25, 3.5, 3.6, WARM, (o.amp ?? .85) * (K.calm ? 1 : .96 + .04 * noise1(T * 5, 3))); if (dr) K.light(14.5, 1, 1.9, 3.6, DOORLIT, dr);
 }
 /* on bir fotoğraf tezgahta iki sıra; b: konuldukları an */

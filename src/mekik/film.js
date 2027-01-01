@@ -6,7 +6,7 @@ const FILM = async () => {
   const M = await MOTOR25({ assets: TUR_ASSETS, SETS, ITEMS: UC_ITEMS, dur: DUR });
   if (!M) return null;
   const { clamp, lerp, ss, hit, hash, vBB, vFlat, vShadow, vGlow, tell, glide, beam, burst, SPARK, person, sip, cup, airlock, yuz, esya, hud } = M;
-  const { C, balik, amip, kabuk, masada, duman, oda, parca, YDUY, uz } = UCLEME(M);
+  const { C, balik, amip, kabuk, masada, yatan, duman, oda, parca, YDUY, uz } = UCLEME(M);
   const YESIL = [[0.65, 1, 0.25], [0.45, 0.75, 0.15], [0.85, 1, 0.4]];
   // Zincir sayacı: her çarpma bir halka
   const HALKA = { yatak: [5.6], koridor: [2.6, 4.0, 6.2, 8.6], revir: [6.6, 9.8, 10.0], kopru: [3.6, 13.4], liman: [9.6, 11.0, 16.4] };
@@ -26,7 +26,7 @@ const FILM = async () => {
         const K = 5.6, m = glide(lt, [[1.2, 28.5, 12.5, 's'], [2.4, 28.5, 14.5, 's'], [5.0, 28.5, 14.5, 'w'], [K, 27.95, 15.3, 'w']]), d = lt - K;
         if (lt < K) kabuk(27.7, 15.5); else if (d < 1.5) { const k = d / 1.5; vBB('it_kabuk', 27.7 + Math.sin(k * 6.28) * 0.5, 15.5, { s: 0.62, y: -0.16 + Math.sin(k * 3.1416) * 1.25, rot: d * 14, e: 0.2 }); } else kabuk(27.7, 15.5);
         const kk = clamp(d / 1.1); if (lt > 1.2 && d < 1.5) { const kx = lt < K ? 29.35 : lerp(29.35, 28.6, kk), kz = lt < K ? Math.min(14.75, m.z + 0.25) : lerp(14.75, 11.8, kk * kk); kova(lt < K ? lerp(28.75, 29.35, ss(1.9, 2.5, lt)) : kx, kz, { rot: d > 0 ? Math.sin(d * 16) * 0.12 : 0 }); }
-        if (lt > 1.1) { if (d < 0) person({ who: 'mely', x: m.x, z: m.z, dir: m.dir, t, item: 'paspas', ang: 6 }); else if (d < 3.4) person({ who: 'mely', x: 28.0 - 0.7 * ss(0, 0.5, d), z: 15.3, dir: 's', t, rot: 1.5 * ss(0, 0.3, d), y: Math.sin(clamp(d / 0.6) * 3.14) * 0.55 - 0.24 * ss(0.3, 0.6, d) }); else { const q = glide(lt, [[K + 3.4, 27.3, 15.0, 'n'], [K + 3.9, 28.5, 14.6, 'e'], [K + 4.7, 28.5, 12.3, 'n']]); if (lt < K + 4.8) person({ who: 'mely', x: q.x, z: q.z, dir: q.dir, t }); } }
+        if (lt > 1.1) { if (d < 0) person({ who: 'mely', x: m.x, z: m.z, dir: m.dir, t, item: 'paspas', ang: 6 }); else if (d > 0.6 && d < 3.4) yatan('mely_s0', 27.3, 14.85, -1); else if (d < 3.4) person({ who: 'mely', x: 28.0 - 0.7 * ss(0, 0.5, d), z: 15.3 - 0.45 * ss(0, 0.6, d), dir: 's', t, rot: 1.5 * ss(0, 0.3, d), y: Math.sin(clamp(d / 0.6) * 3.14) * 0.55 - 0.24 * ss(0.3, 0.6, d) }); else { const q = glide(lt, [[K + 3.4, 27.3, 15.0, 'n'], [K + 3.9, 28.5, 14.6, 'e'], [K + 4.7, 28.5, 12.3, 'n']]); if (lt < K + 4.8) person({ who: 'mely', x: q.x, z: q.z, dir: q.dir, t }); } }
         if (d > 0 && d < 1.2) vBB('it_paspas', 27.1, 15.2, { y: 0.3 + Math.sin(d * 2.6) * 0.6, rot: d * 9, s: 0.9 }); else if (d >= 1.2) vBB('it_paspas', 26.4, 15.4, { y: -0.2, s: 0.9, rot: 0.8 });
         tell('Kim attı bunu?', m.x, m.z, 2.5, 3.8, lt, C.mely); tell('Biri basıp düşecek.', m.x, m.z, 3.9, 5.4, lt, C.mely); tell('AAA!', 27.6, 15.3, K + 0.05, K + 1.2, lt, C.mely); tell('...KOVAM!', 27.4, 15.0, K + 2.4, K + 4.2, lt, C.mely, d < 3.4 ? 0.8 : 1.44); R.shake = hit(lt, K + 0.55, 4) * 0.06; R.punch = hit(lt, K, 5) * 0.08;
       } },
@@ -168,7 +168,7 @@ const FILM = async () => {
       draw(lt, t, R) {
         R.amb = [0.24, 0.25, 0.34]; R.tint = [0.72, 0.78, 1]; hud('SAAT  08.45', '#ffd86b'); const K = 3.6, d = lt - K; oda('duyY'); airlock('kapi', 28, 13, 1);
         if (d < 0) kabuk(27.7, 15.5); else if (d < 1.2) vBB('it_kabuk', 27.7 + Math.sin(d / 1.2 * 6.28) * 0.4, 15.5, { s: 0.62, y: -0.16 + Math.sin(d / 1.2 * 3.1416) * 1.1, rot: d * 14, e: 0.3 }); else kabuk(27.7, 15.5);
-        person({ who: 'cemK', x: 26.3, z: 14.75, dir: lt > 1 ? 'e' : 's', t, ph: 1 }); const j = glide(lt, [[0, 28.6, 14.9, 'w'], [2.6, 28.6, 14.9, 'w'], [K, 27.95, 15.3, 'w']]); if (d < 0) person({ who: 'joe', x: j.x, z: j.z, dir: 'w', t, shake: 0.01 }); else person({ who: 'joe', x: 28.0 + 0.5 * ss(0, 0.5, d), z: 15.3, dir: 's', t, rot: -1.5 * ss(0, 0.3, d), y: Math.sin(clamp(d / 0.6) * 3.14) * 0.5 - 0.24 * ss(0.3, 0.6, d) });
+        person({ who: 'cemK', x: 26.3, z: 14.75, dir: lt > 1 ? 'e' : 's', t, ph: 1 }); const j = glide(lt, [[0, 28.6, 14.9, 'w'], [2.6, 28.6, 14.9, 'w'], [K, 27.95, 15.3, 'w']]); if (d < 0) person({ who: 'joe', x: j.x, z: j.z, dir: 'w', t, shake: 0.01 }); else if (d > 0.6) yatan('joe_s0', 28.5, 15.3, 1); else person({ who: 'joe', x: 28.0 + 0.5 * ss(0, 0.5, d), z: 15.3, dir: 's', t, rot: -1.5 * ss(0, 0.3, d), y: Math.sin(clamp(d / 0.6) * 3.14) * 0.5 - 0.24 * ss(0.3, 0.6, d) });
         tell('B-ben bunu çöpe atayım.', j.x, j.z, 0.8, 2.9, lt, C.joe); tell('Kalsın. Yerini buldu.', 26.3, 14.75, 4.9, 6.6, lt, C.cem); R.shake = hit(lt, K + 0.55, 4) * 0.06;
       } },
     { id: 'son', dur: 0, card: ['', ''], shots: [[0, 'yatak', [[0, 28, 0.8, 14.8, 5, 25, 0]]]], draw(lt, t, R) { R.kara = 1; } },

@@ -26,7 +26,7 @@ async function bak(b, film) {
   await p.waitForFunction(() => window.seek && !document.getElementById('start').disabled, null, { timeout: 60000 });
   const r = await p.evaluate(async ([adim, hizli]) => {
     const cv = [...document.querySelectorAll('#stage canvas')].find((c) => c.getContext('webgl2')) || document.querySelector('#stage canvas'), k = document.createElement('canvas'); k.width = 160; k.height = 90;
-    const q = k.getContext('2d', { willReadFrequently: true }), bar = +document.getElementById('bar').max, dur = bar > 1000 ? bar / 10 : bar, kare = [];
+    const q = k.getContext('2d', { willReadFrequently: true }), bar = +document.getElementById('bar').max, dur = bar, kare = [];
     for (let t = 0; t < dur; t += adim) {
       window.__yazi.length = 0; seek(t); const yazi = window.__yazi.slice();
       q.drawImage(cv, 0, 0, 160, 90); const d = q.getImageData(0, 0, 160, 90).data; let top = 0, by = 0, par = 0;

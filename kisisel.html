@@ -411,7 +411,8 @@ const MOTOR25 = async ({ assets: VARLIK, SETS, ITEMS, dur: DUR, isik: ISIK = fal
       vec3 L = (uAmb + lm * ${ISIK ? '0.92 * uLmk' : '0.92'}) * dirShade;${ISIK_KOD}
       L = L / (1.0 + max(max(L.r, L.g), L.b) * 0.22);
       L *= uTint;
-      vec3 c = alb * (L + ${ISIK ? '(vE < .45 ? vE * uOz : vE)' : 'vE'});
+      // eşik 0,45'in biraz altında: e = 0,45 yazılan yüzeyde ara değer yuvarlaması pikselleri iki parlaklık arasında titretiyordu
+      vec3 c = alb * (L + ${ISIK ? '(vE < .445 ? vE * uOz : vE)' : 'vE'});
       c = mix(c, alb * 1.22, g) * uKis;
       if (uMode == 1) { o = vec4(c, t.a * vC.a); return; }
       o = vec4(c, g * .82);
@@ -728,6 +729,7 @@ const MOTOR25 = async ({ assets: VARLIK, SETS, ITEMS, dur: DUR, isik: ISIK = fal
     for (const [x, z] of M.wins) yan('wallR_front', x, z, WH, T, bos, ust);
     for (const pr of M.props) if (pr[11] === 7) yan('wallR_front', pr[0], pr[1], WH, T, bos, ust);
     for (const [x, z] of kapilar) { yan('wallR_front', x, z, DH, T, bos, ust); tv('whitepx', [[x, DH, z], [x + 1, DH, z], [x + 1, DH, z + 1], [x, DH, z + 1]], { n: [0, -1, 0], tint: [0.2, 0.21, 0.24] }); }
+    for (const [x, z] of set.kapiUstu || []) { yan('wallR_front', x, z, WH, T, bos, ust); tv('whitepx', [[x, WH, z], [x + 1, WH, z], [x + 1, WH, z + 1], [x, WH, z + 1]], { n: [0, -1, 0], tint: [0.2, 0.21, 0.24] }); }   // filmin kendi çizdiği kapı: üstü aynı güçlendirilmiş duvar
     for (const pr of M.props) if (pr[7] === 1 || pr[7] === 2) { const [x, z] = pr, q = z + (pr[7] === 1 ? 0.06 : 0.94); for (const [d, n] of [[0.03, SOUTH], [-0.03, NORTH]]) tv('wallR_front', [[x, T, q + d], [x + 1, T, q + d], [x + 1, 1.3, q + d], [x, 1.3, q + d]], { n, ...ust }); }
     const zem = new Set(M.floors.map((f) => f[0] + ',' + f[1]));
     for (const [x, z] of M.floors) {
@@ -1045,8 +1047,9 @@ const MOTOR25 = async ({ assets: VARLIK, SETS, ITEMS, dur: DUR, isik: ISIK = fal
   const vShadow = (x, z, r = 0.36, a = 0.62) => vFlat('blob', x - r, z - r * 0.65, x + r, z + r * 0.65, 0.042, { alpha: true, a });
   const vGlow = (x, y, z, r, col, a) => pushTo(vAl, VPOS, 'halo', [[x, y + r, z], [x, y + r, z], [x, y - r, z], [x, y - r, z]], { tint: col, a, e: 0.45, bill: [-r, r, r, -r, 1.0] });
 
+  // '*' ile başlayan yazı replik değil harekettir (oyundaki emote): eğik yazılır. Örnek: src/tanik/film.js
   const tell = (txt, x, z, a, b, t, col = '#ffffff', y = 1.48) => {
-    if (t >= a && t <= b) sayList.push({ txt, x, y, z, col, k: ss(a, a + 0.14, t), a: 1 - ss(b - 0.18, b, t) });
+    if (t >= a && t <= b) sayList.push({ txt: txt[0] === '*' ? txt.slice(1) : txt, eg: txt[0] === '*', x, y, z, col, k: ss(a, a + 0.14, t), a: 1 - ss(b - 0.18, b, t) });
   };
   const glide = (t, P) => {
     if (t <= P[0][0]) return { x: P[0][1], z: P[0][2], dir: P[0][3] || 's' };
@@ -1178,7 +1181,7 @@ const MOTOR25 = async ({ assets: VARLIK, SETS, ITEMS, dur: DUR, isik: ISIK = fal
       const sx = (cx / cw * 0.5 + 0.5) * W;
       const sy = clamp((0.5 - cy / cw * 0.5) * H - 14 * u, top, H - bar - 84 * u);
       const fs = Math.max(14, Math.round(22 * u));
-      g.font = `700 ${fs}px Verdana,Geneva,sans-serif`;
+      g.font = `${m.eg ? 'italic ' : ''}700 ${fs}px Verdana,Geneva,sans-serif`;
       const tw = g.measureText(m.txt).width;
       const tx = clamp(sx, tw / 2 + 16 * u, W - tw / 2 - 16 * u);
       const ty = Math.max(sy, hudList.length && tx + tw / 2 > W - 330 * u ? bar + (32 + hudList.length * 33) * u + fs : 0) - fs * 0.6 - (1 - m.k) * 10 * u;

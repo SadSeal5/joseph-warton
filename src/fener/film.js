@@ -98,13 +98,13 @@ const FILM = async () => {
         tell('Korkmadın mı?', 26.1, 14.7, 1.6, 3.4, lt, C.guv, 1.5); tell('Beceremiyorum.', 25.3, 14.25, 4.4, 6.8, lt, C.det, 1.6);
       } },
     { id: 'son', dur: 12.8, sert: true, card: ['', ''], shots: [
-      [0, 'son', [[0, 25.4, 0.85, 14, 9.4, 13, 0], [5, 25.6, 0.75, 14, 8, 13, 0]]],
-      [5, 'son', [[0, 25.95, 0.86, 14.5, 5, 8, 0], [7.8, 25.95, 0.84, 14.5, 4.3, 8, 0]]],
+      [0, 'son', [[0, 25.4, 0.7, 14, 9.4, 22, 0], [5, 25.6, 0.62, 14.1, 8, 24, 0]]],
+      [5, 'son', [[0, 25.95, 0.66, 14.7, 5.4, 22, 0], [7.8, 25.95, 0.7, 14.7, 4.7, 21, 0]]],
     ],
       draw(lt, t, R) {
         const y = lt < 0.7 ? (Math.floor(lt * 14) % 3 ? 0.9 : 0.15) : 1, sonuk = 1 - ss(10.4, 12.2, lt); R.amb = [0.34 * y, 0.36 * y, 0.42 * y]; R.harita = y; R.oz = 0.6;
         kahve(t); vBB('sandD', 24.7, 13.25, { s: 1.1, y: 0.02, e: 0.08 });
-        const o = ss(6.3, 6.9, lt); yatan(o > 0.5 ? 'oluA_s0' : 'olu_s0', BX, BZ); if (lt > 1 && o <= 0.5) vBB('atki', lerp(DX + 0.35, BX + 0.4, o), DZ - 0.3 - o * 0.6, { y: 0.5 - o * 0.2, s: 0.5, e: 0.1 });
+        const o = ss(6.3, 6.9, lt); { const L = 0.56, q = (l, w) => [BX + l, 0.05, BZ + w]; vShadow(BX, BZ, 0.55, 0.5); M.vYuzey(o > 0.5 ? 'oluA_s0' : 'olu_s0', [q(L, -L), q(L, L), q(-L, L), q(-L, -L)], { e: 0.1, n: [0, 1, 0] }); } if (lt > 1 && o <= 0.5) vBB('atki', lerp(DX + 0.35, BX + 0.4, o), DZ - 0.3 - o * 0.6, { y: 0.5 - o * 0.2, s: 0.5, e: 0.1 });
         person({ who: 'det', x: DX, z: DZ, dir: lt < 8.4 ? 'e' : 's', t, e: 0.12, hat: ss(8.8, 9.5, lt) }); if (lt < 8.4) cip(DX + 0.02, DZ + 0.06, 0.86, t); else cip(DX + 0.05, DZ + 0.06, 0.86, t);
         if (lt < 5) { person({ who: 'guv', x: 28, z: 12.6, dir: 's', t, e: 0.12, hat: 0 }); vBB('it_kelep', 28, 12.66, { y: 0.3, s: 0.62, e: 0.1 }); }
         R.isik.push({ p: [25.8, 3, 14.4], hedef: [25.9, 0, 14.2], aci: 58, yum: 0.8, renk: '#e6eeff', guc: 1.5 * y, r: 7, golge: 1 }); R.kara = 1 - sonuk;
