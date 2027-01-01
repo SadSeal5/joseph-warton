@@ -6,7 +6,7 @@ const FILM = async () => {
   const S_ = YS_S, T0 = YS_T, DUR = S_.reduce((a, s) => a + s[1], 0);
   const kur = (x, z, floor, rows, o = {}) => ({ rgn: [x - 8, x + rows[0].length + 8, z - 8, z + rows.length + 8], ic: true, empty: true, tavan: true, kis: 0.95, hale: 0.5, table: [], boost: [], build: { x, z, floor, core: [0, 0, 0, 0, floor], alan: [], props: [], rows }, ...o });
   // Depo (güney) ile koridor (kuzey) aynı set: kapının ve camın ardı gerçekten koridordur
-  const kapiSet = kur(20, 8, 's88', ['###########', ...Array(3).fill('#.........#'), '#####.PP###', ...Array(5).fill('#.........#'), '           '], { saydam: 0.35 }); kapiSet.build.alan = [[21, 29, 9, 11, 's12']];
+  const kapiSet = kur(20, 8, 's88', ['###########', ...Array(3).fill('#.........#'), '#####.PP###', ...Array(5).fill('#.........#'), '           '], { saydam: 0.35, kapiUstu: [[25, 12]] }); kapiSet.build.alan = [[21, 29, 9, 11, 's12']];
   const SETS = { kapi: kapiSet, cek: kur(23, 8, 's72', ['###########', ...Array(7).fill('#.........#'), '           ']), kop: kur(20, 8, 's12', ['###########', ...Array(5).fill('#.........#'), '           ']) };
   const ITEMS = { olcer: { n: 'olcer', g: [4, 14], ax: 0, s: 0.62, e: 0.3 } };
   const M = await MOTOR25({ assets: YS_ASSETS, SETS, ITEMS, dur: DUR, isik: true, duz: 0.88 });
@@ -38,8 +38,7 @@ const FILM = async () => {
   // --- Depo ve koridor
   const ekran = (x, z, n, o = {}) => asili('y_' + n, x, z, 'n', o.y ?? 0.72, o.s || DS, o.s || DS, { e: 0.45 });
   const soruda = (x, z, o = {}) => { const s = o.s || DS, y = (o.y ?? 0.72) + s * 0.44; asili('frame', x, z, 'n', o.y ?? 0.72, s, s, { e: 0.1 }); asili('hap0', x - s * 0.17, z + 0.02, 'n', y, s * 0.26, s * 0.13, { e: 0.4 }); asili('hap1', x + s * 0.17, z + 0.02, 'n', y, s * 0.26, s * 0.13, { e: 0.4 }); };
-  const kapi = (ac, o = {}) => { const k = Math.round(clamp(ac) * 7); for (const q of [1, -1]) { const a = [25, KZ + q * 0.01], b = [26, KZ + q * 0.01], [p, r] = q > 0 ? [a, b] : [b, a], n = [0, 0, q]; levha(p, r, 0, 1.25, 'gk' + k, { n, e: 0.06 }); levha(p, r, 0, 1.25, 'gc' + k, { n, e: 0.12, alpha: true, a: 0.75 }); if (o.red) levha(p, r, 0, 1.25, 'gred', { n, e: 1, alpha: true }); }
-    for (const q of [1, -1]) { const z = q > 0 ? 13.0 : 12.0, A = q > 0 ? [25, z] : [26, z], B = q > 0 ? [26, z] : [25, z]; levha(A, B, 1.25, 1.95, 'px', { n: [0, 0, q], tint: [0.15, 0.165, 0.2], e: 0.03 }); } vYuzey('px', [[25, 1.25, 12], [26, 1.25, 12], [26, 1.25, 13], [25, 1.25, 13]], { n: [0, -1, 0], tint: [0.12, 0.13, 0.16], e: 0.02 }); };
+  const kapi = (ac, o = {}) => { const k = Math.round(clamp(ac) * 7); for (const q of [1, -1]) { const a = [25, KZ + q * 0.01], b = [26, KZ + q * 0.01], [p, r] = q > 0 ? [a, b] : [b, a], n = [0, 0, q]; levha(p, r, 0, 1.4, 'gk' + k, { n, e: 0.06 }); levha(p, r, 0, 1.4, 'gc' + k, { n, e: 0.12, alpha: true, a: 0.75 }); if (o.red) levha(p, r, 0, 1.4, 'gred', { n, e: 1, alpha: true }); } };
   const hava = (t, v) => { const s = String(Math.max(0, Math.round(v))).padStart(2, '0'), al = v < 20 && Math.floor(t * 2.5) % 2; asili('frame', 28.6, 13.01, 'n', 0.72, DS, DS, { e: 0.1 }); [...s].forEach((c, i) => levha([28.3 + i * 0.3, 13.04], [28.6 + i * 0.3, 13.04], 1.0, 1.42, 'r' + c, { n: [0, 0, 1], e: al ? 0.35 : 1, tint: v < 20 ? [1, 0.25, 0.2] : v < 45 ? [1, 0.85, 0.3] : [1, 1, 1] })); };
   const HAVA = [[0, 64], [T0.test, 48], [T0.dava, 24], [T0.nefes, 11], [T0.nefes + 13, 3], [T0.cekirdek + 3, 2], [T0.cekirdek + 18, 1], [T0.cekirdek + 23, 88], [999, 99]];
   const oran = (t) => { let i = 0; while (i < HAVA.length - 2 && t >= HAVA[i + 1][0]) i++; const [a, x] = HAVA[i], [b, y] = HAVA[i + 1]; return lerp(x, y, clamp((t - a) / (b - a))); };

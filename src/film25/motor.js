@@ -454,6 +454,7 @@ const MOTOR25 = async ({ assets: VARLIK, SETS, ITEMS, dur: DUR, isik: ISIK = fal
     for (const [x, z] of M.wins) yan('wallR_front', x, z, WH, T, bos, ust);
     for (const pr of M.props) if (pr[11] === 7) yan('wallR_front', pr[0], pr[1], WH, T, bos, ust);
     for (const [x, z] of kapilar) { yan('wallR_front', x, z, DH, T, bos, ust); tv('whitepx', [[x, DH, z], [x + 1, DH, z], [x + 1, DH, z + 1], [x, DH, z + 1]], { n: [0, -1, 0], tint: [0.2, 0.21, 0.24] }); }
+    for (const [x, z] of set.kapiUstu || []) { yan('wallR_front', x, z, WH, T, bos, ust); tv('whitepx', [[x, WH, z], [x + 1, WH, z], [x + 1, WH, z + 1], [x, WH, z + 1]], { n: [0, -1, 0], tint: [0.2, 0.21, 0.24] }); }   // filmin kendi çizdiği kapı: üstü aynı güçlendirilmiş duvar
     for (const pr of M.props) if (pr[7] === 1 || pr[7] === 2) { const [x, z] = pr, q = z + (pr[7] === 1 ? 0.06 : 0.94); for (const [d, n] of [[0.03, SOUTH], [-0.03, NORTH]]) tv('wallR_front', [[x, T, q + d], [x + 1, T, q + d], [x + 1, 1.3, q + d], [x, 1.3, q + d]], { n, ...ust }); }
     const zem = new Set(M.floors.map((f) => f[0] + ',' + f[1]));
     for (const [x, z] of M.floors) {
