@@ -186,6 +186,12 @@
       "desc": "A crew of four is about to steal a single wrench from a well-guarded storage room. Three doors, one guard, one chance.",
       "intro": "A crew of four is about to steal a single wrench from a well-guarded storage room. Three doors, one guard, one chance."
     },
+    "kisisel.html": {
+      "title": "Nothing Personal",
+      "role": "Wizard vs. Ninja",
+      "desc": "Two swords and two objective papers at sunset. No magic, no tricks. Nothing personal, kid.",
+      "intro": "Two swords and two objective papers at sunset. No magic, no tricks. Nothing personal, kid."
+    },
     "nanites.html": {
       "title": "Nanites",
       "role": "Ninja vs. Captain",

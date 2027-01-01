@@ -180,6 +180,12 @@
       "desc": "Dört kişilik bir ekip, iyi korunan bir depodan tek bir İngiliz anahtarı çalacak. Üç kapı, bir gardiyan, tek şans.",
       "intro": "Dört kişilik bir ekip, iyi korunan bir depodan tek bir İngiliz anahtarı çalacak. Üç kapı, bir gardiyan, tek şans."
     },
+    "kisisel.html": {
+      "title": "Kişisel Değil",
+      "role": "Büyücü ve Ninja",
+      "desc": "Gün batımında iki kılıç, iki görev kâğıdı. Büyü yok, hile yok. Kişisel değil, evlat.",
+      "intro": "Gün batımında iki kılıç, iki görev kâğıdı. Büyü yok, hile yok. Kişisel değil, evlat."
+    },
     "nanites.html": {
       "title": "Nanites",
       "role": "Ninja ve Kaptan",

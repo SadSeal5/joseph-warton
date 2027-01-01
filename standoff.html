@@ -54,7 +54,7 @@ footer{padding:10px 14px;font-size:13px;color:#a9a3a8}footer a{color:#ff9d95}
   <div id="ui"><button id="play">Oynat</button><input id="bar" type="range" min="0" step="0.05" value="0" aria-label="Zaman"><span id="time"></span><div id="ses"><button id="mute" aria-label="Sesi kapat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9z"/><path class="d1" d="M14 8.2v7.6a4.3 4.3 0 0 0 0-7.6z"/><path class="d2" d="M14 3.4v2.1a6.8 6.8 0 0 1 0 13v2.1a8.8 8.8 0 0 0 0-17.2z"/><path class="x" d="m15 9.4 1.4-1.4 2.6 2.6L21.6 8 23 9.4 20.4 12 23 14.6 21.6 16 19 13.4 16.4 16 15 14.6 17.6 12z"/></svg></button><input id="vol" type="range" min="0" max="100" step="1" value="100" aria-label="Ses düzeyi"></div><button id="full">Tam ekran</button></div>
   <nav id="eps" aria-label="Menü"><a id="home" href="index.html#vardiya">← Ana menüye dön</a><select id="lang" aria-label="Language"></select></nav>
   <div id="intro"><h1>Kimse Kıpırdamasın</h1><p id="msg">Köprüde dört kişi, dört silah ve tek bir disk. Herkes önce yanındakinin silahını indirmesini bekliyor.</p><button id="start" disabled>İzle</button></div>
-  <div id="end"><button id="again" hidden>Baştan izle</button><a id="next" href="nanites.html">Sonraki bölüm</a></div>
+  <div id="end"><button id="again" hidden>Baştan izle</button><a id="next" href="kisisel.html">Sonraki bölüm</a></div>
 </div>
 <footer id="foot">Sprite, uzay arka planı ve sesler: <a href="https://github.com/psychonaut-station/PsychonautStation">PsychonautStation</a> ve tgstation katkıcıları, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>. Birleştirildi, renklendirildi ve canlandırıldı. Müzik bu film için kodla üretildi. Siren sesi: IFartInUrGeneralDirection, <a href="https://freesound.org/s/46092/">CC BY 4.0</a>.</footer>
 </div>
@@ -314,6 +314,7 @@ const MOTOR25 = async ({ assets: VARLIK, SETS, ITEMS, dur: DUR, isik: ISIK = fal
        renk   '#rrggbb', guc: şiddet, r: menzil (karo)
        golge  1: duvar, masa, eşya ve karakterler gölge düşürür (hedef ister); huzme: havada görünen ışık sütunu 0..1
        yon    1: paralel ışık (pencereden giren gün ışığı); p yalnız yönü verir, r aydınlanan karenin yarıçapıdır
+     R.ufuk = [yan, yükseklik, ışık 0..1, 0]: uzay yerine Lavaland'ın gün batımı ufku (güneş, yanardağ, dağlar) çizilir; açılar radyandır, yan 0 kuzeydir. Örnek: src/kisisel/film.js.
      tavan: true olan setin arkasında uzay çizilmez, duvarın üstü karanlıktır (alttan bakan kamera için).
      Set tanımına yazılan isik: [...] her karede açıktır. R.harita: pişmiş zemin ışığının çarpanı, R.oz: sprite'ın kendi parlaklığının çarpanı (karanlık sahnede ikisi de kısılır).
      Sprite'lar düz levhadır; yüklenirken siluetten ve parlaklıktan kabartma çıkarılır (kabart), böylece ışık yüzün bir yanında kalır, arkadan gelen ışık kenarı çizer.
@@ -420,9 +421,29 @@ const MOTOR25 = async ({ assets: VARLIK, SETS, ITEMS, dur: DUR, isik: ISIK = fal
   const FSV = 'out vec2 v; void main(){ v=vec2((gl_VertexID<<1)&2,gl_VertexID&2); gl_Position=vec4(v*2.-1.,0.,1.); }';
   const space = prog(FSV, `
     in vec2 v; out vec4 o; uniform vec2 uR, uOff; uniform float uTime, uLavaBg;
-    uniform sampler2D uS1, uS2, uS3, uPl;
+    uniform sampler2D uS1, uS2, uS3, uPl; uniform mat4 uTers; uniform vec3 uGoz; uniform vec4 uGun;
+    float hs(float n){ return fract(sin(n * 127.1) * 43758.5453); }
+    float dg(float x){ float i = floor(x), f = fract(x); f = f * f * (3. - 2. * f); return mix(hs(i), hs(i + 1.), f); }
+    // Lavaland ufku (R.ufuk): bakış yönünden çizilir, kamera dönünce güneş ve dağlar yerinde kalır. uGun: güneşin yanı, yüksekliği (radyan), günün ışığı 0..1, kül
+    vec4 ufuk(){
+      vec2 h = vec2(floor(v.x * 270. * uR.x / uR.y) + .5, floor(v.y * 270.) + .5) / vec2(270. * uR.x / uR.y, 270.);
+      vec4 a = uTers * vec4(h * 2. - 1., .5, 1.); vec3 d = normalize(a.xyz / a.w - uGoz); float el = asin(d.y), az = atan(d.x, -d.z), k = uGun.z;
+      float da = mod(az - uGun.x + 3.14159, 6.28318) - 3.14159, yak = exp(-da * da * .9), e = max(el, 0.);
+      vec3 alt = mix(vec3(.34, .12, .2), vec3(1., .46, .14), yak), orta = mix(vec3(.2, .09, .22), vec3(.72, .2, .2), yak), ust = vec3(.09, .05, .17);
+      vec3 c = mix(alt, orta, smoothstep(0., .22, e)); c = mix(c, ust, smoothstep(.14, .75, e)); c *= mix(.34, 1., k);
+      float bd = floor(e * 46.), bl = dg(az * 3.2 + bd * 1.7 + uTime * .012) * .7 + dg(az * 9. - bd * .9) * .3, bu = smoothstep(.52, .78, bl) * smoothstep(.02, .1, e) * smoothstep(.62, .2, e);
+      float r = length(vec2(da * cos(el), el - uGun.y)), is = .12;
+      float gu = step(r, .15); c += vec3(1., .42, .12) * exp(-r * 4.2) * .55 * k;
+      c = mix(c, vec3(1., .8, .42) * mix(.8, 1., k), gu); is = mix(is, .5, gu);
+      c = mix(c, mix(vec3(.3, .1, .18), vec3(.95, .4, .2), yak * .7) * mix(.3, 1., k), bu * .62);
+      float y1 = .035 + .075 * dg(az * 5. + 3.) + .03 * dg(az * 17.) + .012 * dg(az * 53.), vk = .2 - abs(da + .62) * .62; y1 = max(y1, min(vk, .165 + .008 * dg(az * 60.)));
+      if (el < y1) { c = mix(vec3(.28, .1, .14), vec3(.5, .18, .14), yak) * mix(.35, 1., k); is = .04; float la = smoothstep(.016, .0, abs(da + .62 + .03 * sin(el * 46.)) ) * step(.02, el); c = mix(c, vec3(1., .34, .06), la * .9); is += la * .5; }
+      float y2 = .012 + .05 * dg(az * 8. + 40.) + .022 * dg(az * 29.); if (el < y2) { c = mix(vec3(.1, .04, .06), vec3(.2, .07, .06), yak) * mix(.45, 1., k); is = .0; }
+      return vec4(c, is);
+    }
     vec4 lay(sampler2D t, vec2 q){ return texelFetch(t, ivec2(mod(floor(q),480.)), 0); }
     void main(){
+      if (uLavaBg > 1.5) { o = ufuk(); return; }
       if (uLavaBg > 0.5) {
         vec3 bg = mix(vec3(.22, .04, .02), vec3(.07, .02, .02), v.y);
         bg += vec3(.14, .04, .01) * (0.6 + 0.4 * sin(uTime * 2.1 + v.x * 6.0));
@@ -1105,7 +1126,7 @@ const MOTOR25 = async ({ assets: VARLIK, SETS, ITEMS, dur: DUR, isik: ISIK = fal
     if (STAGES[sh[1]].sigdir && !cam.goz) STAGES[sh[1]].sigdir(cam);
     const ct = Math.cos(cam.tilt) * cam.dist;
     cam.x = cam.tx + Math.sin(cam.yaw) * ct; cam.y = cam.ty + Math.sin(cam.tilt) * cam.dist; cam.z = cam.tz + Math.cos(cam.yaw) * ct;
-    return { cam, stage: STAGES[sh[1]], tavan: SETS[sh[1]].tavan, isik: R.isik, harita: R.harita, oz: R.oz, duz: R.duz, taban: R.taban, amb: R.amb, tint: R.tint, kis: SETS[sh[1]].kis ?? 1, hale: SETS[sh[1]].hale ?? 1, flash: R.flash, fade, redAlarm: R.red, gri: R.gri, lavaBg: R.lava, gok: R.gok || 0, bulut: R.bulut, bulutGuc: R.bulutGuc ?? 1, vOpCount: vOp.length / F, vBkCount: vBk.length / F, vAlCount: vAl.length / F };
+    return { cam, stage: STAGES[sh[1]], tavan: SETS[sh[1]].tavan, isik: R.isik, harita: R.harita, oz: R.oz, duz: R.duz, taban: R.taban, amb: R.amb, tint: R.tint, kis: SETS[sh[1]].kis ?? 1, hale: SETS[sh[1]].hale ?? 1, flash: R.flash, fade, redAlarm: R.red, gri: R.gri, lavaBg: R.lava, gok: R.gok || 0, ufuk: R.ufuk, bulut: R.bulut, bulutGuc: R.bulutGuc ?? 1, vOpCount: vOp.length / F, vBkCount: vBk.length / F, vAlCount: vAl.length / F };
   }
 
   // --- Overlay (AGENTS.md Kural 7: konuşma yazılarında ASLA arka plan kutusu yok!) ---
@@ -1222,7 +1243,7 @@ const MOTOR25 = async ({ assets: VARLIK, SETS, ITEMS, dur: DUR, isik: ISIK = fal
     gl.clearColor(0.01, 0.01, 0.02, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
     if (!S.tavan) fs(space, T.main.f, W, H, (q) => {
-      gl.uniform2f(q.uR, W, H); gl.uniform2f(q.uOff, cam.tx * 0.5 + S.gok, cam.tz * 0.5); gl.uniform1f(q.uTime, t); gl.uniform1f(q.uLavaBg, S.lavaBg);
+      gl.uniform2f(q.uR, W, H); gl.uniform2f(q.uOff, cam.tx * 0.5 + S.gok, cam.tz * 0.5); gl.uniform1f(q.uTime, t); gl.uniform1f(q.uLavaBg, S.ufuk ? 2 : S.lavaBg); if (S.ufuk) { gl.uniformMatrix4fv(q.uTers, false, mTers(vp)); gl.uniform3f(q.uGoz, cam.x, cam.y, cam.z); gl.uniform4fv(q.uGun, S.ufuk); }
       bind(q.uS1, tPar[0], 0); bind(q.uS2, tPar[1], 1); bind(q.uS3, tPar[2], 2); bind(q.uPl, tPar[3], 3);
     });
 
