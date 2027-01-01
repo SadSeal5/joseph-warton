@@ -180,6 +180,12 @@
       "desc": "Dört kişilik bir ekip, iyi korunan bir depodan tek bir İngiliz anahtarı çalacak. Üç kapı, bir gardiyan, tek şans.",
       "intro": "Dört kişilik bir ekip, iyi korunan bir depodan tek bir İngiliz anahtarı çalacak. Üç kapı, bir gardiyan, tek şans."
     },
+    "hangisi.html": {
+      "title": "Hangisi Kaptan?",
+      "role": "İki Kaptan",
+      "desc": "Köprüde birebir aynı iki kaptan var ve ikisi de ötekini suçluyor. Doğru cevapları bilen tek kişi yerleri siliyor.",
+      "intro": "Köprüde birebir aynı iki kaptan var ve ikisi de ötekini suçluyor. Doğru cevapları bilen tek kişi yerleri siliyor."
+    },
     "sergi.html": {
       "title": "Açılış Gecesi",
       "role": "Heretic Ressam",

@@ -1,0 +1,9 @@
+{
+  "ad": "HK_NET",
+  "sesler": {
+    "mSinsi": {"url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Sneaky%20Snitch.mp3", "sayfa": "https://incompetech.com/music/royalty-free/", "eser": "Sneaky Snitch", "yazar": "Kevin MacLeod (incompetech.com)", "lisans": "CC BY 4.0", "muzik": true, "bas": 0, "sure": 22.4, "gir": 0.02, "cik": 0.25, "db": -18},
+    "mVardiya": {"url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Sneaky%20Snitch.mp3", "sayfa": "https://incompetech.com/music/royalty-free/", "eser": "Sneaky Snitch", "yazar": "Kevin MacLeod (incompetech.com)", "lisans": "CC BY 4.0", "muzik": true, "bas": 24.8, "sure": 14.2, "gir": 0.02, "cik": 0.05, "db": -18},
+    "mAnla": {"url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Bittersweet.mp3", "sayfa": "https://incompetech.com/music/royalty-free/", "eser": "Bittersweet", "yazar": "Kevin MacLeod (incompetech.com)", "lisans": "CC BY 4.0", "muzik": true, "bas": 0.9, "sure": 11.6, "gir": 0.05, "cik": 0.3, "db": -18},
+    "mSon": {"url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Carefree.mp3", "sayfa": "https://incompetech.com/music/royalty-free/", "eser": "Carefree", "yazar": "Kevin MacLeod (incompetech.com)", "lisans": "CC BY 4.0", "muzik": true, "bas": 0, "sure": 15.6, "gir": 0.02, "cik": 0.8, "db": -18}
+  }
+}

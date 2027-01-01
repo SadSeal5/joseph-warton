@@ -186,6 +186,12 @@
       "desc": "A crew of four is about to steal a single wrench from a well-guarded storage room. Three doors, one guard, one chance.",
       "intro": "A crew of four is about to steal a single wrench from a well-guarded storage room. Three doors, one guard, one chance."
     },
+    "hangisi.html": {
+      "title": "Which One Is the Captain?",
+      "role": "The Two Captains",
+      "desc": "Two identical captains stand on the bridge, each accusing the other. The only one with the right answers is mopping the floor.",
+      "intro": "Two identical captains stand on the bridge, each accusing the other. The only one with the right answers is mopping the floor."
+    },
     "sergi.html": {
       "title": "Opening Night",
       "role": "The Heretic Painter",
