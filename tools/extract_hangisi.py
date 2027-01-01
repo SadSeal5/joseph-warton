@@ -54,7 +54,9 @@ JN, GN, PT = O + 'service/janitor.dmi', O + 'weapons/guns/energy.dmi', O + 'scie
 koy('mop', JN, 'mop'); im = G(JN, 'mopbucket'); put('kova', stack(im, G(JN, 'mopbucket_water'))); trim('kova')
 koy('petri0', PT, 'petri_dish'); koy('cakmak', O + 'cigarettes.dmi', 'zippo'); koy('cakmakY', O + 'cigarettes.dmi', 'zippo-on', lambda r, g, b: r > 200 and g > 110)
 koy('disk', O + 'devices/floppy_disks.dmi', 'nucleardisk')
-koy('silah', GN, 'hoslaser') if 'hoslaser' in dmi(os.path.join(R, GN)).states else print('YOK hoslaser')
+x01 = stack(G(GN, 'hoslaser'), G(GN, 'hoslaser_kill'))           # oyunda kip ve şarj ayrı katmandır: dolu bataryada dört çubuk, 4'er piksel arayla (energy.dm :: update_overlays)
+for i in range(4): x01.alpha_composite(G(GN, 'hoslaser_charge_kill'), (4 * i, 0))
+put('silah', x01, parlak(x01, lambda r, g, b: r > 200 and g < 60)); trim('silah')
 koy('pda', O + 'devices/modular_pda.dmi', 'pda'); koy('sapka', O + 'clothing/head/hats.dmi', 'captain')
 im = G('icons/hud/screen_gen.dmi', 'arrow'); put('ok', im, mask(im, 220)); trim('ok')
 BL = 'icons/effects/blood.dmi'; kz = lambda im: tint(im, '#ff2018') if sum(im.convert('RGB').resize((1, 1)).getpixel((0, 0))) and im.getextrema()[0][1] - im.getextrema()[1][1] < 30 else im
