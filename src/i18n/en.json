@@ -186,6 +186,12 @@
       "desc": "A crew of four is about to steal a single wrench from a well-guarded storage room. Three doors, one guard, one chance.",
       "intro": "A crew of four is about to steal a single wrench from a well-guarded storage room. Three doors, one guard, one chance."
     },
+    "tanik.html": {
+      "title": "The Only Witness",
+      "role": "The Mime and the Detective",
+      "desc": "There is a bomb on the station and only the mime knows where. The detective has started the tape: talk.",
+      "intro": "There is a bomb on the station and only the mime knows where. The detective has started the tape: talk."
+    },
     "seans.html": {
       "title": "The Session",
       "role": "The Traitor and the Target",

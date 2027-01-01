@@ -180,6 +180,12 @@
       "desc": "Dört kişilik bir ekip, iyi korunan bir depodan tek bir İngiliz anahtarı çalacak. Üç kapı, bir gardiyan, tek şans.",
       "intro": "Dört kişilik bir ekip, iyi korunan bir depodan tek bir İngiliz anahtarı çalacak. Üç kapı, bir gardiyan, tek şans."
     },
+    "tanik.html": {
+      "title": "Tek Tanık",
+      "role": "Mim ve Dedektif",
+      "desc": "İstasyonda bomba var ve yerini bir tek mim biliyor. Dedektif kaydı başlattı: anlat.",
+      "intro": "İstasyonda bomba var ve yerini bir tek mim biliyor. Dedektif kaydı başlattı: anlat."
+    },
     "seans.html": {
       "title": "Seans",
       "role": "Hain ve Hedefi",

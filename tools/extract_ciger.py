@@ -90,6 +90,22 @@ for k, f in YENI.items():
     else: print('YOK', k, f)
 snd['kalpS'] = __import__('kalp').kalp(R)
 
+# Şapka başa giydirilmiş tek parça karakterler (kullanıcı kararı): şapka ayrı katman olarak başa oturtulmaz. Şapkanın üstünde kalan saç silinir
+def giydir(n, yeni, sapka):
+    for d in 'snew':
+        im, g = (a.copy() for a in OUT[f'{n}_{d}0']); h = sapka(d); hp = h.load()
+        for x in range(32):
+            ys = [y for y in range(32) if hp[x, y][3] > 60]
+            for y in range(ys[0] if ys else 0): im.putpixel((x, y), (0, 0, 0, 0)); g.putpixel((x, y), 0)
+        bx = h.getbbox()
+        for x in list(range(0, bx[0])) + list(range(bx[2], 32)):
+            for y in range(0, bx[3] - 1): im.putpixel((x, y), (0, 0, 0, 0))
+        im.alpha_composite(h); g.paste(0, (0, 0), h.getchannel('A').point(lambda v: 255 if v > 60 else 0)); put(f'{yeni}_{d}0', im, g)
+FOTR = lambda d: G(C + 'head/hats.dmi', 'detective', d)
+giydir('det', 'detS', FOTR); giydir('detN', 'detNS', FOTR); giydir('kar', 'karS', lambda d: OUT[f'karh_{d}'][0])
+for d in 'snew': OUT.pop(f'deth_{d}'), OUT.pop(f'karh_{d}')
+koy('sapka', O + 'clothing/head/hats.dmi', 'detective')
+
 PAD, AWID = 2, 1024; x = y = rh = 0; pos = {}
 for k, (im, _) in sorted(OUT.items(), key=lambda t: (-t[1][0].height, t[0])):
     if x + im.width + PAD > AWID: x = 0; y += rh + PAD; rh = 0

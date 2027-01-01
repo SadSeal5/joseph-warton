@@ -54,7 +54,7 @@ footer{padding:10px 14px;font-size:13px;color:#a9a3a8}footer a{color:#ff9d95}
   <div id="ui"><button id="play">Oynat</button><input id="bar" type="range" min="0" step="0.05" value="0" aria-label="Zaman"><span id="time"></span><div id="ses"><button id="mute" aria-label="Sesi kapat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9z"/><path class="d1" d="M14 8.2v7.6a4.3 4.3 0 0 0 0-7.6z"/><path class="d2" d="M14 3.4v2.1a6.8 6.8 0 0 1 0 13v2.1a8.8 8.8 0 0 0 0-17.2z"/><path class="x" d="m15 9.4 1.4-1.4 2.6 2.6L21.6 8 23 9.4 20.4 12 23 14.6 21.6 16 19 13.4 16.4 16 15 14.6 17.6 12z"/></svg></button><input id="vol" type="range" min="0" max="100" step="1" value="100" aria-label="Ses düzeyi"></div><button id="full">Tam ekran</button></div>
   <nav id="eps" aria-label="Menü"><a id="home" href="index.html#vardiya">← Ana menüye dön</a><select id="lang" aria-label="Language"></select></nav>
   <div id="intro"><h1>Seans</h1><p id="msg">İlk görev: psikoloğu öldür. Asansör iki kat arasında durdu. Zamanımız var.</p><button id="start" disabled>İzle</button></div>
-  <div id="end"><button id="again" hidden>Baştan izle</button></div>
+  <div id="end"><button id="again" hidden>Baştan izle</button><a id="next" href="tanik.html">Sonraki bölüm</a></div>
 </div>
 <footer id="foot">Sprite, uzay arka planı ve sesler: <a href="https://github.com/psychonaut-station/PsychonautStation">PsychonautStation</a> ve tgstation katkıcıları, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>. Birleştirildi, renklendirildi ve canlandırıldı. Müzik bu film için kodla üretildi. Siren sesi: IFartInUrGeneralDirection, <a href="https://freesound.org/s/46092/">CC BY 4.0</a>.</footer>
 </div>
@@ -1016,8 +1016,9 @@ const MOTOR25 = async ({ assets: VARLIK, SETS, ITEMS, dur: DUR, isik: ISIK = fal
   const vShadow = (x, z, r = 0.36, a = 0.62) => vFlat('blob', x - r, z - r * 0.65, x + r, z + r * 0.65, 0.042, { alpha: true, a });
   const vGlow = (x, y, z, r, col, a) => pushTo(vAl, VPOS, 'halo', [[x, y + r, z], [x, y + r, z], [x, y - r, z], [x, y - r, z]], { tint: col, a, e: 0.45, bill: [-r, r, r, -r, 1.0] });
 
+  // '*' ile başlayan yazı replik değil harekettir (oyundaki emote): eğik yazılır. Örnek: src/tanik/film.js
   const tell = (txt, x, z, a, b, t, col = '#ffffff', y = 1.48) => {
-    if (t >= a && t <= b) sayList.push({ txt, x, y, z, col, k: ss(a, a + 0.14, t), a: 1 - ss(b - 0.18, b, t) });
+    if (t >= a && t <= b) sayList.push({ txt: txt[0] === '*' ? txt.slice(1) : txt, eg: txt[0] === '*', x, y, z, col, k: ss(a, a + 0.14, t), a: 1 - ss(b - 0.18, b, t) });
   };
   const glide = (t, P) => {
     if (t <= P[0][0]) return { x: P[0][1], z: P[0][2], dir: P[0][3] || 's' };
@@ -1149,7 +1150,7 @@ const MOTOR25 = async ({ assets: VARLIK, SETS, ITEMS, dur: DUR, isik: ISIK = fal
       const sx = (cx / cw * 0.5 + 0.5) * W;
       const sy = clamp((0.5 - cy / cw * 0.5) * H - 14 * u, top, H - bar - 84 * u);
       const fs = Math.max(14, Math.round(22 * u));
-      g.font = `700 ${fs}px Verdana,Geneva,sans-serif`;
+      g.font = `${m.eg ? 'italic ' : ''}700 ${fs}px Verdana,Geneva,sans-serif`;
       const tw = g.measureText(m.txt).width;
       const tx = clamp(sx, tw / 2 + 16 * u, W - tw / 2 - 16 * u);
       const ty = Math.max(sy, hudList.length && tx + tw / 2 > W - 330 * u ? bar + (32 + hudList.length * 33) * u + fs : 0) - fs * 0.6 - (1 - m.k) * 10 * u;

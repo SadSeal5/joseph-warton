@@ -1,7 +1,7 @@
 'use strict';
 /* Kaçak Ciğer: istasyonda herkesin bir organı eksiktir, kimse şikâyetçi değildir. Ana serinin tek sağ kalan kopyası, Dedektif Joseph Warton, kaçakçı doktoru bulur; kelepçeyi takarken kendi ciğeri iflas eder.
    Kara film sonuna kadar ciddi oynanır, espriyi yalnız son cümle bozar (oyunda palyaço ciğeri sıkılınca gerçekten korna gibi öter: _liver.dm, TRAIT_COMEDY_METABOLISM). Kan gösterilmez.
-   Bağlar: morg çekmecesindeki Joseph ana seriden, kutuda atan kalp Nanites'ten gelir.
+   Bağlar: morg çekmecesindeki Joseph ana seriden, kutuda atan kalp personel müdürünündür (kaptanınkini Nanites'te ninja ezdi).
    Set: yeni MetaStation haritasının gerçek morgu ve ameliyathanesi (tavanlı 3B iç mekân, ic: true). Motor: src/film25/motor.js, sprite: tools/extract_ciger.py, ses: src/ciger/sound.js (sahne süreleri ortaktır: CG_S) */
 const FILM = async () => {
   const S_ = CG_S, DUR = S_.reduce((a, s) => a + s[1], 0), T0 = {}; { let a = 0; for (const [id, d] of S_) { T0[id] = a; a += d; } }
@@ -19,7 +19,7 @@ const FILM = async () => {
   };
   const M = await MOTOR25({ assets: CG_ASSETS, SETS, ITEMS, dur: DUR, isik: true, duz: 0.88 });
   if (!M) return null;
-  const { clamp, lerp, ss, hash, vBB, vFlat, vShadow, vGlow, vYuzey, tell, glide, person, drawItem, sip } = M;
+  const { clamp, lerp, ss, hash, vBB, vFlat, vShadow, vGlow, vYuzey, boyut, tell, glide, person, drawItem, sip } = M;
   const RAD = Math.PI / 180, C = { det: '#8fd0ff', dok: '#ffe3a0', mely: '#d59aff', kar: '#e0a860', pal: '#ff8fd0' };
 
   // --- Kamera: odanın içinde, göz hizasında. d: gerçek uzaklık (karo)
@@ -33,12 +33,25 @@ const FILM = async () => {
 
   // --- Oyuncular
   const cip = (x, z, t, d, k = 1, y = 0.86) => { if (d === 'n' || k <= 0) return; const v = (t % 1.4 < 0.7 ? 1 : 0.08) * k, [a, b] = one(...yana(x, z, d === 'e' ? 0.03 : d === 'w' ? -0.03 : 0.05), 0.06); vGlow(a, y + 0.02, b, 0.09, [1, 0.12, 0.08], 0.85 * v); vBB('px', a, b, { y, s: 0.18, tint: [1, 0.2, 0.16], e: 1.5 * v + 0.05 }); };
-  const det = (x, z, dir, t, o = {}) => { const d = gor(dir); person({ who: o.k || 'det', x, z, dir: d, t, e: 0.14, hat: o.sapkasiz ? null : 0, ...o }); if (o.k === 'detN' && !o.sapkasiz && !o.rot) { const [a, b] = one(x + (o.shake ? Math.sin(t * 48) * o.shake : 0), z, 0.012); vBB('deth_' + d, a, b, { s: 1.12, y: o.y || 0, e: 0.06, tint: [0.9, 0.9, 0.92] }); } cip(x, z, t, d, o.cip ?? 1, 0.86 + (o.y || 0)); if (!o.k && o.duman) tutun(x, z, t, d, o.duman); return d; };
+  const det = (x, z, dir, t, o = {}) => { const d = gor(dir); person({ x, z, t, e: 0.14, ...o, who: (o.k || 'det') + 'S', dir: d, hat: null }); cip(x, z, t, d, o.cip ?? 1, 0.86 + (o.y || 0)); if (!o.k && o.duman) tutun(x, z, t, d, o.duman); return d; };
   const dok = (x, z, dir, t, o = {}) => { const d = gor(dir); person({ who: o.k || 'dok', x, z, dir: d, t, e: 0.16, ...o }); return d; };
   const kisi = (who, x, z, dir, t, o = {}) => person({ who, x, z, dir: gor(dir), t, e: 0.16, ...o });
   const tutun = (x, z, t, d, k = 1, h = 0.95) => { const [a, b] = one(...yana(x, z, d === 'e' ? 0.27 : d === 'w' ? -0.27 : 0.1), 0.05); for (let i = 0; i < 6; i++) { const u = (t * 0.22 + i / 6) % 1; vBB('fx_smoke' + i % 4, a + Math.sin(u * 7 + i * 2) * 0.05 * (1 + u), b, { y: h + u * 0.75, s: 0.06 + u * 0.3, a: 0.34 * k * Math.sin(u * Math.PI), alpha: true, tint: [0.8, 0.84, 0.95] }); } };
   const sis = (x, z, t, n, w, k = 1, tint = [0.6, 0.72, 0.95]) => { for (let i = 0; i < n; i++) { const u = (t * 0.05 + hash(i, 3)) % 1; vBB('fx_smoke' + i % 4, x - w / 2 + ((hash(i, 1) * w + t * 0.12) % w), z - 1 + hash(i, 2) * 2, { y: -0.3 + hash(i, 4) * 0.25, s: 1.1 + hash(i, 5) * 0.8, a: 0.13 * k * Math.sin(u * Math.PI), alpha: true, tint }); } };
 
+  // Dümdüz yatan (kullanıcı kararı: masada eğik durmaz): sprite yere paralel, kalınlığı üst üste dilimlerden. Kamera yukarıdan (tilt ≥ 20) bakmalı. Gövde x boyunca, bas: başın yanı
+  const duzYatan = (n, x, z, y, { s = 1.12, bas = 1, tint = [1, 1, 1], e = 0.2, kal = 0.15 } = {}) => {
+    const k = s / 32, L = 16 * k, N = 7; for (let i = 0; i <= N; i++) { const v = i / N, c = 1 - 0.03 * (i === N ? 0 : 1), q = (l, px) => [x + bas * l, y + kal * v, z - (px - 16) * k * c], m = i === N ? 1 : 0.5 + 0.3 * v; vYuzey(n, [q(L, 0), q(L, 32), q(-L, 32), q(-L, 0)], { e, n: [0, 1, 0], tint: tint.map((w) => w * m) }); }
+  };
+  // Yere düşmüş şapka ve mataradan içiş: matara yandan kalkar, ağzı dudağa değer, dibi yukarı döner
+  const sapka = (x, z) => { const w = 0.24, h = 0.17; vShadow(x, z, 0.24, 0.5); vYuzey('sapka', [[x - w, 0.03, z - h], [x + w, 0.03, z - h], [x + w, 0.03, z + h], [x - w, 0.03, z + h]], { n: [0, 1, 0], e: 0.14 }); };
+  // Dudak detNS_e0'ın 9. satırında, yüzün ön kenarındadır: gövde ortasına göre (0.15, 0.285). Gövde geriye yaslanınca (r) dudak da döner; matara boynunun ucu hep dudağa oturur.
+  const YASLAN = 0.13;
+  const icis = (x, z, k, t) => {
+    const Hh = boyut('sise')[1] / 64 * 0.46 * 1.2, r = YASLAN * k, mx = 0.125 * Math.cos(r) - 0.295 * Math.sin(r), my = 0.672 + 0.15 * Math.sin(r) + 0.295 * Math.cos(r);
+    const a = lerp(0, 1.9, ss(0.25, 1, k)) + (k > 0.95 ? Math.sin(t * 9) * 0.04 : 0), h = ss(0, 0.75, k), nx = lerp(0.24, mx, h), ny = lerp(0.62, my, h);
+    const [p, q] = one(...yana(x, z, nx + Math.sin(a) * Hh), 0.05); vBB('sise', p, q, { y: ny - Math.cos(a) * Hh - Hh, s: 0.46, rot: a, e: 0.22 });
+  };
   // --- Eşya: masa, kutular, kalp
   // Sırtüstü yatan: gövde ekran boyunca uzanır, kameraya doğru hafif eğik bir yüzeydir. bas: başın ekrandaki yanı (1 sağ, -1 sol), eg: eğim
   const yatan = (n, x, z, y, { s = 1.12, bas = 1, eg = 42, tint, e = 0.2 } = {}) => {
@@ -84,7 +97,7 @@ const FILM = async () => {
 
     /* 2 — Tanıklar: aynı ışık, aynı kadraj, üç kişi */
     tanik: { card: ['', ''], draw(lt, t, R) {
-      const X = 72.2, Z = 129.3, K = [['mely', 0], ['kar', 6.2], ['pal', 11.6]], i = lt < 6.2 ? 0 : lt < 11.6 ? 1 : 2, a = lt - K[i][1], not = lt >= 17.4;
+      const X = 72.2, Z = 129.3, K = [['mely', 0], ['karS', 6.2], ['pal', 11.6]], i = lt < 6.2 ? 0 : lt < 11.6 ? 1 : 2, a = lt - K[i][1], not = lt >= 17.4;
       if (not) { cam(R, X, 0.9, Z, 2, 0, 0, { goz: 1 }); R.kara = 1; return; }
       const yakin = i === 2 && a > 2.9;
       cam(R, X - 0.1, yakin ? 0.86 : 0.84, yakin ? Z : Z + 0.25, yakin ? lerp(1.9, 1.6, ss(2.9, 5.8, a)) : lerp(3.0, 2.85, a / 6), 2, yakin ? 90 : 97);
@@ -113,13 +126,13 @@ const FILM = async () => {
       const d = lt < 4.4 ? glide(lt, [[0.9, 50.6, 106.5, 'w'], [3.4, 47.9, 106.5, 'w']]) : { x: 45.9, z: 105.5, dir: lt < 15.4 ? 'n' : 's' }, k = [0, 1, 2].findLast((i) => lt >= AC[i] - 1) ?? -1;
       const h = lt < 4.4 ? [lerp(48.5, 45.2, ss(1.6, 4.2, lt)), 0.55, lerp(107.5, 104.6, ss(1.6, 4.2, lt))] : [KX[Math.max(0, k)], 0.6, MZ], yakin = lt >= 4.4 && lt < 12.3;
       if (!yakin) det(d.x, d.z, d.dir, t, { item: 'fener', ang: 100 });
-      KX.forEach((x, i) => { const a = i < 3 ? lt - AC[i] : -1; KUTU(x, MZ, 0.49, t, { acik: a >= 0, parla: a >= 0 ? 0.2 : 0 }); if (a >= 0) { const y = 0.66 + 0.1 * ss(0, 0.5, a), [p, q] = one(x, MZ, 0.05); if (i === 2) { const v = kalp(p, y - 0.13, q, t, 1.0); if (yakin) R.isik.push({ p: [x, 0.95, MZ + 0.3], renk: '#ff5a50', guc: 0.5 + 1.3 * v, r: 1.6 }); } else vBB(i ? 'o_stomach' : 'o_kidneys', p, q, { y, s: 0.5, e: 0.3 }); buhar(x, 0.66, MZ + 0.08, a); } });
+      KX.forEach((x, i) => { const a = i < 3 ? lt - AC[i] : -1; KUTU(x, MZ, 0.49, t, { acik: a >= 0, parla: a >= 0 ? 0.2 : 0 }); if (a >= 0) { const y = 0.66 + 0.1 * ss(0, 0.5, a), [p, q] = one(x, MZ, 0.05); if (i === 2 && lt > 12.3 && lt < 16.9) return; if (i === 2) { const v = kalp(p, y - 0.13, q, t, 1.0); if (yakin) R.isik.push({ p: [x, 0.95, MZ + 0.3], renk: '#ff5a50', guc: 0.5 + 1.3 * v, r: 1.6 }); } else vBB(i ? 'o_stomach' : 'o_kidneys', p, q, { y, s: 0.5, e: 0.3 }); buhar(x, 0.66, MZ + 0.08, a); } });
       if (isik) { dok(48.35, 107.1, 'w', t); R.isik.push({ p: [47.2, 1.2, 108.9], hedef: [48.3, 0.95, 107.1], aci: 40, renk: '#ffe0bc', guc: 3.2, r: 4 }); LAMBA(R, lt < 17.25 ? (Math.floor(lt * 22) % 2 ? 1 : 0.25) : 1); yesil(R); }
-      R.isik.push({ p: [d.x, 0.75, d.z + (lt < 4.4 ? 0 : 0.35)], hedef: h, aci: yakin ? 24 : 17, yum: 0.5, renk: '#fff2d8', guc: isik ? 0.6 : yakin ? 2.4 : 5.5, r: 8, golge: 1, huzme: yakin ? 0.1 : 0.6 });
+      R.isik.push({ p: [d.x, 0.75, d.z + (lt < 4.4 ? 0 : 0.35)], hedef: h, aci: yakin ? 24 : 17, yum: 0.5, renk: '#fff2d8', guc: isik ? 0.6 : yakin ? 2.4 : lt > 12.3 ? 1.6 : 5.5, r: 8, golge: 1, huzme: yakin ? 0.1 : 0.6 });
       if (!isik) R.isik.push({ p: [52, 1.6, 106.5], hedef: [47, 0.2, 106.5], aci: 30, yum: 0.5, renk: '#9dbcff', guc: lt < 12.3 ? 7 : 3, r: 8, golge: 1, huzme: 0.3 }, { p: [h[0], 1.05, h[2] + 0.5], renk: '#ffe2b8', guc: lt > 12.3 && !isik ? 1.1 : 0.45, r: 2.4 });
       sis(47, 106.5, t, 12, 7, 0.7);
       tell('Hâlâ atıyor.', KX[2], MZ, 10.4, 12.1, lt, C.det, 1.12); 
-      tell('Kaptanın. Ninja çıkardı.', 46.3, 105.8, 12.8, 14.6, lt, C.dok, 1.5); tell('Kaptan henüz fark etmedi.', 46.3, 105.8, 14.9, 16.7, lt, C.dok, 1.5);
+      tell('Personel müdürünün.', 46.3, 105.8, 12.8, 14.6, lt, C.dok, 1.5); tell('Yokluğunu kimse fark etmedi.', 46.3, 105.8, 14.9, 16.7, lt, C.dok, 1.5);
       tell('Hoş geldin, dedektif.', 48.35, 107.1, 18.2, 20.0, lt, C.dok, 1.52); tell('Geç kaldın.', 48.35, 107.1, 20.4, 22.0, lt, C.dok, 1.52);
     } },
 
@@ -138,10 +151,11 @@ const FILM = async () => {
         [28.5, (u) => cam(R, OX, 0.9, OZ, lerp(3.1, 2.4, u), 3, 0)],
       ], { son: 33.4 }));
       gece(R); LAMBA(R); yesil(R); sis(46.5, 107, t, 10, 6, 0.6);
-      const yud = sip(lt, [21.6]), uz = ss(29.8, 30.4, lt), tak = lt > 31.3;
+      const yud = ss(21.5, 21.95, lt) * (1 - ss(23.0, 23.45, lt)), uz = ss(29.8, 30.4, lt), tak = lt > 31.3;
       const X = lerp(A[0], A[0] + 0.1, ss(28.6, 29.5, lt)), Y = lerp(B[0], B[0] - 0.1, uz);
-      const it = lt > 20.9 && lt < 24.9 ? { item: 'sise', ang: -38 * yud, lift: 0.3 * yud, thrust: -0.05 * yud } : lt > 28.7 && !tak ? { item: 'kelep', ang: 95, thrust: 0.06 + 0.2 * uz } : {};
-      det(X, A[1], 'e', t, { ...it, ...(yud > 0.1 ? { k: 'detN' } : { duman: 1 }) });
+      const it = lt > 20.9 && lt < 24.9 ? {} : lt > 28.7 && !tak ? { item: 'kelep', ang: 95, thrust: 0.06 + 0.2 * uz } : {};
+      det(X, A[1], 'e', t, { ...it, ...(yud > 0.02 ? { k: 'detN', lean: -YASLAN * yud } : { duman: 1 }) });
+      if (lt > 20.9 && lt < 24.9) icis(X, A[1], yud, t);
       dok(Y, B[1], 'w', t, tak ? { item: 'kelep', ang: 110 } : {});
       // Yüzlere vuran karşı ışık: dedektife soğuk, doktora sıcak kenar
       R.isik.push({ p: [44.6, 1.3, 109.2], hedef: [A[0], 0.95, A[1]], aci: 40, renk: '#a8c0ff', guc: 3.4, r: 4 }, { p: [47.9, 1.3, 109.3], hedef: [B[0], 0.95, B[1]], aci: 40, renk: '#ffe0bc', guc: 3.4, r: 4 });
@@ -158,14 +172,14 @@ const FILM = async () => {
       const yol = glide(lt, [[6.6, B[0], B[1], 'w'], [7.0, B[0], B[1], 'e'], [7.9, 48.35, 106.6, 'n'], [9.8, 48.9, 106.5, 'e']]), don = lt > 12.0;
       kes(lt, Object.assign([
         [0, (u) => cam(R, A[0], 0.98, A[1], lerp(1.6, 1.15, u), 0, 24, { roll: -9 * u + sen })],
-        [3.1, (u) => cam(R, 46.95, 0.58, 107.6, 3.3, 9, 4)],
+        [3.1, (u) => cam(R, 46.95, 0.5, 107.9, 3.1, 24, 4)],
         [6.3, (u) => cam(R, 47.8, 0.66, 106.5, lerp(3.2, 3.4, u), 2, -90)],
         [10.6, (u) => cam(R, 48.85, 1.0, 106.5, lerp(1.9, 1.35, u), 0, don ? -62 : -62)],
         [15.5, (u) => cam(R, 48.7, 0.78, 106.5, lerp(1.25, 1.05, u), 2, -50)],
       ], { son: 18 }));
       gece(R); LAMBA(R, 1); sis(46.5, 107, t, 10, 6, 0.6);
       if (!yer) det(A[0], A[1] + 0.45 * dus, 'e', t, { k: lt > 1.6 ? 'detN' : 'det', shake: lt > 0.6 ? 0.012 : 0, rot: -1.5 * dus, y: -0.3 * dus });
-      else { vShadow(45.7, 108.55, 0.8, 0.6); yatan('detN_s0', 45.7, 108.7, 0.03); vBB('deth_s', 46.85, 108.6, { s: 1.12, y: -0.93, e: 0.1, rot: 0 }); }
+      else { vShadow(45.7, 108.55, 0.8, 0.6); duzYatan('detN_s0', 45.7, 108.55, 0.03); sapka(46.75, 108.75); }
       const s = lt - 2.5; if (s > 0) { const [a, b] = [lerp(45.4, 44.75, ss(0, 0.5, s)), 108.5]; vBB('sise', a, b, { y: Math.max(0.0, 0.5 - s * s * 2.4), s: 0.55, rot: clamp(s * 3, 0, 1.57), e: 0.2 }); }
       const eld = lt > 16.4;
       dok(yol.x, yol.z, lt < 6.8 ? 'w' : don ? 'w' : yol.dir, t, { k: eld ? 'dokE' : 'dok', item: eld ? undefined : 'kelep', ang: 165 + 8 * Math.sin(t * 3) * Math.exp(-Math.max(0, lt - 9.6)), lift: eld && lt < 17 ? 0.1 : 0 });
@@ -179,16 +193,16 @@ const FILM = async () => {
     amel: { card: ['', ''], draw(lt, t, R) {
       const DZ = 106.72, duz = lt > 9.1 && lt < 18.3, MZ = 104.62, K = lt - 14.0;
       const s = kes(lt, Object.assign([
-        [0, (u) => cam(R, OX, 0.84, OZ, lerp(2.9, 2.6, u), 4, 0)],
+        [0, (u) => cam(R, OX, 0.74, OZ, lerp(2.7, 2.3, u), 22, 0)],
         [2.6, (u) => cam(R, OX, 1.05, DZ, 1.15, -2, 10)],
-        [3.5, (u) => cam(R, OX + 0.35, 0.75, OZ, 1.2, 8, -14)],
-        [4.4, (u) => cam(R, OX - 0.3, 0.7, OZ, 1.15, 8, 16)],
+        [3.5, (u) => cam(R, OX + 0.05, 0.78, OZ - 0.05, lerp(1.7, 1.55, u), 36, -12)],
+        [4.4, (u) => cam(R, OX, 0.78, OZ - 0.05, lerp(1.65, 1.5, u), 36, 14)],
         [5.3, (u) => cam(R, OX, 1.05, DZ, lerp(1.5, 1.35, u), -2, -12)],
         [7.5, (u) => cam(R, lerp(44.3, 46.7, u), 0.68, MZ, 1.25, 11, 0)],
-        [10.2, (u) => cam(R, OX, 0.95, OZ, lerp(2.2, 1.9, u), 3, 8)],
+        [10.2, (u) => cam(R, OX, 0.8, OZ - 0.05, lerp(2.0, 1.75, u), 32, 8)],
         [12.4, (u) => cam(R, 47.0, 0.72, MZ, lerp(2.0, 0.95, u), 8, -4)],
         [15.4, (u) => cam(R, OX, 1.02, DZ, lerp(1.55, 1.35, u), -3, 0)],
-        [18.3, (u) => cam(R, OX, 0.84, OZ, lerp(2.3, 2.9, u), 4, 0)],
+        [18.3, (u) => cam(R, OX, 0.78, OZ, lerp(1.8, 2.5, u), 30, 0)],
       ], { son: 21.4 }));
       gece(R, { amb: [0.05, 0.056, 0.08] }); sis(46.5, 107, t, 8, 6, 0.5);
       const raf = s === 5 || s === 7, al = ss(13.9, 14.9, lt);
@@ -199,12 +213,21 @@ const FILM = async () => {
         if (s === 7) { tell('Bir tane kaldı.', 47, MZ, 12.7, 14.0, lt, C.dok, 1.22); }
       } else {
         LAMBA(R, 1, { guc: 1.5 }); yesil(R, 1.2);
-        const c = s === 6 || s === 0 ? 'dokM' : 'dokM', al2 = s === 2 ? { item: 'nester', ang: 130 + 12 * Math.sin(lt * 9), thrust: 0.05 } : s === 3 ? { item: 'pens', ang: 150 + 10 * Math.sin(lt * 11) } : {};
-        dok(OX + (s === 2 ? 0.15 : s === 3 ? -0.15 : 0), DZ, 's', t, { k: c, ...al2 });
-        yatan('detU_s0', OX, OZ + 0.3, 0.51, { tint: [0.8, 0.8, 0.82] });
-        vBB('deth_s', 45.4, 108.5, { s: 1.12, y: -0.93, e: 0.1 });
+        // Doktor her işte yerini değiştirir, gövdeye eğilir; alet kesinin üstünde çalışır
+        const KX = OX - 0.02, KZ = OZ + 0.02, UY = 0.67, el = s === 2 ? 0.14 : s === 3 ? -0.14 : s === 6 ? 0.1 * Math.sin((lt - 10.2) * 2.4) : s === 9 ? -0.1 : 0, ig = s === 2 || s === 3 || s === 9 ? 0.04 + 0.03 * Math.sin(lt * 7) : 0;
+        dok(KX + el, DZ + 0.06 + ig, 's', t, { k: 'dokM', ...(s === 0 ? { item: 'nester', ang: 20, lift: 0.14 + 0.1 * ss(1.6, 2.2, lt) } : s === 1 ? { item: 'nester', ang: 10, lift: 0.3 } : {}) });
+        duzYatan('detU_s0', OX, OZ, 0.51, { tint: [0.9, 0.9, 0.92] });
+        const kesi = lt < 3.5 ? 0 : lt < 4.3 ? (lt - 3.5) / 0.8 : lt > 18.9 ? 1 - ss(18.9, 20.2, lt) : 1, acik = ss(4.5, 5.0, lt) * (1 - ss(18.5, 19.0, lt)), yy = UY + 0.008;
+        const ser = (x0, x1, h, y, c) => vYuzey('px', [[x0, y, KZ - h], [x1, y, KZ - h], [x1, y, KZ + h], [x0, y, KZ + h]], { n: [0, 1, 0], tint: c, e: 0.16 });
+        if (kesi > 0) { const a = KX - 0.17, b = a + 0.34 * kesi; ser(a, b, 0.014 + 0.045 * acik, yy, [0.62, 0.06, 0.06]); if (acik > 0.1) ser(a + 0.03, b - 0.03, 0.036 * acik, yy + 0.004, [0.2, 0.02, 0.03]); }
+        const alet = (n, x, z, y, rot, s_ = 0.32) => { vShadow(x, z, 0.06, 0.35); vBB(n, x, z, { y, s: s_, rot, e: 0.3 }); };
+        if (s === 2) alet('a_scalpel', KX - 0.15 + 0.34 * kesi, KZ, UY + 0.01 + 0.012 * Math.abs(Math.sin(lt * 18)), -0.15 + 0.12 * Math.sin(lt * 18));
+        if (s === 3) { alet('a_retractor', KX - 0.14, KZ - 0.05 - 0.04 * acik, UY + 0.01, 0.5); alet('a_hemostat', KX + 0.08 + 0.05 * Math.sin(lt * 9), KZ, UY + 0.03 + 0.03 * Math.sin(lt * 13), -0.5 + 0.2 * Math.sin(lt * 9)); }
+        if (s === 6) { const c = ss(10.5, 11.3, lt), g = ss(11.3, 12.1, lt), x = lerp(KX, KX + 0.62, g), y = UY - 0.02 + 0.3 * c - 0.38 * g, z = lerp(KZ, OZ + 0.12, g); alet('a_hemostat', x + 0.04, z, y + 0.1, -0.3); vBB('o_liver_x', x, z + 0.01, { y, s: 0.36, e: 0.25, rot: 0.12 * Math.sin(lt * 6) * c * (1 - g) }); alet('a_retractor', KX - 0.14, KZ - 0.09, UY + 0.01, 0.5); }
+        if (s === 9) { const k = ss(18.9, 20.2, lt); vBB('o_liver_x', KX + 0.62, OZ + 0.12, { y: 0.51, s: 0.36, e: 0.2 }); if (lt > 18.7) { const x = KX + 0.17 - 0.34 * k; alet('a_cautery', x, KZ, UY + 0.01, 0.3 + 0.1 * Math.sin(lt * 14)); vBB('fx_sparks' + Math.floor(t * 18) % 8, x, KZ + 0.02, { y: UY - 0.08, s: 0.24, e: 1.1 }); R.isik.push({ p: [x, UY + 0.2, KZ + 0.1], renk: '#ffc070', guc: 0.7 + 0.4 * Math.sin(t * 40), r: 1.2 }); } }
+        sapka(45.4, 108.5);
         vBB(duz ? 'monD' : lt > 18.3 ? 'mon' + Math.floor(t * 8) % 8 : 'monH' + Math.floor(t * 12) % 8, OX - 1.2, 106.2, { y: 0.72, s: 0.95, e: 0.35, tint: [0.8, 0.84, 0.86] }); vGlow(OX - 1.2, 1.05, 106.25, 0.5, duz ? [1, 0.25, 0.2] : [0.4, 1, 0.6], 0.16);
-        if (s >= 8) { const k = ss(15.4, 17.6, lt); if (k < 1) { vGlow(OX, lerp(0.9, 0.7, k), lerp(DZ + 0.2, OZ + 0.3, k), 0.26, [1, 0.85, 0.5], 0.35 * (1 - k)); vBB('o_liver', OX + 0.02, lerp(DZ + 0.22, OZ + 0.34, k), { y: lerp(0.78, 0.62, k), s: 0.36, e: 0.3, a: 1 - ss(0.85, 1, k), alpha: true }); } }
+        if (s >= 8) { const k = ss(15.4, 17.6, lt); if (k < 1) { vGlow(OX, lerp(0.9, 0.7, k), lerp(DZ + 0.2, OZ + 0.3, k), 0.26, [1, 0.85, 0.5], 0.35 * (1 - k)); vBB('o_liver', KX, lerp(DZ + 0.22, KZ, k), { y: lerp(0.84, 0.66, k), s: 0.36, e: 0.3, a: 1 - ss(0.85, 1, k), alpha: true }); } }
         R.isik.push({ p: [OX, 1.3, 109.4], hedef: [OX, 0.95, DZ], aci: 30, renk: '#ffe8c8', guc: 1.5, r: 3.4 }, { p: [44.4, 1.3, 106], renk: duz ? '#ff5040' : '#70ffa0', guc: duz ? 0.9 * (Math.floor(t * 3) % 2) : 0.35, r: 3 });
       }
       tell('Sana uyan bir ciğer lazım.', OX, DZ, 5.5, 7.3, lt, C.dok, 1.5); if (s === 5) tell('On bir Joseph\'e baktım. On biri de içmiş.', lerp(44.3, 46.7, ss(7.5, 10.2, lt)), MZ, 7.7, 10.0, lt, C.dok, 1.12);
@@ -217,7 +240,7 @@ const FILM = async () => {
       if (fat) { cam(R, OX, 0.9, OZ, 2, 0, 0, { goz: 1 }); R.kara = 1; return; }
       const W = glide(lt, [[10.6, 46.6, 106.45, 'e'], [12.4, G[0], G[1], 'e'], [26.6, G[0], G[1], 'e'], [31.4, 50.9, 106.5, 'e']]);
       kes(lt, Object.assign([
-        [0, (u) => cam(R, OX, 0.72, OZ, lerp(2.0, 2.4, u), 5, 10)],
+        [0, (u) => cam(R, OX, 0.68, OZ, lerp(1.9, 2.3, u), 28, 10)],
         [10.6, (u) => cam(R, 47.5, 0.8, 106.5, lerp(3.2, 2.9, u), 2, -90)],
         [13.4, (u) => cam(R, G[0] + 0.1, 1.0, G[1], lerp(1.4, 1.25, u), 0, -14)],
         [17.0, (u) => cam(R, G[0] + 0.1, 0.98, G[1], lerp(2.0, 1.3, u), -2, 26)],
@@ -227,7 +250,7 @@ const FILM = async () => {
       // Sabah ışığı: camlı cepheden alçak ve sıcak girer
       gece(R, { amb: [0.2, 0.18, 0.18], harita: 0.22, oz: 0.42, taban: 0.36 });
       R.isik.push({ p: [56, 1.75, 106.3], hedef: [46.6, 0.25, 106.9], aci: 30, yum: 0.5, renk: '#ffc98a', guc: lt > 27.5 ? 9 : 12, r: 15, golge: 1, huzme: 0.55 }, { p: [44.6, 1.3, 109], hedef: [47.4, 0.8, 106.7], aci: 50, renk: '#88a8ff', guc: 1.5, r: 6 }); sis(47.5, 106.6, t, 12, 7, 0.9, [1, 0.8, 0.6]);
-      if (lt < 5.6) { const uy = lt > 2.3; yatan(uy ? 'detG_s0' : 'detU_s0', OX, OZ + 0.3, 0.51); vBB('kagit', OX + 0.02, OZ + 0.36, { y: 0.66, s: 0.5, e: 0.35, rot: 0.15 }); R.isik.push({ p: [OX + 0.6, 1.5, 108.4], hedef: [OX, 0.8, OZ], aci: 40, renk: '#ffe4c0', guc: 1.3, r: 3.5 }); R.kara = 1 - ss(0.5, 2.0, lt); tell('...', OX + 0.5, OZ, 3.0, 4.4, lt, C.det, 1.25); }
+      if (lt < 5.6) { const uy = lt > 2.3; duzYatan(uy ? 'detG_s0' : 'detU_s0', OX, OZ, 0.51); { const c = Math.cos(0.2), q = Math.sin(0.2), K = (a, b) => [OX - 0.04 + a * c - b * q, 0.68, OZ + a * q + b * c]; vYuzey('kagit', [K(-0.13, -0.16), K(0.13, -0.16), K(0.13, 0.16), K(-0.13, 0.16)], { n: [0, 1, 0], e: 0.3 }); } R.isik.push({ p: [OX + 0.6, 1.5, 108.4], hedef: [OX, 0.8, OZ], aci: 40, renk: '#ffe4c0', guc: 1.3, r: 3.5 }); R.kara = 1 - ss(0.5, 2.0, lt); tell('...', OX + 0.5, OZ, 3.0, 4.4, lt, C.det, 1.25); }
       else {
         const yak = lt > 14.1 && lt < 15.9, icti = lt > 15.1, bak = lt > KORNA + 1.2 && lt < 26.4, yn = bak ? (lt < 25.3 ? 's' : 's') : 'e';
         det(W.x, W.z, yn, t, { k: icti ? undefined : 'detN', item: yak ? (lt > 14.35 ? 'zippoA' : 'zippo') : undefined, ang: 8, lift: 0.3 * ss(14.4, 14.8, lt) * (1 - ss(15.4, 15.8, lt)), thrust: 0.05, duman: icti ? 1 : 0 });
@@ -249,7 +272,7 @@ const FILM = async () => {
 
   const kart = ({ t, g, u, W, H, txt }) => {
     const ET = (a, b, s) => { const k = t - T0.baskin - a; if (k > 0 && k < b) txt(s, 0.5, 0.8, 30, '#ffffff', 700, 'center', ss(0, 0.12, k) * (1 - ss(b - 0.12, b, k))); };
-    ET(5.65, 0.94, 'BÖBREK · HADEME'); ET(7.75, 0.94, 'MİDE · KARGO'); ET(9.85, 2.4, 'KALP · KAPTAN');
+    ET(5.65, 0.94, 'BÖBREK · HADEME'); ET(7.75, 0.94, 'MİDE · KARGO'); ET(9.85, 2.4, 'KALP · PERSONEL MÜDÜRÜ');
     const kagit = (x, y, w, h, rot) => { g.save(); g.translate(x * W, y * H); g.rotate(rot); g.fillStyle = '#e9e6da'; g.fillRect(-w * u / 2, -h * u / 2, w * u, h * u); g.fillStyle = 'rgba(0,0,0,.10)'; g.fillRect(-w * u / 2, h * u / 2 - 8 * u, w * u, 8 * u); g.restore(); };
     const mur = (s, x, y, sz, r, al = 'left') => { g.save(); g.font = `700 ${sz * u}px 'Courier New',monospace`; g.textAlign = al; g.textBaseline = 'middle'; g.fillStyle = r; g.fillText(s, x * W, y * H); g.restore(); };
     const n = t - T0.tanik - 17.4; if (n > 0 && n < 4.1) { kagit(0.5, 0.5, 560, 360, 0); const yaz = (s, x, y, sz, a, r = '#23262e') => { const q = cev(s); if (n > a) mur(q.slice(0, Math.ceil((n - a) * 26)), x, y, sz, r); };

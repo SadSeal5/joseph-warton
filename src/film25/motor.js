@@ -771,8 +771,9 @@ const MOTOR25 = async ({ assets: VARLIK, SETS, ITEMS, dur: DUR, isik: ISIK = fal
   const vShadow = (x, z, r = 0.36, a = 0.62) => vFlat('blob', x - r, z - r * 0.65, x + r, z + r * 0.65, 0.042, { alpha: true, a });
   const vGlow = (x, y, z, r, col, a) => pushTo(vAl, VPOS, 'halo', [[x, y + r, z], [x, y + r, z], [x, y - r, z], [x, y - r, z]], { tint: col, a, e: 0.45, bill: [-r, r, r, -r, 1.0] });
 
+  // '*' ile başlayan yazı replik değil harekettir (oyundaki emote): eğik yazılır. Örnek: src/tanik/film.js
   const tell = (txt, x, z, a, b, t, col = '#ffffff', y = 1.48) => {
-    if (t >= a && t <= b) sayList.push({ txt, x, y, z, col, k: ss(a, a + 0.14, t), a: 1 - ss(b - 0.18, b, t) });
+    if (t >= a && t <= b) sayList.push({ txt: txt[0] === '*' ? txt.slice(1) : txt, eg: txt[0] === '*', x, y, z, col, k: ss(a, a + 0.14, t), a: 1 - ss(b - 0.18, b, t) });
   };
   const glide = (t, P) => {
     if (t <= P[0][0]) return { x: P[0][1], z: P[0][2], dir: P[0][3] || 's' };
@@ -904,7 +905,7 @@ const MOTOR25 = async ({ assets: VARLIK, SETS, ITEMS, dur: DUR, isik: ISIK = fal
       const sx = (cx / cw * 0.5 + 0.5) * W;
       const sy = clamp((0.5 - cy / cw * 0.5) * H - 14 * u, top, H - bar - 84 * u);
       const fs = Math.max(14, Math.round(22 * u));
-      g.font = `700 ${fs}px Verdana,Geneva,sans-serif`;
+      g.font = `${m.eg ? 'italic ' : ''}700 ${fs}px Verdana,Geneva,sans-serif`;
       const tw = g.measureText(m.txt).width;
       const tx = clamp(sx, tw / 2 + 16 * u, W - tw / 2 - 16 * u);
       const ty = Math.max(sy, hudList.length && tx + tw / 2 > W - 330 * u ? bar + (32 + hudList.length * 33) * u + fs : 0) - fs * 0.6 - (1 - m.k) * 10 * u;

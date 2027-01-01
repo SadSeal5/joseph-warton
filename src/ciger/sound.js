@@ -22,12 +22,12 @@ const CG_SES = ({ calgi }) => {
         [5.6, 7.7, 9.8].forEach((t, i) => { a(t - .15, 'kilit', .35, 1.1); a(t, 'sogut', .3, 1); a(t + .1, 'organ' + (1 + i % 2), .3, .9); });
         for (let t = Math.ceil((T.baskin + 9.8) / .9) * .9 - T.baskin; t < 16.8; t += .9) a(t, 'kalpS', t < 12.3 ? .75 : .32);
         a(16.9, 'salter', .8, .8); a(17.0, 'flicker', .35); }
-      { const a = sc('yuz'); a(21.1, 'kumas', .3); a(21.75, 'ic', .45, .9); a(24.2, 'hisirti', .15); a(28.7, 'buckle', .35, 1.1); a(29.9, 'kumas', .25, .9); a(31.3, 'cuffs', .75);
+      { const a = sc('yuz'); a(21.1, 'kumas', .3); a(21.95, 'ic', .45, .9); a(24.2, 'hisirti', .15); a(28.7, 'buckle', .35, 1.1); a(29.9, 'kumas', .25, .9); a(31.3, 'cuffs', .75);
         for (let t = 23.4, i = 0; t < 33.2; t += 1.05 - i * .012, i++) a(t, 'kalpS', .28 + i * .045); a(32.2, 'sig', .25, .75); }
       { const a = sc('cokus'); [.1, .95, 1.75, 2.5].forEach((t, i) => a(t, 'kalpS', .8 - i * .05, .95 - i * .06)); a(.8, 'gasp2', .35, .8); a(2.5, 'kumas', .3); a(3.0, 'clang', .35, .8); a(3.35, 'teker', .1, 1.3); a(3.7, 'fall', .85, .85); a(3.95, 'hisirti', .3, .7);
         [5.2, 7.6, 10.4, 13.6].forEach((t, i) => a(t, 'kalpS', .5 - i * .09, .82)); adim(a, 7.1, 9.6, .62, .42, .8); a(9.7, 'buckle', .15, 1.2); a(12.0, 'kumas', .25); a(12.5, 'sig', .4, .8); a(15.7, 'eldivenA', .5); a(16.38, 'eldivenS', .9); a(17.0, 'eldivenS', .55, 1.15); }
       { const a = sc('amel'); for (const t of [.5, 1.05, 1.6, 2.1, 2.6, 3.1, 3.55, 4.0, 4.4, 4.8, 5.15, 5.5, 5.8, 6.1, 6.4, 6.7, 7.0, 7.25]) a(t, 'ekgN', .26);
-        a(.15, 'salter', .5); a(3.5, 'nester', .6); a(3.95, 'nester2', .35); a(4.4, 'pens', .55); a(4.9, 'ekartor', .45); a(8.0, 'organ1', .2, .8); a(9.0, 'organ2', .2, .8); a(10.4, 'sokD', .25); a(11.5, 'sok', .3); a(11.52, 'fall', .18, 1.2);
+        a(.15, 'salter', .5); a(3.5, 'nester', .6); a(3.95, 'nester2', .35); a(4.4, 'pens', .55); a(4.9, 'ekartor', .45); a(8.0, 'organ1', .2, .8); a(9.0, 'organ2', .2, .8); a(10.4, 'sokD', .25); a(10.6, 'organ2', .3, .9); a(12.05, 'pens', .4, .9); a(18.75, 'sparks', .1, .9); a(19.5, 'sparks', .08, .95); a(11.5, 'sok', .3); a(11.52, 'fall', .18, 1.2);
         a(13.45, 'kilit', .5); a(13.6, 'sogut', .5, .85); a(14.1, 'organ1', .35, .9); a(17.5, 'organ2', .35, .85); [18.45, 19.4, 20.35].forEach((t) => { a(t, 'ekgN', .34); a(t + .02, 'kalpS', .5); }); }
       { const a = sc('son'); [.3, 1.25, 2.2, 3.15, 4.1].forEach((t, i) => a(t, 'ekgN', .2 - i * .03)); a(2.3, 'gasp2', .4, .85); a(4.6, 'kumas', .3); a(5.55, 'hisirti', .5); a(8.9, 'hisirti', .2); adim(a, 10.9, 12.4, .55, .3);
         a(14.1, 'kumas', .2); a(14.32, 'zippoA', .7); a(15.05, 'sigara', .5); a(15.85, 'zippoK', .7); a(16.3, 'sig', .3, .7);
