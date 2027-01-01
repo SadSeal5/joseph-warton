@@ -74,7 +74,7 @@ def kir(n, im, sap):                                        # kılıcı namlunun
             if (u > .52) == bool(sap): q[x, y] = (0, 0, 0, 0)
     put(n, o, parlak(o, lambda r, g, b: g > 120 and g > r + 40))
 KT = G(O + 'weapons/sword.dmi', 'energy_katana'); kir('it_katS', KT, 1); kir('it_katU', KT, 0); trim('it_katU')
-koy('it_sabre', O + 'weapons/sword.dmi', 'sabre', 0)
+koy('it_hf1', O + 'weapons/sword.dmi', 'hfrequency1', 0, lambda r, g, b: r > 130 and r > g + 50)   # büyücünün kılıcı (Kişisel Değil'de Ian'a kalır)
 CAN = 'icons/obj/medical/organs/organs.dmi'
 for i in range(n_frames(CAN, 'heart-on')):                  # oyunun atan kalbi; üstüne nanites: kararmış kas, kızıl damar
     im = G(CAN, 'heart-on', 's', i).copy(); g = Image.new('L', im.size); q, gp = im.load(), g.load(); random.seed(3)
@@ -129,7 +129,7 @@ f = os.path.join(HERE, 'src', 'nanites', 'assets.js'); os.makedirs(os.path.dirna
 open(f, 'w').write('const NN_ASSETS = ' + json.dumps(dict(sheet=url(sh), glow=url(gs), pos=pos, w=sh.width, h=sh.height, snd=snd), separators=(',', ':')) + ';\n')
 print(len(pos), 'sprite', sh.size, len(snd), 'ses', os.path.getsize(f) // 1024, 'KB', {k: len(v) // 1365 for k, v in snd.items() if len(v) > 40000})
 if len(sys.argv) > 2:                                       # önizleme: büyük, adlı değil; sıra (kptA, kptB, kptK, kptC, kptY, silahlar)
-    L = [f'{n}_{d}0' for n in ('kptA', 'kptB', 'kptK', 'kptC', 'kptY', 'ninja') for d in 'snew'] + ['it_sapka', 'it_ceket', 'it_katS', 'it_katU', 'it_kat', 'it_sabre', 'kalp0', 'konsolK', 'kp0', 'kp4', 'kp7', 'kpR', 'fx_yuksek0', 'fx_yuksek2', 'fx_kalkan0', 'fx_kalkan3', 'fx_patlama2', 'ates0', 'fx_punch1', 'fx_smash2', 'kimlik', 'ian_e0', 'd_kirmizi', 'fx_slash2']
+    L = [f'{n}_{d}0' for n in ('kptA', 'kptB', 'kptK', 'kptC', 'kptY', 'ninja') for d in 'snew'] + ['it_sapka', 'it_ceket', 'it_katS', 'it_katU', 'it_kat', 'it_hf1', 'kalp0', 'konsolK', 'kp0', 'kp4', 'kp7', 'kpR', 'fx_yuksek0', 'fx_yuksek2', 'fx_kalkan0', 'fx_kalkan3', 'fx_patlama2', 'ates0', 'fx_punch1', 'fx_smash2', 'kimlik', 'ian_e0', 'd_kirmizi', 'fx_slash2']
     bg = Image.new('RGBA', (8 * 36, (len(L) + 7) // 8 * 36), (92, 92, 100, 255))
     for i, n in enumerate(L):
         if n not in OUT: print('önizlemede yok', n); continue

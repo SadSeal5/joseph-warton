@@ -9,7 +9,7 @@ const FILM = async () => {
   const BOS = [...[77, 78, 79, 80, 81].flatMap((x) => [72, 73, 74].map((z) => `${x},${z}`)), ...[75, 76, 77, 78, 79, 80, 81, 82, 83].map((x) => `${x},70`), ...[77, 78, 79, 80, 81, 82].map((x) => `${x},69`), '76,69', '77,75', '81,75', '75,74', '76,74', '82,74', '83,74', '86,72', KAPI.join()];
   const SETS = { kop: { rgn: [71, 88, 67, 81], ic: true, hide: BOS, tavan: false, saydam: 0.35, kis: 0.95, hale: 0.5 } };
   const ITEMS = {
-    kat: { n: 'it_kat', g: [4, 13], ax: 118, s: 0.95, e: 0.35 }, katS: { n: 'it_katS', g: [4, 13], ax: 118, s: 0.95, e: 0.35 }, sabre: { n: 'it_sabre', g: [5, 27], ax: 45, s: 0.95, e: 0.35 },
+    kat: { n: 'it_kat', g: [4, 13], ax: 118, s: 0.95, e: 0.35 }, katS: { n: 'it_katS', g: [4, 13], ax: 118, s: 0.95, e: 0.35 }, hf: { n: 'it_hf1', g: [5, 27], ax: 45, s: 0.95, e: 0.3 },
     sap: { n: 'it_sapka', g: [6, 3], ax: 0, s: 1.1 }, kart: { n: 'kimlik', g: [10, 6], ax: 0, s: 0.5, e: 0.5 },
   };
   const M = await MOTOR25({ assets: NN_ASSETS, SETS, ITEMS, dur: DUR, isik: true, duz: 0.86 });
@@ -35,7 +35,7 @@ const FILM = async () => {
     return d;
   };
   const kap = (x, z, dir, o = {}) => { const s = o.s || KS, d = gov(o.k || 'kptC', x, z, dir, s, o); if (o.sapka) { const [a, b] = one(x, z, 0.015); vBB('kptAh_' + d, a, b, { s, y: o.y || 0, e: 0.1 }); } return d; };
-  // Ninja. el: 'kat' | 'katS' | 'sabre' | null, ang: namlunun açısı (0 yukarı, + öne)
+  // Ninja. el: 'kat' | 'katS' | 'hf' | null, ang: namlunun açısı (0 yukarı, + öne)
   const nin = (x, z, dir, o = {}) => {
     const d = gov('ninja', x, z, dir, NS, { e: 0.3, tint: [1.55, 1.6, 1.7], ...o }); if (!o.el || o.yat) return;
     const [a, b] = one(x, z, d === 'n' ? -0.03 : 0.05), m = d === 'w' || d === 's' ? -1 : 1;
@@ -250,7 +250,7 @@ const FILM = async () => {
       kpt('Daha bitmedi!', K[0], K[1], 5.0, 5.95, lt, 1.9); kpt('Koca bir omlet yapıyorum evlat!', K[0], K[1], BT + 1.35, BT + 2.95, lt, 1.84); kpt('Her yumurtaya üzülemem!', K[0], K[1], BT + 3.05, BT + 4.45, lt, 1.84);
     } },
 
-    /* 8 — Ian: kapıda bir köpek, ağzında kaptanın kendi kılıcı */
+    /* 8 — Ian: kapıda bir köpek, ağzında büyücünün Kişisel Değil'de bıraktığı kılıç */
     ian: { card: ['', ''], draw(lt, t, R) {
       const AC = 0.5, at = 5.25, ya = 6.55, d = lt - at, u = clamp(d / (ya - at)), K = [80.6, 71.4], kapk = ss(AC, AC + 0.45, lt) * (1 - ss(3.2, 3.6, lt));
       const ix = 79.5, iz = lerp(77.5, 73.9, ss(1.3, 2.9, lt)), yakala = lt > ya;
@@ -263,13 +263,13 @@ const FILM = async () => {
       isik(R, t, 1, { alarm: 0.5, amb: [0.3, 0.27, 0.36] }); if (lt < 2.9 || (lt > 4.9 && !yakala)) R.isik[5] = { p: [79.5, 1.8, 73.6], hedef: [79.5, 0.3, 75.4], aci: 62, yum: 0.9, renk: '#a8c0ff', guc: 1.8, r: 5 }; R.isik[4] = lt < 4.9 ? { p: [79.5, 1.0, 79.3], hedef: [79.5, 0.25, 73.5], aci: 30, yum: 0.6, renk: '#dfeaff', guc: 9 * kapk, r: 9, golge: 1, huzme: 0.8 * kapk } : { p: [78.5, 1.9, 70.4], hedef: [78.5, 0.6, 72], aci: 40, yum: 0.8, renk: '#cfe0ff', guc: yakala ? 3 : 1.6, r: 6, huzme: yakala ? 0.35 : 0.2 };
       kopru(t, { kapi: kapk });
       const [ia, ib] = one(ix, iz, 0.06), yd = lt > 4.9 ? 'w' : 'n'; vShadow(ix, iz, 0.3, 0.55); vBB('ian_' + gor(yd) + '0', ix, iz, { s: 1, y: Math.abs(Math.sin(clamp(d / 0.2) * Math.PI)) * 0.06, e: 0.2 });
-      if (d < 0) { const yan = gor(yd); if (yan === 'e' || yan === 'w') drawItem('sabre', ia + 0.02, 0.36, ib, 90, yan === 'e' ? 1 : -1, { dx: yan === 'e' ? 0.1 : -0.1 }); else serbest('it_sabre', ia, -0.12, ib, -45, 0.95); }
-      else if (!yakala) { serbest('it_sabre', lerp(ix, 78.45, u), 0.35 + 1.35 * Math.sin(u * Math.PI * 0.82), lerp(iz, 72, u), 1080 * u, 1, { e: 0.6 }); }
+      if (d < 0) { const yan = gor(yd); if (yan === 'e' || yan === 'w') drawItem('hf', ia + 0.02, 0.36, ib, 90, yan === 'e' ? 1 : -1, { dx: yan === 'e' ? 0.1 : -0.1 }); else serbest('it_hf1', ia, -0.12, ib, -45, 0.95); }
+      else if (!yakala) { serbest('it_hf1', lerp(ix, 78.45, u), 0.35 + 1.35 * Math.sin(u * Math.PI * 0.82), lerp(iz, 72, u), 1080 * u, 1, { e: 0.6 }); }
       kap(K[0], K[1], lt < 3.6 ? 'w' : 's', { t });
-      const yk = ss(5.5, 6.2, lt); nin(78.5, 72, lt > 4.9 && !yakala ? 's' : yakala ? 'e' : 'e', { yat: 1 - yk, el: yakala ? 'sabre' : null, ang: yakala ? lerp(-30, 52, ss(ya + 0.15, ya + 0.6, lt)) : 0, kal: yakala ? 0.14 : 0, t });
+      const yk = ss(5.5, 6.2, lt); nin(78.5, 72, lt > 4.9 && !yakala ? 's' : yakala ? 'e' : 'e', { yat: 1 - yk, el: yakala ? 'hf' : null, ang: yakala ? lerp(-30, 52, ss(ya + 0.15, ya + 0.6, lt)) : 0, kal: yakala ? 0.14 : 0, t });
       const q = lt - ya; burst(lt, ya, 78.7, 0.9, 72.1, 14, SPARK, { v: 2.6, e: 1.3 }); halka(q, 78.7, 0.9, 71.95, 1.3, [1.1, 1.3, 1.8], 0.4); vur(R, q, 0.5); sars(R, q, 0.03, 9);
       if (lt > 0.9 && lt < 1.5) R.flash = Math.max(R.flash, 0.05);
-      tell('Hav.', ix, iz, 2.0, 2.85, lt, '#ffc88a', 0.75); kpt('Ian?', K[0], K[1], 2.95, 3.6, lt, 1.84); kpt('...O benim kılıcım.', K[0], K[1], 3.65, 4.9, lt, 1.84); nnj('İyi çocuk.', 78.5, 72, 7.15, 8.5, lt, 1.5);
+      tell('Hav.', ix, iz, 2.0, 2.85, lt, '#ffc88a', 0.75); kpt('Ian?', K[0], K[1], 3.2, 4.7, lt, 1.84); nnj('İyi çocuk.', 78.5, 72, 7.15, 8.5, lt, 1.5);
     } },
 
     /* 9 — Son hamle: zaman durur, nanites kesilir, kalp sökülür */
@@ -294,7 +294,7 @@ const FILM = async () => {
       const kk = lt < BL ? 'kptC' : lt < EL + 0.1 ? 'kptK' : 'kptY', X = lt < C0 - 0.15 ? lerp(81.5, K[0], kay) : K[0];
       kap(X, K[1], 'w', { k: kk, t, rot: lt < C0 ? 7 * kay : dus && !olu ? 0 : 0, yat: dus ? -dus : 0, shake: lt > BL && lt < 10 ? 0.008 : 0, s: lerp(KS, 1.24, ss(9.1, 9.8, lt)) });
       const NX = lt < C0 - 0.15 ? lerp(77.6, n0[0], kay) : lt < BL ? n0[0] + 0.25 * Math.sin(lt * 9) : n0[0] + (el > 0 && ck < 0 ? 0.16 : 0), sonK = KS_.findLast((k) => lt >= k - 0.05), kd = sonK ? lt - sonK : 1, ki = KS_.indexOf(sonK);
-      nin(NX, n0[1], 'e', { el: 'sabre', ang: lt < C0 ? 110 : lt < BL ? lerp([-60, 150][ki & 1] ?? -60, [140, -30][ki & 1] ?? 140, ss(0, 0.12, kd)) : 150, iz: lt > C0 && lt < BL && kd < 0.14 ? [-60, 150][ki & 1] : 0, kal: lt > C0 && lt < BL ? 0.16 : 0, rot: lt > BL && ck < 0 ? 0 : 0, t });
+      nin(NX, n0[1], 'e', { el: 'hf', ang: lt < C0 ? 110 : lt < BL ? lerp([-60, 150][ki & 1] ?? -60, [140, -30][ki & 1] ?? 140, ss(0, 0.12, kd)) : 150, iz: lt > C0 && lt < BL && kd < 0.14 ? [-60, 150][ki & 1] : 0, kal: lt > C0 && lt < BL ? 0.16 : 0, rot: lt > BL && ck < 0 ? 0 : 0, t });
       KS_.forEach((k, i) => { const q = lt - k; if (q > 0 && q < 0.2) { const [a, b] = one(K[0] - 0.1, K[1], 0.2); vBB('fx_yuksek0', a, b, { y: 0.1 + 0.9 * hash(i, 4), s: 2.6, rot: (hash(i, 9) - 0.5) * 3, e: 1.8, alpha: true, a: 1 - q / 0.2, tint: [0.9, 1.3, 1.9] }); } burst(lt, k, K[0], 0.5 + 0.7 * hash(i, 3), K[1] + 0.15, 7, METAL, { v: 1.6, up: 0.7, g: 0.5, life: 1.7, e: 0.8, size: 0.5, seed: i }); sars(R, q, 0.02, 14); });
       vur(R, lt - BL, 1); sars(R, lt - BL, 0.1, 5); burst(lt, BL, K[0], 0.8, K[1] + 0.15, 50, METAL, { v: 5.5, up: 2.8, life: 1.1, e: 0.8, size: 0.6 });
       // El göğsün içinde, sonra kalp havada

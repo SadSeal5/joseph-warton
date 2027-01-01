@@ -46,7 +46,7 @@ const FILM = async () => {
     if (!o.sapkasiz && !yat) { const [a, b] = one(x, z, 0.015); vBB('buyh_' + d, a + (o.shake ? Math.sin((o.t || 0) * 52) * o.shake : 0), b, { s: NS, y: (o.y || 0) + (o.sy || 0), rot: (o.rot || 0) * RAD, e: o.e ?? 0.12, a: o.a, alpha: o.a !== undefined, tint: o.tint }); }
     kilic(d, x, z, o);
   };
-  const ian = (x, z, dir, o = {}) => { const d = gov('ian', x, z, dir, o.s || 0.86, { ...o, e: 0.14 }); if (o.sapka) { const [a, b] = one(x, z, 0.03), k = d === 'e' ? 0.24 : d === 'w' ? -0.24 : 0; vBB('it_sap1', a + k * Math.cos(YAW * RAD), b, { s: 0.72, y: (o.y || 0) + (d === 'e' || d === 'w' ? 0.64 : 0.62), rot: -8 * RAD, e: 0.14 }); } if (o.kilic) { const [a, b] = one(x, z, 0.06), m = d === 'w' ? -1 : 1; drawItem('hf', a, (o.y || 0) + 0.46, b, 94, m, { dx: m * 0.02 }); } };
+  const ian = (x, z, dir, o = {}) => { const d = gov('ian', x, z, dir, o.s || 0.86, { ...o, e: 0.14 }); if (o.kilic) { const [a, b] = one(x, z, 0.06), m = d === 'w' ? -1 : 1; drawItem('hf', a, (o.y || 0) + 0.46, b, 94, m, { dx: m * 0.02 }); } };
   const esya = (n, x, y, z, rot = 0, s = 1, o = {}) => vBB(n, x, z, { y, s, rot: rot * RAD || 0.0001, e: 0.16, ...o });
   const yerKilic = (x, z) => { vShadow(x, z, 0.34, 0.4); vFlat('it_hf', x - 0.62, z - 0.5, x + 0.62, z + 0.5, 0.045, { e: 0.3, tint: [1.5, 1.4, 1.5] }); };
   const fx = (ad, N, d, sure, x, z, o = {}) => { if (d < 0 || d >= sure) return; const [a, b] = one(x, z, o.on ?? 0.16); vBB(`fx_${ad}${Math.min(N - 1, Math.floor(d / sure * N))}`, a, b, { y: 0.1, s: 1.2, e: 0.9, a: 0.85, alpha: true, ...o }); };
@@ -310,12 +310,12 @@ const FILM = async () => {
         [15.5, (u) => cam(R, 30.6, 1.05, 29.9, lerp(3.4, 6.2, u), 1, 0)],
       ], { son: 22.6 }));
       lav(R, t, { el: lerp(0.06, -0.05, ss(8, 21, lt)), k: lerp(1, 0.42, 1 - gun), gunes: 0.35 + 0.65 * gun });
-      const verdi = lt > 11.15, al = ss(10.95, 11.3, lt); nin(N[0], N[1], 'w', { t, el: 'kat', ang: 164, y: -0.02, rot: lt > 19.3 ? 10 * ss(19.3, 19.8, lt) : 0 });
+      nin(N[0], N[1], 'w', { t, el: 'kat', ang: 164, y: -0.02, rot: lt > 19.3 ? 10 * ss(19.3, 19.8, lt) : 0 });
       if (kal) { buy(B[0], B[1], 'e', { t, yat: 0.5 + 0.22 * ss(14.9, 15.6, lt), sapkasiz: 1, ...(git > 0 ? { a: 1 - git } : {}) }); }
       if (git > 0) for (let i = 0; i < 46; i++) { const a = 15.6 + hash(i, 1) * 1.7, d = lt - a; if (d < 0 || d > 3.2) continue; const u = d / 3.2; vBB('px', B[0] - 0.4 + hash(i, 2) * 0.9 + u * u * 1.6 + Math.sin(d * 3 + i) * 0.1, 30.1, { y: 0.15 + hash(i, 3) * 0.4 + u * 2.3, s: 0.2, a: 0.95 * (1 - u), alpha: true, e: 1.5, tint: i % 3 ? BUYU : [1.2, 1.2, 1.4] }); }
       if (git > 0 && git < 1) ani(R, B[0], 0.6, 30.4, '#86a8ff', 2.4 * Math.sin(git * Math.PI), 0);
-      ian(28.95, 30.25, 'e', { sapka: al > 0.5, kilic: lt > 12.5, y: lt > 13.0 && lt < 13.2 ? 0.07 : 0 });
-      if (al > 0 && al < 1) esya('it_sap1', lerp(B[0] - 0.55, 29.2, al), 0.45 + Math.sin(al * 3.14) * 0.5 + 0.25 * al, 30.35, -200 * (1 - al), 0.74); if (!al) sapkaYerde(29.5, 30.5, 'it_sap1', 12); if (lt < 20.4) sapkaYerde(30.95, 30.75, 'it_sap2', -20);
+      ian(28.95, 30.25, 'e', { kilic: lt > 12.5, y: lt > 13.0 && lt < 13.2 ? 0.07 : 0 });
+      sapkaYerde(29.5, 30.5, 'it_sap1', 12); if (lt < 20.4) sapkaYerde(30.95, 30.75, 'it_sap2', -20);
       if (lt < 12.5) yerKilic(30.15, 30.85);
       if (lt >= 20.4) { const [a, b] = one(N[0] - 0.32, N[1], 0.08); esya('it_sap2', a, 0.46, b, -6, 0.74); }
       nnj('Temiz kesik miydi?', N[0], N[1], 0.5, 2.1, lt); byc('Gördüğüm en temizi.', B[0], 30, 2.3, 4.2, lt, 0.95); byc('Kişisel değildi, değil mi?', B[0], 30, 4.5, 6.3, lt, 0.95); nnj('...Artık öyle.', N[0], N[1], 7.1, 9.0, lt);

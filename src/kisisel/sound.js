@@ -37,7 +37,7 @@ const KD_SES = ({ calgi }) => {
       { const a = sc('kaya'); a(2.55, 'vinn', .5, 1.1); a(3.0, 'patla', .6, .9); a(3.0, 'isinA', .4, .8); a(3.0, 'darbe', .35, 1.1); a(4.64, 'iska', .5, .8); a(4.75, 'kesN', .75, .9); a(5.5, 'kaya', .6, 1); a(6.45, 'kaya', .5, .8); a(6.6, 'kayma', .75, .85); a(9.15, 'meteor', .6, .9); a(9.15, 'govde', .6, .8); a(9.7, 'cirik', .25); }
       { const a = sc('son'); a(4.5, 'kin', .45, .8); a(5.7, 'kin', .4, .65); for (const t of [4.6, 5.55, 6.5, 7.3, 7.95]) a(t, 'kalpS', .7); a(8.36, 'vinn', .6, 1.6); a(8.5, 'kesN', .95, .8); a(8.5, 'rapier', .4, .7); a(8.52, 'darbe', .3, .8);
         a(11.33, 'ting', .35, .9); a(11.4, 'hisirti', .3, 1.1); a(12.2, 'hisirti', .3, .9); a(12.95, 'hisirti', .4, .7); a(13.3, 'clang', .3, .8); a(13.1, 'step1', .4, .7); }
-      { const a = sc('veda'); a(11.0, 'hisirti', .25, 1.1); a(13.0, 'hav', .5, 1); a(15.7, 'isinD', .25, .7); a(17.0, 'zafer', .55); a(19.3, 'click', .6); for (let i = 0; i < 5; i++) a(19.5 + i * .36, 'bip', .18, .9 + i * .04); a(20.4, 'hisirti', .3, .9); }
+      { const a = sc('veda'); a(12.5, 'clang', .15, .9); a(13.0, 'hav', .5, 1); a(15.7, 'isinD', .25, .7); a(17.0, 'zafer', .55); a(19.3, 'click', .6); for (let i = 0; i < 5; i++) a(19.5 + i * .36, 'bip', .18, .9 + i * .04); a(20.4, 'hisirti', .3, .9); }
       { const a = sc('iki'); for (const t of [.45, .8, 1.15]) a(t, 'step2', .3, .85); a(1.55, 'hisirti', .25); a(2.99, 'iska', .5, .85); a(3.05, 'kesN', .2, .9); a(5.2, 'isinA', .2, .8); a(6.34, 'iska', .45, .9); a(6.4, 'parry', .55, .9); a(6.4, 'carp1', .5, .9); a(8.5, 'bip', .4); a(8.62, 'bip', .3, 1.2); a(10.7, 'sig', .2, .9); a(12.15, 'kin', .4, .9); }
     },
     score: (I) => {
