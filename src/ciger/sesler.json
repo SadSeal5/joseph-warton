@@ -1,0 +1,13 @@
+{
+  "ad": "CG_NET",
+  "sesler": {
+    "mMorg": {"url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Night%20on%20the%20Docks%20-%20Sax.mp3", "sayfa": "https://incompetech.com/music/royalty-free/", "eser": "Night on the Docks - Sax", "yazar": "Kevin MacLeod (incompetech.com)", "lisans": "CC BY 4.0", "muzik": true, "bas": 11.6, "sure": 17.9, "gir": 0.6, "cik": 0.9, "db": -15},
+    "mTanik": {"url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Hard%20Boiled.mp3", "sayfa": "https://incompetech.com/music/royalty-free/", "eser": "Hard Boiled", "yazar": "Kevin MacLeod (incompetech.com)", "lisans": "CC BY 4.0", "muzik": true, "bas": 20, "sure": 17.0, "gir": 0.3, "cik": 0.05, "db": -16},
+    "mYuz": {"url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Hard%20Boiled.mp3", "sayfa": "https://incompetech.com/music/royalty-free/", "eser": "Hard Boiled", "yazar": "Kevin MacLeod (incompetech.com)", "lisans": "CC BY 4.0", "muzik": true, "bas": 92, "sure": 15.2, "gir": 1.0, "cik": 1.2, "db": -20, "alt": 900},
+    "mAmel": {"url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Prelude%20and%20Action.mp3", "sayfa": "https://incompetech.com/music/royalty-free/", "eser": "Prelude and Action", "yazar": "Kevin MacLeod (incompetech.com)", "lisans": "CC BY 4.0", "muzik": true, "bas": 41.5, "sure": 15.4, "gir": 0.05, "cik": 0.03, "db": -13},
+    "mSon": {"url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Night%20on%20the%20Docks%20-%20Sax.mp3", "sayfa": "https://incompetech.com/music/royalty-free/", "eser": "Night on the Docks - Sax", "yazar": "Kevin MacLeod (incompetech.com)", "lisans": "CC BY 4.0", "muzik": true, "bas": 78.2, "sure": 12.6, "gir": 0.6, "cik": 0.02, "db": -14},
+    "mGit": {"url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Night%20on%20the%20Docks%20-%20Sax.mp3", "sayfa": "https://incompetech.com/music/royalty-free/", "eser": "Night on the Docks - Sax", "yazar": "Kevin MacLeod (incompetech.com)", "lisans": "CC BY 4.0", "muzik": true, "bas": 91.0, "sure": 6.6, "gir": 0.3, "cik": 1.4, "db": -17},
+    "yaziN": {"url": "https://cdn.freesound.org/previews/376/376705_3302313-hq.mp3", "sayfa": "https://freesound.org/s/376705/", "eser": "Writing with pencil 2", "yazar": "fthgurdy", "lisans": "CC0", "bas": 1, "sure": 3.2, "gir": 0.05, "cik": 0.2, "alt": 4500},
+    "ekgN": {"url": "https://cdn.freesound.org/previews/148/148897_2464203-hq.mp3", "sayfa": "https://freesound.org/s/148897/", "eser": "Heart Monitor Beep", "yazar": "samfk360", "lisans": "CC0", "bas": 0.2, "sure": 0.42, "cik": 0.08, "alt": 3000}
+  }
+}

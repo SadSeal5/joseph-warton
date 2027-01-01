@@ -31,18 +31,20 @@
   const tableMap = new Uint8Array(MW * MH);
   const doorMap = new Uint8Array(MW * MH);
   const doorEW = new Uint8Array(MW * MH);
-  const cabMap = new Uint8Array(MW * MH);
+  const cabMap = new Uint8Array(MW * MH), dolapMap = new Uint8Array(MW * MH);
   for (const w of META.walls) wallMap[w[1] * MW + w[0]] = 1;
   for (const w of META.wins) winMap[w[1] * MW + w[0]] = 1 + w[2];
   for (const t of META.tables) tableMap[t[1] * MW + t[0]] = 1;
   for (const d of META.doors) { doorMap[d[1] * MW + d[0]] = 1; doorEW[d[1] * MW + d[0]] = d[3] ? 1 : 0; }
-  for (const pr of META.props) { const bk = pr[11] || 0; if (bk === 1 || bk === 2) cabMap[pr[1] * MW + pr[0]] = bk; }
+  for (const pr of META.props) { const bk = pr[11] || 0; if (bk === 7) dolapMap[pr[1] * MW + pr[0]] = 1; if (bk === 1 || bk === 2 || bk === 7) cabMap[pr[1] * MW + pr[0]] = bk; }
   const isWall = (x, z) => x >= 0 && z >= 0 && x < MW && z < MH && wallMap[z * MW + x] === 1;
   const isWin = (x, z) => x >= 0 && z >= 0 && x < MW && z < MH && winMap[z * MW + x] > 0;
   const isTable = (x, z) => x >= 0 && z >= 0 && x < MW && z < MH && tableMap[z * MW + x] === 1;
   const isDoor = (x, z) => x >= 0 && z >= 0 && x < MW && z < MH && doorMap[z * MW + x] === 1;
   const isDoorEW = (x, z) => x >= 0 && z >= 0 && x < MW && z < MH && doorEW[z * MW + x] === 1;
   const isCab = (x, z) => x >= 0 && z >= 0 && x < MW && z < MH && cabMap[z * MW + x] > 0;
+  const isDolap = (x, z) => x >= 0 && z >= 0 && x < MW && z < MH && dolapMap[z * MW + x] === 1;
+  const dolapUst = META.spr[META.walls[0][2]];
   const isSolidOcc = (x, z) => isWall(x, z);
 
   // --- ışıkları duvar-raycast gölgeli 2x çözünürlüklü lightmap'e fırınla ---
@@ -282,7 +284,8 @@
       if (ok(x + 1, z)) faceX(2, n, z + 1, z, y0, y1, x + 1, EAST, ust);
       if (ok(x - 1, z)) faceX(2, n, z, z + 1, y0, y1, x, WEST, ust);
     };
-    const bos = (x, z) => !isWall(x, z) && !isWin(x, z) && !isDoor(x, z);
+    const bos = (x, z) => !isWall(x, z) && !isWin(x, z) && !isDoor(x, z) && !isDolap(x, z);
+    for (const pr of META.props) if (pr[11] === 7) yan('wallR_front', pr[0], pr[1], WH, T, bos);
     for (const [x, z, , fi] of META.walls) yan(SPRN[fi], x, z, WH, T, (a, b) => !isWall(a, b));
     for (const [x, z] of META.wins) yan('wallR_front', x, z, WH, T, bos);
     const alt = (n, x0, z0, x1, z1, y, tint) => pushQuad(2, n, [[x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1]], { n: [0, -1, 0], tint });
@@ -551,10 +554,10 @@
       pushQuad(1, sn, [[x + 0.5 + camLat - w / 2, yS + h, zB], [x + 0.5 + camLat + w / 2, yS + h, zB - camAng], [x + 0.5 + camLat + w / 2, yS, zB - camAng], [x + 0.5 + camLat - w / 2, yS, zB]], { n: SOUTH, e: em });
     } else if (d === 4) {
       const xB = x + 0.96 - shift;
-      pushQuad(1, sn, [[xB, y0 + h, z + 0.5 + camLat + w / 2], [xB - camAng, y0 + h, z + 0.5 + camLat - w / 2], [xB - camAng, y0, z + 0.5 + camLat - w / 2], [xB, y0, z + 0.5 + camLat + w / 2]], { n: WEST, e: em });
+      pushQuad(1, sn, [[xB, y0 + h, z + 0.5 + camLat - w / 2], [xB - camAng, y0 + h, z + 0.5 + camLat + w / 2], [xB - camAng, y0, z + 0.5 + camLat + w / 2], [xB, y0, z + 0.5 + camLat - w / 2]], { n: WEST, e: em });
     } else if (d === 8) {
       const xB = x + 0.04 + shift;
-      pushQuad(1, sn, [[xB, y0 + h, z + 0.5 + camLat - w / 2], [xB + camAng, y0 + h, z + 0.5 + camLat + w / 2], [xB + camAng, y0, z + 0.5 + camLat + w / 2], [xB, y0, z + 0.5 + camLat - w / 2]], { n: EAST, e: em });
+      pushQuad(1, sn, [[xB, y0 + h, z + 0.5 + camLat + w / 2], [xB + camAng, y0 + h, z + 0.5 + camLat - w / 2], [xB + camAng, y0, z + 0.5 + camLat - w / 2], [xB, y0, z + 0.5 + camLat + w / 2]], { n: EAST, e: em });
     } else {
       faceZ(1, sn, x + 0.5 - w / 2, x + 0.5 + w / 2, y0, y0 + h, z + 0.05 + shift, { e: em });
     }
@@ -591,6 +594,18 @@
       solidBox3D(x + 0.90 - lw, 0, z + 0.14, x + 0.90, ry, z + 0.14 + lw, lc);
       solidBox3D(x + 0.10, 0, z + 0.86 - lw, x + 0.10 + lw, ry, z + 0.86, lc);
       solidBox3D(x + 0.90 - lw, 0, z + 0.86 - lw, x + 0.90, ry, z + 0.86, lc);
+      continue;
+    }
+    if (boxKind === 7) {                                                       // akıllı dolap: duvar gibi tam kare, üstü duvar
+      const ek = (a, b) => (isWallOrWin(a, b) || isDoor(a, b) || isDolap(a, b) ? 2 : isTable(a, b) ? 1 : 0), dk = ek(x, z - 1) + ek(x, z + 1) - ek(x - 1, z) - ek(x + 1, z);   // duvar hattına gömülür, yüzü hatta diktir
+      const fd = dk > 0 ? 4 : dk < 0 ? 2 : cabinetFace(x, z, boxDir), tc = spriteTint(sn), FH = 1.18, us = { crop: [0, 0, 32, 32 * (WH - FH) / WH] };
+      const acik = (a, b) => !isWall(a, b) && !isDolap(a, b), ns = fd === 1 || fd === 2;
+      const yuz = (on, n, o) => (on ? [n, o] : ['cabSide', { tint: tc }]);
+      if (acik(x, z + 1)) { const [n, o] = yuz(ns, sn, { e: 0.14 }); faceZ(0, n, x, x + 1, 0, FH, z + 1, { n: SOUTH, ...o }); faceZ(0, 'wallR_front', x, x + 1, FH, WH, z + 1, { n: SOUTH, ...us }); }
+      if (acik(x, z - 1)) { const [n, o] = yuz(ns, sn, { e: 0.14 }); for (const [m, a, b, q] of [[n, 0, FH, o], ['wallR_front', FH, WH, us]]) pushQuad(0, m, [[x + 1, b, z], [x, b, z], [x, a, z], [x + 1, a, z]], { n: NORTH, ...q }); }
+      if (acik(x + 1, z)) { const [n, o] = yuz(!ns, sn, { e: 0.14 }); faceX(0, n, z + 1, z, 0, FH, x + 1, EAST, o); faceX(0, 'wallR_front', z + 1, z, FH, WH, x + 1, EAST, us); }
+      if (acik(x - 1, z)) { const [n, o] = yuz(!ns, sn, { e: 0.14 }); faceX(0, n, z, z + 1, 0, FH, x, WEST, o); faceX(0, 'wallR_front', z, z + 1, FH, WH, x, WEST, us); }
+      flat(0, dolapUst, x, z, x + 1, z + 1, WH, { tint: [1.18, 1.2, 1.26] });
       continue;
     }
     if (boxKind === 1 || boxKind === 2) {

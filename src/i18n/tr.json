@@ -180,6 +180,12 @@
       "desc": "Dört kişilik bir ekip, iyi korunan bir depodan tek bir İngiliz anahtarı çalacak. Üç kapı, bir gardiyan, tek şans.",
       "intro": "Dört kişilik bir ekip, iyi korunan bir depodan tek bir İngiliz anahtarı çalacak. Üç kapı, bir gardiyan, tek şans."
     },
+    "ciger.html": {
+      "title": "Kaçak Ciğer",
+      "role": "Dedektif ve Doktor",
+      "desc": "İstasyonda herkesin bir organı eksik ama kimse şikâyetçi değil. Dedektif Joseph Warton hariç.",
+      "intro": "İstasyonda herkesin bir organı eksik ama kimse şikâyetçi değil. Dedektif Joseph Warton hariç."
+    },
     "kisisel.html": {
       "title": "Kişisel Değil",
       "role": "Büyücü ve Ninja",

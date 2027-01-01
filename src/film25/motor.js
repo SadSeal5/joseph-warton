@@ -329,12 +329,12 @@ const MOTOR25 = async ({ assets: VARLIK, SETS, ITEMS, dur: DUR, isik: ISIK = fal
   const M = dress(set), [RX0, RX1, RZ0, RZ1] = set.rgn, cutZ = set.cut ?? Infinity;
   // --- harita ızgarası ---
   const wallMap = new Uint8Array(MW * MH), winMap = new Uint8Array(MW * MH);
-  const tableMap = new Uint8Array(MW * MH), doorMap = new Uint8Array(MW * MH), doorEW = new Uint8Array(MW * MH), cabMap = new Uint8Array(MW * MH);
+  const tableMap = new Uint8Array(MW * MH), doorMap = new Uint8Array(MW * MH), doorEW = new Uint8Array(MW * MH), cabMap = new Uint8Array(MW * MH), dolapMap = new Uint8Array(MW * MH);
   for (const w of M.walls) wallMap[w[1] * MW + w[0]] = 1;
   for (const w of M.wins) winMap[w[1] * MW + w[0]] = 1 + w[2];
   for (const t of M.tables) tableMap[t[1] * MW + t[0]] = 1;
   for (const d of M.doors) { doorMap[d[1] * MW + d[0]] = 1; doorEW[d[1] * MW + d[0]] = d[3] ? 1 : 0; }
-  for (const pr of M.props) { const bk = pr[11] || 0; if (bk === 1 || bk === 2) cabMap[pr[1] * MW + pr[0]] = bk; }
+  for (const pr of M.props) { const bk = pr[11] || 0; if (bk === 7) dolapMap[pr[1] * MW + pr[0]] = 1; if (bk === 1 || bk === 2 || bk === 7) cabMap[pr[1] * MW + pr[0]] = bk; }
   const isWall = (x, z) => x >= 0 && z >= 0 && x < MW && z < MH && wallMap[z * MW + x] === 1;
   const isWin = (x, z) => x >= 0 && z >= 0 && x < MW && z < MH && winMap[z * MW + x] > 0;
   const isTable = (x, z) => x >= 0 && z >= 0 && x < MW && z < MH && tableMap[z * MW + x] === 1;
@@ -342,6 +342,7 @@ const MOTOR25 = async ({ assets: VARLIK, SETS, ITEMS, dur: DUR, isik: ISIK = fal
   const isDoorEW = (x, z) => x >= 0 && z >= 0 && x < MW && z < MH && doorEW[z * MW + x] === 1;
   const isCab = (x, z) => x >= 0 && z >= 0 && x < MW && z < MH && cabMap[z * MW + x] > 0;
   const isWallOrWin = (x, z) => isWall(x, z) || isWin(x, z);
+  const isDolap = (x, z) => x >= 0 && z >= 0 && x < MW && z < MH && dolapMap[z * MW + x] === 1, dolapUst = META.spr[META.walls[0][2]];
 
   const hAt = (x, z) => (z >= cutZ ? LOW : WH);
   const isTall = (x, z) => isWall(x, z) && z < cutZ;
@@ -448,9 +449,10 @@ const MOTOR25 = async ({ assets: VARLIK, SETS, ITEMS, dur: DUR, isik: ISIK = fal
       if (ok(x - 1, z)) tv(n, [[x, y1, z], [x, y1, z + 1], [x, y0, z + 1], [x, y0, z]], { n: WEST, ...o });
     };
     const kapilar = META.doors.filter(([x, z]) => x >= RX0 && x <= RX1 && z >= RZ0 && z <= RZ1), kap = new Set(kapilar.map((d) => d[0] + ',' + d[1]));
-    const bos = (x, z) => !isWallOrWin(x, z) && !kap.has(x + ',' + z), ust = { crop: [0, 0, 32, 13], tint: [0.86, 0.88, 0.94] };
+    const bos = (x, z) => !isWallOrWin(x, z) && !isDolap(x, z) && !kap.has(x + ',' + z), ust = { crop: [0, 0, 32, 13], tint: [0.86, 0.88, 0.94] };
     for (const [x, z, , fi] of M.walls) yan(SPRN[fi], x, z, WH, T, (a, b) => !isWall(a, b), ust);
     for (const [x, z] of M.wins) yan('wallR_front', x, z, WH, T, bos, ust);
+    for (const pr of M.props) if (pr[11] === 7) yan('wallR_front', pr[0], pr[1], WH, T, bos, ust);
     for (const [x, z] of kapilar) { yan('wallR_front', x, z, DH, T, bos, ust); tv('whitepx', [[x, DH, z], [x + 1, DH, z], [x + 1, DH, z + 1], [x, DH, z + 1]], { n: [0, -1, 0], tint: [0.2, 0.21, 0.24] }); }
     for (const pr of M.props) if (pr[7] === 1 || pr[7] === 2) { const [x, z] = pr, q = z + (pr[7] === 1 ? 0.06 : 0.94); for (const [d, n] of [[0.03, SOUTH], [-0.03, NORTH]]) tv('wallR_front', [[x, T, q + d], [x + 1, T, q + d], [x + 1, 1.3, q + d], [x, 1.3, q + d]], { n, ...ust }); }
     const zem = new Set(M.floors.map((f) => f[0] + ',' + f[1]));
@@ -565,8 +567,8 @@ const MOTOR25 = async ({ assets: VARLIK, SETS, ITEMS, dur: DUR, isik: ISIK = fal
     const yS = (isLamp || isBulb) ? 0.94 : isCam ? 0.98 : 0.24;
     if (d === 1) sPush(1, sn, [[x + 0.5 - w / 2, y0 + h, z + 0.04], [x + 0.5 + w / 2, y0 + h, z + 0.04], [x + 0.5 + w / 2, y0, z + 0.04], [x + 0.5 - w / 2, y0, z + 0.04]], { n: SOUTH, e: em });
     else if (d === 2) sPush(1, sn, [[x + 0.5 - w / 2, yS + h, z + 0.96], [x + 0.5 + w / 2, yS + h, z + 0.96], [x + 0.5 + w / 2, yS, z + 0.96], [x + 0.5 - w / 2, yS, z + 0.96]], { n: SOUTH, e: em });
-    else if (d === 4) sPush(1, sn, [[x + 0.96, y0 + h, z + 0.5 + w / 2], [x + 0.96, y0 + h, z + 0.5 - w / 2], [x + 0.96, y0, z + 0.5 - w / 2], [x + 0.96, y0, z + 0.5 + w / 2]], { n: WEST, e: em });
-    else if (d === 8) sPush(1, sn, [[x + 0.04, y0 + h, z + 0.5 - w / 2], [x + 0.04, y0 + h, z + 0.5 + w / 2], [x + 0.04, y0, z + 0.5 + w / 2], [x + 0.04, y0, z + 0.5 - w / 2]], { n: EAST, e: em });
+    else if (d === 4) sPush(1, sn, [[x + 0.96, y0 + h, z + 0.5 - w / 2], [x + 0.96, y0 + h, z + 0.5 + w / 2], [x + 0.96, y0, z + 0.5 + w / 2], [x + 0.96, y0, z + 0.5 - w / 2]], { n: WEST, e: em });
+    else if (d === 8) sPush(1, sn, [[x + 0.04, y0 + h, z + 0.5 + w / 2], [x + 0.04, y0 + h, z + 0.5 - w / 2], [x + 0.04, y0, z + 0.5 - w / 2], [x + 0.04, y0, z + 0.5 + w / 2]], { n: EAST, e: em });
   }
   const winPaneSeen = new Set(), flatItemStack = new Map(), upPropStack = new Map();
   for (const pr of M.props) {
@@ -580,6 +582,18 @@ const MOTOR25 = async ({ assets: VARLIK, SETS, ITEMS, dur: DUR, isik: ISIK = fal
       else if (winDir === 2) faceZ(1, sn, x, x + 1, 0, PH, z + 0.94, { e: 0.12 });
       else if (winDir === 4) faceX(1, sn, z + 1, z, 0, PH, x + 0.94, EAST, { e: 0.12 });
       else if (winDir === 8) faceX(1, sn, z, z + 1, 0, PH, x + 0.06, WEST, { e: 0.12 });
+      continue;
+    }
+    if (boxKind === 7) {                                                       // akıllı dolap: duvar gibi tam kare, üstü duvar
+      const ek = (a, b) => (isWallOrWin(a, b) || isDoor(a, b) || isDolap(a, b) ? 2 : isTable(a, b) ? 1 : 0), dk = ek(x, z - 1) + ek(x, z + 1) - ek(x - 1, z) - ek(x + 1, z);   // duvar hattına gömülür, yüzü hatta diktir
+      const fd = dk > 0 ? 4 : dk < 0 ? 2 : cabinetFace(x, z, boxDir), tc = spriteTint(sn), FH = 1.18, us = { crop: [0, 0, 32, 32 * (WH - FH) / WH] };
+      const acik = (a, b) => !isWall(a, b) && !isDolap(a, b), ns = fd === 1 || fd === 2;
+      const yuz = (on, n, o) => (on ? [n, o] : ['cabSide', { tint: tc }]);
+      if (acik(x, z + 1)) { const [n, o] = yuz(ns, sn, { e: 0.14 }); faceZ(0, n, x, x + 1, 0, FH, z + 1, { n: SOUTH, ...o }); faceZ(0, 'wallR_front', x, x + 1, FH, WH, z + 1, { n: SOUTH, ...us }); }
+      if (acik(x, z - 1)) { const [n, o] = yuz(ns, sn, { e: 0.14 }); for (const [m, a, b, q] of [[n, 0, FH, o], ['wallR_front', FH, WH, us]]) sPush(0, m, [[x + 1, b, z], [x, b, z], [x, a, z], [x + 1, a, z]], { n: NORTH, ...q }); }
+      if (acik(x + 1, z)) { const [n, o] = yuz(!ns, sn, { e: 0.14 }); faceX(0, n, z + 1, z, 0, FH, x + 1, EAST, o); faceX(0, 'wallR_front', z + 1, z, FH, WH, x + 1, EAST, us); }
+      if (acik(x - 1, z)) { const [n, o] = yuz(!ns, sn, { e: 0.14 }); faceX(0, n, z, z + 1, 0, FH, x, WEST, o); faceX(0, 'wallR_front', z, z + 1, FH, WH, x, WEST, us); }
+      flat(0, dolapUst, x, z, x + 1, z + 1, WH, { tint: [1.18, 1.2, 1.26] });
       continue;
     }
     if (boxKind === 1 || boxKind === 2) {
@@ -647,7 +661,7 @@ const MOTOR25 = async ({ assets: VARLIK, SETS, ITEMS, dur: DUR, isik: ISIK = fal
 
   // Kamera duvara girmesin: hedeften göze yürür, ilk duvar/cam/kapalı kapıda durur; kadraj aynı kalsın diye açı genişler
   const sigdir = set.ic && ((c) => {
-    const ct = Math.cos(c.tilt), dx = Math.sin(c.yaw) * ct, dy = Math.sin(c.tilt), dz = Math.cos(c.yaw) * ct, dolu = (x, z) => isWallOrWin(Math.floor(x), Math.floor(z)) || isDoor(Math.floor(x), Math.floor(z)); let d = 0;
+    const ct = Math.cos(c.tilt), dx = Math.sin(c.yaw) * ct, dy = Math.sin(c.tilt), dz = Math.cos(c.yaw) * ct, dolu = (x, z) => isWallOrWin(Math.floor(x), Math.floor(z)) || isDolap(Math.floor(x), Math.floor(z)) || isDoor(Math.floor(x), Math.floor(z)); let d = 0;
     while (d < c.dist) { const q = d + 0.04, x = c.tx + dx * (q + 0.22), z = c.tz + dz * (q + 0.22); if (dolu(x, z) || c.ty + dy * q > TAVAN - 0.12) break; d = q; }
     d = Math.max(0.7, Math.min(d, c.dist)); c.fov = Math.min(74, 2 * Math.atan(Math.tan(c.fov * Math.PI / 360) * c.dist / d) * 180 / Math.PI); c.dist = d;
   });

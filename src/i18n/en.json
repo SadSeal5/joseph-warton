@@ -186,6 +186,12 @@
       "desc": "A crew of four is about to steal a single wrench from a well-guarded storage room. Three doors, one guard, one chance.",
       "intro": "A crew of four is about to steal a single wrench from a well-guarded storage room. Three doors, one guard, one chance."
     },
+    "ciger.html": {
+      "title": "The Hot Liver",
+      "role": "Detective vs. Doctor",
+      "desc": "Everyone on the station is missing an organ, and nobody is complaining. Except Detective Joseph Warton.",
+      "intro": "Everyone on the station is missing an organ, and nobody is complaining. Except Detective Joseph Warton."
+    },
     "kisisel.html": {
       "title": "Nothing Personal",
       "role": "Wizard vs. Ninja",

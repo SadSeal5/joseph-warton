@@ -2108,7 +2108,7 @@ for cy in range(GH):
                     if D and 'smartfridge-light-mask' in D.states:
                         glow_ovs.append((icon, 'smartfridge-light-mask', 2, 95))
                 emit_light = (2.4, '#b8e8ff', 0.36)
-                box_kind = 2
+                box_kind = 2 if '/drying' in p else 7   # 7: tam kare, üstü duvar (kurutucu dolabı alçak makinedir)
 
             # Closets, lockers & suit storage units: guaranteed closed door overlay + crisp 3D metal box!
             elif p.startswith('/obj/structure/closet/') and not p.startswith('/obj/structure/closet/crate'):

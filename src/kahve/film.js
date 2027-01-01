@@ -205,7 +205,7 @@ const FILM = async () => {
   for (const w of M.wins) winMap[w[1] * MW + w[0]] = 1 + w[2];
   for (const t of M.tables) tableMap[t[1] * MW + t[0]] = 1;
   for (const d of M.doors) { doorMap[d[1] * MW + d[0]] = 1; doorEW[d[1] * MW + d[0]] = d[3] ? 1 : 0; }
-  for (const pr of M.props) { const bk = pr[11] || 0; if (bk === 1 || bk === 2) cabMap[pr[1] * MW + pr[0]] = bk; }
+  for (const pr of M.props) { const bk = pr[11] || 0; if (bk === 1 || bk === 2 || bk === 7) cabMap[pr[1] * MW + pr[0]] = bk; }
   const isWall = (x, z) => x >= 0 && z >= 0 && x < MW && z < MH && wallMap[z * MW + x] === 1;
   const isWin = (x, z) => x >= 0 && z >= 0 && x < MW && z < MH && winMap[z * MW + x] > 0;
   const isTable = (x, z) => x >= 0 && z >= 0 && x < MW && z < MH && tableMap[z * MW + x] === 1;
@@ -429,7 +429,7 @@ const FILM = async () => {
       else if (winDir === 8) faceX(1, sn, z, z + 1, 0, 1.08, x + 0.06, WEST, { e: 0.12 });
       continue;
     }
-    if (boxKind === 1 || boxKind === 2) {
+    if (boxKind === 1 || boxKind === 2 || boxKind === 7) {
       if (!tileShadowDone[z * MW + x]) { tileShadowDone[z * MW + x] = 1; flat(1, 'blob', x + 0.08, z + 0.12, x + 0.92, z + 0.88, 0.04, { a: 0.56 }); }
       const maxW = boxKind === 1 ? 0.56 : 0.72, maxH = boxKind === 1 ? 0.88 : 0.94, minH = boxKind === 1 ? 0.72 : 0.80;
       const w_ = clamp(s[2] / 32 * 0.98, 0.42, maxW), h_ = clamp(s[3] / 32 * 0.82, minH, maxH), dp = clamp(w_ * 0.56, 0.28, 0.40);
