@@ -65,19 +65,21 @@ im = stack(G(DF, 'defibunit'), G(DF, 'defibunit-paddles'), G(DF, 'defibunit-powe
 koy('kasik', DF, 'defibpaddles1', lambda r, g, b: g > 180 and r < 120)
 DM = O + 'machines/defib_mount.dmi'
 im = stack(G(DM, 'defibrillator_mount'), G(DM, 'defib'), G(DM, 'online'), G(DM, 'charge100')); put('aski', im, parlak(im, lambda r, g, b: max(r, g, b) > 200 and max(r, g, b) - min(r, g, b) > 120)); trim('aski'); koy('askiB', DM, 'defibrillator_mount')
-put('dolap0', stack(G(CL, 'med_secure'), G(CL, 'med_secure_door'))); trim('dolap0')
 B = G(CL, 'med_secure').getbbox()
-ic = G(CL, 'med_secure').copy(); ic2 = ic.copy(); ner = OUT['ner_s0'][0].convert('RGBA').crop((8, 1, 24, 32))
-q = ic2.load(); kara = [(x, y) for x in range(32) for y in range(32) if q[x, y][3] and max(q[x, y][:3]) < 110 and y > B[1] + 5]; X0, X1 = min(p[0] for p in kara), max(p[0] for p in kara); Y0, Y1 = min(p[1] for p in kara), max(p[1] for p in kara)
-for x in range(X0, X1 + 1):                                 # dolabın karanlığında duran doktor: oyundaki sprite'ının orta dilimi, koyulaştırılmış
-    for y in range(Y0, Y1 + 1):
-        u, v = x - X0 + (16 - (X1 - X0 + 1)) // 2, y - Y0 + 1
-        if 0 <= u < 16 and 0 <= v < 31 and ner.getpixel((u, v))[3]: c = ner.getpixel((u, v)); ic2.putpixel((x, y), tuple(int(k * .78) for k in c[:3]) + (255,))
-kol = G(CL, 'med_secure_open')
+def uzat(im, r, k=7):                                       # dolap insan boyuna uzatılır: düz bir piksel sırası k kez yinelenir
+    r += B[1]; o = new(im.width, im.height + k); o.paste(im.crop((0, 0, im.width, r)), (0, 0)); o.paste(im.crop((0, r, im.width, im.height)), (0, r + k))
+    for y in range(k): o.paste(im.crop((0, r, im.width, r + 1)), (0, r + y))
+    return o
+put('dolap0', uzat(stack(G(CL, 'med_secure'), G(CL, 'med_secure_door')), 17)); trim('dolap0')
+ic, kol = uzat(G(CL, 'med_secure'), 25), uzat(G(CL, 'med_secure_open'), 19)
+q = ic.load(); kara = [(x, y) for x in range(ic.width) for y in range(ic.height) if q[x, y][3] and max(q[x, y][:3]) < 110 and B[1] + 5 < y < B[1] + 38]; X0, X1 = min(p[0] for p in kara), max(p[0] for p in kara); Y0, Y1 = min(p[1] for p in kara), max(p[1] for p in kara)
+ner = OUT['ner_e0'][0].convert('RGBA'); b = ner.getbbox(); ner = ner.crop(b); ic2 = ic.copy(); print('dolap içi', X1 - X0 + 1, Y1 - Y0 + 1, 'nermin', ner.size)
+ic2.alpha_composite(ImageEnhance.Brightness(ner).enhance(.88), (X0 + (X1 - X0 + 1 - ner.width) // 2, Y1 + 1 - ner.height))   # bütün bedeniyle, yandan: karşıdan kolları sığmaz
 for n, a in (('dolapB', ic), ('dolapN', ic2)): put(n, stack(a, kol)); trim(n)
 koy('yatak', O + 'medical/medical_bed.dmi', 'med_up')
 koy('mik', O + 'service/broadcast.dmi', 'microphone'); koy('sand_s', O + 'chairs.dmi', 'chair', tr=0); koy('sand_n', O + 'chairs.dmi', 'chair', d='n', tr=0)
-koy('silah', O + 'weapons/guns/ballistic.dmi', 'pistol'); koy('kahve', O + 'drinks/coffee.dmi', 'coffee_cup'); koy('kabuk', O + 'service/hydroponics/harvest.dmi', 'banana_peel'); koy('bantE', O + 'medical/stack_medical.dmi', 'bandage')
+put('silah', stack(*(G(O + 'weapons/guns/ballistic.dmi', q) for q in ('pistol', 'pistol_bolt', 'pistol_mag')))); trim('silah')   # sürgü ve şarjör oyunda ayrı katmandır
+koy('kahve', O + 'drinks/coffee.dmi', 'coffee_cup'); koy('kabuk', O + 'service/hydroponics/harvest.dmi', 'banana_peel'); koy('bantE', O + 'medical/stack_medical.dmi', 'bandage')
 koy('hap', O + 'medical/chemical.dmi', 'pill4'); koy('serum', O + 'medical/iv_drip.dmi', 'iv_drip'); koy('megafon', O + 'devices/voice.dmi', 'megaphone')
 VM = O + 'machines/vending.dmi'; im = G(VM, 'med'); put('otomat', im, ImageChops.multiply(mask(G(VM, 'med-light-mask'), 170), mask(im))); trim('otomat')
 SL = O + 'machines/sleeper.dmi'; koy('kapsul', SL, 'sleeper', lambda r, g, b: g > 190 and r < 140)

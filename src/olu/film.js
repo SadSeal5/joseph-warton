@@ -82,7 +82,7 @@ const FILM = async () => {
   // l: [dolap, askı, yatak] lambaları 0..1,3; yat: arka yataklardakiler; kor: koridor lambaları (x → 0..1); dolap: kapağın hâli
   const revir = (t, o = {}) => {
     const l = o.l || [0.8, 0.85, 0.85]; LAM.forEach(([x, i]) => lamba(x, 10.02, l[i]));
-    golge(DX, 10.5, 0.03, 0.45); vBB(o.dolap || 'dolap0', DX + (o.dolap && o.dolap !== 'dolap0' ? -0.18 : 0), 10.45, { s: 1.02, y: 0.03, e: 0.14 });
+    golge(DX, 10.5, 0.03, 0.45); vBB(o.dolap || 'dolap0', DX + (o.dolap && o.dolap !== 'dolap0' ? -0.18 : 0), 10.45, { s: 0.88, y: 0.03, e: 0.14 });
     vBB('bitki10', 23.0, 10.5, { s: 1.05, e: 0.12 }); golge(23.0, 10.5, 0.03, 0.4); levha([24, 9.98], [25, 9.98], 0, 1.4, 'kapi7', { n: [0, 0, 1], e: 0.08 });
     asili('po_help_others', 25.6, 10.02, 'n', 0.7, 0.55, 0.66, { e: 0.1 }); asili(o.alindi ? 'askiB' : 'aski', 26.55, 10.02, 'n', 0.72, 0.62, 0.52, { e: o.alindi ? 0.1 : 0.3 }); asili('w_nt', 29.15, 10.02, 'n', 0.95, 0.6, 0.55, { e: 0.1 }); asili('po_here_for_your_safety', 31.7, 10.02, 'n', 0.95, 0.5, 0.6, { e: 0.1 });
     const Y = o.yat || ['riz', 'olu0', 'olu1']; [28.05, 29.85, 31.65].forEach((x, i) => yatakta(Y[i], x, 10.75)); vBB('serum', 28.95, 10.6, { s: 1.15, e: 0.14 }); vBB('serum', 30.75, 10.6, { s: 1.15, e: 0.14 });
