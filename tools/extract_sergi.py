@@ -74,7 +74,7 @@ for n, f, s in (('yProf', EM, 'raw_prophet'), ('yStal', EM, 'stalker'), ('yBalik
     for d in 'snew': put(f'{n}_{d}0', G(f, s, d))
 koy('yatak', O + 'medical/medical_bed.dmi', 'med_up'); koy('sand0', O + 'storage/crates.dmi', 'crate'); koy('sand2', O + 'storage/crates.dmi', 'largecrate')
 
-SES = {'tur': ('step1', 'step2', 'step3', 'sig', 'gasp', 'gasp2', 'fall', 'clang', 'click', 'flicker', 'creak', 'hisirti', 'amb', 'karanlik', 'urk', 'megafon', 'buckle', 'bip'), 'tanik': ('klik', 'vur', 'tikla'), 'yasa': ('ding', 'chime', 'yanlis', 'gul1')}
+SES = {'tur': ('step1', 'step2', 'step3', 'sig', 'gasp', 'gasp2', 'fall', 'clang', 'click', 'flicker', 'creak', 'hisirti', 'amb', 'urk', 'megafon', 'buckle', 'bip'), 'tanik': ('klik', 'vur', 'tikla'), 'yasa': ('ding', 'chime', 'yanlis', 'gul1')}
 HL, HM = 'effects/hallucinations/', 'mobs/humanoids/human/gag_vomit/'
 YENI = {'kusma': HM + 'crack_vomit.ogg', **{f'ogur{i}': HM + f'gag{i}.ogg' for i in (1, 2, 3, 4)}, 'sap': 'effects/splat.ogg', 'lanetS': 'effects/magic/curse.ogg', 'hirla1': HL + 'growl1.ogg', 'hirla2': HL + 'growl2.ogg', 'hirla3': HL + 'growl3.ogg', 'uzak': HL + 'far_noise.ogg', 'kelep': 'items/weapons/handcuffs.ogg', 'silS': 'effects/slosh.ogg',
     'sarmasik': 'effects/magic/fleshtostone.ogg', 'uflem': 'effects/hygienebot_happy.ogg', 'hali1': 'effects/footstep/carpet1.ogg', 'hali2': 'effects/footstep/carpet2.ogg', 'hali3': 'effects/footstep/carpet3.ogg', 'isirik': 'items/eatfood.ogg', 'balikS': 'mobs/non-humanoids/space_dragon/space_dragon_roar.ogg', 'bez1': 'items/handling/cloth/cloth_drop1.ogg', 'bez2': 'items/handling/cloth/cloth_pickup2.ogg', 'alkisT': 'effects/wounds/crackandbleed.ogg'}

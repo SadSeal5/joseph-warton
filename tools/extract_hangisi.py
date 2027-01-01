@@ -66,7 +66,7 @@ im = G(PT, 'petri_dish'); k = kz(G(BL, 'floor1')).resize((10, 6), 0); w = im.get
 koy('islak', 'icons/effects/water.dmi', 'wet_floor_static', tr=0)
 for d in 'snew': put(f'tilki_{d}0', G('icons/mob/simple/pets.dmi', 'fox', d))
 
-SES = {'tur': ('step1', 'step2', 'step3', 'sig', 'gasp', 'gasp2', 'fall', 'clang', 'click', 'flicker', 'creak', 'hisirti', 'amb', 'karanlik', 'urk', 'megafon', 'buckle', 'bip', 'doorO', 'doorC', 'pop', 'slosh', 'scream1', 'scream5', 'ohh', 'splat'), 'tanik': ('klik', 'vur', 'tikla', 'tik'), 'seans': ('tik', 'ping'), 'yasa': ('ding', 'chime', 'yanlis', 'yanlis2', 'soru', 'onay', 'gul1'), 'sergi': ('sap', 'bez1', 'bez2')}
+SES = {'tur': ('step1', 'step2', 'step3', 'sig', 'gasp', 'gasp2', 'fall', 'clang', 'click', 'flicker', 'creak', 'hisirti', 'amb', 'urk', 'megafon', 'buckle', 'bip', 'doorO', 'doorC', 'pop', 'slosh', 'scream1', 'scream5', 'ohh', 'splat'), 'tanik': ('klik', 'vur', 'tikla', 'tik'), 'seans': ('tik', 'ping'), 'yasa': ('ding', 'chime', 'yanlis', 'yanlis2', 'soru', 'onay', 'gul1'), 'sergi': ('sap', 'bez1', 'bez2')}
 YENI = {**{f'abs{i}': f'effects/changeling_absorb/changeling_absorb{i}.ogg' for i in (1, 3, 5)}, 'zil': 'machines/beep/twobeep.ogg', 'saat': 'effects/clock_tick.ogg', 'cigS': 'effects/screech.ogg', 'silahC': 'items/weapons/gun/general/bolt_rack.ogg', 'damla': 'effects/droplet.ogg', 'zippoA': 'items/lighter/zippo_on.ogg', 'sirenK': 'announcer/alarm/bloblarm.ogg', 'zafer': 'effects/node_victory.ogg', 'para': 'effects/cashregister.ogg'}
 snd = {}
 for p, L in SES.items(): q = paket(p)['snd']; snd |= {k: q[k] for k in L if k in q and k not in snd}

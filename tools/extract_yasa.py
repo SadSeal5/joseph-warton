@@ -85,7 +85,7 @@ FON = {'0': '111101101101111', '1': '010110010010111', '2': '111001111100111', '
 for n, f_ in FON.items():
     im = Image.new('RGBA', (5, 7), (14, 20, 16, 255)); [im.putpixel((1 + i % 3, 1 + i // 3), (120, 255, 150, 255)) for i, b in enumerate(f_) if b == '1']; put('r' + n, im, parlak(im, lambda r, g, b: g > 200))
 
-SES = {'tur': ('step1', 'step2', 'step3', 'sig', 'gasp', 'gasp2', 'fall', 'clang', 'click', 'flicker', 'creak', 'hisirti', 'amb', 'sok', 'dzap', 'zap', 'karanlik', 'urk', 'hava', 'megafon', 'buckle'), 'tanik': ('klik', 'vur', 'tikla')}
+SES = {'tur': ('step1', 'step2', 'step3', 'sig', 'gasp', 'gasp2', 'fall', 'clang', 'click', 'flicker', 'creak', 'hisirti', 'amb', 'sok', 'dzap', 'zap', 'urk', 'hava', 'megafon', 'buckle'), 'tanik': ('klik', 'vur', 'tikla')}
 M_ = 'machines/'
 YENI = {'tokmak': 'items/gavel.ogg', 'yanlis': M_ + 'buzz/buzz-sigh.ogg', 'yanlis2': M_ + 'buzz/buzz-two.ogg', 'ding': M_ + 'ding.ogg', 'chime': M_ + 'chime.ogg', 'sec': M_ + 'terminal/terminal_select.ogg', 'soru': M_ + 'terminal/terminal_prompt.ogg', 'onay': M_ + 'high_tech_confirm.ogg', 'isle': M_ + 'terminal/terminal_processing.ogg', 'red': M_ + 'beep/deniedbeep.ogg',
     'ksp1': 'effects/sparks/sparks1.ogg', 'ksp2': 'effects/sparks/sparks2.ogg', 'ksp3': 'effects/sparks/sparks3.ogg', 'tis': 'mobs/humanoids/lizard/lizard_hiss.ogg', 'kapiA': M_ + 'airlock/airlock.ogg', 'civiA': M_ + 'airlock/boltsup.ogg', 'civiK': M_ + 'airlock/boltsdown.ogg', 'gaz': 'effects/gas_hissing.ogg', 'alarmS': M_ + 'synth/synth_no.ogg', 'evetS': M_ + 'synth/synth_yes.ogg', 'gul1': 'items/sitcom_laugh/SitcomLaugh1.ogg'}

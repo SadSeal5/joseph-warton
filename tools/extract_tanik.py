@@ -77,7 +77,7 @@ for n in range(10):
         X += 4
     put(f'sayac{n}', im, parlak(im, lambda r, g, b: r > 200))
 
-SES = {'tur': ('step1', 'step2', 'step3', 'sig', 'gasp', 'fall', 'sparks', 'amb', 'hisirti', 'clang', 'click', 'kilit', 'flicker', 'creak', 'buckle', 'karanlik'), 'seans': ('kagitA', 'kagitB', 'kagitY', 'kalemT', 'panoD', 'klik', 'tikla', 'birakS')}
+SES = {'tur': ('step1', 'step2', 'step3', 'sig', 'gasp', 'fall', 'sparks', 'amb', 'hisirti', 'clang', 'click', 'kilit', 'flicker', 'creak', 'buckle'), 'seans': ('kagitA', 'kagitB', 'kagitY', 'kalemT', 'panoD', 'klik', 'tikla', 'birakS')}
 Q, TR = 'effects/', 'items/taperecorder/'
 YENI = {'bomb': 'items/timer.ogg', 'kayO': TR + 'taperecorder_play.ogg', 'kayD': TR + 'taperecorder_stop.ogg', 'hiss': TR + 'taperecorder_hiss_mid.ogg', 'cam1': '_psychonaut/impact_glass_01.ogg', 'cam2': '_psychonaut/impact_glass_04.ogg', 'vur': Q + 'magic/knock.ogg', 'pat': Q + 'explosion/explosion1.ogg', 'pat2': Q + 'explosion/explosion3.ogg', 'patU': Q + 'explosion/explosionfar.ogg', 'enk': Q + 'explosion/explosioncreak1.ogg'}
 snd = {}

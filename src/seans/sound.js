@@ -10,7 +10,7 @@ const SE_SES = ({ calgi }) => {
     snd: { ...SE_ASSETS.snd, ...SE_NET }, kazanc: .9,
     loops: [
       ['mA', .62, 0, SUS, SUS + .02], ['mB', .66, DON, SON - .4, SON],
-      ['amb', .1, T.kapi + 17.2, T.son + 10.9, T.son + 11.2], ['karanlik', .05, SUS + .3, DON - .6, DON],
+      ['amb', .1, T.kapi + 17.2, T.son + 10.9, T.son + 11.2],
     ],
     fx: (add) => {
       const sc = (id) => (t, k, v, r) => add(T[id] + t, k, v, r), adim = (a, t0, t1, d = .5, v = .3) => { for (let t = t0, i = 0; t < t1; t += d, i++) a(t, 'step' + (1 + i % 5), v, .95); };

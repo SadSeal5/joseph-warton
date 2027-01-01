@@ -3,7 +3,7 @@
    Işık yanınca müzik ilk kez sonuna kadar açılır, Joseph gelince kapanır. Motor: src/joseph/synth.js, kalıplar: src/film25/ses.js */
 const TUR_SES = ({ calgi, kayFx, kayNota }) => {
   const T = { ampul: 0, kargo: 38, koridor: 81, muh: 123, sapel: 174, revir: 217, kopru: 273, isik: 314 };
-  const EK = { karanlik: 1, amb: 1 };
+  const EK = { amb: 1 };
   const EF = {
     ampul(add, steps) {
       for (let t = .5; t < 4.2; t += .62) add(t, 'cup', .1, 1.7); add(4.45, 'flicker', .5); add(4.5, 'fisN', .35, 1.5); add(4.6, 'gasp', .3); for (let t = 6.2; t < 11.6; t += .55) add(t, 'cup', .09, 1.7); add(9.65, 'flicker', .5, 1.1); add(9.68, 'fisN', .35, 1.6); add(9.8, 'gasp', .25, 1.1); add(11.9, 'honk', .06, 1.2);
@@ -30,7 +30,7 @@ const TUR_SES = ({ calgi, kayFx, kayNota }) => {
       add(32.7, 'splat', .6, .7); add(33.4, 'blobA', .5, .8); steps(31.4, 34.4, .3, .2); for (const t of [36.6, 38.1, 39.6, 41, 44.6, 47.6, 51.6]) add(t, 'blobB', .35, .7 + (t % 1) * .4); add(38.2, 'slosh', .5, .5); add(41, 'slosh', .5, .45); add(37.2, 'beep', .25); add(40, 'beep', .25, 1.1); steps(44.6, 48.4, .33, .22); add(45.6, 'hisirti', .4, 1.4); add(46.05, 'splat', .6, 1.3); add(47.1, 'splat', .3, 1.6); add(47.8, 'chime', .6); add(49.9, 'slosh', .5, .6); add(52, 'sig', .3, .9);
     },
     kopru(add, steps) {
-      add(.3, 'cagri', .7); add(4.6, 'tslam', .4); add(9.8, 'tslam', .4, 1.1); steps(8.8, 11.6, .33, .24); add(13.2, 'tslam', .45); add(15.5, 'yumruk', .15, .8); add(19.3, 'tslam', .4, .9); add(23.6, 'hisirti', .4); steps(24.8, 26.6, .33, .22); add(30.75, 'click', 1); add(30.82, 'karanlik', .5); add(31, 'flicker', .5, .6); add(31.6, 'buzz', .4, .6); steps(31.4, 34, .34, .16); add(33, 'gasp', .2); add(37, 'tslam', .35); add(38.8, 'gasp2', .3);
+      add(.3, 'cagri', .7); add(4.6, 'tslam', .4); add(9.8, 'tslam', .4, 1.1); steps(8.8, 11.6, .33, .24); add(13.2, 'tslam', .45); add(15.5, 'yumruk', .15, .8); add(19.3, 'tslam', .4, .9); add(23.6, 'hisirti', .4); steps(24.8, 26.6, .33, .22); add(30.75, 'click', 1); add(31, 'flicker', .5, .6); add(31.6, 'buzz', .4, .6); steps(31.4, 34, .34, .16); add(33, 'gasp', .2); add(37, 'tslam', .35); add(38.8, 'gasp2', .3);
     },
     isik(add, steps) {
       add(.4, 'doorO', .4); steps(.8, 3.6, .34, .25); add(2.3, 'doorC', .35); add(6.2, 'cam', .3); add(6.5, 'click', .3, .8); add(8.8, 'sig', .2, 1.1); add(11.4, 'cam', .3, 1.2); add(11.9, 'click', .35); add(15.55, 'click', 1); add(15.62, 'flicker', .5, 1.3);

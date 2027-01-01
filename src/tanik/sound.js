@@ -11,7 +11,7 @@ const TN_SES = ({ calgi }) => {
   const T = TN_T, SON = T.bit + 3.3;
   return {
     snd: TN_ASSETS.snd, kazanc: .95,
-    loops: [['amb', .3, 0, TN_PAT, TN_PAT + .02], ['karanlik', .13, T.son + 1.4, SON - .5, SON]],
+    loops: [['amb', .3, 0, TN_PAT, TN_PAT + .02]],
     fx: (add) => {
       const sc = (id) => (t, k, v, r) => add(T[id] + t, k, v, r), kalem = (a, t0, t1) => { for (let t = t0, i = 0; t < t1; t += .34 + (i % 3) * .07, i++) a(t, 'kagitB', .2, 1.5 + (i % 4) * .12); };
       TN_BIP.forEach((t) => add(t, 'bomb', .6 + .35 * t / TN_PAT, 1)); TN_BIP2.forEach((t, i) => add(t, 'bomb', .6 + .02 * i, 1.06));
