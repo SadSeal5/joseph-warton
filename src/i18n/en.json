@@ -186,6 +186,12 @@
       "desc": "A crew of four is about to steal a single wrench from a well-guarded storage room. Three doors, one guard, one chance.",
       "intro": "A crew of four is about to steal a single wrench from a well-guarded storage room. Three doors, one guard, one chance."
     },
+    "olu.html": {
+      "title": "The Dead Channel",
+      "role": "The Ghost Grandstand",
+      "desc": "The dead call the shift like a ball game from a ghost grandstand. Down below: one rookie traitor and one doctor, all alone on the field.",
+      "intro": "The dead call the shift like a ball game from a ghost grandstand. Down below: one rookie traitor and one doctor, all alone on the field."
+    },
     "siparis.html": {
       "title": "Last Order",
       "role": "The Chef and the Mouse",

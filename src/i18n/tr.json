@@ -180,6 +180,12 @@
       "desc": "Dört kişilik bir ekip, iyi korunan bir depodan tek bir İngiliz anahtarı çalacak. Üç kapı, bir gardiyan, tek şans.",
       "intro": "Dört kişilik bir ekip, iyi korunan bir depodan tek bir İngiliz anahtarı çalacak. Üç kapı, bir gardiyan, tek şans."
     },
+    "olu.html": {
+      "title": "Ölüler Kanalı",
+      "role": "Hayalet Tribünü",
+      "desc": "Ölenler hayalet olup vardiyayı tribünden maç gibi anlatıyor. Aşağıda acemi bir hain, sahada tek başına bir doktor var.",
+      "intro": "Ölenler hayalet olup vardiyayı tribünden maç gibi anlatıyor. Aşağıda acemi bir hain, sahada tek başına bir doktor var."
+    },
     "siparis.html": {
       "title": "Son Sipariş",
       "role": "Aşçı ve Fare",

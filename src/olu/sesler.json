@@ -1,0 +1,13 @@
+{
+  "ad": "OK_NET",
+  "sesler": {
+    "mYayin": {"url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Fanfare%20for%20Space.mp3", "sayfa": "https://incompetech.com/music/royalty-free/", "eser": "Fanfare for Space", "yazar": "Kevin MacLeod (incompetech.com)", "lisans": "CC BY 4.0", "muzik": true, "bas": 0, "sure": 26, "gir": 0.02, "cik": 0.5, "db": -17},
+    "mYari": {"url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Winner%20Winner!.mp3", "sayfa": "https://incompetech.com/music/royalty-free/", "eser": "Winner Winner!", "yazar": "Kevin MacLeod (incompetech.com)", "lisans": "CC BY 4.0", "muzik": true, "bas": 0, "sure": 41, "gir": 0.02, "cik": 0.15, "db": -18},
+    "mKalk": {"url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Heroic%20Age.mp3", "sayfa": "https://incompetech.com/music/royalty-free/", "eser": "Heroic Age", "yazar": "Kevin MacLeod (incompetech.com)", "lisans": "CC BY 4.0", "muzik": true, "bas": 30, "sure": 38, "gir": 0.6, "cik": 0.6, "db": -14},
+    "mSon": {"url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Bittersweet.mp3", "sayfa": "https://incompetech.com/music/royalty-free/", "eser": "Bittersweet", "yazar": "Kevin MacLeod (incompetech.com)", "lisans": "CC BY 4.0", "muzik": true, "bas": 0, "sure": 44, "gir": 0.1, "cik": 1.6, "db": -18},
+    "salon": {"url": "https://cdn.freesound.org/previews/629/629884_612689-hq.mp3", "sayfa": "https://freesound.org/s/629884/", "eser": "crowd large cheer arena", "yazar": "kyles", "lisans": "CC0", "muzik": true, "bas": 0.5, "sure": 9, "gir": 0.3, "cik": 0.3, "alt": 5000, "db": -20},
+    "cosku": {"url": "https://cdn.freesound.org/previews/397/397434_4019029-hq.mp3", "sayfa": "https://freesound.org/s/397434/", "eser": "Crowd Cheer", "yazar": "FoolBoyMedia", "lisans": "CC0", "bas": 1.0, "sure": 4.6, "gir": 0.15, "cik": 2.2, "alt": 5500, "db": -5},
+    "yuh": {"url": "https://cdn.freesound.org/previews/752/752707_9250976-hq.mp3", "sayfa": "https://freesound.org/s/752707/", "eser": "Crowd small expression boo", "yazar": "Nox_Sound", "lisans": "CC0", "alt": 5000, "db": -4},
+    "hih": {"url": "https://cdn.freesound.org/previews/264/264376_1654262-hq.mp3", "sayfa": "https://freesound.org/s/264376/", "eser": "small crowd gasp shock surprise", "yazar": "HowardV", "lisans": "CC0", "sure": 2.4, "cik": 1.4, "alt": 4500, "db": -6}
+  }
+}
