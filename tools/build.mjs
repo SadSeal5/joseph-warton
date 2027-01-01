@@ -91,6 +91,8 @@ const FILMS = {
     search: "Space Station 13 sprite'larıyla yapılmış kısa 2.5D boks filmi. Palyaço ile mim tek kadro için on iki raunt dövüşür. Tarayıcıda oynar." },
   'yasa.html': { page: 'joseph/page.html', ep: 'yasa', gunluk: true, path: 'yasa.html', image: 'onizleme-yasa.png', diller: ['tr', 'en'], foot: FOOT25, net: 'yasa', js: [...HARITA, 'yasa/assets', 'yasa/sesler', SES25, 'yasa/sound', 'film25/motor', 'yasa/film', ...OYNAT25],
     search: "Space Station 13 sprite'larıyla yapılmış kısa 2.5D parodi. Yapay zekâ yalnız insanlara itaat eder; havası biten kertenkele insanlık testine girer. Tarayıcıda oynar." },
+  'sergi.html': { page: 'joseph/page.html', ep: 'sergi', gunluk: true, path: 'sergi.html', image: 'onizleme-sergi.png', diller: ['tr', 'en'], foot: FOOT25, net: 'sergi', js: [...HARITA, 'sergi/assets', 'sergi/sesler', SES25, 'sergi/sound', 'film25/motor', 'sergi/film', ...OYNAT25],
+    search: "Space Station 13 sprite'larıyla yapılmış kısa 2.5D komedi. Resim çizmeyi seven bir heretic lanetli tablolarıyla sergi açar. Tarayıcıda oynar." },
   // Sorgu: yönlü ışık denemesi. Yayımlanmaz: sayfası .gitignore içindedir, yalnız yerelde kurulur
   'sorgu.html': { page: 'joseph/page.html', ep: 'sorgu', gunluk: true, path: 'sorgu.html', image: 'onizleme-sorgu.png', diller: ['tr'], foot: FOOT25, js: [...HARITA, 'sorgu/assets', SES25, 'sorgu/sound', 'film25/motor', 'film25/ucleme', 'sorgu/film', ...OYNAT25],
     search: "Space Station 13 sprite'larıyla yapılmış 2.5D sorgu odası denemesi. Tarayıcıda oynar." },
@@ -111,7 +113,7 @@ const LANG_LIST = ACTIVE_LANGS.map((c) => [c, PACKS[c].name]);
 const TR = PACKS.tr, FILM25 = JSON.parse(r(new URL('i18n/film25.json', src), 'utf8'));   // 2.5D filmlerin yazıları: dil → film → { Türkçe: çeviri }, sayılar #
 
 const EPS = Object.entries(FILMS).filter(([, f]) => f.ep && !f.taslak && !f.gunluk);
-const EPS25 = Object.entries(FILMS).filter(([, f]) => f.meta && !f.gunluk).concat(['kahraman.html', 'kahve.html', 'tur.html', 'bes.html', 'mekik.html', 'greenshift.html', 'tokyo.html', 'baba.html', 'fener.html', 'perde.html', 'yutak.html', 'lidar.html', 'ian.html', 'standoff.html', 'kisisel.html', 'nanites.html', 'ciger.html', 'seans.html', 'tanik.html', 'raunt.html', 'yasa.html'].map((n) => [n, FILMS[n]]));   // seriye girmeyen filmlerin sırası (Sonraki bölüm)
+const EPS25 = Object.entries(FILMS).filter(([, f]) => f.meta && !f.gunluk).concat(['kahraman.html', 'kahve.html', 'tur.html', 'bes.html', 'mekik.html', 'greenshift.html', 'tokyo.html', 'baba.html', 'fener.html', 'perde.html', 'yutak.html', 'lidar.html', 'ian.html', 'standoff.html', 'kisisel.html', 'nanites.html', 'ciger.html', 'seans.html', 'tanik.html', 'raunt.html', 'yasa.html', 'sergi.html'].map((n) => [n, FILMS[n]]));   // seriye girmeyen filmlerin sırası (Sonraki bölüm)
 const EV = r(new URL('home/page.html', src), 'utf8');   // ana menüye dönüş, bölümün kendi sekmesini açar
 const listOf = (name) => (FILMS[name].meta || FILMS[name].gunluk ? EPS25 : EPS);
 const metaOf = (P, name, f) => P.meta[name] || f?.meta || P.meta[f?.metaKey || FILMS[name]?.metaKey];

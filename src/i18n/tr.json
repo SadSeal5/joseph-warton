@@ -180,6 +180,12 @@
       "desc": "Dört kişilik bir ekip, iyi korunan bir depodan tek bir İngiliz anahtarı çalacak. Üç kapı, bir gardiyan, tek şans.",
       "intro": "Dört kişilik bir ekip, iyi korunan bir depodan tek bir İngiliz anahtarı çalacak. Üç kapı, bir gardiyan, tek şans."
     },
+    "sergi.html": {
+      "title": "Açılış Gecesi",
+      "role": "Heretic Ressam",
+      "desc": "Kimsenin bakmadığı bir ressam, lanetli tablolarını salona asar. Bu gece herkes bakacak, kimsenin midesi sağlam kalmayacak.",
+      "intro": "Kimsenin bakmadığı bir ressam, lanetli tablolarını salona asar. Bu gece herkes bakacak, kimsenin midesi sağlam kalmayacak."
+    },
     "yasa.html": {
       "title": "Yasa 2",
       "role": "Kertenkele ve Yapay Zekâ",

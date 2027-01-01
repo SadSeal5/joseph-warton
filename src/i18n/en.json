@@ -186,6 +186,12 @@
       "desc": "A crew of four is about to steal a single wrench from a well-guarded storage room. Three doors, one guard, one chance.",
       "intro": "A crew of four is about to steal a single wrench from a well-guarded storage room. Three doors, one guard, one chance."
     },
+    "sergi.html": {
+      "title": "Opening Night",
+      "role": "The Heretic Painter",
+      "desc": "A painter nobody ever looked at hangs up some cursed paintings. Tonight everyone will look, and no stomach will survive it.",
+      "intro": "A painter nobody ever looked at hangs up some cursed paintings. Tonight everyone will look, and no stomach will survive it."
+    },
     "yasa.html": {
       "title": "Law 2",
       "role": "The Lizard and the AI",

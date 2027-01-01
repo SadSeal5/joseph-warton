@@ -1,0 +1,10 @@
+{
+  "ad": "SG_NET",
+  "sesler": {
+    "mAtolye": {"url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Gymnopedie%20No%201.mp3", "sayfa": "https://incompetech.com/music/royalty-free/", "eser": "Gymnopedie No 1", "yazar": "Kevin MacLeod (incompetech.com)", "lisans": "CC BY 4.0", "muzik": true, "bas": 0, "sure": 18, "gir": 0.1, "cik": 1.2, "db": -20},
+    "mAcilis": {"url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Divertimento%20K131.mp3", "sayfa": "https://incompetech.com/music/royalty-free/", "eser": "Divertimento K131", "yazar": "Kevin MacLeod (incompetech.com)", "lisans": "CC BY 4.0", "muzik": true, "bas": 0, "sure": 49.2, "gir": 0.02, "cik": 0.3, "db": -17},
+    "mHayal": {"url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Divertimento%20K131.mp3", "sayfa": "https://incompetech.com/music/royalty-free/", "eser": "Divertimento K131", "yazar": "Kevin MacLeod (incompetech.com)", "lisans": "CC BY 4.0", "muzik": true, "bas": 24, "sure": 12.4, "gir": 0.3, "cik": 0.05, "db": -17, "hiz": 0.7},
+    "mLanet": {"url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Danse%20Macabre.mp3", "sayfa": "https://incompetech.com/music/royalty-free/", "eser": "Danse Macabre", "yazar": "Kevin MacLeod (incompetech.com)", "lisans": "CC BY 4.0", "muzik": true, "bas": 22.2, "sure": 25.4, "gir": 0.3, "cik": 0.04, "db": -14},
+    "mSon": {"url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Divertimento%20K131.mp3", "sayfa": "https://incompetech.com/music/royalty-free/", "eser": "Divertimento K131", "yazar": "Kevin MacLeod (incompetech.com)", "lisans": "CC BY 4.0", "muzik": true, "bas": 0, "sure": 11.9, "gir": 0.02, "cik": 0.5, "db": -17}
+  }
+}
