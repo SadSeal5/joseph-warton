@@ -382,7 +382,8 @@ const MOTOR25 = async ({ assets: VARLIK, SETS, ITEMS, dur: DUR, isik: ISIK = fal
       vec3 L = (uAmb + lm * ${ISIK ? '0.92 * uLmk' : '0.92'}) * dirShade;${ISIK_KOD}
       L = L / (1.0 + max(max(L.r, L.g), L.b) * 0.22);
       L *= uTint;
-      vec3 c = alb * (L + ${ISIK ? '(vE < .45 ? vE * uOz : vE)' : 'vE'});
+      // eşik 0,45'in biraz altında: e = 0,45 yazılan yüzeyde ara değer yuvarlaması pikselleri iki parlaklık arasında titretiyordu
+      vec3 c = alb * (L + ${ISIK ? '(vE < .445 ? vE * uOz : vE)' : 'vE'});
       c = mix(c, alb * 1.22, g) * uKis;
       if (uMode == 1) { o = vec4(c, t.a * vC.a); return; }
       o = vec4(c, g * .82);

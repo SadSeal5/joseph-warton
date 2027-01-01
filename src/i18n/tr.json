@@ -180,6 +180,12 @@
       "desc": "Dört kişilik bir ekip, iyi korunan bir depodan tek bir İngiliz anahtarı çalacak. Üç kapı, bir gardiyan, tek şans.",
       "intro": "Dört kişilik bir ekip, iyi korunan bir depodan tek bir İngiliz anahtarı çalacak. Üç kapı, bir gardiyan, tek şans."
     },
+    "siparis.html": {
+      "title": "Son Sipariş",
+      "role": "Aşçı ve Fare",
+      "desc": "Masada acımasız bir eleştirmen, dolapta tek yumurta, aşçının şapkasında bir fare. Mutfakta tek bir aşçı var.",
+      "intro": "Masada acımasız bir eleştirmen, dolapta tek yumurta, aşçının şapkasında bir fare. Mutfakta tek bir aşçı var."
+    },
     "hangisi.html": {
       "title": "Hangisi Kaptan?",
       "role": "İki Kaptan",

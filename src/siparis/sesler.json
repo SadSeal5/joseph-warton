@@ -1,0 +1,9 @@
+{
+  "ad": "SP_NET",
+  "sesler": {
+    "mGiris": {"url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Parisian.mp3", "sayfa": "https://incompetech.com/music/royalty-free/", "eser": "Parisian", "yazar": "Kevin MacLeod (incompetech.com)", "lisans": "CC BY 4.0", "muzik": true, "bas": 0, "sure": 28, "gir": 0.02, "cik": 0.4, "db": -18},
+    "mSavas": {"url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Volatile%20Reaction.mp3", "sayfa": "https://incompetech.com/music/royalty-free/", "eser": "Volatile Reaction", "yazar": "Kevin MacLeod (incompetech.com)", "lisans": "CC BY 4.0", "muzik": true, "bas": 0, "sure": 24, "gir": 0.02, "cik": 0.15, "db": -18},
+    "mTuz": {"url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Tango%20de%20Manzana.mp3", "sayfa": "https://incompetech.com/music/royalty-free/", "eser": "Tango de Manzana", "yazar": "Kevin MacLeod (incompetech.com)", "lisans": "CC BY 4.0", "muzik": true, "bas": 0, "sure": 8, "gir": 0.02, "cik": 0.3, "db": -18},
+    "mAnla": {"url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Heartwarming.mp3", "sayfa": "https://incompetech.com/music/royalty-free/", "eser": "Heartwarming", "yazar": "Kevin MacLeod (incompetech.com)", "lisans": "CC BY 4.0", "muzik": true, "bas": 0, "sure": 26, "gir": 0.05, "cik": 0.5, "db": -18}
+  }
+}

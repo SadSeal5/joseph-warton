@@ -186,6 +186,12 @@
       "desc": "A crew of four is about to steal a single wrench from a well-guarded storage room. Three doors, one guard, one chance.",
       "intro": "A crew of four is about to steal a single wrench from a well-guarded storage room. Three doors, one guard, one chance."
     },
+    "siparis.html": {
+      "title": "Last Order",
+      "role": "The Chef and the Mouse",
+      "desc": "A merciless critic at the table, one egg in the fridge, a mouse under the chef's hat. There is only one cook in the kitchen.",
+      "intro": "A merciless critic at the table, one egg in the fridge, a mouse under the chef's hat. There is only one cook in the kitchen."
+    },
     "hangisi.html": {
       "title": "Which One Is the Captain?",
       "role": "The Two Captains",
